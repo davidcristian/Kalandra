@@ -195,8 +195,8 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 
 ## CI
 
-Every job runs on `ubuntu-latest` unless the table names other runners, and every job that uses Node.js uses Node
-24. A merged pull request into `master` is a push to `master`.
+Every job runs on `ubuntu-latest` unless the table names other runners or, for `test.yml`, the repository variable
+`CI_RUNS_ON` does. Every job that uses Node.js uses Node 24. A merged pull request into `master` is a push to `master`.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
