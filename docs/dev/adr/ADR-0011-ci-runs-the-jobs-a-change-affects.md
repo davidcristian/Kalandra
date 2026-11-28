@@ -43,10 +43,11 @@ uploads into the draft release, so its files come from a commit on which every j
 do not show what an earlier push broke.
 
 **7. The repository variable `CI_RUNS_ON` chooses the runners of `test.yml`.** Each job runs on the runners whose
-labels the variable lists as JSON (for example `["self-hosted","linux"]`), and on `ubuntu-latest` when the variable
-is empty. Reason: moving the tests to another runner is then a setting on the repository and not a change to the
+labels the variable lists as JSON (for example `["self-hosted","linux"]`), and on `ubuntu-latest` when the variable is
+empty. Reason: moving the tests to another runner is then a setting on the repository and not a change to the
 workflow. While the repository is public, a runner registered to it also runs the code of pull requests from forks,
-within GitHub's approval setting for them. No runner that GitHub does not host has run these jobs.
+within GitHub's approval setting for them. The jobs use no `sudo` and set up their own Node.js and Python, and Changed
+paths runs the `git` and `python3` of the machine before any setup.
 
 ## Consequences
 
