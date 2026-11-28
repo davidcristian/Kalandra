@@ -20,11 +20,11 @@ permissions:
   contents: read
 
 # A job runs on the runners whose labels the repository variable CI_RUNS_ON lists as JSON, and on GitHub's ubuntu
-# runners when the variable is empty.
+# runners when the variable is empty or Dependabot started the run.
 jobs:
   changes:
     name: Changed paths
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     outputs:
       renderer: ${{ steps.paths.outputs.renderer }}
       main: ${{ steps.paths.outputs.main }}
@@ -63,7 +63,7 @@ jobs:
         fi
   lint-and-format:
     name: Lint & Format
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -83,7 +83,7 @@ jobs:
     name: Tests
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.renderer == 'true' || needs.changes.outputs.main == 'true') }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -110,7 +110,7 @@ jobs:
     name: Price service
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.price_service == 'true') }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -127,7 +127,7 @@ jobs:
     name: Scripts
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.scripts == 'true') }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -144,7 +144,7 @@ jobs:
     name: Docs
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs == 'true') }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -160,7 +160,7 @@ jobs:
     name: Data tool
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.dataparser == 'true') }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@v6
       with:
