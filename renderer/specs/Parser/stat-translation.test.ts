@@ -147,6 +147,15 @@ describe("tryParseTranslation", () => {
     expect(result?.roll).toMatchObject({ value: 180, min: 170, max: 190 });
   });
 
+  it.each(["(...)", "()"])(
+    "reads a line whose range the game writes as %s",
+    (range) => {
+      lists.stats.push(OPTION_STAT);
+
+      expect(parse(`${RADIUS_LINE}${range}`)?.roll?.option).toBe(2);
+    },
+  );
+
   it("marks a roll above its range as legacy and widens the range", () => {
     lists.stats.push(PHYS_DAMAGE_STAT);
 
