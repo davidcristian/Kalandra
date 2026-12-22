@@ -58,6 +58,7 @@ describe("createStashDetector", () => {
   let settings: DetectorSettings;
   let listings: StashListing[];
   let platform: ReturnType<DetectorSources["platform"]>;
+  let awayFromStash: boolean;
   let gameActive: boolean;
   let logged: string[];
 
@@ -66,6 +67,7 @@ describe("createStashDetector", () => {
       settings: () => settings,
       listings: () => listings,
       platform: () => platform,
+      awayFromStash: () => awayFromStash,
       gameActive: () => gameActive,
       viewport: () => view,
       openCapture: screen.openCapture,
@@ -85,6 +87,7 @@ describe("createStashDetector", () => {
     settings = { enabled: true, capture: true, correction: NONE };
     listings = ITEMS.map(placed);
     platform = null;
+    awayFromStash = false;
     gameActive = true;
     logged = [];
   });
@@ -137,6 +140,24 @@ describe("createStashDetector", () => {
     expect(screen.opened).toBe(1);
     expect(await statusFor(() => (gameActive = false))).toBe("paused");
     expect(screen.closed).toBe(1);
+  });
+
+  it("stops the capture and closes the tab it saw in an area without a stash", async () => {
+    const detector = createDetector();
+    screen.frame = tabFrame;
+    detector.update();
+    await frames(2);
+    expect(detector.state.open).toBe(true);
+
+    awayFromStash = true;
+    detector.update();
+    expect(detector.state).toMatchObject({ open: false, capture: "no-stash" });
+    expect(screen.closed).toBe(1);
+
+    awayFromStash = false;
+    detector.update();
+    await frames(2);
+    expect(detector.state).toMatchObject({ open: true, capture: "running" });
   });
 
   it("opens the tab after two frames that show it, and closes it after two that miss it", async () => {

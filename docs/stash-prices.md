@@ -74,6 +74,8 @@ counts as closed.
   your screen, other windows or its own overlay.
 - The captures stay in memory, Kalandra reads a few pixels of each and keeps none: nothing is stored, logged or sent.
 - Kalandra never presses a key or clicks for this.
+- When **Allow reading of Client.txt file** is on, the capture runs only in towns and hideouts, where you can open the
+  stash. Until the log names your area, or with the setting off, it runs in every area.
 - Items you put in the tab after the last check, and items with a price, count against the match: up to 14 such
   cells of a normal tab still match. Click **Check now** after you add many items.
 - Linux and macOS have no capture: there, and when you turn the capture off, use the hotkey below.
@@ -101,6 +103,7 @@ The widget's line under the status says what Kalandra sees, and what the capture
 | Capture: 96% of the item cells and 98% of all cells match. | The last capture: the share of the cells under the items that look filled, and of all cells that look as the items say. Both must be 90% or more. |
 | Capture paused while the game window is not active. | The capture runs again when you return to the game. The widget shows only while the overlay is active, so it also names the shares of the last capture. |
 | Capture off: the tab needs items on 3 cells or more. | Too few items to tell the tab from an empty one. |
+| Capture off: this area has no stash. It starts in a town or a hideout. | Client.txt says you are somewhere else. In an area with a stash that Kalandra does not know, use the hotkey. |
 | Capture off: it works only on Windows, so use the hotkey. | Linux and macOS. |
 | Capture off: turned off in the settings, so use the hotkey. | **Find the open tab in the game window (Windows)** is off. |
 | Stash tab shown with the hotkey. / Stash tab hidden with the hotkey. | You pressed the hotkey last. |
@@ -114,6 +117,11 @@ The widget's line under the status says what Kalandra sees, and what the capture
 - The capture runs, but the percentages stay low with the tab open: the grid is in the wrong place. Turn on **Grid
   alignment view** and set the **Grid correction**, as above.
 - Nothing helps: turn off **Find the open tab in the game window (Windows)** and use the hotkey, as on Linux and macOS.
+
+**A yellow border around the game:** Windows can draw one around a window while a program captures it. Turn on
+**Allow reading of Client.txt file**, so it shows only in towns and hideouts. To hide it there too, allow desktop apps
+to turn off the border in Windows Settings, Privacy & security, Screenshot borders, and restart Kalandra. With **Find
+the open tab in the game window (Windows)** off there is no capture and no border.
 
 ## The marks over the stash
 

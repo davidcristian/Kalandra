@@ -1257,4 +1257,19 @@ describe("clientLog", () => {
     setPlayerLevel("");
     expect(playerLevel.value).toBe(42);
   });
+
+  it("keeps the last area in lowercase and forgets it when the game starts again", () => {
+    const { area, handleLine } = createClientLog();
+    expect(area.value).toBeNull();
+
+    handleLine(
+      '2026/12/22 03:18:28 99978937 2caa05ff [DEBUG Client 18016] Generating level 65 area "HideoutDreadnought" with seed 1',
+    );
+    expect(area.value).toBe("hideoutdreadnought");
+
+    handleLine(
+      "2026/12/22 04:00:00 101000000 bdfe0c38 [INFO Client 443804] [STARTUP] Game Start",
+    );
+    expect(area.value).toBeNull();
+  });
 });
