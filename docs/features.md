@@ -75,7 +75,7 @@ Details: [Stash search](/stash-search).
 
 ## Stash prices
 
-Reads one public stash tab of yours from the trade site every few minutes, without a key press, lists the items in it
+Reads one public stash tab of yours, normal or quad, from the trade site every few minutes, without a key press, lists the items in it
 that have no price, and prices each of them as a price check would. When you open that tab in the game, it marks
 each item over the stash with its price, or as trash below a threshold. It is off until you turn it on in Settings,
 Stash prices, and it uses trade searches only within the budget you set there.
