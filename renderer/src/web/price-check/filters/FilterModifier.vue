@@ -567,6 +567,9 @@ export default defineComponent({
 .tag-desecrated {
   @apply bg-green-900 text-green-100;
 }
+.tag-not {
+  @apply bg-black text-orange-400;
+}
 .tag-mutated {
   @apply bg-rose-900 text-yellow-100;
 }

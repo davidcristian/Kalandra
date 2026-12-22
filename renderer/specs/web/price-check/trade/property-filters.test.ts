@@ -182,6 +182,9 @@ describe("the item property filters of a trade search", () => {
   it("leaves out no element when the elemental damage names any element", () => {
     const query = search(ItemAllTheModifierTypes);
 
-    expect(query.stats.some((group) => group.type === "not")).toBe(false);
+    const leftOut = query.stats
+      .filter((group) => group.type === "not")
+      .flatMap((group) => group.filters.map(({ id }) => id));
+    expect(leftOut).toEqual(["implicit.stat_3663551379"]);
   });
 });

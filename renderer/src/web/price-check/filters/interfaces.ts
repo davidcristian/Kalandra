@@ -126,6 +126,8 @@ export interface StatFilter {
     emptyModifierInfo?: Record<ItemHasEmptyModifier, number>;
   };
   editorAdded?: BaseType;
+  /** The search leaves out the items that have the stat. */
+  not?: true;
 }
 
 export const _INTERNAL_TRADE_IDS = [
@@ -212,6 +214,7 @@ export enum FilterTag {
   Mutated = "mutated",
   Veiled = "veiled",
   Sanctum = "sanctum",
+  Not = "not",
 }
 
 export const FILTER_TAG_BY_MODIFIER_TYPE: Record<ModifierType, FilterTag> = {

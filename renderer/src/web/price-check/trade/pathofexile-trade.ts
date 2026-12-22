@@ -1008,7 +1008,15 @@ export function createTradeRequest(
   );
 
   const qAnd = query.stats[0];
+  const notStats = stats.filter((stat) => stat.not);
+  if (notStats.length) {
+    query.stats.push({
+      type: "not",
+      filters: notStats.map((stat) => tradeIdToQuery(stat.tradeId[0], stat)),
+    });
+  }
   for (const stat of stats) {
+    if (stat.not) continue;
     if (stat.statRef === "Only affects Passives in # Ring") {
       const metaSource = stat.roll;
       if (!metaSource?.bounds) continue;

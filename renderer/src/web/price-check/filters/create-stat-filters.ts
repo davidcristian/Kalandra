@@ -29,6 +29,7 @@ import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 import { enableValuableFilters } from "./value-filters";
+import { notCannonFilter } from "./not-cannon";
 
 export interface FiltersCreationContext {
   readonly item: ParsedItem;
@@ -189,7 +190,7 @@ export function createExactStatFilters(
     enableAllFilters(ctx.filters);
   }
 
-  return ctx.filters;
+  return [...ctx.filters, ...notCannonFilter(item)];
 }
 
 export function initUiModFilters(
@@ -278,7 +279,7 @@ export function initUiModFilters(
     enableAllFilters(ctx.filters);
   }
 
-  return ctx.filters;
+  return [...ctx.filters, ...notCannonFilter(item, "filters.hide_not_cannon")];
 }
 
 export function shortRollToFilter(

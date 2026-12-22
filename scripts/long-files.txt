@@ -13,13 +13,13 @@
 424 renderer/src/web/overlay/Widget.vue
 311 renderer/src/web/price-check/CheckedItem.vue
 433 renderer/src/web/price-check/PriceCheckWindow.vue
-604 renderer/src/web/price-check/filters/FilterModifier.vue
+607 renderer/src/web/price-check/filters/FilterModifier.vue
 434 renderer/src/web/price-check/filters/FiltersBlock.vue
-436 renderer/src/web/price-check/filters/create-item-filters.ts
-853 renderer/src/web/price-check/filters/create-stat-filters.ts
+441 renderer/src/web/price-check/filters/create-item-filters.ts
+854 renderer/src/web/price-check/filters/create-stat-filters.ts
 457 renderer/src/web/price-check/filters/pseudo/index.ts
 684 renderer/src/web/price-check/filters/pseudo/item-property.ts
 386 renderer/src/web/price-check/settings-price-check.vue
 400 renderer/src/web/price-check/trade/TooltipItem.vue
-1819 renderer/src/web/price-check/trade/pathofexile-trade.ts
+1827 renderer/src/web/price-check/trade/pathofexile-trade.ts
 513 renderer/src/web/settings/SettingsWindow.vue
