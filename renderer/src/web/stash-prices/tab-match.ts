@@ -92,18 +92,27 @@ export function showsTab(
 
 /**
  * Compares an image of the game window with the listings of the tab, in a folder and not: as a quad tab, and also as
- * a normal tab when the listings fit one. Returns one reading per layout.
+ * a normal tab when the listings fit one. With the layout `shown` by the grid's lines, it compares only that one.
+ * Returns one reading per layout.
  */
 export function readLayouts(
   image: PixelImage,
   gridOf: (layout: TabLayout) => Grid,
   listings: readonly Place[],
+  shown: TabLayout | null = null,
 ): LayoutReading[] {
   const kinds = needsQuad(listings) ? [true] : [false, true];
-  const layouts = kinds.flatMap((quad) => [
-    { quad, folder: true },
-    { quad, folder: false },
-  ]);
+  const layouts = kinds
+    .flatMap((quad) => [
+      { quad, folder: true },
+      { quad, folder: false },
+    ])
+    .filter(
+      ({ quad, folder }) =>
+        shown === null ||
+        (folder === shown.folder &&
+          (quad === shown.quad || kinds.length === 1)),
+    );
   return layouts.map((layout) => {
     const side = sideOf(layout.quad);
     const states = classifyCells(image, gridOf(layout), side);

@@ -107,7 +107,7 @@ are the only code that sends trade requests without a key press, under the rules
 ### The widget and its panel
 
 - `StashPricesWidget` ([widget.ts](../../../renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
-  `tabName` (`kalandra`), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
+  `tabName` (`kalandra`), `quadTab` (false, added by the `< 50` step), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
   [stash detection](stash-detection.md): `captureEnabled`, `toggleKey` and `gridCorrection`, and of the marks:
   `highlightValuable` and `highlightTrash` (true), `trashThreshold` (1 `chaos`) and `alignmentView` (false), which the
   `< 47` step adds. `stashPricesDefault()` is the widget's `initInstance()`: title `{icon=fa-tags}`, flags
@@ -180,7 +180,7 @@ either setting.
 
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
 `settings/menu.ts`), after Price check in the whole window's menu and alone for the widget's edit button. Its first
-line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **Check the tab every**
+line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, **Check the tab every**
 goes through `clampInterval()` and **Search budget for 6 hours** through `clampBudget()` when the field loses focus.
 The page lists the steps that set up the tab and warns when the account name on the Price check page is empty.
 Settings edits a copy of the config, so the reader sees a change on Save.
@@ -232,7 +232,7 @@ renders the pricing block: the progress, the next search, the most valuable firs
 `stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the suggested price
 is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings
 page and checks its on and off line, the limits of the number fields, the account name warning, the two highlight
-buttons, the threshold's currencies and the alignment view.
+buttons, the threshold's currencies, the quad tab setting and the alignment view.
 `stash-listings.test.ts` checks `readSearch()`, `readListing()`, `longSearchCount()` and the setting limits. `item-text.test.ts` writes and parses the 23 saved listings of `specs/docs/fetchResponses.json` and
 `fetchResponses2.json`: the exact text of a magic helmet and of a crossbow with every modifier kind, the tiers, ranges
 and summed lines, an unrevealed modifier, a unique, a waystone, a rune from a socket as a currency stack, a barya, a

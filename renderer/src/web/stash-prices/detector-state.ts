@@ -22,8 +22,9 @@ export interface DetectorState {
   /** Whether the stash shows the tab, as the capture saw it or the hotkey set it. */
   open: boolean;
   source: "capture" | "hotkey";
+  /** Whether the grid is a quad tab's: as the last frame with a grid or the listings show it, else the setting. */
   quad: boolean;
-  /** Whether the tab is in a folder, as the last frame that showed it had it; true before one did. */
+  /** Whether the tab is in a folder, as the last frame with a grid shows it; true before one did. */
   folder: boolean;
   /** The tab's grid in CSS pixels of the overlay. */
   grid: Grid;
@@ -39,6 +40,10 @@ export interface DetectorSettings {
   /** Whether the user lets Windows capture the game window. */
   capture: boolean;
   tabName: string;
+  /** Whether the user says that the tab is a quad one. */
+  quadTab: boolean;
+  /** Whether the overlay draws the grid, which the capture then places also without listings. */
+  alignmentView: boolean;
   correction: GridCorrection;
 }
 

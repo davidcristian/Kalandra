@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { readGridLayout } from "@/web/stash-prices/grid-lines";
+import {
+  type Grid,
+  QUAD_SIDE,
+  scaleGrid,
+  type TabLayout,
+} from "@/web/stash-prices/stash-grid";
+import { drawScaled } from "./fake-capture";
+import { realTab } from "./grid-captures";
+import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
+
+const LAYOUTS: TabLayout[] = [
+  { quad: false, folder: true },
+  { quad: false, folder: false },
+  { quad: true, folder: true },
+  { quad: true, folder: false },
+];
+
+const gridOf = ({ quad, folder }: TabLayout): Grid => ({
+  left: 17,
+  top: folder ? 161 : 125.75,
+  cell: quad ? 26.25 : 52.5,
+});
+
+/** Fills a tab from the top left, a column at a time, but for the last `free` cells. */
+function fullTab(side: number, free: number): SyntheticItem[] {
+  return Array.from({ length: side * side - free }, (_, at) => ({
+    x: Math.floor(at / side),
+    y: at % side,
+    w: 1,
+    h: 1,
+  }));
+}
+
+function drawn(layout: TabLayout, items: SyntheticItem[], dark = false) {
+  return new SyntheticFrame(700, 800)
+    .gameWorld(dark)
+    .stash(gridOf(layout), layout.quad ? QUAD_SIDE : 12, items);
+}
+
+describe("readGridLayout", () => {
+  // Scaling without smoothing drops some lines; the app scales a 2160 pixel high window to 0.61
+  it.each(
+    LAYOUTS.flatMap((layout) =>
+      [1, 0.75, 0.61].map((scale) => ({ ...layout, scale })),
+    ),
+  )(
+    "tells a real tab from the other three layouts: %o",
+    ({ scale, ...layout }) => {
+      const real = realTab(layout);
+      const image = drawScaled(real.image, { ...real.image, scale });
+
+      expect(
+        readGridLayout(image, (other) => scaleGrid(real.gridOf(other), scale)),
+      ).toEqual(layout);
+    },
+  );
+
+  it("still reads a real grid that is 2 pixels off, and none that is half a cell off", () => {
+    for (const layout of LAYOUTS) {
+      const real = realTab(layout);
+      const moved = (by: number) => (other: TabLayout) => {
+        const grid = real.gridOf(other);
+        return { ...grid, left: grid.left + by, top: grid.top + by };
+      };
+
+      expect(readGridLayout(real.image, moved(2))).toEqual(layout);
+      expect(readGridLayout(real.image, moved(7))).toBeNull();
+    }
+  });
+
+  it("returns null for a real normal tab with the grid half a cell to the side, whose lines look like a quad tab's", () => {
+    for (const layout of LAYOUTS) {
+      const real = realTab(layout);
+      const aside = (other: TabLayout) => {
+        const grid = real.gridOf(other);
+        const cell = other.quad ? grid.cell * 2 : grid.cell;
+        return { ...grid, left: grid.left + cell / (layout.quad ? 4 : 2) };
+      };
+
+      expect(readGridLayout(real.image, aside)).toBeNull();
+    }
+  });
+
+  it.each(LAYOUTS)(
+    "reads a drawn tab that is empty, half full and almost full: %o",
+    (layout) => {
+      const side = layout.quad ? QUAD_SIDE : 12;
+      for (const free of [side * side, (side * side) / 2, 2 * side]) {
+        const items = fullTab(side, free);
+        for (const dark of [false, true]) {
+          expect(readGridLayout(drawn(layout, items, dark), gridOf)).toEqual(
+            layout,
+          );
+        }
+      }
+    },
+  );
+
+  it("returns null for a full tab, a scene and a dark scene, which show no line between empty cells", () => {
+    for (const image of [
+      ...LAYOUTS.map((layout) =>
+        drawn(layout, fullTab(layout.quad ? QUAD_SIDE : 12, 0)),
+      ),
+      new SyntheticFrame(700, 800).gameWorld(),
+      new SyntheticFrame(700, 800).gameWorld(true),
+    ]) {
+      expect(readGridLayout(image, gridOf)).toBeNull();
+    }
+  });
+});

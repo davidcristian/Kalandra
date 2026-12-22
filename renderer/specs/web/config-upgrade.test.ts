@@ -695,6 +695,25 @@ describe("upgradeConfig", () => {
     expect(upgrade(config)).toEqual(expected);
   });
 
+  it("adds the quad tab setting, off, to the stash prices widget of a version 49 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    const config = asSaved(expected);
+    config.configVersion = 49;
+    Reflect.deleteProperty(stashPricesOf(config), "quadTab");
+
+    expect(upgrade(config)).toEqual(expected);
+    expect(stashPricesOf(expected).quadTab).toBe(false);
+  });
+
+  it("keeps the quad tab setting a version 49 config has", () => {
+    const expected = asSaved(actual.defaultConfig());
+    stashPricesOf(expected).quadTab = true;
+    const config = asSaved(expected);
+    config.configVersion = 49;
+
+    expect(upgrade(config)).toEqual(expected);
+  });
+
   it("keeps the stash prices widget of a version 44 config and adds no second one", () => {
     const expected = asSaved(actual.defaultConfig());
     Object.assign(stashPricesOf(expected), {

@@ -14,6 +14,10 @@
         class="rounded bg-gray-900 px-1 block w-full font-poe"
       />
     </div>
+    <ui-checkbox class="mb-1" v-model="quadTab">{{
+      t(":quad_tab")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4">{{ t(":quad_tab_help") }}</div>
     <div class="mb-4">
       <div class="mb-1">{{ t(":interval") }}</div>
       <div class="flex items-center">
@@ -54,6 +58,7 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import DetectionSettings from "./DetectionSettings.vue";
 import HighlightSettings from "./HighlightSettings.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
@@ -62,7 +67,7 @@ import type { StashPricesWidget } from "./widget";
 
 export default defineComponent({
   name: "stash_prices.name",
-  components: { DetectionSettings, HighlightSettings },
+  components: { UiCheckbox, DetectionSettings, HighlightSettings },
   props: configProp<StashPricesWidget>(),
   setup(props) {
     const { t } = useI18nNs("stash_prices");
@@ -74,6 +79,7 @@ export default defineComponent({
       t,
       widget,
       tabName: configModelValue(() => widget.value, "tabName"),
+      quadTab: configModelValue(() => widget.value, "quadTab"),
       intervalMinutes: computed({
         get: () => widget.value.intervalMinutes,
         set: (value: number) => {

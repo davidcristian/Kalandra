@@ -22,3 +22,10 @@ export function addHighlightSettings(
     widget.alignmentView ??= false;
   }
 }
+
+/** Adds the setting of version 50 to each stash prices widget of a saved config, with that version's default. */
+export function addQuadTab(widgets: Array<Record<string, unknown>>): void {
+  for (const widget of widgets) {
+    if (widget.wmType === "stash-prices") widget.quadTab ??= false;
+  }
+}

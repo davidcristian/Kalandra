@@ -15,6 +15,7 @@ import {
 type Page = ComponentPublicInstance & {
   intervalMinutes: number | string;
   searchBudget: number | string;
+  quadTab: boolean;
 };
 
 type Detection = ComponentPublicInstance & {
@@ -124,6 +125,16 @@ describe("the Stash prices settings page", () => {
 
     expect(html).toContain("make a premium stash tab public and name it dump.");
     expect(html).not.toContain("The account name on the Price check page");
+  });
+
+  it("says that the tab is a quad one, off by default", async () => {
+    const config = configWith("Seller05#0005");
+    const { html, page } = await renderPage(config);
+
+    expect(html).toContain("The tab is a quad tab (24 x 24 cells)");
+    expect(page.quadTab).toBe(false);
+    page.quadTab = true;
+    expect(stashPricesOf(config).quadTab).toBe(true);
   });
 
   it("says that the tab is not read without an account name", async () => {
