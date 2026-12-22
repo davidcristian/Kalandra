@@ -15,7 +15,7 @@ draw a yellow border around the game while it runs.
 ## Decision
 
 **1. The Expedition prices are the second and last user of `GameCapture`.** They use the same request, the same window
-and the same 2 frames per second. Main grants the capture while `stashCapture` or `expeditionPrices` of `HostConfig`
+and at 2 frames per second. Main grants the capture while `stashCapture` or `expeditionPrices` of `HostConfig`
 is on. Another use of the capture needs a new decision. Reason: one handler keeps the rules of ADR-0013 for both.
 
 **2. It is off by default, and runs only while the panel can open.** That is on Windows, with the setting on, the app

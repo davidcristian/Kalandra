@@ -6,7 +6,7 @@ import { logToMain } from "@/web/background/log-to-main";
 import { isTownOrHideout, useClientLog } from "@/web/client-log/client-log";
 import { requireWidget } from "@/web/settings/utils";
 import { type CaptureEnvironment, openGameCapture } from "./frame-source";
-import { createStashDetector } from "./stash-detector";
+import { createStashDetector, FRAME_MS } from "./stash-detector";
 import type { Viewport } from "./stash-grid";
 import { useStashReader } from "./use-stash-reader";
 import { type StashPricesWidget, TOGGLE_TARGET } from "./widget";
@@ -70,7 +70,8 @@ export const useStashDetector = createGlobalState(() => {
     awayFromStash,
     gameActive: () => Host.focus.value.game,
     viewport: () => viewport.value,
-    openCapture: async () => await openGameCapture(browserCapture()),
+    openCapture: async () =>
+      await openGameCapture(browserCapture(), 1000 / FRAME_MS),
     tabChanged: () => {
       reader.expectChange(false);
     },

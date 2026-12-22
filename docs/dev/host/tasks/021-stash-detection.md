@@ -6,8 +6,8 @@
 **Verified:** 2026-10-28
 
 **Claims.** The user page says that with stash prices on, Kalandra reads the listings without a
-price in one public tab from the trade site, prices each one, and on Windows captures the game window twice a second
-while the game is active to see when the stash shows the tab, keeping no capture; that the hotkey marks the tab open or
+price in one public tab from the trade site, prices each one, and on Windows captures the game window 10 times a
+second while the game is active to see when the stash shows the tab, keeping no capture; that the hotkey marks the tab open or
 closed everywhere; and that while the tab is open the overlay draws a mark on each item and a progress bar, takes no
 click and keeps the overlay window shown. The reader, the pricer and the detector are tested with saved trade
 responses, a fake trade site and drawn frames ([renderer-stash-prices.md](../../modules/renderer-stash-prices.md),
@@ -45,8 +45,8 @@ lines; a constant that is off becomes one with the measured numbers.
    in between. In the developer tools' Network tab, save the `/api/trade2/fetch/` response of the gem and of the
    currency stack for [refinement 119](../../refinements/tasks/119-stash-prices-gem-and-currency-fixtures.md).
 4. **The capture.** Settings, Debug shows `info [GameCapture] Captures the window "Path of Exile 2"` once. Open the
-   stash on the tab, then another tab, then close the stash. Pass: the marks appear about a second after the tab
-   opens and go about a second after it closes or another tab shows. With the overlay key, the widget's line says
+   stash on the tab, then another tab, then close the stash. Pass: the marks appear within half a second after the tab
+   opens and go within half a second after it closes or another tab shows. With the overlay key, the widget's line says
    `Stash tab seen.` or `not seen`, and with the tab open both percentages are 90 or more. Do it in Windowed mode too,
    and once with both programs run as administrator. Also check the tab with an item highlighted by the stash search,
    an item under the cursor, an item the character cannot use, another brightness setting, and HDR on a screen that
@@ -61,7 +61,7 @@ lines; a constant that is off becomes one with the measured numbers.
    and Ctrl stays held in the game. With **Find the open tab in the game window (Windows)** off, only the hotkey
    shows and hides the marks.
    Then, with the capture on, take items out of the open tab and put others in: the marks stay. Close the stash: they
-   go within about a second. Restart Kalandra, change more than 14 cells of a normal tab before the next check, open the
+   go within half a second. Restart Kalandra, change more than 14 cells of a normal tab before the next check, open the
    tab and press the hotkey: the marks show, go when the stash closes, and come back without the hotkey.
 6. **The marks and the bar.** With the tab open and some items priced, take a screenshot. Pass: each mark lies on its
    item's cells within 3 pixels; a yellow frame with a price on each valuable item, a red fill with a trash icon on

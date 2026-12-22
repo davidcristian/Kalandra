@@ -139,7 +139,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    price in the named public tab once per interval, and prices each from the price file or with one trade search, after
    the user's own requests and within a search budget ([ADR-0012](adr/ADR-0012-background-trade-searches.md)).
 2. On Windows, main lets the overlay page capture the game window alone (`GameCapture`), and the page compares 4 pixels
-   of each stash cell with the listings' places, twice a second, to see when the stash shows the tab; Linux and macOS
+   of each stash cell with the listings' places, 10 times a second, to see when the stash shows the tab; Linux and macOS
    use a hotkey ([ADR-0013](adr/ADR-0013-game-capture.md), [modules/stash-detection.md](modules/stash-detection.md)).
 3. While the tab is open, `OverlayWindow.vue` draws a layer that is not a widget and takes no click, with a mark on each
    item and a progress bar, and counts it in `render-state` so main keeps the window shown over the active game

@@ -14,7 +14,7 @@ import { browserCapture } from "@/web/stash-prices/use-stash-detector";
 import { readText } from "./read-text";
 import type { RewardIndex } from "./reward-names";
 import { gameDataIndex, rewardQuery, rewardValue } from "./reward-price";
-import { createRewardWatcher } from "./reward-watcher";
+import { createRewardWatcher, FRAME_MS } from "./reward-watcher";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
 export interface PricedRow {
@@ -61,7 +61,8 @@ export const useExpeditionPrices = createGlobalState(() => {
   const watcher = createRewardWatcher({
     wanted,
     viewport: () => viewport.value,
-    openCapture: async () => await openGameCapture(browserCapture()),
+    openCapture: async () =>
+      await openGameCapture(browserCapture(), 1000 / FRAME_MS),
     readText: async (image) => await readText(image),
     log: (message) => {
       logToMain("warn", message);

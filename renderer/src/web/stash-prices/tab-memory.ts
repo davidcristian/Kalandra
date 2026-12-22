@@ -14,16 +14,20 @@ import {
 export const MIN_KEPT_ITEMS = 0.5;
 
 /** The frames after `learn()` that can teach the memory a tab: 2 seconds, so it does not learn a later tab. */
-export const FRAMES_TO_LEARN = 4;
+export const FRAMES_TO_LEARN = 20;
+
+/** The frames before the last one that can show the stash while it closes, with some of the items gone. */
+export const CLOSING_FRAMES = 3;
 
 interface SavedTab {
   layout: TabLayout;
-  states: CellState[];
+  /** The cells in the last frames that showed the tab, oldest first. */
+  frames: CellState[][];
 }
 
 /** Compares a frame's cells with the saved ones, without the cells whose saved state is unknown. */
-function compareSaved(reading: LayoutReading, saved: SavedTab) {
-  const known = saved.states.flatMap((state, at) =>
+function compareSaved(reading: LayoutReading, saved: CellState[]) {
+  const known = saved.flatMap((state, at) =>
     state === "unknown" ? [] : [{ state, now: reading.states[at] }],
   );
   const items = known.filter(({ state }) => state === "filled");
@@ -44,16 +48,18 @@ export function createTabMemory() {
   let reported = "";
 
   function save({ quad, folder, states }: LayoutReading) {
-    const before =
+    const frames =
       saved?.layout.quad === quad && saved.layout.folder === folder
-        ? saved.states
-        : states;
+        ? saved.frames
+        : [];
+    const before = frames.at(-1) ?? states;
     saved = {
       layout: { quad, folder },
       // Item art or the cursor can hide a cell for a moment, so a cell that is unknown now keeps its last state
-      states: states.map((state, at) =>
-        state === "unknown" ? before[at] : state,
-      ),
+      frames: [
+        ...frames.slice(-CLOSING_FRAMES),
+        states.map((state, at) => (state === "unknown" ? before[at] : state)),
+      ],
     };
   }
 
@@ -65,9 +71,13 @@ export function createTabMemory() {
         quad === tab?.layout.quad && folder === tab.layout.folder,
     );
     if (tab === null || reading === undefined) return null;
-    const result = compareSaved(reading, tab);
-    const seen = showsTab(result, open ? MIN_KEPT_ITEMS : MIN_AGREEMENT);
-    return seen ? { ...reading, ...result, seen } : null;
+    // The last frame can show the stash while it closed, so the one before the closing also counts
+    for (const states of [tab.frames[tab.frames.length - 1], tab.frames[0]]) {
+      const result = compareSaved(reading, states);
+      const seen = showsTab(result, open ? MIN_KEPT_ITEMS : MIN_AGREEMENT);
+      if (seen) return { ...reading, ...result, seen };
+    }
+    return null;
   }
 
   /** Returns whether most cells of a reading are readable and enough hold an item, as in a stash tab. */
@@ -94,11 +104,11 @@ export function createTabMemory() {
     return found;
   }
 
-  /** Returns whether the saved tab differs from the listings, once for each look: items with a price always differ. */
+  /** Returns whether the tab before it closed differs from the listings, once for each look: items with a price always differ. */
   function changed(listings: readonly StashListing[]): boolean {
     if (saved === null) return false;
     const expected = expectedCells(listings, sideOf(saved.layout.quad));
-    const cells = saved.states.flatMap((state, at) =>
+    const cells = saved.frames[0].flatMap((state, at) =>
       state !== "unknown" && (state === "filled") !== expected[at] ? [at] : [],
     );
     const look = cells.join();

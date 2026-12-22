@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import {
   type CaptureEnvironment,
-  FRAME_RATE,
   type FrameContext,
   openGameCapture,
 } from "@/web/stash-prices/frame-source";
@@ -82,20 +81,19 @@ function fakeEnvironment(playFailure: Error | null = null) {
 }
 
 describe("openGameCapture", () => {
-  it("asks for video alone at 2 frames per second", async () => {
+  it("asks for video alone at the given frame rate", async () => {
     const { env, requests } = fakeEnvironment();
 
-    await openGameCapture(env);
+    await openGameCapture(env, 10);
 
-    expect(FRAME_RATE).toBe(2);
     expect(requests).toEqual([
-      { video: { frameRate: { ideal: 2, max: 2 } }, audio: false },
+      { video: { frameRate: { ideal: 10, max: 10 } }, audio: false },
     ]);
   });
 
   it("has no size before the first frame, and the video's size after it", async () => {
     const { env, videos } = fakeEnvironment();
-    const capture = await openGameCapture(env);
+    const capture = await openGameCapture(env, 10);
 
     expect(capture.size()).toBeNull();
     videos[0].videoWidth = 1920;
@@ -106,7 +104,7 @@ describe("openGameCapture", () => {
 
   it("draws the top left area at its scale without smoothing, on one canvas per size", async () => {
     const { env, contexts } = fakeEnvironment();
-    const capture = await openGameCapture(env);
+    const capture = await openGameCapture(env, 10);
 
     const image = capture.read({ width: 700, height: 800, scale: 0.5 });
     capture.read({ width: 700, height: 800, scale: 0.5 });
@@ -125,7 +123,7 @@ describe("openGameCapture", () => {
 
   it("ends when the video track ends, and stops the audio track on close", async () => {
     const { env, streams } = fakeEnvironment();
-    const capture = await openGameCapture(env);
+    const capture = await openGameCapture(env, 10);
 
     expect(capture.ended()).toBe(false);
     streams[0].video[0].readyState = "ended";
@@ -137,7 +135,7 @@ describe("openGameCapture", () => {
   it("stops the stream and rejects when the video does not play", async () => {
     const { env, streams } = fakeEnvironment(new Error("play() failed"));
 
-    await expect(openGameCapture(env)).rejects.toThrow("play() failed");
+    await expect(openGameCapture(env, 10)).rejects.toThrow("play() failed");
     expect(streams[0].getTracks().map((t) => t.readyState)).toEqual([
       "ended",
       "ended",

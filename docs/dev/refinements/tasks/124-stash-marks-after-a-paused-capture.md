@@ -9,7 +9,7 @@ While the game window is not active, the capture is `paused`, and `update()` in 
 keeps `open`, so the marks stay while the user works in the overlay. When the game gets the focus
 back, the capture starts again and closes the tab only after 2 frames that miss it
 (`FRAMES_TO_CHANGE`, `FRAME_MS` apart). A stash that the user closes right after returning keeps its
-marks for about a second plus the time the capture takes to start.
+marks for about 0.2 seconds plus the time the capture takes to start.
 
 Done looks like: the time step 10 of [host task 021](../../host/tasks/021-stash-detection.md)
 records. If it is too long, the marks hide from the moment the game gets the focus back until the
