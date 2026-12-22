@@ -1,18 +1,19 @@
 import { shallowReactive } from "vue";
+import type {
+  CaptureStatus,
+  DetectorSources,
+  DetectorState,
+} from "./detector-state";
 import type { FrameSource } from "./frame-source";
 import {
   frameMapping,
-  type Grid,
-  type GridCorrection,
   gridInFrame,
   needsQuad,
   sampleArea,
   scaleGrid,
   stashGrid,
   type TabLayout,
-  type Viewport,
 } from "./stash-grid";
-import type { StashListing } from "./stash-listings";
 import {
   countItemCells,
   MIN_ITEM_CELLS,
@@ -29,58 +30,6 @@ export const RETRY_MS = 30_000;
 
 /** The frames in a row that must show the tab to open it, and that must miss it to close it. */
 export const FRAMES_TO_CHANGE = 2;
-
-/** Why the capture does not run, or what it does. */
-export type CaptureStatus =
-  | "browser"
-  | "not-windows"
-  | "off"
-  | "setting-off"
-  | "few-items"
-  | "no-stash"
-  | "paused"
-  | "starting"
-  | "running"
-  | "failed";
-
-export interface DetectorState {
-  /** Whether the stash shows the tab, as the capture saw it or the hotkey set it. */
-  open: boolean;
-  source: "capture" | "hotkey";
-  quad: boolean;
-  /** Whether the tab is in a folder, as the last frame that showed it had it; true before one did. */
-  folder: boolean;
-  /** The tab's grid in CSS pixels of the overlay. */
-  grid: Grid;
-  capture: CaptureStatus;
-  /** Why the last capture failed. */
-  error: string | null;
-  /** How the last frame matched the listings, or the last frame that showed the tab. */
-  match: TabMatch | null;
-}
-
-export interface DetectorSettings {
-  enabled: boolean;
-  /** Whether the user lets Windows capture the game window. */
-  capture: boolean;
-  correction: GridCorrection;
-}
-
-export interface DetectorSources {
-  settings: () => DetectorSettings;
-  listings: () => readonly StashListing[];
-  /** Why this page cannot capture the game window, or null when it can. */
-  platform: () => "browser" | "not-windows" | null;
-  /** Whether the player is in an area without a stash; false when the area is not known. */
-  awayFromStash: () => boolean;
-  gameActive: () => boolean;
-  viewport: () => Viewport;
-  openCapture: () => Promise<FrameSource>;
-  /** Called when the tab closes with other items than the listings. */
-  tabChanged: () => void;
-  /** Writes a line to main's log. */
-  log: (message: string) => void;
-}
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

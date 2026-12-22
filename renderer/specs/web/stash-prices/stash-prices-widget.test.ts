@@ -11,7 +11,7 @@ import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { countPrices, type PricerState } from "@/web/stash-prices/pricer-state";
 import { readListing } from "@/web/stash-prices/stash-listings";
-import type { DetectorState } from "@/web/stash-prices/stash-detector";
+import type { DetectorState } from "@/web/stash-prices/detector-state";
 import type { ReaderState } from "@/web/stash-prices/stash-reader";
 import type * as UseStashReader from "@/web/stash-prices/use-stash-reader";
 import {

@@ -92,7 +92,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   are readable and 3 or more hold an item. `forget()` drops the saved states. The detector calls `learn()` when the
   hotkey opens the tab, and `forget()` when the hotkey hides it, when there are no listings, and on `stop()`.
 
-### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `use-stash-detector.ts`)
+### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `detector-state.ts`, `use-stash-detector.ts`)
 
 - `openGameCapture(env, frameRate)` calls `getDisplayMedia()` for video alone at that frame rate, plays the
   stream in a video element that is never in the page, and returns a `FrameSource`: `size()` (null before the first

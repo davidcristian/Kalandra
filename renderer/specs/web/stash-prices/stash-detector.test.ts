@@ -7,11 +7,13 @@ import {
   it,
   vi,
 } from "vitest";
+import type {
+  DetectorSettings,
+  DetectorSources,
+} from "@/web/stash-prices/detector-state";
 import type { StashListing } from "@/web/stash-prices/stash-listings";
 import {
   createStashDetector,
-  type DetectorSettings,
-  type DetectorSources,
   FRAME_MS,
   RETRY_MS,
 } from "@/web/stash-prices/stash-detector";
