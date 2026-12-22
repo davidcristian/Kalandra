@@ -84,11 +84,14 @@ counts as closed.
 it also changes what the capture saw, until the capture sees the tab open or close. It has no key by default; set one
 on the **Stash prices** page. It works only while **Price a stash tab in the background** is on.
 
-**Grid correction**: Kalandra places the grid of the tab from the height of the game window. When the widget's
-percentages stay low with the tab open, point at that line: its tooltip says where the grid starts and how wide a cell
-is, in pixels of the game window. Compare that with a screenshot of the game, and set the difference on the **Stash
-prices** page, in pixels of the game window or in percent of its height, which stays right when you change the
-resolution. **Cell size** is added to the width of a cell of a normal tab.
+**Grid correction**: Kalandra places the grid of the tab from the height of the game window. A tab in a folder is a
+little lower than one outside, and on Windows the capture finds which one yours is. Until it has seen the tab, and on
+Linux and macOS, Kalandra places the grid for a tab in a folder: for one outside, set **Top** to -3.26 percent there.
+If you set **Top** in an older version to make up for this on Windows, set it back to 0. When the widget's percentages
+stay low with the tab open, point at that line: its tooltip says where the grid starts and how wide a cell is, in
+pixels of the game window. Compare that with a screenshot of the game, and set the difference on the **Stash prices**
+page, in pixels of the game window or in percent of its height, which stays right when you change the resolution.
+**Cell size** is added to the width of a cell of a normal tab.
 
 **Grid alignment view**: turn it on, under the grid correction, to see where Kalandra places the grid. While stash
 prices is on, Kalandra draws the line of every cell over the game, even when it has not seen the tab, since a grid in

@@ -10,6 +10,7 @@ import {
   scaleGrid,
   sideOf,
   stashGrid,
+  type TabLayout,
   type Viewport,
 } from "./stash-grid";
 import type { StashListing } from "./stash-listings";
@@ -47,6 +48,8 @@ export interface DetectorState {
   open: boolean;
   source: "capture" | "hotkey";
   quad: boolean;
+  /** Whether the tab is in a folder, as the last frame that showed it had it; true before one did. */
+  folder: boolean;
   /** The tab's grid in CSS pixels of the overlay. */
   grid: Grid;
   capture: CaptureStatus;
@@ -92,6 +95,7 @@ export function createStashDetector(sources: DetectorSources) {
     open: false,
     source: "capture",
     quad: false,
+    folder: true,
     grid: { left: 0, top: 0, cell: 0 },
     capture: "off",
     error: null,
@@ -104,6 +108,7 @@ export function createStashDetector(sources: DetectorSources) {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let captureOpen = false;
   let seenQuad: boolean | null = null;
+  let seenFolder = true;
   let listingsNeedQuad = false;
   let run = 0;
   let lastLogged: string | null = null;
@@ -122,7 +127,7 @@ export function createStashDetector(sources: DetectorSources) {
 
   function placeGrid() {
     const { correction } = sources.settings();
-    state.grid = stashGrid(sources.viewport(), state.quad, correction);
+    state.grid = stashGrid(sources.viewport(), state, correction);
   }
 
   function stopCapture() {
@@ -143,6 +148,7 @@ export function createStashDetector(sources: DetectorSources) {
     state.open = open;
     state.source = "capture";
     if (open && seenQuad !== null) state.quad = seenQuad;
+    state.folder = seenFolder;
     placeGrid();
   }
 
@@ -171,13 +177,17 @@ export function createStashDetector(sources: DetectorSources) {
     const view = sources.viewport();
     const { correction } = sources.settings();
     const mapping = frameMapping(size, view);
+    // The grid of a tab in a folder reaches lowest, so its area holds the other one too
     const area = sampleArea(
       size,
-      gridInFrame(stashGrid(view, false, correction), mapping),
+      gridInFrame(
+        stashGrid(view, { quad: false, folder: true }, correction),
+        mapping,
+      ),
     );
-    const gridOf = (quad: boolean) =>
+    const gridOf = (layout: TabLayout) =>
       scaleGrid(
-        gridInFrame(stashGrid(view, quad, correction), mapping),
+        gridInFrame(stashGrid(view, layout, correction), mapping),
         area.scale,
       );
     let match: TabMatch;
@@ -188,7 +198,10 @@ export function createStashDetector(sources: DetectorSources) {
       return;
     }
     state.match = match;
-    if (match.seen) seenQuad = match.quad;
+    if (match.seen) {
+      seenQuad = match.quad;
+      seenFolder = match.folder;
+    }
     // A run counts the frames in a row that differ from what the capture shows now
     run = match.seen === captureOpen ? 0 : run + 1;
     if (run >= FRAMES_TO_CHANGE) {
@@ -255,6 +268,7 @@ export function createStashDetector(sources: DetectorSources) {
     state.open = !state.open;
     state.source = "hotkey";
     state.quad = needsQuad(sources.listings()) || (seenQuad ?? false);
+    state.folder = seenFolder;
     placeGrid();
   }
 

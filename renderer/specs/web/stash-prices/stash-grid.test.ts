@@ -9,6 +9,7 @@ import {
   stashGrid,
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
+import { NORMAL_TAB, QUAD_TAB } from "./synthetic-stash";
 
 const NONE: GridCorrection = { unit: "px", left: 0, top: 0, cell: 0 };
 
@@ -16,22 +17,26 @@ const FULL_HD: Viewport = { width: 1920, height: 1080, dpr: 1 };
 
 describe("stashGrid", () => {
   it("places a normal tab's grid by the window height alone", () => {
-    expect(stashGrid(FULL_HD, false, NONE)).toEqual({
+    expect(stashGrid(FULL_HD, NORMAL_TAB, NONE)).toEqual({
       left: 17,
       top: 161,
       cell: 52.5,
     });
     expect(
-      stashGrid({ width: 2560, height: 1080, dpr: 1 }, false, NONE),
+      stashGrid({ width: 2560, height: 1080, dpr: 1 }, NORMAL_TAB, NONE),
     ).toEqual({ left: 17, top: 161, cell: 52.5 });
-    const at720 = stashGrid({ width: 1280, height: 720, dpr: 1 }, false, NONE);
+    const at720 = stashGrid(
+      { width: 1280, height: 720, dpr: 1 },
+      NORMAL_TAB,
+      NONE,
+    );
     expect(at720.left).toBeCloseTo(17 * (2 / 3));
     expect(at720.top).toBeCloseTo(161 * (2 / 3));
     expect(at720.cell).toBe(35);
   });
 
   it("gives a quad tab the same corner and cells half as wide", () => {
-    expect(stashGrid(FULL_HD, true, NONE)).toEqual({
+    expect(stashGrid(FULL_HD, QUAD_TAB, NONE)).toEqual({
       left: 17,
       top: 161,
       cell: 26.25,
@@ -41,7 +46,7 @@ describe("stashGrid", () => {
   it("adds a correction in pixels of the game window, which are CSS pixels times the scale", () => {
     const corrected = stashGrid(
       { width: 1920, height: 1080, dpr: 1.5 },
-      false,
+      NORMAL_TAB,
       {
         unit: "px",
         left: 3,
@@ -63,14 +68,14 @@ describe("stashGrid", () => {
       cell: 0.1,
     };
 
-    expect(stashGrid(FULL_HD, false, correction)).toEqual({
+    expect(stashGrid(FULL_HD, NORMAL_TAB, correction)).toEqual({
       left: 17 + 5.4,
       top: 161 - 10.8,
       cell: 52.5 + 1.08,
     });
     const at1440 = stashGrid(
       { width: 2560, height: 1440, dpr: 1 },
-      false,
+      NORMAL_TAB,
       correction,
     );
     expect(at1440.top / 1440).toBeCloseTo((161 - 10.8) / 1080);
@@ -78,7 +83,7 @@ describe("stashGrid", () => {
 
   it("reads a correction that is not a number as 0, and keeps a cell at least 1 pixel wide", () => {
     expect(
-      stashGrid(FULL_HD, false, {
+      stashGrid(FULL_HD, NORMAL_TAB, {
         unit: "px",
         left: Number.NaN,
         top: Number.POSITIVE_INFINITY,
@@ -86,6 +91,25 @@ describe("stashGrid", () => {
       }),
     ).toEqual({ left: 17, top: 161, cell: 1 });
   });
+});
+
+describe("the grid of a tab outside a folder", () => {
+  // The first grid line in two screenshots of a 2560 x 1440 game: y 215 in a folder and y 168 outside one
+  it.each([false, true])(
+    "is 47 pixels higher at 2560 x 1440 (quad: %s)",
+    (quad) => {
+      const view: Viewport = { width: 2560, height: 1440, dpr: 1 };
+      const inFolder = stashGrid(view, { quad, folder: true }, NONE);
+      const outside = stashGrid(view, { quad, folder: false }, NONE);
+
+      expect(Math.round(inFolder.top)).toBe(215);
+      expect(Math.round(outside.top)).toBe(168);
+      expect(outside).toEqual({
+        ...inFolder,
+        top: expect.closeTo(inFolder.top - 47, 6) as number,
+      });
+    },
+  );
 });
 
 describe("needsQuad", () => {
@@ -140,7 +164,7 @@ describe("the grid in a frame", () => {
 
     // docs/reference-images/DumpSortCurrency.jpg, cropped 22 pixels from the left and 313 from the top
     expect(
-      gridInFrame(stashGrid(view, false, NONE), frameMapping(frame, view)),
+      gridInFrame(stashGrid(view, NORMAL_TAB, NONE), frameMapping(frame, view)),
     ).toEqual({ left: 22 + 12, top: 313 + 9, cell: 105 });
   });
 

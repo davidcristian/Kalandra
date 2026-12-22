@@ -3,7 +3,7 @@
 **Status:** open
 **Area:** renderer
 **Origin:** [renderer/src/web/stash-prices/stash-grid.ts](../../../../renderer/src/web/stash-prices/stash-grid.ts)
-**Verified:** 2026-10-28
+**Verified:** 2026-12-22
 
 `GRID_LEFT`, `GRID_TOP` and `GRID_CELL` in `stash-grid.ts` place the grid of a normal tab from
 screenshots at 16:9. A user at another aspect ratio or UI scale, or with a grid a few pixels off,
@@ -18,6 +18,10 @@ and cell sizes around the estimate on the same frame and keeps the best layout a
 the correction found is saved in the config, which is a config change under the one hard rule, or
 kept for the session.
 
+Without a capture, as on Linux and macOS, nothing tells a tab in a folder from one outside, so the
+hotkey places the grid of a tab in a folder. A setting for it is part of this decision.
+
 ## History
 
 - 2026-10-28: Left for later by the stash detection, which places the grid from estimates.
+- 2026-12-22: The capture now tells a tab in a folder from one outside it.

@@ -21,7 +21,12 @@ import {
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
 import { FakeScreen, placed } from "./fake-capture";
-import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
+import {
+  NORMAL_TAB,
+  QUAD_TAB,
+  type SyntheticItem,
+  SyntheticFrame,
+} from "./synthetic-stash";
 
 const VIEW: Viewport = { width: 1280, height: 720, dpr: 1 };
 const NONE: GridCorrection = { unit: "px", left: 0, top: 0, cell: 0 };
@@ -39,8 +44,8 @@ let quadFrame: SyntheticFrame;
 let windowedFrame: SyntheticFrame;
 
 beforeAll(() => {
-  const normal = stashGrid(VIEW, false, NONE);
-  const quad = stashGrid(VIEW, true, NONE);
+  const normal = stashGrid(VIEW, NORMAL_TAB, NONE);
+  const quad = stashGrid(VIEW, QUAD_TAB, NONE);
   tabFrame = new SyntheticFrame(1280, 720).gameWorld().stash(normal, 12, ITEMS);
   sceneFrame = new SyntheticFrame(1280, 720, 2).gameWorld();
   quadFrame = new SyntheticFrame(1280, 720, 3)
@@ -193,7 +198,33 @@ describe("createStashDetector", () => {
     screen.frame = quadFrame;
     await frames(2);
     expect(detector.state).toMatchObject({ open: true, quad: true });
-    expect(detector.state.grid).toEqual(stashGrid(VIEW, true, NONE));
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, QUAD_TAB, NONE));
+  });
+
+  it("moves the grid between a tab in a folder and one outside, and the hotkey keeps the last place", async () => {
+    const outside = stashGrid(VIEW, { quad: false, folder: false }, NONE);
+    const detector = createDetector();
+    detector.update();
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, NORMAL_TAB, NONE));
+
+    screen.frame = new SyntheticFrame(1280, 720, 6)
+      .gameWorld()
+      .stash(outside, 12, ITEMS);
+    await frames(2);
+    expect(detector.state).toMatchObject({ open: true, folder: false });
+    expect(detector.state.grid).toEqual(outside);
+
+    screen.frame = sceneFrame;
+    await frames(2);
+    detector.toggle();
+    expect(detector.state).toMatchObject({ open: true, source: "hotkey" });
+    expect(detector.state.grid).toEqual(outside);
+
+    detector.toggle();
+    screen.frame = tabFrame;
+    await frames(2);
+    expect(detector.state).toMatchObject({ open: true, folder: true });
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, NORMAL_TAB, NONE));
   });
 
   it("reads a large frame at a smaller scale and finds a quad tab in it", async () => {
@@ -202,7 +233,7 @@ describe("createStashDetector", () => {
     screen.frame = new SyntheticFrame(2560, 1440, 5)
       .gameWorld()
       .stash(
-        stashGrid({ ...view, dpr: 1, height: 1440 }, true, NONE),
+        stashGrid({ ...view, dpr: 1, height: 1440 }, QUAD_TAB, NONE),
         24,
         ITEMS,
       );
@@ -211,7 +242,7 @@ describe("createStashDetector", () => {
     await frames(2);
 
     expect(detector.state).toMatchObject({ open: true, quad: true });
-    expect(detector.state.grid).toEqual(stashGrid(view, true, NONE));
+    expect(detector.state.grid).toEqual(stashGrid(view, QUAD_TAB, NONE));
   });
 
   it("reads no frame before the first one comes", async () => {
@@ -342,7 +373,7 @@ describe("createStashDetector", () => {
 
     detector.toggle();
     expect(detector.state).toMatchObject({ open: true, source: "hotkey" });
-    expect(detector.state.grid).toEqual(stashGrid(VIEW, false, NONE));
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, NORMAL_TAB, NONE));
 
     platform = null;
     detector.update();
@@ -368,7 +399,7 @@ describe("createStashDetector", () => {
     await frames(2);
     detector.toggle();
     expect(detector.state).toMatchObject({ open: true, quad: true });
-    expect(detector.state.grid).toEqual(stashGrid(VIEW, true, NONE));
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, QUAD_TAB, NONE));
 
     // The items move past the 12th column, and then to a normal tab
     detector.toggle();
@@ -381,7 +412,7 @@ describe("createStashDetector", () => {
     detector.update();
     detector.toggle();
     expect(detector.state).toMatchObject({ open: true, quad: false });
-    expect(detector.state.grid).toEqual(stashGrid(VIEW, false, NONE));
+    expect(detector.state.grid).toEqual(stashGrid(VIEW, NORMAL_TAB, NONE));
   });
 
   it("closes the tab and stops the capture when the feature is turned off", async () => {
@@ -405,7 +436,7 @@ describe("createStashDetector", () => {
     await frames(1);
 
     expect(detector.state.grid).toEqual(
-      stashGrid(VIEW, false, settings.correction),
+      stashGrid(VIEW, NORMAL_TAB, settings.correction),
     );
     detector.stop();
     await frames(2);

@@ -37,9 +37,12 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   1920 x 1080 screenshot of the stash in the game with the overlay's marks in it, which put the grid 34.5 pixels under
   the first estimate from the HUD of `HoverImageStrip.jpg`. Other sizes and aspect ratios are not measured, and
   [refinement 120](../refinements/tasks/120-stash-grid-alignment.md) would find the grid from the frames.
+- Those are the numbers of a tab in a folder, whose row of tabs moves the grid down by `FOLDER_ROW`, 47 / 1440 of the
+  height. Two 2560 x 1440 screenshots, one of each kind, gave it. A tab outside a folder has its top at 125.75 at
+  1920 x 1080. `TabLayout` holds `quad` and `folder`, the two things that place a grid.
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
   listing reaches past the 12th column or row (`x + w` or `y + h` above 12).
-- `stashGrid(view, quad, correction)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
+- `stashGrid(view, layout, correction)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
   covers the game window's client area, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
   `GridCorrection` adds `left`, `top` and `cell` (the cell of a normal tab) in pixels of the game window (`unit`
   `px`, divided by the device pixel ratio) or in percent of the window height (`%`). A value that is not a number
@@ -72,9 +75,9 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   and of `cells`. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
   cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
   new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab still match.
-- `matchTab(image, gridOf, listings)` compares the image as a quad tab, and also as a normal tab when the listings fit
+- `matchTab(image, gridOf, listings)` compares the image, in a folder and outside one, as a quad tab, and also as a normal tab when the listings fit
   one (`needsQuad()`), and returns the layout that shows the tab, or else the one with the higher `cells`, with
-  `quad` and `seen`.
+  `quad`, `folder` and `seen`.
 
 ### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `use-stash-detector.ts`)
 
@@ -86,7 +89,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   `browserCapture()` in `use-stash-detector.ts` is the page's `CaptureEnvironment`: `navigator.mediaDevices`, a
   `<video>` element and an `OffscreenCanvas` with `willReadFrequently`.
 - `createStashDetector(sources)` returns `{ state, update, toggle, stop }`. `state` (`DetectorState`, a
-  `shallowReactive`) holds `open`, `source` (`capture` or `hotkey`), `quad`, `grid` (in CSS pixels of the overlay,
+  `shallowReactive`) holds `open`, `source` (`capture` or `hotkey`), `quad`, `folder`, `grid` (in CSS pixels of the overlay,
   from `stashGrid()`), `capture` (a `CaptureStatus`), `error` and `match` (the last frame's `TabMatch`).
 - `update()` runs the capture only while a frame can change the result. Its `capture` is otherwise, in this order: `off`
   (the stash prices widget is off), `browser` (the page is not in Electron, `Host.isElectron`), `not-windows` (the
@@ -103,7 +106,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   closed at once.
 - `toggle()` opens or closes the tab with `source` `hotkey`, and `quad` true when the listings need a quad tab
   (`needsQuad()`), else as the last frame that showed the tab had it, else false. `update()` forgets that frame's
-  layout when the listings stop needing a quad tab, as after a move to a normal tab. The capture changes `quad` again
+  layout when the listings stop needing a quad tab, as after a move to a normal tab. `folder` is as the last frame that
+  showed the tab had it, and true before one did. The capture changes `quad` again
   only when it sees the tab open or close. `toggle()` does nothing while the widget is off.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`. It reads the widget's `enabled`,
   `captureEnabled` and `gridCorrection`, the reader's listings, the game's focus from `Host.focus` and the window's
@@ -151,7 +155,7 @@ correction unit, a frame of a borderless, a windowed and a scaled game, and the 
 screenshot (`reference-cells.ts`), and classifies drawn tabs. `SyntheticFrame` in `synthetic-stash.ts` draws them from
 the reference colors: navy and red items with art in their middle, clover in the empty cells, grid lines, noise on
 every pixel, over a scene of random colors. `tab-match.test.ts` matches a drawn tab, the same tab with 10 and 20 new
-items, a scene, a dark scene, an empty tab, another tab, a grid off by half a cell, quad tabs and too few items.
+items, a scene, a dark scene, an empty tab, another tab, a grid off by half a cell, quad tabs, tabs in a folder and outside one, and too few items.
 `frame-source.test.ts` opens the capture with a fake stream, video and canvas. `stash-detector.test.ts` drives the
 detector with fake timers and `FakeScreen` in `fake-capture.ts`, which shows drawn frames and scales them as a canvas
 does: each reason the capture does not run, 2 frames to open and to close, a windowed game, a quad tab, a frame of

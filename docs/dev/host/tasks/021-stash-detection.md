@@ -55,6 +55,7 @@ lines; a constant that is off becomes one with the measured numbers.
    off.
    With **Allow reading of Client.txt file** on, enter a map: the line says `Capture off: this area has no stash.` and
    any yellow border around the game goes; back in the hideout the capture runs. Record whether the border shows.
+   Then move the tab out of its folder, or into one, and open it: the marks lie on the items in both places.
 5. **The hotkey.** Set **Hotkey that marks the tab open or closed** and Save. Press it in the game: the marks show
    and the line says `Stash tab shown with the hotkey.`; press it again: they go. Hold Ctrl and press it: it works,
    and Ctrl stays held in the game. With **Find the open tab in the game window (Windows)** off, only the hotkey
@@ -85,3 +86,5 @@ lines; a constant that is off becomes one with the measured numbers.
 - 2026-10-28: A screenshot of the open tab at 1920 x 1080, with the marks shown by the hotkey, put the grid 34.5
   pixels under the estimate, so its top moved from 126.5 to 161. The capture had not seen the tab. With the new top,
   the capture saw the tab at that size without the hotkey, and the marks lay on the items. The steps are not run yet.
+- 2026-12-22: Two screenshots at 2560 x 1440 showed that a tab in a folder has its grid 47 pixels lower than one
+  outside, so 161 is the top of a tab in a folder. The detector now compares each frame with both places.
