@@ -141,7 +141,7 @@ export function createRewardWatcher(sources: WatcherSources) {
     const mapping = frameMapping(size, sources.viewport());
     const windowHeight = sources.viewport().height * mapping.scale;
     const scale = Math.min(1, height / windowHeight);
-    const image: PixelImage = source.read({
+    const frame: PixelImage = source.read({
       width: Math.min(
         size.width,
         Math.round(mapping.left + PANEL_AREA.width * windowHeight),
@@ -152,7 +152,19 @@ export function createRewardWatcher(sources: WatcherSources) {
       ),
       scale,
     });
-    return { image, scale, mapping, windowHeight: windowHeight * scale };
+    // The title bar of a windowed game can be brighter than the panel's paper, by which the rows are found
+    const titleLines = Math.round(mapping.top * scale);
+    const image: PixelImage = {
+      width: frame.width,
+      height: frame.height - titleLines,
+      data: frame.data.subarray(titleLines * frame.width * 4),
+    };
+    return {
+      image,
+      scale,
+      mapping: { ...mapping, top: mapping.top - titleLines / scale },
+      windowHeight: windowHeight * scale,
+    };
   }
 
   function findPanel(source: FrameSource): FoundPanel | null {

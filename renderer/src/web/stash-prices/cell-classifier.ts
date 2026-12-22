@@ -4,7 +4,7 @@ import type { Grid } from "./stash-grid";
 export interface PixelImage {
   width: number;
   height: number;
-  data: ArrayLike<number>;
+  data: Uint8ClampedArray;
 }
 
 export type PixelKind = "item" | "empty" | "other";

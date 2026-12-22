@@ -154,6 +154,28 @@ describe("createRewardWatcher", () => {
     },
   );
 
+  it("places the rewards of a windowed game, whose frame has a white title bar", async () => {
+    const TITLE_LINES = 31;
+    const { width, height, data } = OPEN;
+    const windowed = new Uint8ClampedArray(
+      width * (height + TITLE_LINES) * 4,
+    ).fill(243);
+    windowed.set(data, width * TITLE_LINES * 4);
+
+    await game.show(OPEN, TO_READ);
+    const [first] = game.watcher.state.rewards;
+    await game.show(GAME, FRAMES_TO_CLOSE);
+    await game.show(
+      { width, height: height + TITLE_LINES, data: windowed },
+      TO_READ,
+    );
+
+    expect(game.rewards).toEqual(SHORT.rewards);
+    const [inWindow] = game.watcher.state.rewards;
+    expect(Math.abs(inWindow.top - first.top)).toBeLessThan(3);
+    expect(Math.abs(inWindow.left - first.left)).toBeLessThan(3);
+  });
+
   it("sends only the text of the rewards to be read: no rune and nothing of the game around the panel", async () => {
     await game.show(OPEN, TO_READ);
 
