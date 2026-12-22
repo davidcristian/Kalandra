@@ -84,6 +84,7 @@ function buildEditorItem(
     displayString: effectText(stats),
     stats,
     baseItem: augment,
+    socketBound: stats.some((line) => line.socketBound),
   };
 }
 

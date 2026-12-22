@@ -1,9 +1,9 @@
 # The committed augment lines have a socketBound field that nothing reads
 
-**Status:** open
+**Status:** done 2026-12-22
 **Area:** dataparser
 **Origin:** [dataParser/src/services/augment_builder.py](../../../../dataParser/src/services/augment_builder.py)
-**Verified:** 2026-10-27
+**Verified:** 2026-12-22
 
 Each augment line in the committed `items.ndjson` has `socketBound`: `true` on 20 lines in English,
 such as Atziri's Soul Core of Alacrity and the Aldur cores, and `false` on 495. The data tool does
@@ -21,3 +21,6 @@ their socket, which is not yet known, and the parser passes it to the `EditorIte
 
 - 2026-10-27: Found while comparing a data build with the committed data
   ([052](052-dataparser-older-than-committed-data.md)).
+- 2026-12-22: Done for the app. `buildEditorItem()` passes `socketBound` to the `EditorItem`, so the
+  editor does not replace a bound augment, and the price check does not count its socket. The data
+  tool still does not write the field ([052](052-dataparser-older-than-committed-data.md)).

@@ -97,6 +97,7 @@ export interface AugmentLineData {
   string: string;
   values: number[];
   tradeId?: string[];
+  socketBound?: boolean; // The augment cannot be taken out or replaced
 }
 
 export interface TranslationDict {
