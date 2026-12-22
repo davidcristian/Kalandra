@@ -237,12 +237,106 @@ describe("the overlay's place on Windows", () => {
     expectOverGame(target);
   });
 
-  it("stays in place until the game window has a size", () => {
-    showGame(5120, 2160, 1);
-    OverlayController.targetBounds = { x: 0, y: 0, width: 0, height: 0 };
-    createOverlay().coverGame();
+  // Windows gives a minimized window 0 x 0 at -32000, -32000; the size can be read just before it is minimized
+  it.each([
+    ["without a size", { x: 100, y: 100, width: 0, height: 0 }],
+    ["minimized", { x: -32000, y: -32000, width: 0, height: 0 }],
+    ["being minimized", { x: -32000, y: -32000, width: 5120, height: 2160 }],
+  ])(
+    "stays in place while the game window is %s, and covers it again after that",
+    (_, bounds) => {
+      const target = showGame(5120, 2160, 1.5);
+      const overlay = createOverlay();
+      placeOverlay();
+      const placed = desktop.overlay.pixels;
 
-    expect(desktop.overlay.pixels).toMatchObject({ width: 800, height: 600 });
+      OverlayController.targetBounds = bounds;
+      overlay.coverGame();
+      desktop.screen.emit("display-metrics-changed");
+      vi.advanceTimersByTime(1000);
+      expect(desktop.overlay.pixels).toBe(placed);
+      expect(server.logEntries()).toEqual([]);
+
+      OverlayController.targetBounds = target;
+      scaleOverlay(1.5);
+      vi.advanceTimersByTime(100);
+      expectOverGame(target);
+    },
+  );
+
+  describe("when the system does not give the overlay the size of the game", () => {
+    let overlay: OverlayWindow;
+
+    // Each correction calls setBounds() twice
+    const corrections = () => desktop.overlay.placements / 2;
+
+    beforeEach(() => {
+      showGame(5120, 2160, 1);
+      overlay = createOverlay();
+      desktop.overlay.maxWidth = 3840;
+      scaleOverlay(1);
+      vi.advanceTimersByTime(10_000);
+    });
+
+    it("tries once and logs it once", () => {
+      expect(corrections()).toBe(1);
+      expect(server.logEntries()).toEqual([
+        expect.stringContaining(
+          "warn [Overlay] Cannot move the overlay over the game window at 5120 x 2160 at 0, 0 pixels, display scale 1: it stays 3840 x 2160 at 0, 0 DIPs\n",
+        ),
+      ]);
+    });
+
+    it.each([
+      [
+        "a price check",
+        () => {
+          overlay.coverGame();
+        },
+      ],
+      [
+        "a change of the display",
+        () => desktop.screen.emit("display-metrics-changed"),
+      ],
+    ])("tries once more after %s, without a second log line", (_, reason) => {
+      reason();
+      vi.advanceTimersByTime(10_000);
+
+      expect(corrections()).toBe(2);
+      expect(server.logEntries()).toHaveLength(1);
+    });
+
+    it("covers the game window once that moves and the size fits", () => {
+      const target = { x: 100, y: 0, width: 3000, height: 2000 };
+      OverlayController.targetBounds = target;
+      scaleOverlay(1);
+      vi.advanceTimersByTime(10_000);
+
+      expect(desktop.overlay.pixels).toEqual(target);
+      expect(corrections()).toBe(2);
+    });
+  });
+
+  it("stops after 3 corrections when something moves the overlay away each time", () => {
+    const target = showGame(5120, 2160, 1);
+    const overlay = createOverlay();
+    placeOverlay();
+    const away = { x: 0, y: 0, width: 900, height: 700 };
+    desktop.overlay.placements = 0;
+    desktop.overlay.on("resize", () => {
+      if (desktop.overlay.pixels.width !== target.width) return;
+      setTimeout(() => {
+        desktop.overlay.resizeTo(away);
+      }, 50);
+    });
+
+    desktop.overlay.resizeTo(away);
+    vi.advanceTimersByTime(10_000);
+    expect(desktop.overlay.placements).toBe(6);
+    expect(server.logEntries()).toHaveLength(3);
+
+    overlay.coverGame();
+    expect(desktop.overlay.pixels).toEqual(target);
   });
 
   it("leaves the place to the library outside Windows", () => {

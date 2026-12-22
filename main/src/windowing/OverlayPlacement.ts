@@ -5,6 +5,8 @@ import type { GameWindow } from "./GameWindow";
 // Converting between pixels and DIPs at a scale such as 175% rounds each edge outward
 const ROUNDING_DIPS = 2;
 const SETTLE_MS = 100;
+/** The corrections in a row, without a new reason, after which something else keeps moving the overlay. */
+const MAX_CORRECTIONS = 3;
 
 /**
  * Keeps the overlay window over the game window on Windows. `electron-overlay-window` places it only when the game
@@ -12,6 +14,9 @@ const SETTLE_MS = 100;
  */
 export class OverlayPlacement {
   private timer?: NodeJS.Timeout;
+  private corrections = 0;
+  private correctedFor = "";
+  private loggedFailure = "";
 
   constructor(
     private window: BrowserWindow,
@@ -19,37 +24,77 @@ export class OverlayPlacement {
     private poeWindow: GameWindow,
   ) {
     if (process.platform !== "win32") return;
-    screen.on("display-metrics-changed", this.checkSoon);
+    screen.on("display-metrics-changed", () => {
+      this.corrections = 0;
+      this.checkSoon();
+    });
     window.on("resize", this.checkSoon);
     window.on("move", this.checkSoon);
   }
 
   /** Moves the overlay back over the game window when it is somewhere else or has another size. */
-  coverGame = () => {
+  coverGame() {
     if (process.platform !== "win32") return;
+    this.corrections = 0;
+    this.check();
+  }
+
+  // setBounds() sends the events that start the next check, so the corrections without a new reason are limited
+  private check = () => {
     const game = this.poeWindow.bounds;
-    if (game.width === 0 || game.height === 0) return;
+    if (!isOnScreen(game)) return;
 
     const found = this.window.getBounds();
-    if (isSamePlace(found, this.gameInDips())) return;
+    if (isSamePlace(found, this.gameInDips())) {
+      this.corrections = 0;
+      return;
+    }
+    if (this.correctedFor !== rectText(game)) this.corrections = 0;
+    if (this.corrections >= MAX_CORRECTIONS) return;
+    this.correctedFor = rectText(game);
 
     this.window.setBounds(this.gameInDips());
     // The first call can move the overlay to a display with another scale, which changes the game's bounds in DIPs
     this.window.setBounds(this.gameInDips());
-    this.logger.write(
-      `warn [Overlay] Moved the overlay from ${rectText(found)} to ${rectText(this.window.getBounds())} DIPs, over the game window at ${rectText(game)} pixels, display scale ${screen.getDisplayMatching(this.window.getBounds()).scaleFactor}`,
-    );
+    const placed = this.window.getBounds();
+    const target = `the game window at ${rectText(game)} pixels, display scale ${screen.getDisplayMatching(placed).scaleFactor}`;
+    if (isSamePlace(placed, this.gameInDips())) {
+      this.corrections++;
+      this.loggedFailure = "";
+      this.logger.write(
+        `warn [Overlay] Moved the overlay from ${rectText(found)} to ${rectText(placed)} DIPs, over ${target}`,
+      );
+      return;
+    }
+
+    this.corrections = MAX_CORRECTIONS;
+    const failure = `warn [Overlay] Cannot move the overlay over ${target}: it stays ${rectText(placed)} DIPs`;
+    if (failure !== this.loggedFailure) this.logger.write(failure);
+    this.loggedFailure = failure;
   };
 
   // The library's own placement and a drag send several events, so the check waits for the last one
   private checkSoon = () => {
     clearTimeout(this.timer);
-    this.timer = setTimeout(this.coverGame, SETTLE_MS);
+    this.timer = setTimeout(this.check, SETTLE_MS);
   };
 
   private gameInDips(): Rectangle {
     return screen.screenToDipRect(this.window, this.poeWindow.bounds);
   }
+}
+
+/** Returns whether a window is on a display: Windows gives a minimized one no size and the place -32000, -32000. */
+function isOnScreen(pixels: Rectangle): boolean {
+  if (pixels.width === 0 || pixels.height === 0) return false;
+  const window = screen.screenToDipRect(null, pixels);
+  const display = screen.getDisplayMatching(window).bounds;
+  return (
+    window.x < display.x + display.width &&
+    window.x + window.width > display.x &&
+    window.y < display.y + display.height &&
+    window.y + window.height > display.y
+  );
 }
 
 function isSamePlace(a: Rectangle, b: Rectangle): boolean {

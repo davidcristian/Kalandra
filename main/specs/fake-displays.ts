@@ -38,9 +38,10 @@ export class FakeScreen extends EventEmitter {
 
   getCursorScreenPoint = () => this.cursor;
 
-  getDisplayMatching = (dips: Rectangle) => ({
-    scaleFactor: largestOverlap(this.displays, inDips, dips).scale,
-  });
+  getDisplayMatching = (dips: Rectangle) => {
+    const display = largestOverlap(this.displays, inDips, dips);
+    return { scaleFactor: display.scale, bounds: inDips(display) };
+  };
 
   /** Rounds outward, as Electron does. */
   toDips(display: FakeDisplay, pixels: Rectangle): Rectangle {
@@ -70,13 +71,17 @@ export class FakeScreen extends EventEmitter {
     return largestOverlap(this.displays, inPixels, pixels);
   }
 
-  screenToDipRect = (window: FakePlacedWindow, pixels: Rectangle) =>
-    this.toDips(this.displayOf(window.pixels), pixels);
+  screenToDipRect = (window: FakePlacedWindow | null, pixels: Rectangle) =>
+    this.toDips(this.displayOf(window ? window.pixels : pixels), pixels);
 }
 
 /** Stands in for the overlay's `BrowserWindow`, with its place on the screen in pixels. */
 export class FakePlacedWindow extends EventEmitter {
   pixels: Rectangle = { x: 0, y: 0, width: 800, height: 600 };
+  /** The largest width that the system gives the window. */
+  maxWidth = Infinity;
+  /** The calls of `setBounds()`. */
+  placements = 0;
   readonly webContents = Object.assign(new EventEmitter(), {
     setWindowOpenHandler: () => {},
   });
@@ -91,7 +96,9 @@ export class FakePlacedWindow extends EventEmitter {
     this.screen.toDips(this.screen.displayOf(this.pixels), this.pixels);
 
   setBounds(dips: Rectangle) {
-    this.resizeTo(this.screen.toPixels(dips));
+    this.placements++;
+    const pixels = this.screen.toPixels(dips);
+    this.resizeTo({ ...pixels, width: Math.min(pixels.width, this.maxWidth) });
   }
 
   /** Changes the place without a call from main, as Windows or a drag of an edge does. */
