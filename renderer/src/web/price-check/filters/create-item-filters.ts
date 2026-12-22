@@ -1,3 +1,4 @@
+import { CANNON } from "./not-cannon";
 import type { ItemFilters } from "./interfaces";
 import { ParsedItem, ItemCategory, ItemRarity } from "@/parser";
 import { searchListingType, tradeTag } from "../trade/common";
@@ -131,7 +132,11 @@ export function createFilters(
       baseType: item.info.name,
       baseTypeTrade: t(opts, item.info),
     };
-    if (item.category && CATEGORY_TO_TRADE_ID.has(item.category)) {
+    if (
+      item.category &&
+      CATEGORY_TO_TRADE_ID.has(item.category) &&
+      item.info.refName !== CANNON
+    ) {
       filters.searchRelaxed = {
         category: item.category,
         disabled: item.category !== ItemCategory.Charm && opts.exact,

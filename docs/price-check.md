@@ -97,7 +97,7 @@ Each stat row has:
 - a crossed eye icon on a filter that Kalandra hid. Point at it to read why.
 
 Under the stats, **Collapse** hides the stat list, and **Hidden** (**Explicit** for a Waystone) switches the list to
-the filters Kalandra hid as less useful. With **Mods** on, pointing at a filter shows the modifiers it comes from.
+the filters Kalandra hid as less useful, such as the one that leaves Trarthan Cannons out of a crossbow search. With **Mods** on, pointing at a filter shows the modifiers it comes from.
 
 ## Search
 

@@ -214,6 +214,7 @@
     "hide_low_ilvl": "Item has too low an item level to roll all mods",
     "hide_not_max_level": "Non max level granted skills rarely add value",
     "hide_for_map": "Most map modifiers have no value",
+    "hide_not_cannon": "This is not a Trarthan Cannon",
     "hide_revives": "Select only if not 0 and don't want to exalt it?",
     "hide_total_all_res": "Only adds small value compared to total res, unless high roll",
     "tag_implicit": "implicit",
@@ -243,6 +244,7 @@
     "tag_skill": "Skill",
     "tag_veiled": "Veiled",
     "tag_mutated": "Mutated",
+    "tag_not": "Not",
     "bug_report": "Bug Report"
   },
   "online_filter": {
