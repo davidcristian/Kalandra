@@ -107,7 +107,7 @@ are the only code that sends trade requests without a key press, under the rules
 ### The widget and its panel
 
 - `StashPricesWidget` ([widget.ts](../../../renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
-  `tabName` (`kalandra-price-check`), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
+  `tabName` (`kalandra`), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
   [stash detection](stash-detection.md): `captureEnabled`, `toggleKey` and `gridCorrection`, and of the marks:
   `highlightValuable` and `highlightTrash` (true), `trashThreshold` (1 `chaos`) and `alignmentView` (false), which the
   `< 47` step adds. `stashPricesDefault()` is the widget's `initInstance()`: title `{icon=fa-tags}`, flags
