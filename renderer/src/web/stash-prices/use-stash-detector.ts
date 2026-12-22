@@ -60,6 +60,7 @@ export const useStashDetector = createGlobalState(() => {
     settings: () => ({
       enabled: widget().enabled,
       capture: widget().captureEnabled,
+      tabName: widget().tabName,
       correction: widget().gridCorrection,
     }),
     listings: () => reader.state.listings,
@@ -91,6 +92,7 @@ export const useStashDetector = createGlobalState(() => {
     () => [
       widget().enabled,
       widget().captureEnabled,
+      widget().tabName,
       ...Object.values(widget().gridCorrection),
       reader.state.listings,
       awayFromStash(),

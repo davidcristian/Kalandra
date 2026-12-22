@@ -2,7 +2,7 @@
 
 import type { PricerState, PricerStatus } from "./pricer-state";
 import type { StashListing } from "./stash-listings";
-import type { ReaderState } from "./stash-reader";
+import type { ReaderState, ReaderStatus } from "./stash-reader";
 
 // A run that waits for its next search or has nothing left has no status line, only the progress
 const STATUS_TEXT: Partial<Record<PricerStatus, string>> = {
@@ -15,6 +15,20 @@ const STATUS_TEXT: Partial<Record<PricerStatus, string>> = {
   "rate-limited": "stash_prices.pricing_rate_limited",
   "pricing": "stash_prices.pricing_item",
   "error": "stash_prices.pricing_error",
+};
+
+/** The text of each status of the reader. */
+export const READER_TEXT: Record<ReaderStatus, string> = {
+  "off": "stash_prices.status_off",
+  "no-account": "stash_prices.status_no_account",
+  "no-league": "stash_prices.status_no_league",
+  "price-check-open": "stash_prices.status_price_check_open",
+  "busy": "stash_prices.status_busy",
+  "budget-reached": "stash_prices.status_budget_reached",
+  "rate-limited": "stash_prices.status_rate_limited",
+  "checking": "stash_prices.status_checking",
+  "waiting": "stash_prices.status_waiting",
+  "error": "stash_prices.status_error",
 };
 
 export type Translate = (

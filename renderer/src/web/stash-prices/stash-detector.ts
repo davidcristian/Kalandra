@@ -14,12 +14,7 @@ import {
   stashGrid,
   type TabLayout,
 } from "./stash-grid";
-import {
-  countItemCells,
-  MIN_ITEM_CELLS,
-  readLayouts,
-  type TabMatch,
-} from "./tab-match";
+import { countItemCells, readLayouts, type TabMatch } from "./tab-match";
 import { createTabMemory } from "./tab-memory";
 
 /** The time between two frames that the detector reads. A read took 20 ms at 2560 x 1440, most of it waiting. */
@@ -60,6 +55,8 @@ export function createStashDetector(sources: DetectorSources) {
   let lastLogged: string | null = null;
   const memory = createTabMemory();
   let wasAway = false;
+  let hadListings = false;
+  let tabName = "";
 
   function blocked(): CaptureStatus | null {
     const listings = sources.listings();
@@ -68,7 +65,7 @@ export function createStashDetector(sources: DetectorSources) {
     const platform = sources.platform();
     if (platform !== null) return platform;
     if (!settings.capture) return "setting-off";
-    if (countItemCells(listings) < MIN_ITEM_CELLS) return "few-items";
+    if (countItemCells(listings) === 0 && !memory.active()) return "no-items";
     if (sources.awayFromStash()) return "no-stash";
     return sources.gameActive() ? null : "paused";
   }
@@ -165,6 +162,7 @@ export function createStashDetector(sources: DetectorSources) {
     // A run counts the frames in a row that differ from what the capture shows now
     run = match.seen === captureOpen ? 0 : run + 1;
     if (run >= FRAMES_TO_CHANGE) show(match.seen);
+    if (blocked() !== null) update();
   }
 
   async function startCapture() {
@@ -196,7 +194,15 @@ export function createStashDetector(sources: DetectorSources) {
     // The last sighting was of a quad layout that the listings no longer have, as after a move to a normal tab
     if (listingsNeedQuad && !needQuad) seenQuad = null;
     listingsNeedQuad = needQuad;
-    if (sources.listings().length === 0) memory.forget();
+    // Without listings any layout can be learned, so the first ones, or another tab, need a new look
+    const hasListings = sources.listings().length > 0;
+    const isSameTab = sources.settings().tabName === tabName;
+    if (hasListings !== hadListings || !isSameTab) {
+      memory.forget();
+      if (hasListings && isSameTab && state.open) memory.learn();
+    }
+    hadListings = hasListings;
+    tabName = sources.settings().tabName;
     const reason = blocked();
     // The stash closes on the way to another area, also when no capture sees it
     const away = sources.awayFromStash();
@@ -232,7 +238,7 @@ export function createStashDetector(sources: DetectorSources) {
     else memory.forget();
     state.quad = needsQuad(sources.listings()) || (seenQuad ?? false);
     state.folder = seenFolder;
-    placeGrid();
+    update();
   }
 
   function stop() {

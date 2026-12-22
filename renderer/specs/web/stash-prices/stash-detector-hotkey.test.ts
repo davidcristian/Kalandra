@@ -59,6 +59,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
   let listings: StashListing[];
   let awayFromStash: boolean;
   let changes: number;
+  let tabName: string;
   let detector: ReturnType<typeof createStashDetector>;
 
   beforeAll(() => {
@@ -77,8 +78,14 @@ describe("the hotkey and the tab's changes after the last read", () => {
     listings = READ.map(placed);
     awayFromStash = false;
     changes = 0;
+    tabName = "kalandra";
     detector = createStashDetector({
-      settings: () => ({ enabled: true, capture: true, correction: NONE }),
+      settings: () => ({
+        enabled: true,
+        capture: true,
+        tabName,
+        correction: NONE,
+      }),
       listings: () => listings,
       platform: () => null,
       awayFromStash: () => awayFromStash,
@@ -247,6 +254,44 @@ describe("the hotkey and the tab's changes after the last read", () => {
 
     await show(tab(full));
     expect(detector.state.open).toBe(true);
+  });
+
+  it("learns the tab with the hotkey before the trade site lists it, and keeps it open once it does", async () => {
+    listings = [];
+    detector.update();
+    await show(tab(READ));
+    expect(detector.state).toMatchObject({ open: false, capture: "no-items" });
+
+    detector.toggle();
+    await show(tab(READ));
+    expect(detector.state).toMatchObject({ open: true, source: "capture" });
+    await show(scene);
+    expect(detector.state.open).toBe(false);
+    await show(tab(READ));
+    expect(detector.state.open).toBe(true);
+
+    listings = READ.slice(0, 2).map(placed);
+    detector.update();
+    await show(tab(READ));
+    expect(detector.state).toMatchObject({ open: true, source: "capture" });
+    await show(scene);
+    expect(detector.state.open).toBe(false);
+  });
+
+  it("stops the capture without listings once the hotkey taught it nothing, or the tab name changes", async () => {
+    listings = [];
+    detector.update();
+    detector.toggle();
+    await show(scene, FRAMES_TO_LEARN + 1);
+    expect(detector.state).toMatchObject({ open: true, capture: "no-items" });
+    detector.toggle();
+
+    detector.toggle();
+    await show(tab(READ));
+    expect(detector.state).toMatchObject({ open: true, capture: "running" });
+    tabName = "other";
+    detector.update();
+    expect(detector.state).toMatchObject({ open: false, capture: "no-items" });
   });
 
   it("closes the tab when the capture ends", async () => {

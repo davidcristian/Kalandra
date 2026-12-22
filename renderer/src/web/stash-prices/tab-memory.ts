@@ -6,7 +6,6 @@ import {
   expectedCells,
   type LayoutReading,
   MIN_AGREEMENT,
-  MIN_ITEM_CELLS,
   showsTab,
 } from "./tab-match";
 
@@ -80,11 +79,11 @@ export function createTabMemory() {
     return null;
   }
 
-  /** Returns whether most cells of a reading are readable and enough hold an item, as in a stash tab. */
+  /** Returns whether most cells of a reading are readable and one holds an item, as in a stash tab. */
   function showsGrid({ states }: LayoutReading): boolean {
     const known = states.filter((state) => state !== "unknown").length;
     const filled = states.filter((state) => state === "filled").length;
-    return known >= states.length * MIN_AGREEMENT && filled >= MIN_ITEM_CELLS;
+    return known >= states.length * MIN_AGREEMENT && filled > 0;
   }
 
   /** Returns the reading that shows the tab, by the listings, the last frame or the user's word, or else the best one. */
@@ -122,10 +121,15 @@ export function createTabMemory() {
     framesToLearn = FRAMES_TO_LEARN;
   }
 
+  /** Returns whether a frame can show the tab without listings: the memory has a look of it, or can still learn one. */
+  function active(): boolean {
+    return saved !== null || framesToLearn > 0;
+  }
+
   function forget() {
     saved = null;
     framesToLearn = 0;
   }
 
-  return { match, changed, learn, forget };
+  return { match, changed, learn, active, forget };
 }

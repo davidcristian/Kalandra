@@ -8,8 +8,9 @@ import { type Grid, needsQuad, sideOf, type TabLayout } from "./stash-grid";
 
 type Place = Pick<StashListing, "x" | "y" | "w" | "h">;
 
-/** The fewest cells under the listings for which a frame can show the tab. */
-export const MIN_ITEM_CELLS = 3;
+/** Below this count of item cells, almost all cells must match, since other tabs can be nearly as empty. */
+export const FEW_ITEM_CELLS = 3;
+export const MIN_FEW_AGREEMENT = 0.99;
 
 /** The share of the item cells, and of all cells, that must match the listings. */
 export const MIN_AGREEMENT = 0.9;
@@ -77,15 +78,15 @@ export function compareLayout(
   };
 }
 
-/** Returns whether a layout shows the tab: enough item cells, and most item cells and most cells match. */
+/** Returns whether a layout shows the tab: most item cells and most cells match. Without item cells `items` is 0. */
 export function showsTab(
   match: LayoutMatch,
   minItems = MIN_AGREEMENT,
 ): boolean {
+  const few = match.itemCells < FEW_ITEM_CELLS;
   return (
-    match.itemCells >= MIN_ITEM_CELLS &&
     match.items >= minItems &&
-    match.cells >= MIN_AGREEMENT
+    match.cells >= (few ? MIN_FEW_AGREEMENT : MIN_AGREEMENT)
   );
 }
 

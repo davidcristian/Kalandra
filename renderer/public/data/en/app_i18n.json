@@ -566,7 +566,7 @@
     "capture_not_windows": "Capture off: it works only on Windows, so use the hotkey.",
     "capture_off": "Capture off: stash prices is off.",
     "capture_setting_off": "Capture off: turned off in the settings, so use the hotkey.",
-    "capture_few_items": "Capture off: the tab needs items on 3 cells or more.",
+    "capture_no_items": "Capture off: the trade site lists no item in the tab yet. Open the tab and press the hotkey to mark it now.",
     "capture_no_stash": "Capture off: this area has no stash. It starts in a town or a hideout.",
     "capture_paused": "Capture paused while the game window is not active.",
     "capture_paused_after": "Capture paused while the game window is not active. The last capture: {items}% of the item cells and {cells}% of all cells matched.",

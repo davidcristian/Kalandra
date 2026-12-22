@@ -71,8 +71,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - `expectedCells(listings, side)` marks the cells under each listing (`x`, `y`, `w`, `h`), and
   `compareLayout(states, expected)` returns `itemCells` (the cells under the listings), `items` (their share that is
   `filled`) and `cells` (the share of all cells that is `filled` under a listing and `empty` elsewhere).
-- `showsTab(match)` holds for at least 3 item cells (`MIN_ITEM_CELLS`) and at least 90% (`MIN_AGREEMENT`) of `items`
-  and of `cells`. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
+- `showsTab(match)` holds for at least one item cell and at least 90% (`MIN_AGREEMENT`) of `items` and of `cells`, or
+  99% of `cells` (`MIN_FEW_AGREEMENT`) with fewer than 3 item cells, since other tabs can be nearly as empty. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
   cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
   new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab still match.
 - `readLayouts(image, gridOf, listings)` compares the image, in a folder and outside one, as a quad tab, and also as a
@@ -89,8 +89,9 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   large item. Each match saves the frame, so the memory follows the items that the user moves.
   It keeps the last 4 frames, and compares with the oldest too, since the last ones can show the stash half closed.
 - `learn()` lets the next 20 frames (`FRAMES_TO_LEARN`) save a tab that the listings do not match, when 90% of its cells
-  are readable and 3 or more hold an item. `forget()` drops the saved states. The detector calls `learn()` when the
-  hotkey opens the tab, and `forget()` when the hotkey hides it, when there are no listings, and on `stop()`.
+  are readable and one holds an item. `active()` says that a frame can show the tab without listings. `forget()` drops the saved states. The detector calls `learn()` when the
+  hotkey opens the tab, and `forget()` when the hotkey hides it, when the first listing comes or the
+  last one goes, when the tab name changes, and on `stop()`. An open tab is learned again once its first listing comes.
 
 ### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `detector-state.ts`, `use-stash-detector.ts`)
 
@@ -106,8 +107,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   from `stashGrid()`), `capture` (a `CaptureStatus`), `error` and `match` (the last frame's `TabMatch`).
 - `update()` runs the capture only while a frame can change the result. Its `capture` is otherwise, in this order: `off`
   (the stash prices widget is off), `browser` (the page is not in Electron, `Host.isElectron`), `not-windows` (the
-  user agent has no `Windows`), `setting-off` (`captureEnabled` is off), `few-items` (the listings fill fewer than 3
-  cells), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
+  user agent has no `Windows`), `setting-off` (`captureEnabled` is off), `no-items` (there are no listings, and the
+  memory is not `active()`), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
   `client-log.ts`) or `paused` (the game window is not active). Each of these closes the capture. `off` closes the tab; the
   others but `paused` close a tab that the capture opened, and `paused` keeps it.
 - While it may run, it asks once (`starting`), and then reads a frame every 100 ms (`FRAME_MS`, `running`): it maps

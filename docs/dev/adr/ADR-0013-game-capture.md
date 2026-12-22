@@ -34,7 +34,7 @@ shows the window's own content, so the overlay window over it, with Kalandra's o
 Reason: the smallest capture that shows whether the tab is open, and frames that the marks cannot change.
 
 **3. Only while a frame can change the result, 10 frames a second.** The page asks for the capture only in the overlay
-window (`Host.isElectron`), while the game window is active and the tab's listings fill at least 3 cells, and stops
+window (`Host.isElectron`), while the game window is active and the tab has a listing or the hotkey marked it, and stops
 it otherwise. While the user lets Kalandra read `Client.txt`, it also runs only in a town or a hideout, once the log
 names the area. It asks for video alone at 10 frames per second and reads one frame every 100 ms. Reason: at 2 frames per second the marks showed
 and went over a second late. On 2026-12-22, for a 2560 x 1440 window on a 24-core laptop, 10 frames took 0.5% of the CPU
@@ -62,7 +62,7 @@ without a capture, and a capture on another platform needs its own check first.
   ([stash-detection.md](../modules/stash-detection.md), [in-game-check.md](../runbooks/in-game-check.md)). The user
   can correct the grid in the settings.
 - Items that the reader has not read yet, and items with a price, count against the match, since the layout comes
-  from the trade site. A tab whose listings fill fewer than 3 cells is never seen by the capture.
+  from the trade site. A tab without listings is seen only after the hotkey marked it.
 - Windows can draw a yellow border around the game while the capture runs. Electron asks for none, and Windows decides
   by its Screenshot borders permission, so the border can show in towns and hideouts, and everywhere without the log.
 - A capture that main granted runs until the page stops it; turning the feature off denies the next request.
