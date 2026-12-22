@@ -54,7 +54,7 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Realm** | International | Shown when **Language** is 正體中文 (Traditional Chinese). The other choice, **Hotcool**, is the Taiwan realm, whose trade site is `pathofexile.tw`. |
 | **Font size** | 16 px | The base text size of the overlay, from 10 to 40 px. A number outside that range is stored as the nearest limit, and text that is not a number leaves the size unchanged. |
 | **Restore clipboard** | Off | When on, Kalandra puts back the text that was on the clipboard before it copied an item. When that text was item text, such as an item you copied yourself, a key that copies an item leaves the clipboard empty instead. After a [chat command](/chat-commands#how-kalandra-types-a-command) or a [stash search](/stash-search#how-a-search-runs), the clipboard keeps the text Kalandra pasted even with this on. Kalandra cannot see when the game pastes, so a game that stalls would paste your previous text in its place, and a chat command that presses Enter would send that text to chat. |
-| **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders on Windows and Linux. On macOS, enter the path. |
+| **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders and the Steam library folders on Windows and Linux. On macOS, enter the path. |
 | **PoE config file** | Empty | The path of the game's `poe2_production_Config.ini`, which Kalandra reads to learn the game's advanced item descriptions key. When empty, Kalandra looks in the default folders on Windows and Linux. On macOS, enter the path. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
@@ -67,6 +67,8 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 
 When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:
 
+- **A Steam library on another drive.** On Windows and Linux, when `Client.txt` is in none of the folders below,
+  Kalandra looks in the library folders that Steam lists, such as `D:/SteamLibrary`.
 - **Windows.** `Client.txt` in `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\` or
   `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\`. The config file in
   `Documents\My Games\Path of Exile 2\`.

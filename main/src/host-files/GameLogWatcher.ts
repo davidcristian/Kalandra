@@ -1,6 +1,7 @@
 import { promises as fs, watchFile, unwatchFile } from "fs";
 import path from "path";
 import { app } from "electron";
+import { steamLibraryFile, steamLogFiles } from "./steam-logs";
 import { guessFileLocation } from "./utils";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
@@ -83,6 +84,7 @@ export class GameLogWatcher {
       process.platform,
     ),
     private files: FileWatch = pollFile,
+    private steamLibraries = steamLibraryFile(process.platform),
   ) {}
 
   async restart(logFile: string, readLog: boolean) {
@@ -101,14 +103,9 @@ export class GameLogWatcher {
     }
 
     if (!logFile.length) {
-      const guessedPath = await guessFileLocation(
-        this.possiblePaths,
-        (message) => {
-          this.logger.write(
-            `warn [GameLogWatcher] Cannot read a default log file: ${message}`,
-          );
-        },
-      );
+      const { paths, found: guessedPath } = await this.findLogFile();
+      // Another restart changed the path while this one looked for the file
+      if (this._wantedPath !== logFile) return;
       if (guessedPath) {
         logFile = guessedPath;
       } else {
@@ -117,7 +114,7 @@ export class GameLogWatcher {
           this.logger.write(
             "error [GameLogWatcher] Found 2 log files, please enter one into settings:",
           );
-          for (const path of this.possiblePaths) {
+          for (const path of paths) {
             this.logger.write(`\n ${path}`);
           }
         } else {
@@ -145,6 +142,24 @@ export class GameLogWatcher {
         `error [GameLogWatcher] Failed to watch file: ${(err as Error).message}`,
       );
     }
+  }
+
+  /** Looks in the default folders, and only without a file there in Steam's other library folders. */
+  private async findLogFile() {
+    const logUnreadable = (message: string) => {
+      this.logger.write(
+        `warn [GameLogWatcher] Cannot read a default log file: ${message}`,
+      );
+    };
+    const found = await guessFileLocation(this.possiblePaths, logUnreadable);
+    if (found !== undefined) return { paths: this.possiblePaths, found };
+    const inSteam = (await steamLogFiles(this.steamLibraries)).filter(
+      (file) => !this.possiblePaths.includes(file),
+    );
+    return {
+      paths: inSteam,
+      found: await guessFileLocation(inSteam, logUnreadable),
+    };
   }
 
   private async closeFile() {
