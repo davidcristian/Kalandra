@@ -38,15 +38,13 @@ export interface GridCapture {
   gridOf: (layout: TabLayout) => Grid;
 }
 
-/** Returns the real normal or quad tab, empty or almost empty, moved to the place of one in a folder or outside. */
-export function realTab({ quad, folder }: TabLayout): GridCapture {
-  const file = quad ? "quad-tab-1125.png" : "normal-tab-1125.png";
-  const taken = { folder: !quad, top: quad ? 135 : 171 };
-  const gridTop = (inFolder: boolean) =>
-    stashGrid(VIEW, { quad, folder: inFolder }, NONE).top;
-  const cropTop = taken.top + gridTop(folder) - gridTop(taken.folder);
+/** Returns the real empty tab with the layout. */
+export function realTab(tab: TabLayout): GridCapture {
+  const kind = tab.quad ? "quad" : "normal";
+  const place = tab.folder ? "folder" : "no-folder";
+  const cropTop = tab.folder ? 171 : 135;
   return {
-    image: readRgbPng(file),
+    image: readRgbPng(`${kind}-${place}-1125.png`),
     gridOf: (layout) => {
       const grid = stashGrid(VIEW, layout, NONE);
       return {

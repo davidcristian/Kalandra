@@ -97,4 +97,4 @@ lines; a constant that is off becomes one with the measured numbers.
   outside, so 161 is the top of a tab in a folder. The detector now compares each frame with both places.
 - 2026-12-22: Step 5 now checks that the capture closes a tab the hotkey opened, and that moved items keep it open.
 - 2026-12-22: Step 9 now checks that the view follows the kind and place of the tab, which a frame's grid lines show,
-  after a user with a quad tab saw the grid of a normal one. Crops of two screenshots passed in the tests.
+  after a user with a quad tab saw the grid of a normal one. Crops of screenshots of all four layouts passed in the tests.
