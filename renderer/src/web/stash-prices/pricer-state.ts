@@ -6,15 +6,14 @@ import {
   clampBudget,
   clampInterval,
   type ReaderSettings,
+  SEARCH_WINDOW_HOURS,
 } from "./reader-settings";
 import {
   hasQueue,
   type PauseReason,
-  threeHourSearchCount,
+  longSearchCount,
   waitTime,
 } from "./stash-requests";
-
-const THREE_HOURS_MINUTES = 180;
 
 export type PricerStatus =
   | "off"
@@ -49,10 +48,10 @@ export interface PricerState {
   nextSearchAt: number | null;
 }
 
-/** Returns the searches the reader may need in 3 hours, one per interval, which pricing leaves for it. */
+/** Returns the searches the reader may need in the 6 hours of the budget, one per interval, which pricing leaves for it. */
 export function readerReserve(settings: ReaderSettings): number {
   return Math.ceil(
-    THREE_HOURS_MINUTES / clampInterval(settings.intervalMinutes),
+    (SEARCH_WINDOW_HOURS * 60) / clampInterval(settings.intervalMinutes),
   );
 }
 
@@ -79,7 +78,7 @@ export function countPrices(
 
 /**
  * Returns why a pricing search must wait now, or null when it may go: the price check is shown, the reader checks
- * the tab, a request waits in the limiters, the 3 hour count reached the budget less the reader's searches, or a
+ * the tab, a request waits in the limiters, the 6 hour count reached the budget less the reader's searches, or a
  * search or fetch would wait in the limiters.
  */
 export function searchPause(
@@ -93,7 +92,7 @@ export function searchPause(
     return "busy";
   }
   const budget = clampBudget(settings.searchBudget) - readerReserve(settings);
-  if ((threeHourSearchCount() ?? 0) >= budget) return "budget-reached";
+  if ((longSearchCount() ?? 0) >= budget) return "budget-reached";
   if (
     waitTime(RATE_LIMIT_RULES.SEARCH) > 0 ||
     waitTime(RATE_LIMIT_RULES.FETCH) > 0

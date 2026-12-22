@@ -40,7 +40,7 @@ the background** is on. The widget shows:
 - **Stash tab**: the name of the tab it reads.
 - **Items in the tab**: the items without a price that the last check found in the tab.
 - **Last check** and **Next check**: the time of the last check and of the next one.
-- **Searches in the last 3 hours**: the trade searches that the trade site counted from your IP address in the last 3
+- **Searches in the last 6 hours**: the trade searches that the trade site counted from your IP address in the last 6
   hours, of your **Search budget**. It shows `?` until the first trade search since Kalandra started has
   returned, a price check search included.
 - A line that says what it does or why it waits, from the table below.
@@ -61,7 +61,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 | Waiting for the league list. | Kalandra has not loaded the league list from the trade site yet. It tries again every 30 seconds. |
 | Paused while the price check is open. | It tries again every 30 seconds, and checks once the price check window is closed. |
 | Paused while your own price checks wait for the rate limit. | Your price checks go first. It tries again 30 seconds later. |
-| Paused: the searches of the last 3 hours reached the budget. | It tries again after the interval. |
+| Paused: the searches of the last 6 hours reached the budget. | It tries again after the interval. |
 | Paused by the trade site's rate limit. | The rate limit holds the next search, for example after a `Rate limit exceeded` error. It tries again 30 seconds later. |
 | Reading the tab. | A check runs. |
 | The tab is read. | The last check worked. |
@@ -167,13 +167,13 @@ hides them with the rest of the overlay. They never take a click.
 
 Each check sends one trade search for the listings of your account without a price, newest first, and then reads the
 listings it returned, 10 per request, which is how it finds where each item is now. The trade site allows 600 searches
-in 3 hours from one IP address,
+in 6 hours from one IP address,
 for your price checks, the trade website and these checks together, and an address that sends more gets only rate
 limit errors for up to an hour. So Kalandra checks the tab only:
 
 - while **Price a stash tab in the background** is on and the account name is set,
 - once per **Check the tab every** interval, up to 3 times after you change the tab, or when you click **Check now**,
-- while the count of searches in the last 3 hours is below your **Search budget**,
+- while the count of searches in the last 6 hours is below your **Search budget**,
 - while the price check window is closed and none of your own searches waits for the rate limit.
 
 The count is the trade site's count for your IP address, so your own price checks and the trade website fill it too.
@@ -200,8 +200,8 @@ Kalandra prices the newest item first, and keeps each price while the item stays
   the trade site lists only for a bulk exchange when the price file has no price for it.
 
 Kalandra sends at most one pricing search every 15 seconds, so 60 items that need a search take at least 15 minutes.
-It prices the items only while the count of searches in the last 3 hours is below your **Search budget** less the
-searches the checks of the tab need in 3 hours: 18 when it checks every 10 minutes, 36 every 5 minutes. A trade site
+It prices the items only while the count of searches in the last 6 hours is below your **Search budget** less the
+searches the checks of the tab need in 6 hours: 36 when it checks every 10 minutes, 72 every 5 minutes. A trade site
 error, such as `Rate limit exceeded`, stops the pricing for one check interval, and the item is priced again after
 the others.
 
@@ -212,7 +212,7 @@ the others.
 | Pricing waits while the tab is read. | A check of the tab runs. Pricing tries again 30 seconds later. |
 | Pricing paused while the price check is open. | It tries again every 30 seconds, and prices once the price check window is closed. |
 | Pricing paused while your own price checks wait for the rate limit. | Your price checks go first. |
-| Pricing paused: the searches of the last 3 hours reached the budget less the 18 kept for the checks of the tab. | It tries again after the check interval. |
+| Pricing paused: the searches of the last 6 hours reached the budget less the 36 kept for the checks of the tab. | It tries again after the check interval. |
 | Pricing paused by the trade site's rate limit. | It tries again 30 seconds later. |
 | Pricing Hunter Hood. | A search prices this item now. |
 | Pricing failed: | The trade site's error after the colon. The [Debug](/settings#debug) log has the same message. |
@@ -240,7 +240,7 @@ suggested price turns it off too. The **Stash prices** page of the Settings wind
 | --- | --- | --- |
 | **Stash tab name** | `kalandra` | The name of the tab to read, as the game shows it. |
 | **Check the tab every** | 10 minutes | The time between two checks, at least 5 minutes. |
-| **Search budget for 3 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 3 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
+| **Search budget for 6 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
 | **Find the open tab in the game window (Windows)** | On | Captures the game window to see when the stash shows the tab ([how](#how-kalandra-sees-the-open-tab)). |
 | **Hotkey that marks the tab open or closed** | None | Marks the tab open or closed by hand. |
 | **Grid correction** | 0 pixels | Moves the grid that Kalandra reads: its left edge, its top edge and the width of a cell, in pixels of the game window or in percent of its height. |

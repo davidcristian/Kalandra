@@ -14,7 +14,8 @@ in a browser and every other program on the same address. On 2026-10-28 a search
 `x-rate-limit-ip: 8:10:60,15:60:120,60:300:1800,600:10800:3600`: 600 searches in 3 hours, and a restriction of an
 hour for a client above it. [AGENTS.md](../../../AGENTS.md) records that the site bans clients that keep exceeding
 its limits. Searches sent in the background therefore take searches from the user's own price checks, and a client
-that sends them on a timer can reach the limit without the user noticing.
+that sends them on a timer can reach the limit without the user noticing. On 2026-12-22 the site sent
+`5:10:60,15:60:300,30:300:1800,600:21600:3600`: the same 600 searches, now in 6 hours, and 30 in 5 minutes.
 
 ## Decision
 
@@ -33,18 +34,18 @@ again up to 3 times, at least a minute apart, and stops at the first check that 
 a check. The pricer sends at most one search every 15 seconds, never two at once, and fetches the 20 cheapest listings
 of it in two requests; an item that the price file prices needs no request. Reason: the search order does not change
 when an item moves within the tab or a whole tab moves, so only a fetch shows an item's place; 15 seconds keeps the
-pricer at 20 of the 60 searches the site allows in 5 minutes. The search is never split, so a check reads at most
+pricer at 20 of the 30 searches the site allows in 5 minutes. The search is never split, so a check reads at most
 the newest 100 listings of the account, and the panel tells the user to price or make private their other public
 tabs. Reason: on 2026-10-28 a split by item category needed 11 to 64 searches and 138 fetches a check for an account
 of 1373 listings, more than the site allows at the default interval
 ([refinement 115](../refinements/tasks/115-stash-prices-reads-the-newest-100.md) has the figures).
 
-**4. It stays within the user's search budget.** No search goes out while the 3 hour search count is at or above the
+**4. It stays within the user's search budget.** No search goes out while the 6 hour search count is at or above the
 `searchBudget` setting: 400 by default, 0 to 600. The pricer stops earlier, at the budget less the searches the reader
-needs in 3 hours (180 minutes divided by the interval, 18 at 10 minutes), so pricing never takes the reader's search.
+needs in 6 hours (360 minutes divided by the interval, 36 at 10 minutes), so pricing never takes the reader's search.
 The count is the stack of the SEARCH limiter with the longest window, which `adjustRateLimits` fills from the site's
 state header, so it includes the searches of every program on the IP. Before the site has sent that window, the count
-is 0. Reason: the user keeps at least 600 minus the budget searches in each 3 hours for price checks, and a budget of
+is 0. Reason: the user keeps at least 600 minus the budget searches in each 6 hours for price checks, and a budget of
 0 turns the searches off.
 
 **5. The user's own checks go first.** No background request goes out while the price check window is shown or a

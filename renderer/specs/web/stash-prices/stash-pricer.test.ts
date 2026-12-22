@@ -377,9 +377,9 @@ describe("the stash pricer", () => {
     expect(site.searches).toHaveLength(1);
   });
 
-  it("stops at the budget less the searches the reader needs in 3 hours", async () => {
+  it("stops at the budget less the searches the reader needs in 6 hours", async () => {
     site.offers = offers([10, 10, 10]);
-    site.searchesIn3Hours = 382;
+    site.searchesIn6Hours = 364;
     await show([listing("a", HAMMER), listing("b", MAUL)], PACE);
 
     expect(site.searches).toHaveLength(1);
@@ -395,7 +395,7 @@ describe("the stash pricer", () => {
 
   it("leaves more searches to a reader that checks every 5 minutes", async () => {
     site.offers = offers([10, 10, 10]);
-    site.searchesIn3Hours = 364;
+    site.searchesIn6Hours = 328;
     app.settings.intervalMinutes = 5;
 
     await show([listing("a", HAMMER), listing("b", MAUL)], PACE);

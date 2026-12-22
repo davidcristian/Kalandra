@@ -34,8 +34,8 @@ export function copyOf(
 const SEARCH = "www.pathofexile.com/api/trade2/search/";
 const FETCH = "www.pathofexile.com/api/trade2/fetch/";
 
-// The rules the trade site sent with a search and a fetch on 2026-10-28
-const SEARCH_LIMITS = "8:10:60,15:60:120,60:300:1800,600:10800:3600";
+// The rules the trade site sent with a search on 2026-12-22 and with a fetch on 2026-10-28
+const SEARCH_LIMITS = "5:10:60,15:60:300,30:300:1800,600:21600:3600";
 const FETCH_LIMITS = "12:4:60,16:12:60,100:300:300,1000:10800:1800";
 
 function headers(
@@ -74,8 +74,8 @@ export class FakeTradeSite {
   offers: SavedResult[] = [];
   searches: Array<{ url: string; method?: string; body: unknown }> = [];
   fetches: string[][] = [];
-  /** The searches the site reports in its 3 hour window after a search. */
-  searchesIn3Hours = 1;
+  /** The searches the site reports in its 6 hour window after a search. */
+  searchesIn6Hours = 1;
   /** An answer the site sends instead of data, such as an error. */
   failure: Answer | null = null;
   /** Runs after each fetch, before the reader reads the response. */
@@ -102,7 +102,7 @@ export class FakeTradeSite {
         }),
         headers: headers(
           SEARCH_LIMITS,
-          `1:10:0,1:60:0,1:300:0,${this.searchesIn3Hours}:10800:0`,
+          `1:10:0,1:60:0,1:300:0,${this.searchesIn6Hours}:21600:0`,
           "3:5:60",
           "1:5:0",
         ),

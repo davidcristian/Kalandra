@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TradeResponseError } from "@/web/price-check/trade/trade-response";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { readListing, readSearch } from "@/web/stash-prices/stash-listings";
-import { threeHourSearchCount } from "@/web/stash-prices/stash-requests";
+import { longSearchCount } from "@/web/stash-prices/stash-requests";
 import { clampBudget, clampInterval } from "@/web/stash-prices/reader-settings";
 import { SAVED, type SavedResult } from "./fake-trade-site";
 
@@ -63,16 +63,17 @@ describe("readListing", () => {
   });
 });
 
-describe("threeHourSearchCount", () => {
-  it("returns the hits of the limiter with the longest window, once it is 3 hours", () => {
+describe("longSearchCount", () => {
+  it("returns the hits of the limiter with the longest window, once it is 3 hours or more", () => {
     const short = new RateLimiter(8, 12);
     const long = new RateLimiter(600, 10802);
     long.addHits(250);
     short.addHits(3);
 
-    expect(threeHourSearchCount([short, long])).toBe(250);
-    expect(threeHourSearchCount([short])).toBeUndefined();
-    expect(threeHourSearchCount([])).toBeUndefined();
+    expect(longSearchCount([short, long])).toBe(250);
+    expect(longSearchCount([new RateLimiter(600, 21602), long])).toBe(0);
+    expect(longSearchCount([short])).toBeUndefined();
+    expect(longSearchCount([])).toBeUndefined();
   });
 });
 

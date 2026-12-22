@@ -172,7 +172,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 3 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the trade site lists no item in the tab yet\. .+?\. \| Check now/,
+      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 6 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the trade site lists no item in the tab yet\. .+?\. \| Check now/,
     );
   });
 
@@ -259,7 +259,7 @@ describe("the stash prices widget", () => {
   });
 
   it.each([
-    ["budget-reached", {}, "less the 18 kept for the checks of the tab."],
+    ["budget-reached", {}, "less the 36 kept for the checks of the tab."],
     ["pricing", { pricing: "listing-1" }, "Pricing Phoenix Brand."],
     [
       "error",
