@@ -60,6 +60,9 @@ lines; a constant that is off becomes one with the measured numbers.
    and the line says `Stash tab shown with the hotkey.`; press it again: they go. Hold Ctrl and press it: it works,
    and Ctrl stays held in the game. With **Find the open tab in the game window (Windows)** off, only the hotkey
    shows and hides the marks.
+   Then, with the capture on, take items out of the open tab and put others in: the marks stay. Close the stash: they
+   go within about a second. Restart Kalandra, change more than 14 cells of a normal tab before the next check, open the
+   tab and press the hotkey: the marks show, go when the stash closes, and come back without the hotkey.
 6. **The marks and the bar.** With the tab open and some items priced, take a screenshot. Pass: each mark lies on its
    item's cells within 3 pixels; a yellow frame with a price on each valuable item, a red fill with a trash icon on
    each trash item, a dashed gray frame on the unreadable ones, and a thin blue one on the item a search prices.
@@ -88,3 +91,4 @@ lines; a constant that is off becomes one with the measured numbers.
   the capture saw the tab at that size without the hotkey, and the marks lay on the items. The steps are not run yet.
 - 2026-12-22: Two screenshots at 2560 x 1440 showed that a tab in a folder has its grid 47 pixels lower than one
   outside, so 161 is the top of a tab in a folder. The detector now compares each frame with both places.
+- 2026-12-22: Step 5 now checks that the capture closes a tab the hotkey opened, and that moved items keep it open.

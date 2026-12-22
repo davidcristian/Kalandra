@@ -8,18 +8,18 @@ import {
   needsQuad,
   sampleArea,
   scaleGrid,
-  sideOf,
   stashGrid,
   type TabLayout,
   type Viewport,
 } from "./stash-grid";
 import type { StashListing } from "./stash-listings";
 import {
-  expectedCells,
+  countItemCells,
   MIN_ITEM_CELLS,
-  matchTab,
+  readLayouts,
   type TabMatch,
 } from "./tab-match";
+import { createTabMemory } from "./tab-memory";
 
 /** The time between two frames that the detector reads, at the capture's frame rate. */
 export const FRAME_MS = 500;
@@ -55,7 +55,7 @@ export interface DetectorState {
   capture: CaptureStatus;
   /** Why the last capture failed. */
   error: string | null;
-  /** How the last frame matched the listings. */
+  /** How the last frame matched the listings, or the last frame that showed the tab. */
   match: TabMatch | null;
 }
 
@@ -84,11 +84,6 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function itemCells(listings: readonly StashListing[]): number {
-  return expectedCells(listings, sideOf(needsQuad(listings))).filter(Boolean)
-    .length;
-}
-
 /** Creates the detector of the open stash tab: the capture runs only while a frame can show the tab. */
 export function createStashDetector(sources: DetectorSources) {
   const state = shallowReactive<DetectorState>({
@@ -112,6 +107,8 @@ export function createStashDetector(sources: DetectorSources) {
   let listingsNeedQuad = false;
   let run = 0;
   let lastLogged: string | null = null;
+  const memory = createTabMemory();
+  let wasAway = false;
 
   function blocked(): CaptureStatus | null {
     const listings = sources.listings();
@@ -120,7 +117,7 @@ export function createStashDetector(sources: DetectorSources) {
     const platform = sources.platform();
     if (platform !== null) return platform;
     if (!settings.capture) return "setting-off";
-    if (itemCells(listings) < MIN_ITEM_CELLS) return "few-items";
+    if (countItemCells(listings) < MIN_ITEM_CELLS) return "few-items";
     if (sources.awayFromStash()) return "no-stash";
     return sources.gameActive() ? null : "paused";
   }
@@ -145,6 +142,8 @@ export function createStashDetector(sources: DetectorSources) {
   }
 
   function show(open: boolean) {
+    captureOpen = open;
+    run = 0;
     state.open = open;
     state.source = "capture";
     if (open && seenQuad !== null) state.quad = seenQuad;
@@ -154,6 +153,9 @@ export function createStashDetector(sources: DetectorSources) {
 
   function fail(message: string) {
     stopCapture();
+    // Without frames nothing would close the tab that the capture opened
+    if (state.source === "capture") state.open = false;
+    captureOpen = false;
     state.capture = "failed";
     state.error = message;
     if (message !== lastLogged) {
@@ -192,7 +194,11 @@ export function createStashDetector(sources: DetectorSources) {
       );
     let match: TabMatch;
     try {
-      match = matchTab(frames.read(area), gridOf, sources.listings());
+      const image = frames.read(area);
+      match = memory.match(
+        readLayouts(image, gridOf, sources.listings()),
+        captureOpen,
+      );
     } catch (error) {
       fail(errorText(error));
       return;
@@ -202,13 +208,11 @@ export function createStashDetector(sources: DetectorSources) {
       seenQuad = match.quad;
       seenFolder = match.folder;
     }
+    // The tab is open by the hotkey and in the frame, so from here the capture closes it
+    if (match.seen && state.open && !captureOpen) show(true);
     // A run counts the frames in a row that differ from what the capture shows now
     run = match.seen === captureOpen ? 0 : run + 1;
-    if (run >= FRAMES_TO_CHANGE) {
-      captureOpen = match.seen;
-      run = 0;
-      show(captureOpen);
-    }
+    if (run >= FRAMES_TO_CHANGE) show(match.seen);
   }
 
   async function startCapture() {
@@ -240,7 +244,12 @@ export function createStashDetector(sources: DetectorSources) {
     // The last sighting was of a quad layout that the listings no longer have, as after a move to a normal tab
     if (listingsNeedQuad && !needQuad) seenQuad = null;
     listingsNeedQuad = needQuad;
+    if (sources.listings().length === 0) memory.forget();
     const reason = blocked();
+    // The stash closes on the way to another area, also when no capture sees it
+    const away = sources.awayFromStash();
+    if (away && !wasAway) state.open = false;
+    wasAway = away;
     placeGrid();
     if (reason !== null) {
       stopCapture();
@@ -262,11 +271,13 @@ export function createStashDetector(sources: DetectorSources) {
     void startCapture();
   }
 
-  /** Shows or hides the tab by hand, until the capture sees it open or close. */
+  /** Shows the tab by hand and lets the capture learn how it looks, or hides it until the capture sees it open again. */
   function toggle() {
     if (!sources.settings().enabled) return;
     state.open = !state.open;
     state.source = "hotkey";
+    if (state.open) memory.learn();
+    else memory.forget();
     state.quad = needsQuad(sources.listings()) || (seenQuad ?? false);
     state.folder = seenFolder;
     placeGrid();
@@ -275,6 +286,7 @@ export function createStashDetector(sources: DetectorSources) {
   function stop() {
     stopCapture();
     stopRetry();
+    memory.forget();
     captureOpen = false;
     state.open = false;
     state.match = null;

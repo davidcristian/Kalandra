@@ -28,6 +28,11 @@ export interface TabMatch extends LayoutMatch, TabLayout {
   seen: boolean;
 }
 
+/** A frame's cells read with one layout, and how they match the listings. */
+export interface LayoutReading extends TabMatch {
+  states: CellState[];
+}
+
 /** Returns which cells of a grid with `side` cells on a side hold a listing, row by row. */
 export function expectedCells(
   listings: readonly Place[],
@@ -44,6 +49,12 @@ export function expectedCells(
     }
   }
   return filled;
+}
+
+/** Returns how many cells the listings fill, in a quad tab when they need one. */
+export function countItemCells(listings: readonly Place[]): number {
+  return expectedCells(listings, sideOf(needsQuad(listings))).filter(Boolean)
+    .length;
 }
 
 /** Compares the states of the cells with the cells the listings fill. */
@@ -67,37 +78,42 @@ export function compareLayout(
 }
 
 /** Returns whether a layout shows the tab: enough item cells, and most item cells and most cells match. */
-export function showsTab(match: LayoutMatch): boolean {
+export function showsTab(
+  match: LayoutMatch,
+  minItems = MIN_AGREEMENT,
+): boolean {
   return (
     match.itemCells >= MIN_ITEM_CELLS &&
-    match.items >= MIN_AGREEMENT &&
+    match.items >= minItems &&
     match.cells >= MIN_AGREEMENT
   );
 }
 
 /**
  * Compares an image of the game window with the listings of the tab, in a folder and not: as a quad tab, and also as
- * a normal tab when the listings fit one. Returns the layout that shows the tab, or else the one where more cells match.
+ * a normal tab when the listings fit one. Returns one reading per layout.
  */
-export function matchTab(
+export function readLayouts(
   image: PixelImage,
   gridOf: (layout: TabLayout) => Grid,
   listings: readonly Place[],
-): TabMatch {
+): LayoutReading[] {
   const kinds = needsQuad(listings) ? [true] : [false, true];
   const layouts = kinds.flatMap((quad) => [
     { quad, folder: true },
     { quad, folder: false },
   ]);
-  const matches = layouts.map((layout): TabMatch => {
+  return layouts.map((layout) => {
     const side = sideOf(layout.quad);
-    const match = compareLayout(
-      classifyCells(image, gridOf(layout), side),
-      expectedCells(listings, side),
-    );
-    return { ...match, ...layout, seen: showsTab(match) };
+    const states = classifyCells(image, gridOf(layout), side);
+    const match = compareLayout(states, expectedCells(listings, side));
+    return { ...match, ...layout, seen: showsTab(match), states };
   });
-  return matches.reduce((best, match) =>
+}
+
+/** Returns the reading that shows the tab, or else the one where more cells match. */
+export function bestReading(readings: readonly LayoutReading[]): LayoutReading {
+  return readings.reduce((best, match) =>
     (match.seen && !best.seen) ||
     (match.seen === best.seen && match.cells > best.cells)
       ? match

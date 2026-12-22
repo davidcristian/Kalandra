@@ -77,11 +77,16 @@ counts as closed.
 - When **Allow reading of Client.txt file** is on, the capture runs only in towns and hideouts, where you can open the
   stash. Until the log names your area, or with the setting off, it runs in every area.
 - Items you put in the tab after the last check, and items with a price, count against the match: up to 14 such
-  cells of a normal tab still match. Click **Check now** after you add many items.
+  cells of a normal tab still match. Once Kalandra has seen the tab, it keeps the look of its cells in memory and
+  follows the items you move while the tab is open, until you restart it.
+- When it does not see a tab that changed a lot, open the tab and press the hotkey below once: Kalandra learns how the
+  tab looks now and sees it by itself from then on. Click **Check now** to read the new items too.
 - Linux and macOS have no capture: there, and when you turn the capture off, use the hotkey below.
 
-**Hotkey that marks the tab open or closed**: press it when you open the tab and again when you close it. On Windows
-it also changes what the capture saw, until the capture sees the tab open or close. It has no key by default; set one
+**Hotkey that marks the tab open or closed**: press it when you open the tab and again when you close it. On Windows,
+press it after the tab opens: the capture then learns the tab within 2 seconds, and the marks go by themselves when you
+close it. If it cannot read the cells, the marks stay until you press the hotkey again or enter an area without a
+stash. When the marks show over another tab, press the hotkey to hide them, and Kalandra forgets what it learned. It has no key by default; set one
 on the **Stash prices** page. It works only while **Price a stash tab in the background** is on.
 
 **Grid correction**: Kalandra places the grid of the tab from the height of the game window. A tab in a folder is a
@@ -103,7 +108,7 @@ The widget's line under the status says what Kalandra sees, and what the capture
 | Line | What it means |
 | --- | --- |
 | Stash tab seen. / Stash tab not seen. | Whether the stash shows the tab now. |
-| Capture: 96% of the item cells and 98% of all cells match. | The last capture: the share of the cells under the items that look filled, and of all cells that look as the items say. Both must be 90% or more. |
+| Capture: 96% of the item cells and 98% of all cells match. | The last capture: the share of the cells under the items that look filled, and of all cells that look as the items say. Both must be 90% or more. After you move items, it compares with the last capture that showed the tab instead. |
 | Capture paused while the game window is not active. | The capture runs again when you return to the game. The widget shows only while the overlay is active, so it also names the shares of the last capture. |
 | Capture off: the tab needs items on 3 cells or more. | Too few items to tell the tab from an empty one. |
 | Capture off: this area has no stash. It starts in a town or a hideout. | Client.txt says you are somewhere else. In an area with a stash that Kalandra does not know, use the hotkey. |
