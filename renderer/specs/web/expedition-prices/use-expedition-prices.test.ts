@@ -55,13 +55,16 @@ vi.mock("@/web/background/Prices", async (importOriginal) => ({
 }));
 
 vi.mock("@/web/expedition-prices/read-text", () => ({
-  readText: async (image: TextImage) => ({ lines: recognize(image, LINES) }),
+  readText: async (image: TextImage) => ({
+    lines: recognize(image, page.lines),
+  }),
 }));
 
 const page = {
   frame: gameWindow(998, null),
   tracks: [] as Array<{ readyState: string; stop: () => void }>,
   resized: () => {},
+  lines: LINES,
 };
 
 function stubPage() {
@@ -162,6 +165,7 @@ beforeEach(() => {
   setupFetchMock();
   prices.loadedAt.value = 1;
   prices.queued = 0;
+  page.lines = LINES;
   focus = shallowRef({ game: true, overlay: false });
 });
 
@@ -192,6 +196,18 @@ describe("useExpeditionPrices", () => {
 
     await show(gameWindow(998, null));
     expect(rows.value).toEqual([]);
+  });
+
+  it("shows nothing when no row names an item, and every row when one does", async () => {
+    page.lines = ["Waypoint", "", "x% ~~", "The Master's Servant", ""];
+    const { rows } = await start();
+    await show(openPanel());
+    expect(rows.value).toEqual([]);
+
+    await show(gameWindow(998, null));
+    page.lines = ["Unique Belt", "", "", "1x Warding Rune of Obsession", ""];
+    await show(openPanel());
+    expect(rows.value.map(({ price }) => price)).toEqual(Array(5).fill(null));
   });
 
   it("shows nothing before the price file is loaded", async () => {
