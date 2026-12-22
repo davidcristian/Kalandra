@@ -12,14 +12,17 @@ import {
   textOnlyImage,
 } from "./reward-text-image";
 
-/** The time between two frames that the watcher reads, at the capture's frame rate. */
-export const FRAME_MS = 500;
+/** The time between two frames that the watcher reads while it sees the panel, at the capture's frame rate. */
+export const FRAME_MS = 100;
+
+/** Without the panel the watcher reads one of this many frames, since it then runs all the time in a map. */
+export const IDLE_FRAMES = 2;
 
 /** The wait before the watcher tries again after the capture or a reading failed. */
 export const RETRY_MS = 30_000;
 
 /** The frames in a row that must miss the panel to close it. */
-export const FRAMES_TO_CLOSE = 2;
+export const FRAMES_TO_CLOSE = 3;
 
 // The window height, in pixels, that a frame is scaled to for finding the panel
 const SEARCH_HEIGHT = 720;
@@ -94,6 +97,7 @@ export function createRewardWatcher(sources: WatcherSources) {
   let lastSeen: FoundPanel | null = null;
   let lastRead: FoundPanel | null = null;
   let missed = 0;
+  let skipped = 0;
   // Counts the panels, so a reading that ends after its panel changed is dropped
   let panel = 0;
   let reading = false;
@@ -217,6 +221,8 @@ export function createRewardWatcher(sources: WatcherSources) {
       fail("the capture ended");
       return;
     }
+    if (lastSeen === null && ++skipped < IDLE_FRAMES) return;
+    skipped = 0;
     try {
       const found = findPanel(frames);
       if (found === null) {

@@ -1,34 +1,12 @@
-import { execFile } from "node:child_process";
 import path from "node:path";
 import type { TextLine, TextReading } from "../../../ipc/text-reading";
 import type { Logger } from "../RemoteLogger";
 import type { ServerEvents } from "../server";
+import { ProgramTimeout, startLineProgram } from "./line-program";
 import { TEXT_SCRIPT } from "./text-script";
 
 const TIMEOUT_MS = 15_000;
-
-/** Runs a program with `input` as its input, and returns what it writes; a failure or a timeout rejects. */
-export async function runProgram(
-  program: string,
-  args: readonly string[],
-  input: string,
-  timeout = TIMEOUT_MS,
-): Promise<string> {
-  return await new Promise((resolve, reject) => {
-    const child = execFile(
-      program,
-      args,
-      { timeout, windowsHide: true },
-      (error, stdout) => {
-        if (error) reject(error);
-        else resolve(stdout);
-      },
-    );
-    // A process that ends before it reads its input closes the pipe, and the callback above reports why it ended
-    child.stdin?.on("error", () => undefined);
-    child.stdin?.end(input);
-  });
-}
+const OFF = "the Expedition prices are off";
 
 /** Returns the full path of the PowerShell that every Windows has, so no program of that name elsewhere runs. */
 export function powerShellPath(systemRoot = "C:\\Windows"): string {
@@ -67,15 +45,19 @@ export function parseReading(output: string): TextReading {
   return { error: "the text recognition wrote an unknown result" };
 }
 
-/** Reads the text of the images the overlay page sends, on Windows while the Expedition prices are on, and keeps none. */
+/**
+ * Reads the text of the images the overlay page sends, on Windows while the Expedition prices are on, and keeps none.
+ * PowerShell runs as long as the setting is on, since its start takes about 500 ms and a reading about 10.
+ */
 export class TextReader {
   private enabled = false;
   private busy = false;
+  private shell: ReturnType<typeof startLineProgram> | null = null;
 
   constructor(
     private readonly server: ServerEvents,
     private readonly logger: Pick<Logger, "write">,
-    private readonly run: typeof runProgram = runProgram,
+    private readonly start: typeof startLineProgram = startLineProgram,
   ) {
     server.onEventAnyClient("OVERLAY->MAIN::read-text", ({ id, image }) => {
       void this.read(image).then((result) => {
@@ -89,34 +71,52 @@ export class TextReader {
 
   update(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) this.stopShell();
+    else if (process.platform === "win32") this.runningShell();
+  }
+
+  private stopShell() {
+    this.shell?.stop();
+    this.shell = null;
+  }
+
+  private runningShell() {
+    if (this.shell === null || this.shell.ended) {
+      this.shell = this.start(powerShellPath(process.env.SystemRoot), [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        TEXT_SCRIPT,
+      ]);
+    }
+    return this.shell;
   }
 
   private async read(image: string): Promise<TextReading> {
     if (process.platform !== "win32") {
       return { error: "only Windows reads text" };
     }
-    if (!this.enabled) return { error: "the Expedition prices are off" };
+    if (!this.enabled) return { error: OFF };
     if (this.busy) return { error: "another image is being read" };
     this.busy = true;
     try {
-      const output = await this.run(
-        powerShellPath(process.env.SystemRoot),
-        ["-NoProfile", "-NonInteractive", "-Command", TEXT_SCRIPT],
-        image,
+      const result = parseReading(
+        await this.runningShell().ask(image, TIMEOUT_MS),
       );
-      const result = parseReading(output);
       if ("error" in result) {
         this.logger.write(
           `error [TextReader] Cannot read text: ${result.error}`,
         );
+        // A new one sees a language that the user installs in between
+        this.stopShell();
       }
       return result;
     } catch (error) {
-      // The error's message has the whole script in it, so the log gets none of it
+      if (!this.enabled) return { error: OFF };
       this.logger.write("error [TextReader] PowerShell failed or timed out");
       return {
         error:
-          error instanceof Error && "killed" in error && error.killed === true
+          error instanceof ProgramTimeout
             ? "the text recognition timed out"
             : "PowerShell failed",
       };

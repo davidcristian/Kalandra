@@ -13,7 +13,7 @@ It works on Windows, with the game and the app **Language** in English.
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
 the rewards of Expedition stones (Windows)**, above **Show a suggested price (experimental)**. Click **Save**.
 
-Open a stone in the game. About one to two seconds later the prices show right of the panel. They go when you close
+Open a stone in the game. Less than a second later the prices show right of the panel. They go when you close
 the panel or scroll it, and the new rows are priced once the list stands still.
 
 ## What it shows
@@ -34,9 +34,10 @@ nothing shows there.
 
 ## What Kalandra captures
 
-While the setting is on and the game window is active, Kalandra captures the game window twice a second and looks for
-the rows of the panel. When it finds them, it cuts out the names of the rewards and lets the text recognition built
-into Windows read them on your PC.
+While the setting is on and the game window is active, Kalandra captures the game window and looks for the rows of the
+panel 5 times a second. When it finds them, it cuts out the names of the rewards and lets the text recognition built
+into Windows read them on your PC. That runs in a Windows PowerShell process, which uses about 100 MB of memory
+while the setting is on.
 
 - It captures the game window alone, not your screen, other windows or its own overlay.
 - The captures stay in memory. No picture is stored, logged or sent to another computer.

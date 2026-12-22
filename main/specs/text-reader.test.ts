@@ -3,9 +3,13 @@ import type { TextReading } from "../../ipc/text-reading";
 import {
   parseReading,
   powerShellPath,
-  runProgram,
   TextReader,
 } from "../src/windowing/TextReader";
+import {
+  type LineProgram,
+  ProgramTimeout,
+  startLineProgram,
+} from "../src/windowing/line-program";
 import { TEXT_SCRIPT } from "../src/windowing/text-script";
 import { FakeServer } from "./fake-server";
 
@@ -25,17 +29,39 @@ class FakeLogger {
   }
 }
 
-/** Stands in for PowerShell: keeps each input, and writes `output` or fails with `failure`. */
+/** Stands in for PowerShell: keeps each input, and writes `output`, or ends with `failure`. */
 class FakePowerShell {
   readonly inputs: string[] = [];
   output = JSON.stringify({ lines: [LINE] });
   failure: Error | null = null;
+  started = 0;
+  /** The programs that run now. */
+  running = 0;
 
-  run = async (_program: string, _args: readonly string[], input: string) => {
-    this.inputs.push(input);
-    await new Promise((resolve) => setImmediate(resolve));
-    if (this.failure) throw this.failure;
-    return this.output;
+  start = (): LineProgram => {
+    this.started++;
+    this.running++;
+    let ended = false;
+    const stop = () => {
+      if (!ended) this.running--;
+      ended = true;
+    };
+    return {
+      get ended() {
+        return ended;
+      },
+      ask: async (input) => {
+        this.inputs.push(input);
+        await new Promise((resolve) => setImmediate(resolve));
+        if (ended) throw new Error("the program was stopped");
+        if (this.failure) {
+          stop();
+          throw this.failure;
+        }
+        return this.output;
+      },
+      stop,
+    };
   };
 }
 
@@ -43,7 +69,7 @@ function createReader() {
   const server = new FakeServer();
   const logger = new FakeLogger();
   const shell = new FakePowerShell();
-  const reader = new TextReader(server, logger, shell.run);
+  const reader = new TextReader(server, logger, shell.start);
   reader.update(true);
   const answers = () =>
     server.sent.flatMap((event) =>
@@ -79,7 +105,31 @@ describe("TextReader", () => {
     expect(logger.lines).toEqual([]);
   });
 
-  it("starts nothing while the setting is off, or outside Windows", async () => {
+  it("starts PowerShell with the setting, reads every image with it, and stops it with the setting", async () => {
+    const { reader, shell, ask } = createReader();
+    expect(shell).toMatchObject({ started: 1, running: 1 });
+
+    await ask(1);
+    reader.update(true);
+    await ask(2);
+    expect(shell).toMatchObject({ started: 1, running: 1 });
+
+    reader.update(false);
+    expect(shell).toMatchObject({ started: 1, running: 0 });
+  });
+
+  it("logs nothing when the setting goes off during a reading", async () => {
+    const { reader, logger, ask } = createReader();
+    const answer = ask(1);
+    reader.update(false);
+
+    expect(await answer).toEqual([
+      { id: 1, result: { error: "the Expedition prices are off" } },
+    ]);
+    expect(logger.lines).toEqual([]);
+  });
+
+  it("reads nothing while the setting is off, or outside Windows", async () => {
     const { reader, shell, ask } = createReader();
     reader.update(false);
     expect(await ask(1)).toEqual([
@@ -92,6 +142,10 @@ describe("TextReader", () => {
       { id: 2, result: { error: "only Windows reads text" } },
     ]);
     expect(shell.inputs).toEqual([]);
+
+    reader.update(false);
+    reader.update(true);
+    expect(shell).toMatchObject({ started: 2, running: 0 });
   });
 
   it("reads one image at a time, and the next one after it", async () => {
@@ -105,13 +159,13 @@ describe("TextReader", () => {
     expect(shell.inputs).toHaveLength(2);
   });
 
-  it("logs a failed process without its script, and reads the next image", async () => {
+  it("logs a failed process, and starts another for the next image", async () => {
     const { shell, logger, ask } = createReader();
-    shell.failure = new Error(`Command failed: powershell.exe ${TEXT_SCRIPT}`);
+    shell.failure = new Error("the program ended with 1");
     expect(await ask(1)).toEqual([
       { id: 1, result: { error: "PowerShell failed" } },
     ]);
-    shell.failure = Object.assign(new Error("killed"), { killed: true });
+    shell.failure = new ProgramTimeout("the program did not answer");
     expect(await ask(2)).toEqual([
       { id: 2, result: { error: "the text recognition timed out" } },
     ]);
@@ -122,6 +176,7 @@ describe("TextReader", () => {
 
     shell.failure = null;
     expect(await ask(3)).toEqual([{ id: 3, result: { lines: [LINE] } }]);
+    expect(shell).toMatchObject({ started: 3, running: 1 });
   });
 
   it("logs why Windows cannot read text", async () => {
@@ -132,6 +187,10 @@ describe("TextReader", () => {
     expect(logger.lines).toEqual([
       "error [TextReader] Cannot read text: no language",
     ]);
+    expect(shell.running).toBe(0);
+
+    shell.output = JSON.stringify({ lines: [LINE] });
+    expect(await ask(2)).toEqual([{ id: 2, result: { lines: [LINE] } }]);
   });
 });
 
@@ -147,26 +206,53 @@ describe("parseReading", () => {
   });
 });
 
-describe("runProgram", () => {
-  const node = async (code: string, input: string, timeout?: number) =>
-    await runProgram(process.execPath, ["-e", code], input, timeout);
+describe("startLineProgram", () => {
+  const node = (code: string) =>
+    startLineProgram(process.execPath, ["-e", code]);
+  const COUNT = `require("node:readline").createInterface({ input: process.stdin })
+    .on("line", (line) => console.log(line === "die" ? process.exit(3) : line.length))`;
 
-  it("gives a program its input, larger than a pipe holds, and returns what it writes", async () => {
-    const count =
-      "let n = 0; process.stdin.on('data', (d) => (n += d.length)).on('end', () => console.log(n))";
-    expect(await node(count, "x".repeat(1_000_000))).toBe("1000000\n");
+  it("gives the program one line after another, also one larger than a pipe holds", async () => {
+    const program = node(COUNT);
+
+    expect(await program.ask("x".repeat(1_000_000), 10_000)).toBe("1000000");
+    expect(await program.ask("abc", 10_000)).toBe("3");
+    expect(program.ended).toBe(false);
+    program.stop();
   });
 
-  it("rejects when the program fails without reading its input", async () => {
-    await expect(
-      node("process.exit(3)", "x".repeat(1_000_000)),
-    ).rejects.toMatchObject({ code: 3 });
+  it("puts together a line that the program writes in parts", async () => {
+    const program = node(
+      `process.stdin.on("data", () => { process.stdout.write("on"); setTimeout(() => console.log("e"), 50); })`,
+    );
+
+    expect(await program.ask("go", 10_000)).toBe("one");
+    program.stop();
   });
 
-  it("ends a program that runs too long", async () => {
-    await expect(
-      node("setInterval(() => {}, 1000)", "", 200),
-    ).rejects.toMatchObject({ killed: true });
+  it("rejects when the program ends, and for each later line", async () => {
+    const program = node(COUNT);
+
+    await expect(program.ask("die", 10_000)).rejects.toThrow("ended with 3");
+    expect(program.ended).toBe(true);
+    await expect(program.ask("abc", 10_000)).rejects.toThrow("ended");
+  });
+
+  it("rejects when there is no such program", async () => {
+    const program = startLineProgram("no-such-program", []);
+
+    await expect(program.ask("abc", 10_000)).rejects.toThrow("ENOENT");
+  });
+
+  it("ends a program that does not answer in time, and one that is stopped", async () => {
+    const slow = node("setInterval(() => {}, 1000)");
+    await expect(slow.ask("abc", 200)).rejects.toThrow(ProgramTimeout);
+    expect(slow.ended).toBe(true);
+
+    const stopped = node("setInterval(() => {}, 1000)");
+    const answer = stopped.ask("abc", 10_000);
+    stopped.stop();
+    await expect(answer).rejects.toThrow("stopped");
   });
 });
 

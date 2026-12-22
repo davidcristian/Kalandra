@@ -6,10 +6,11 @@
 **Verified:** 2026-12-22
 
 **Claims.** The user page says that with the setting on, a price shows right of each reward of the open Runeshape
-Combinations panel one to two seconds after it opens, and goes when it closes or scrolls. The finder, the text
+Combinations panel less than a second after it opens, and goes when it closes or scrolls. The finder, the text
 recognition of Windows and the names ran on captures of the panel, and the capture on a video of one, in a hidden
-window ([expedition-prices.md](../../modules/expedition-prices.md)). The game, the look of the prices and the border
-were not checked.
+window ([expedition-prices.md](../../modules/expedition-prices.md)). On 2026-12-22 the maintainer
+saw the prices of a full list in the game, but slowly, before the text recognition kept running. The look of the
+prices, the speed since then and the border were not checked.
 
 **Do.** The steps below, at your usual resolution and in Windowed mode.
 [Section 9 of the runbook](../../runbooks/in-game-check.md#9-expedition-prices) has the setup and the log lines.
