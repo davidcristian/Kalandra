@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { CellState } from "@/web/stash-prices/cell-classifier";
 import type { Grid, TabLayout } from "@/web/stash-prices/stash-grid";
 import {
+  bestReading,
   compareLayout,
   expectedCells,
-  matchTab,
+  readLayouts,
   showsTab,
 } from "@/web/stash-prices/tab-match";
 import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
@@ -29,6 +30,10 @@ const TAB: SyntheticItem[] = [
   { x: 2, y: 2, w: 2, h: 2 },
   { x: 3, y: 0, w: 1, h: 2 },
 ];
+
+function matchTab(...args: Parameters<typeof readLayouts>) {
+  return bestReading(readLayouts(...args));
+}
 
 function frameOf(grid: Grid, side: number, items: SyntheticItem[], seed = 1) {
   return new SyntheticFrame(700, 800, seed)

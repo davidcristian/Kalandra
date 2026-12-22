@@ -75,9 +75,21 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   and of `cells`. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
   cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
   new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab still match.
-- `matchTab(image, gridOf, listings)` compares the image, in a folder and outside one, as a quad tab, and also as a normal tab when the listings fit
-  one (`needsQuad()`), and returns the layout that shows the tab, or else the one with the higher `cells`, with
-  `quad`, `folder` and `seen`.
+- `readLayouts(image, gridOf, listings)` compares the image, in a folder and outside one, as a quad tab, and also as a
+  normal tab when the listings fit one (`needsQuad()`), and returns a reading for each layout, with `quad`, `folder`,
+  `seen` and the `states` of its cells. `bestReading()` returns the one that shows the tab, or else the one with the
+  higher `cells`.
+
+### The memory of the tab (`tab-memory.ts`)
+
+- The listings are as old as the last check, so they stop matching once the user moves items. `createTabMemory()`
+  keeps the cell states of the last frame that showed the tab, in memory only. `match(readings, open)` returns the
+  reading that the listings match, else the one that those states match. For the saved states, 90% of all cells must
+  be the same, and 90% of the item cells, or 50% (`MIN_KEPT_ITEMS`) while the tab is open, since one frame can miss a
+  large item. Each match saves the frame, so the memory follows the items that the user moves.
+- `learn()` lets the next 4 frames (`FRAMES_TO_LEARN`) save a tab that the listings do not match, when 90% of its cells
+  are readable and 3 or more hold an item. `forget()` drops the saved states. The detector calls `learn()` when the
+  hotkey opens the tab, and `forget()` when the hotkey hides it, when there are no listings, and on `stop()`.
 
 ### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `use-stash-detector.ts`)
 
@@ -98,12 +110,15 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   `client-log.ts`) or `paused` (the game window is not active). Each of these closes the capture. `off` closes the tab; the
   others but `paused` close a tab that the capture opened, and `paused` keeps it.
 - While it may run, it asks once (`starting`), and then reads a frame every 500 ms (`FRAME_MS`, `running`): it maps
-  the overlay into the frame with `frameMapping()`, reads `sampleArea()` and runs `matchTab()` with the listings. The
+  the overlay into the frame with `frameMapping()`, reads `sampleArea()` and runs `readLayouts()` and the memory's `match()`. The
   tab opens after 2 frames in a row show it and closes after 2 miss it (`FRAMES_TO_CHANGE`). A request that fails or
   a frame that cannot be read is `failed` with its message; a capture that ends is `failed` with `the capture ended`.
   It sends each new message once to main's log as `Stash detection cannot capture the game window: <message>`, and
   asks again after 30 seconds (`RETRY_MS`). A capture that main grants after the detector stopped wanting it is
   closed at once.
+- A tab that the hotkey opened and a frame shows changes to `source` `capture` at once, so the capture closes it. A
+  failed capture closes a tab that the capture opened, and an area without a stash closes any tab as the player enters
+  it.
 - `toggle()` opens or closes the tab with `source` `hotkey`, and `quad` true when the listings need a quad tab
   (`needsQuad()`), else as the last frame that showed the tab had it, else false. `update()` forgets that frame's
   layout when the listings stop needing a quad tab, as after a move to a normal tab. `folder` is as the last frame that
@@ -160,7 +175,8 @@ items, a scene, a dark scene, an empty tab, another tab, a grid off by half a ce
 detector with fake timers and `FakeScreen` in `fake-capture.ts`, which shows drawn frames and scales them as a canvas
 does: each reason the capture does not run, 2 frames to open and to close, a windowed game, a quad tab, a frame of
 twice the size, failures, retries and their log lines, an ended capture, a late grant, the hotkey and the layout it
-gives a quad tab.
+gives a quad tab. `stash-detector-hotkey.test.ts` moves items after the last check, opens tabs that the listings do not
+match with the hotkey, and closes the stash after each.
 `use-stash-detector.test.ts` runs the app's detector with a fake page, the hotkey, the settings and a focus that main
 sent before the detector started, and `stash-prices-widget.test.ts` renders the line. `stash-prices-settings.test.ts`
 sets the detection settings, `shortcut-actions.test.ts` reads the hotkey, and `config-upgrade.test.ts` checks the
