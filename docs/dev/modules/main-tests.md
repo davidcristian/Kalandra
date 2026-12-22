@@ -81,6 +81,9 @@ replaces it with `vi.mock("electron", ...)`.
   fail, the attach to the game window, the focus changes and the focus it names, the overlay key and Escape in the
   window and in a web view, and Hide overlay on blur, and the page frame it names. It sends `will-attach-webview` with a
   preload and Node.js on, for the trade site and for addresses the check blocks.
+- `overlay-placement.test.ts` places the overlay over a game window on the displays of `fake-displays.ts`, a `screen`
+  with a scale per display. It changes the scale, drags an edge, moves the overlay to another display and presses the
+  price check hotkey, and checks that a correctly placed overlay stays.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
   each platform, and reads the window it grants and the log lines ([stash-detection.md](stash-detection.md)).
 - `text-reader.test.ts` sends images to `TextReader` with a fake PowerShell that writes, fails or times out

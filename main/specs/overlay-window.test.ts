@@ -54,10 +54,11 @@ vi.mock("electron", async () => {
       this.state.devTools.push(options);
     }
   }
-  class BrowserWindow {
+  class BrowserWindow extends EventEmitter {
     readonly webContents;
     private readonly state: (typeof desktop.windows)[number];
     constructor(options: Record<string, unknown>) {
+      super();
       this.state = {
         options,
         menu: [],
@@ -100,6 +101,7 @@ vi.mock("electron", async () => {
   }
   return {
     BrowserWindow,
+    screen: new EventEmitter(),
     Menu: { buildFromTemplate: (template: unknown) => template },
     shell: {
       openExternal: async (url: string) => {

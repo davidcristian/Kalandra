@@ -39,6 +39,22 @@ Try these steps in order when Kalandra does not work. The sections after them co
 - [Query is too complex](/complex-query)
 - [Invalid JSON](/invalid-json)
 
+### The price check window is cut off or in the wrong place
+
+Kalandra 0.20.0 and older could draw the overlay with the wrong size after a change of the display scale in Windows,
+and show only a part of the price check window. Newer versions correct the overlay by themselves on Windows, at the
+latest at the next price check. When the window is still in the wrong place, restart Kalandra while the game runs, then
+[open an issue](https://github.com/davidcristian/Kalandra/issues) with a screenshot of the whole screen and:
+
+- the resolution and the scale of each display, from Windows Settings, System, Display, and which one shows the game,
+- the display mode and the resolution in the game's options,
+- the **Font size** on the **General** settings page,
+- the lines from the **Debug** settings page, copied before you quit Kalandra. A line with `Moved the overlay from`
+  names the place the overlay had and the place of the game window.
+
+When the marks of [Stash prices](/stash-prices) are off and the price check window is not, set the
+[grid correction](/stash-prices#how-kalandra-sees-the-open-tab): Kalandra places the grid from 16:9 screenshots.
+
 ### A price check sends an old whisper to chat again
 
 Turn off **Restore clipboard** on the **General** settings page. It is off by default. When it is on, Kalandra writes

@@ -64,8 +64,8 @@ Four lines from `main/src/shortcuts/` apply to every key below:
 - **Logs:** when the game runs as administrator and Kalandra does not, main logs
   `error [Overlay] PoE2 is running with administrator rights` and shows a dialog titled
   `PoE2 window: no access`. Main attaches to the window titled `Path of Exile 2` ("PoE window
-  title" in Settings, General). It reads the title once at start, so a change applies after a
-  restart. Main writes no line while no such window exists.
+  title" in Settings, General), which it reads once at start, and writes no line without such a window. `warn [Overlay]
+  Moved the overlay from` names a corrected place ([host task 023](../host/tasks/023-overlay-display-scale.md)).
 
 ## 2. The overlay key and focus
 

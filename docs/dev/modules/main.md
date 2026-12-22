@@ -100,7 +100,7 @@ The entry, the server and the app services, in `main/src/`:
   `MAIN->CLIENT::unregistered-hotkeys` with the first two kinds and the hotkeys `globalShortcut` refused, after each
   `updateActions()` and when `register()` finds other keys taken. On a press it releases the hotkey's keys through
   `uiohook-napi` (all but the modifiers when `keepModKeys` is set) and runs the action: `toggle-overlay`,
-  `paste-in-chat`, `trigger-event` (broadcasts `MAIN->CLIENT::widget-action`), `stash-search` or `copy-item` (presses
+  `paste-in-chat`, `trigger-event` (broadcasts `MAIN->CLIENT::widget-action`), `stash-search` or `copy-item` (calls `overlay.coverGame()`, presses
   the copy keys through `readItemText()`, sends `MAIN->CLIENT::item-text` to the last active client and, with
   `focusOverlay`, makes the overlay active when it was the last active client; it logs each error but `NoItemTextError`
   as `error [Shortcuts] Failed to copy the item text: <message>`). With `logKeys` it logs each key while the game window
@@ -144,10 +144,9 @@ The entry, the server and the app services, in `main/src/`:
   run, since a reload drops the overlay's state. `roundedCorners` is false on Linux, where Electron otherwise rounds a
   frameless window. `loadAppPage(address)` loads `http://localhost:<port>/index.html`, or the Vite dev server in
   development, or with `--no-overlay` opens `pageUrl()` in the browser. A load or a link that fails logs
-  `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()`
-  and `toggleActiveState()` move the focus between the overlay and the game, and `isInteractable` is true while the
-  overlay has it. `focusGameFor(action)` calls `assertGameActive()` and returns whether the game window has the focus,
-  and logs `warn [Overlay] Skipped <action>` when it does not, since keys go to the focused window, such as a browser.
+  `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()` and `toggleActiveState()` move the focus
+  between the overlay and the game, and `isInteractable` is true while the overlay has it. `focusGameFor(action)` calls
+  `assertGameActive()`, returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
   While the overlay has focus the hotkeys are not registered, so the window's `before-input-event` handler checks each
   key press with `overlayKeyCommand()`: `Escape` and `Ctrl + W` return to the game, and the overlay key toggles the
   focus. `updateOpts(settings)` reads `overlayKey`, `windowTitle` and `hideOverlayOnBlur` by name
@@ -161,9 +160,9 @@ The entry, the server and the app services, in `main/src/`:
   `ipc/KeyToCode.ts`, the function the Hotkeys settings use to write a hotkey, so every combination of `Ctrl`,
   `Shift` and `Alt` matches the saved overlay key. `overlayKeyCommand(input, overlayKey)` returns `focus-game`,
   `toggle-overlay` or `undefined` for a key press.
-- `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayController.attachByTitle()` to the
-  window whose title is `windowTitle`, and emits `active-change` on the game window's focus and blur. It also has
-  `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
+- `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
+- `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayController.attachByTitle()` to the window titled
+  `windowTitle`, and emits `active-change` on its focus and blur. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
 - `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
   85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
   without `Alt`. It sends `MAIN->OVERLAY::visibility`.
