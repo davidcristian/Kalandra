@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, type ShallowRef, shallowRef } from "vue";
+import { nextTick, reactive, type ShallowRef, shallowRef } from "vue";
 import type { IpcEvent } from "@ipc/types";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
@@ -19,6 +19,7 @@ import {
 import { drawScaled, placed } from "./fake-capture";
 import {
   NORMAL_TAB,
+  QUAD_TAB,
   type SyntheticItem,
   SyntheticFrame,
 } from "./synthetic-stash";
@@ -340,6 +341,41 @@ describe("useStashDetector", () => {
     expect(state.capture).toBe("setting-off");
     expect(state.grid.left).toBeCloseTo(720 * (17 / 1080) + 7.2);
     expect(page.requests).toEqual([]);
+  });
+
+  it("uses the grid of a quad tab once the settings say the tab is one, without a capture", async () => {
+    page.navigator.userAgent =
+      "Mozilla/5.0 (X11; Linux x86_64) Electron/44.9.3";
+    const widget = reactive(enabledWidget());
+    setupTests({ widgets: [priceCheckWidgetMock(), widget] });
+    const { state } = await start();
+    expect(state).toMatchObject({ quad: false, capture: "not-windows" });
+
+    widget.quadTab = true;
+    await nextTick();
+
+    expect(state.quad).toBe(true);
+    expect(state.grid).toEqual(stashGrid(VIEW, QUAD_TAB, NONE));
+  });
+
+  it("captures without listings only while the grid alignment view is on", async () => {
+    const widget = reactive(enabledWidget());
+    setupTests({ widgets: [priceCheckWidgetMock(), widget] });
+    const { state } = await start();
+    const { useStashReader } = await import(
+      "@/web/stash-prices/use-stash-reader"
+    );
+    useStashReader().state.listings = [];
+    focus({ game: true, overlay: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.capture).toBe("no-items");
+
+    widget.alignmentView = true;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.capture).toBe("running");
+    widget.alignmentView = false;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.capture).toBe("no-items");
   });
 
   it("asks for no capture in a browser tab or outside Windows", async () => {

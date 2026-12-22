@@ -19,7 +19,7 @@ old one and keep that file, so a saved config must survive every update: this is
   `windowTitle`, `logKeys`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `enableAlphas`, `alphas` (the experimental features turned on: `library`),
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
-- `defaultConfig()` returns a new default config with `configVersion` 48. Among its defaults: `overlayKey` is
+- `defaultConfig()` returns a new default config with `configVersion` 50. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
   `stashScroll` is true, and `restoreClipboard`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
   `commands` has six entries: `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`,
@@ -80,7 +80,8 @@ old one and keep that file, so a saved config must survive every update: this is
   `toggleKey` null and `gridCorrection` in pixels with 0 for each value, then `highlightValuable` and
   `highlightTrash` true, `trashThreshold` 1 `chaos` and `alignmentView` false. The `< 48` step
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
-  The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)).
+  The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
+  and the `< 50` step runs `addQuadTab()`, which sets a stash prices widget's `quadTab` to false.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows
@@ -154,9 +155,8 @@ old one and keep that file, so a saved config must survive every update: this is
 
 - A change to the config shape follows [the one hard rule](../../../AGENTS.md#the-one-hard-rule). A widget's
   default goes in its `initInstance()` or `defaultInstances()`, which `defaultConfig()` calls.
-- `defaultConfig()` returns `configVersion` 48, so the next step is `if (config.configVersion < 49)`, ending with
-  `config.configVersion = 49`, and `defaultConfig()` then returns 49. The existing steps have two gaps: no `< 20` step exists (`< 19` is followed by `< 21`), and the
-  `< 33` step sets version 34, so no `< 34` step exists. The code between the `< 21` and `< 22` steps runs on every
+- `defaultConfig()` returns `configVersion` 50, so the next step is `if (config.configVersion < 51)`, ending with
+  `config.configVersion = 51`, and `defaultConfig()` then returns 51. No `< 20` and no `< 34` step exists. The code between the `< 21` and `< 22` steps runs on every
   load and sets three fields when they are missing: `rememberCurrency` on the price check widget, `enableHotkeys`
   on each stash search widget, and `logKeys`.
 - The `< 29` step sets `tipsFrequency` to Never on every config older than version 29, which Exiled Exchange 2

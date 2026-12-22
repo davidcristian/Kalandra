@@ -23,6 +23,8 @@ export interface StashPricesWidget extends Widget {
   anchor: Anchor;
   enabled: boolean;
   tabName: string;
+  /** Whether the tab is a quad one, for the grid until the capture or the listings show it. */
+  quadTab: boolean;
   intervalMinutes: number;
   searchBudget: number;
   /** Whether Windows captures the game window to see the open tab. */
@@ -57,6 +59,7 @@ export function stashPricesDefault(): StashPricesWidget {
     anchor: { pos: "tl", x: 5, y: 12 },
     enabled: false,
     tabName: DEFAULT_TAB_NAME,
+    quadTab: false,
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
     searchBudget: DEFAULT_SEARCH_BUDGET,
     captureEnabled: true,

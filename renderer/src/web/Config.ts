@@ -26,6 +26,7 @@ import type { StashPricesWidget } from "./stash-prices/widget";
 import {
   addDetectionSettings,
   addHighlightSettings,
+  addQuadTab,
 } from "./stash-prices/saved-settings";
 import { tradeHost } from "./trade-host";
 
@@ -143,7 +144,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 49,
+  configVersion: 50,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -745,6 +746,11 @@ export function upgradeConfig(_config: Config): Config {
       if (w.wmType === "price-check") w.expeditionPrices ??= false;
     }
     config.configVersion = 49;
+  }
+
+  if (config.configVersion < 50) {
+    addQuadTab(config.widgets);
+    config.configVersion = 50;
   }
 
   return config as Config;

@@ -78,6 +78,10 @@ lines; a constant that is off becomes one with the measured numbers.
 9. **The grid alignment view.** Turn on **Grid alignment view**. Pass: the lines show over the game with the stash
    closed, and with the tab open they lie on the cell borders within 3 pixels, as does the widget line's tooltip
    against the screenshot. If not, set the **Grid correction** until they do, and record both and the resolution.
+   Name a tab that does not exist in **Stash tab name**, so there are no listings, and open in turn a normal and a quad
+   tab, each in a folder and outside one, empty and with items: the lines change to the cells of each within half a
+   second. Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn the capture off, check
+   **The tab is a quad tab** and Save: 24 x 24 cells show.
 10. **A paused capture.** With the tab open, press the overlay key, press it again and close the stash at once.
     Record how long the marks stay after the game gets the focus back.
 
@@ -92,3 +96,5 @@ lines; a constant that is off becomes one with the measured numbers.
 - 2026-12-22: Two screenshots at 2560 x 1440 showed that a tab in a folder has its grid 47 pixels lower than one
   outside, so 161 is the top of a tab in a folder. The detector now compares each frame with both places.
 - 2026-12-22: Step 5 now checks that the capture closes a tab the hotkey opened, and that moved items keep it open.
+- 2026-12-22: Step 9 now checks that the view follows the kind and place of the tab, which a frame's grid lines show,
+  after a user with a quad tab saw the grid of a normal one. Crops of two screenshots passed in the tests.

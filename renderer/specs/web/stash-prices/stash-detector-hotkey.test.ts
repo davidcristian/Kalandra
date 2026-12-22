@@ -84,6 +84,8 @@ describe("the hotkey and the tab's changes after the last read", () => {
         enabled: true,
         capture: true,
         tabName,
+        quadTab: false,
+        alignmentView: false,
         correction: NONE,
       }),
       listings: () => listings,

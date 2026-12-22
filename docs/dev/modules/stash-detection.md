@@ -41,7 +41,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   height. Two 2560 x 1440 screenshots, one of each kind, gave it. A tab outside a folder has its top at 125.75 at
   1920 x 1080. `TabLayout` holds `quad` and `folder`, the two things that place a grid.
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
-  listing reaches past the 12th column or row (`x + w` or `y + h` above 12).
+  listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
+  tab, so other tabs need the frame or the setting.
 - `stashGrid(view, layout, correction)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
   covers the game window's client area, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
   `GridCorrection` adds `left`, `top` and `cell` (the cell of a normal tab) in pixels of the game window (`unit`
@@ -53,6 +54,20 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - `sampleArea(frame, normal)` returns the part of the frame to read, from its top left corner to the far corner of
   the grid, and the scale that makes a quad cell 32 pixels wide (`SAMPLE_CELL`), or 1 when it is narrower in the
   frame. At 16 pixels a test put the corner samples on the grid lines.
+
+### The lines of the grid (`grid-lines.ts`)
+
+- `readGridLayout(image, gridOf)` returns the `TabLayout` of the grid in a frame, for any normal or quad tab, or null. In
+  the game a brown line separates the cells, 24 to 70 brighter than the empty cells beside it, and a quad tab has lines
+  at half the distance.
+- It reads each side of the 24 x 24 cells at four points, with the brightest pixel within 8% of a cell, and skips a side
+  without empty cells on both sides, since an item covers the lines. A side has a line when it is 10 brighter.
+- The place is the folder position where at least 50% of the horizontal lines of a normal tab are there: scaling the
+  frame without smoothing drops some thin lines. The kind is quad when 50% of the lines between them are there and normal
+  when at most 20% are, in both directions. Fewer than 12 readable sides, as in a full tab, or anything else gives null.
+- In crops of two screenshots, the right layout had 67% or more of its lines, also at half the size, and the horizontal
+  lines at the other folder position at most 5%. A grid more than about 2 pixels off at a window height of 1125 gives
+  null, so the user then needs the grid correction, and `quadTab` for a quad tab.
 
 ### The cells and the match (`cell-classifier.ts`, `tab-match.ts`)
 
@@ -75,8 +90,9 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   99% of `cells` (`MIN_FEW_AGREEMENT`) with fewer than 3 item cells, since other tabs can be nearly as empty. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
   cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
   new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab still match.
-- `readLayouts(image, gridOf, listings)` compares the image, in a folder and outside one, as a quad tab, and also as a
-  normal tab when the listings fit one (`needsQuad()`), and returns a reading for each layout, with `quad`, `folder`,
+- `readLayouts(image, gridOf, listings, shown)` compares the image with the layout `shown` that `readGridLayout()`
+  returned, or, when it is null, in a folder and outside one, as a quad tab, and also as a normal tab when the listings
+  fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with `quad`, `folder`,
   `seen` and the `states` of its cells. `bestReading()` returns the one that shows the tab, or else the one with the
   higher `cells`.
 
@@ -109,8 +125,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   from `stashGrid()`), `capture` (a `CaptureStatus`), `error` and `match` (the last frame's `TabMatch`).
 - `update()` runs the capture only while a frame can change the result. Its `capture` is otherwise, in this order: `off`
   (the stash prices widget is off), `browser` (the page is not in Electron, `Host.isElectron`), `not-windows` (the
-  user agent has no `Windows`), `setting-off` (`captureEnabled` is off), `no-items` (there are no listings, and the
-  memory is not `active()`), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
+  user agent has no `Windows`), `setting-off` (`captureEnabled` is off), `no-items` (there are no listings, the
+  memory is not `active()` and the alignment view is off), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
   `client-log.ts`) or `paused` (the game window is not active). Each of these closes the capture. `off` closes the tab; the
   others but `paused` close a tab that the capture opened, and `paused` keeps it.
 - While it may run, it asks once (`starting`), and then reads a frame every 100 ms (`FRAME_MS`, `running`): it maps
@@ -123,11 +139,11 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - A tab that the hotkey opened and a frame shows changes to `source` `capture` at once, so the capture closes it. A
   failed capture closes a tab that the capture opened, and an area without a stash closes any tab as the player enters
   it.
-- `toggle()` opens or closes the tab with `source` `hotkey`, and `quad` true when the listings need a quad tab
-  (`needsQuad()`), else as the last frame that showed the tab had it, else false. `update()` forgets that frame's
-  layout when the listings stop needing a quad tab, as after a move to a normal tab. `folder` is as the last frame that
-  showed the tab had it, and true before one did. The capture changes `quad` again
-  only when it sees the tab open or close. `toggle()` does nothing while the widget is off.
+- `quad` and `folder` are as the last frame that showed a grid had them, also a grid of another tab, for the alignment
+  view and the hotkey. While the capture has the tab open, only a frame that shows the tab changes them. Listings that
+  need a quad tab also set `quad`, and it stays when the item past the 12th column goes. Before both, and after the tab
+  name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true.
+- `toggle()` opens or closes the tab with `source` `hotkey`, and does nothing while the widget is off.
 - `tabChanged()` runs when the capture sees the tab close and the memory's `changed(listings)` finds a new difference
   from the listings. The app then calls the reader's `expectChange(false)`, and `expectChange(true)` when the hotkey
   opens the tab.
@@ -145,6 +161,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
+- `quadTab` (false) is **The tab is a quad tab** on the page's reading settings, which the `< 50` step adds.
 - `StashPricesWidget` has `captureEnabled` (true), `toggleKey` (null) and `gridCorrection` (`unit` `px`, `left`,
   `top` and `cell` 0). The `< 46` step adds them to a saved config ([config.md](config.md)).
 - `shortcutActions()` adds `toggleKey` as a `trigger-event` with the target `stash-prices-toggle` and `keepModKeys`,
@@ -183,7 +200,11 @@ detector with fake timers and `FakeScreen` in `fake-capture.ts`, which shows dra
 does: each reason the capture does not run, 2 frames to open and to close, a windowed game, a quad tab, a frame of
 twice the size, failures, retries and their log lines, an ended capture, a late grant, the hotkey and the layout it
 gives a quad tab. `stash-detector-hotkey.test.ts` moves items after the last check, opens tabs that the listings do not
-match with the hotkey, and closes the stash after each.
+match with the hotkey, and closes the stash after each. `stash-detector-layout.test.ts` checks the grid of a quad and a
+normal tab: the alignment view on an empty tab without listings, the setting, the hotkey without a capture, items in the top left
+quarter, moves between the two kinds, and the tab that the hotkey teaches.
+`grid-lines.test.ts` reads crops of a real quad and a real normal tab (`grid-captures.ts`), each as a tab in a folder and
+outside one and at three scales, and drawn tabs from empty to full.
 `use-stash-detector.test.ts` runs the app's detector with a fake page, the hotkey, the settings and a focus that main
 sent before the detector started, and `stash-prices-widget.test.ts` renders the line. `stash-prices-settings.test.ts`
 sets the detection settings, `shortcut-actions.test.ts` reads the hotkey, and `config-upgrade.test.ts` checks the

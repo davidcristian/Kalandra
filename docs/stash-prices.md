@@ -12,7 +12,7 @@ many trade searches it may still use. It is off until you turn it on, and it nee
 ## Set up the tab
 
 1. In Path of Exile 2, make a premium stash tab public, a normal or a quad one, and name it `kalandra`,
-   or the name you set in **Stash tab name**. Kalandra tells a quad tab by itself.
+   or the name you set in **Stash tab name**. On Windows, Kalandra sees by itself that a tab is a quad one.
 2. Put the items in it without a price: set no price on the tab and none on the items. Kalandra reads only listings
    without a price.
 3. Press the overlay key (`Shift + Space` by default), click the cog icon to open the Settings window, and enter your
@@ -72,8 +72,8 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 
 To mark the items in the game, Kalandra must detect when the stash shows this tab. On Windows it looks at the game
 window: while **Price a stash tab in the background** is on, the game window is active and the trade site lists an
-item in the tab, the overlay captures the game window 10 times a second. It reads 4 pixels near the corners of each stash
-cell: a cell under an item has a navy background, or a red one for an item your character cannot use, and an empty cell
+item in the tab, the overlay captures the game window 10 times a second. It finds the grid by the lines between the empty
+cells, which a quad tab has at half the distance, and reads 4 pixels near the corners of each cell: a cell under an item has a navy background, or a red one for an item your character cannot use, and an empty cell
 is dark gray. When at least 90% of the cells under the items it read from the trade site look filled, and 90% of all
 cells look as those items say, in 2 captures in a row, the tab counts as open. After 2 captures that do not match, it
 counts as closed. With items on fewer than 3 cells, 99% of all cells must match.
@@ -106,10 +106,10 @@ pixels of the game window. Compare that with a screenshot of the game, and set t
 page, in pixels of the game window or in percent of its height, which stays right when you change the resolution.
 **Cell size** is added to the width of a cell of a normal tab.
 
-**Grid alignment view**: turn it on, under the grid correction, to see where Kalandra places the grid. While stash
-prices is on, Kalandra draws the line of every cell over the game, even when it has not seen the tab, since a grid in
-the wrong place keeps the capture from seeing it. Open the tab, compare the lines with the cells of the stash, change
-the grid correction until they match, and turn the view off.
+**Grid alignment view**: turn it on, under the grid correction, to see where Kalandra places the grid. It draws the line
+of every cell over the game while stash prices is on, and captures the game window also without listings. It follows the
+tab in the game, normal or quad, in a folder or not, from the lines between its empty cells. Open the tab, change the
+grid correction until the lines match the cells, and turn the view off.
 
 The widget's line under the status says what Kalandra sees, and what the capture does:
 
@@ -239,6 +239,7 @@ suggested price turns it off too. The **Stash prices** page of the Settings wind
 | Setting | Default | What it changes |
 | --- | --- | --- |
 | **Stash tab name** | `kalandra` | The name of the tab to read, as the game shows it. |
+| **The tab is a quad tab** | Off | Uses the 24 x 24 cells of a quad tab. The capture finds that out by itself, so check it on Linux and macOS, with the capture off, or when the grid over a quad tab has the large cells of a normal one. |
 | **Check the tab every** | 10 minutes | The time between two checks, at least 5 minutes. |
 | **Search budget for 6 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
 | **Find the open tab in the game window (Windows)** | On | Captures the game window to see when the stash shows the tab ([how](#how-kalandra-sees-the-open-tab)). |

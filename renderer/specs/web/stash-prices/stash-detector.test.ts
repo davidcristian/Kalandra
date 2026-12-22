@@ -96,6 +96,8 @@ describe("createStashDetector", () => {
       enabled: true,
       capture: true,
       tabName: "kalandra",
+      quadTab: false,
+      alignmentView: false,
       correction: NONE,
     };
     listings = ITEMS.map(placed);
@@ -396,7 +398,7 @@ describe("createStashDetector", () => {
     expect(detector.state).toMatchObject({ open: false, source: "hotkey" });
   });
 
-  it("shows a quad tab with the hotkey when the listings need one, else as the capture last saw it", async () => {
+  it("shows a quad tab with the hotkey when the listings need one, else as the tab last was", async () => {
     const detector = createDetector();
     detector.update();
     screen.frame = quadFrame;
@@ -409,7 +411,7 @@ describe("createStashDetector", () => {
     expect(detector.state).toMatchObject({ open: true, quad: true });
     expect(detector.state.grid).toEqual(stashGrid(VIEW, QUAD_TAB, NONE));
 
-    // The items move past the 12th column, and then to a normal tab
+    // An item past the 12th column comes and goes, and then the user names another tab
     detector.toggle();
     listings = [...ITEMS, { x: 20, y: 0, w: 1, h: 1 }].map(placed);
     detector.update();
@@ -417,6 +419,11 @@ describe("createStashDetector", () => {
     expect(detector.state).toMatchObject({ open: true, quad: true });
     detector.toggle();
     listings = ITEMS.map(placed);
+    detector.update();
+    detector.toggle();
+    expect(detector.state).toMatchObject({ open: true, quad: true });
+    detector.toggle();
+    settings.tabName = "other";
     detector.update();
     detector.toggle();
     expect(detector.state).toMatchObject({ open: true, quad: false });

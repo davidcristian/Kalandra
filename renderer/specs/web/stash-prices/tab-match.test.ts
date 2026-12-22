@@ -178,6 +178,19 @@ describe("matchTab", () => {
     });
   });
 
+  it("compares only the layout that the lines of the grid show, and a quad tab when the listings need one", () => {
+    const frame = frameOf(NORMAL, 12, TAB);
+    const shown = { quad: false, folder: false };
+    const far = [...TAB, { x: 20, y: 22, w: 2, h: 2 }];
+
+    expect(readLayouts(frame, gridOf, TAB, shown)).toEqual([
+      expect.objectContaining({ ...shown, seen: true }),
+    ]);
+    expect(readLayouts(frame, gridOf, far, shown)).toEqual([
+      expect.objectContaining({ quad: true, folder: false, seen: false }),
+    ]);
+  });
+
   it("sees a tab with one item only when almost no other cell differs", () => {
     const listings = [{ x: 0, y: 0, w: 1, h: 1 }];
     const seenWith = (others: SyntheticItem[]) =>

@@ -5,6 +5,7 @@ import type {
   DetectorState,
 } from "./detector-state";
 import type { FrameSource } from "./frame-source";
+import { readGridLayout } from "./grid-lines";
 import {
   frameMapping,
   gridInFrame,
@@ -48,15 +49,15 @@ export function createStashDetector(sources: DetectorSources) {
   let frameTimer: ReturnType<typeof setInterval> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let captureOpen = false;
-  let seenQuad: boolean | null = null;
+  let lastQuad: boolean | null = null;
   let seenFolder = true;
-  let listingsNeedQuad = false;
   let run = 0;
   let lastLogged: string | null = null;
   const memory = createTabMemory();
   let wasAway = false;
   let hadListings = false;
   let tabName = "";
+  let quadTab = false;
 
   function blocked(): CaptureStatus | null {
     const listings = sources.listings();
@@ -65,13 +66,17 @@ export function createStashDetector(sources: DetectorSources) {
     const platform = sources.platform();
     if (platform !== null) return platform;
     if (!settings.capture) return "setting-off";
-    if (countItemCells(listings) === 0 && !memory.active()) return "no-items";
+    // The alignment view shows the grid of the tab in the frame, whatever the tab is
+    const hasTab = countItemCells(listings) > 0 || memory.active();
+    if (!hasTab && !settings.alignmentView) return "no-items";
     if (sources.awayFromStash()) return "no-stash";
     return sources.gameActive() ? null : "paused";
   }
 
   function placeGrid() {
-    const { correction } = sources.settings();
+    const { correction, quadTab: isQuad } = sources.settings();
+    state.quad = lastQuad ?? isQuad;
+    state.folder = seenFolder;
     state.grid = stashGrid(sources.viewport(), state, correction);
   }
 
@@ -94,9 +99,7 @@ export function createStashDetector(sources: DetectorSources) {
     run = 0;
     state.open = open;
     state.source = "capture";
-    if (open && seenQuad !== null) state.quad = seenQuad;
     if (!open && memory.changed(sources.listings())) sources.tabChanged();
-    state.folder = seenFolder;
     placeGrid();
   }
 
@@ -142,10 +145,12 @@ export function createStashDetector(sources: DetectorSources) {
         area.scale,
       );
     let match: TabMatch;
+    let shown: TabLayout | null;
     try {
       const image = frames.read(area);
+      shown = readGridLayout(image, gridOf);
       match = memory.match(
-        readLayouts(image, gridOf, sources.listings()),
+        readLayouts(image, gridOf, sources.listings(), shown),
         captureOpen,
       );
     } catch (error) {
@@ -153,9 +158,12 @@ export function createStashDetector(sources: DetectorSources) {
       return;
     }
     state.match = match;
-    if (match.seen) {
-      seenQuad = match.quad;
-      seenFolder = match.folder;
+    // Another tab's grid does not move the marks before they close
+    const layout = match.seen ? match : captureOpen ? null : shown;
+    if (layout !== null) {
+      lastQuad = layout.quad;
+      seenFolder = layout.folder;
+      if (state.quad !== lastQuad || state.folder !== seenFolder) placeGrid();
     }
     // The tab is open by the hotkey and in the frame, so from here the capture closes it
     if (match.seen && state.open && !captureOpen) show(true);
@@ -190,19 +198,21 @@ export function createStashDetector(sources: DetectorSources) {
 
   /** Starts or stops the capture for the current settings, listings, platform, area, game focus and window size. */
   function update() {
-    const needQuad = needsQuad(sources.listings());
-    // The last sighting was of a quad layout that the listings no longer have, as after a move to a normal tab
-    if (listingsNeedQuad && !needQuad) seenQuad = null;
-    listingsNeedQuad = needQuad;
+    const settings = sources.settings();
+    if (settings.tabName !== tabName || settings.quadTab !== quadTab) {
+      lastQuad = null;
+    }
+    // A quad tab stays one after the user takes out the items that show it
+    if (needsQuad(sources.listings())) lastQuad = true;
     // Without listings any layout can be learned, so the first ones, or another tab, need a new look
     const hasListings = sources.listings().length > 0;
-    const isSameTab = sources.settings().tabName === tabName;
+    const isSameTab = settings.tabName === tabName;
     if (hasListings !== hadListings || !isSameTab) {
       memory.forget();
       if (hasListings && isSameTab && state.open) memory.learn();
     }
     hadListings = hasListings;
-    tabName = sources.settings().tabName;
+    ({ tabName, quadTab } = settings);
     const reason = blocked();
     // The stash closes on the way to another area, also when no capture sees it
     const away = sources.awayFromStash();
@@ -236,8 +246,6 @@ export function createStashDetector(sources: DetectorSources) {
     state.source = "hotkey";
     if (state.open) memory.learn();
     else memory.forget();
-    state.quad = needsQuad(sources.listings()) || (seenQuad ?? false);
-    state.folder = seenFolder;
     update();
   }
 
