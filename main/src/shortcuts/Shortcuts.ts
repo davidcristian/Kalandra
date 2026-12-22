@@ -150,6 +150,7 @@ export class Shortcuts {
           } else if (entry.action.type === "copy-item") {
             const { action } = entry;
 
+            this.overlay.coverGame();
             const pressPosition = screen.getCursorScreenPoint();
             const modKeys = entry.shortcut.split(" + ").filter(isModKey);
 

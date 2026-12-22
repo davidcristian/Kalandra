@@ -11,6 +11,7 @@ import type { ServerEvents } from "../server";
 import { type Logger, logRejection } from "../RemoteLogger";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
+import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
 import { watchPage } from "./page-watch";
 
@@ -24,6 +25,7 @@ export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
   private window?: BrowserWindow;
+  private placement?: OverlayPlacement;
   private overlayKey: string = "Shift + Space";
   private shouldShowOverlay = true;
   private hideOverlayOnBlur = false;
@@ -65,6 +67,12 @@ export class OverlayWindow {
         spellcheck: false,
       },
     });
+
+    this.placement = new OverlayPlacement(
+      this.window,
+      this.logger,
+      this.poeWindow,
+    );
 
     // A reload drops the overlay's state, so only a dev run has its key. The developer tools key stays, because
     // docs/dev/runbooks/in-game-check.md reads the page's console in a packaged build with it
@@ -128,6 +136,11 @@ export class OverlayWindow {
     } else {
       this.window.loadURL(url).catch(logFailedLoad);
     }
+  }
+
+  /** Moves the overlay over the game window when it is not there (`OverlayPlacement.coverGame()`). */
+  coverGame() {
+    this.placement?.coverGame();
   }
 
   assertOverlayActive = () => {
