@@ -20,6 +20,7 @@ import {
   statsOfRecord,
 } from "./stats-by-matcher";
 import { tradeLists } from "./trade-lists";
+import { withoutZeroWidth } from "./zero-width";
 import { GEM, ItemCategory } from "@/parser/meta";
 import { ItemRarity } from "@/parser/ParsedItem";
 
@@ -192,7 +193,9 @@ async function loadItems(language: string) {
 }
 
 async function loadStats(language: string) {
-  const ndjson = await (await fetchData(`${language}/stats.ndjson`)).text();
+  const ndjson = withoutZeroWidth(
+    await (await fetchData(`${language}/stats.ndjson`)).text(),
+  );
 
   const indexRef = new Uint32Array(
     await (await fetchData(`${language}/stats-ref.index.bin`)).arrayBuffer(),

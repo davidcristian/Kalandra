@@ -15,9 +15,10 @@ for (const lang of LANGUAGES) {
   };
 
   {
-    const ndjson = fs.readFileSync(`./public/data/${lang}/stats.ndjson`, {
-      encoding: "utf-8",
-    });
+    // The app removes zero-width spaces when it loads the file, so the offsets and hashes leave them out
+    const ndjson = fs
+      .readFileSync(`./public/data/${lang}/stats.ndjson`, { encoding: "utf-8" })
+      .replaceAll("\u200b", "");
     let start = 0;
     while (start !== ndjson.length) {
       const end = ndjson.indexOf("\n", start);
