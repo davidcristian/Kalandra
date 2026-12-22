@@ -4,7 +4,7 @@ import zlib from "node:zlib";
 import type { TextLine } from "@ipc/text-reading";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 
-// The panel captures are by Endre Sølvberg Tønnessen, under the notice in LICENSES/MIT.txt, turned to gray here.
+// panel-1125.png is the maintainer's. The other panel captures are by Endre Sølvberg Tønnessen, under the notice in LICENSES/MIT.txt, turned to gray here.
 
 /** Reads a gray PNG whose lines all have the filter that stores the difference to the line above. */
 function readGrayPng(file: string): PixelImage {
@@ -60,6 +60,18 @@ export function wrappedRows(): PanelCapture {
       "1x Greater Robust Rune",
       "1x Greater Resolve Rune",
       "1x Greater Adept Rune",
+    ],
+  };
+}
+
+/** Two rows above empty paper that is almost as bright as they are. */
+export function fewRows(): PanelCapture {
+  return {
+    image: readGrayPng("panel-1125.png"),
+    windowHeight: 1125,
+    rewards: [
+      "1x Craiceann's Rune of Recovery",
+      "1x Craiceann's Rune of Warding",
     ],
   };
 }
