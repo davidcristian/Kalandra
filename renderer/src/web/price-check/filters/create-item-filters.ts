@@ -170,9 +170,13 @@ export function createFilters(
   }
 
   if (item.augmentSockets) {
-    if (item.augmentSockets.current) {
+    const bound = item.augmentSockets.augments.filter(
+      (augment) => augment?.socketBound,
+    ).length;
+    const available = item.augmentSockets.current - bound;
+    if (available > 0) {
       filters.augmentSockets = {
-        value: item.augmentSockets.current,
+        value: available,
         disabled:
           item.augmentSockets.current <= item.augmentSockets.normal &&
           !item.isCorrupted,

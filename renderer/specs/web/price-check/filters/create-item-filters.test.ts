@@ -6,7 +6,10 @@ import {
   ascendancyPointsByAreaLevel,
   createFilters,
 } from "@/web/price-check/filters/create-item-filters";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setupTests } from "@specs/vitest.setup";
+import { init, ITEM_BY_REF } from "@/assets/data";
+import { buildEditorItems } from "@/parser/augment-builder";
 import { createTestCreateOptions, createTestItem } from "@specs/helper";
 
 describe("unidentified item tests", () => {
@@ -161,5 +164,37 @@ describe("filters of a value the item text did not have", () => {
     expect(
       createFilters({ ...map, mapTier: 15 }, createTestCreateOptions()).mapTier,
     ).toEqual({ value: 15, disabled: false });
+  });
+});
+
+describe("the augment sockets filter", () => {
+  function socketsOf(refNames: Array<string | null>) {
+    const augments = refNames.map((refName) => {
+      if (refName === null) return null;
+      const bases = present(ITEM_BY_REF("ITEM", refName)).slice(0, 1);
+      return present(buildEditorItems(bases, ItemCategory.Gloves)[0]);
+    });
+    const item: ParsedItem = {
+      ...createTestItem(),
+      category: ItemCategory.Gloves,
+      augmentSockets: {
+        empty: augments.filter((augment) => augment === null).length,
+        current: augments.length,
+        normal: 1,
+        augments,
+      },
+    };
+    return createFilters(item, createTestCreateOptions()).augmentSockets?.value;
+  }
+
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("counts the sockets that a buyer can use, without those of a bound augment", () => {
+    expect(socketsOf([null, "Astrid's Creativity"])).toBe(1);
+    expect(socketsOf([null, "Adept Rune"])).toBe(2);
+    expect(socketsOf(["Astrid's Creativity"])).toBeUndefined();
   });
 });
