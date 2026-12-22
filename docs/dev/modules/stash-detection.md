@@ -65,8 +65,8 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - The place is the folder position where at least 50% of the horizontal lines of a normal tab are there: scaling the
   frame without smoothing drops some thin lines. The kind is quad when 50% of the lines between them are there and normal
   when at most 20% are, in both directions. Fewer than 12 readable sides, as in a full tab, or anything else gives null.
-- In crops of two screenshots, the right layout had 67% or more of its lines, also at half the size, and the horizontal
-  lines at the other folder position at most 5%. A grid more than about 2 pixels off at a window height of 1125 gives
+- In screenshots of all four layouts, empty, the right layout had 63% or more of its lines, also at 0.61 of the size, and
+  the horizontal lines at the other folder position none. A grid more than about 2 pixels off at a window height of 1125 gives
   null, so the user then needs the grid correction, and `quadTab` for a quad tab.
 
 ### The cells and the match (`cell-classifier.ts`, `tab-match.ts`)
@@ -203,8 +203,7 @@ gives a quad tab. `stash-detector-hotkey.test.ts` moves items after the last che
 match with the hotkey, and closes the stash after each. `stash-detector-layout.test.ts` checks the grid of a quad and a
 normal tab: the alignment view on an empty tab without listings, the setting, the hotkey without a capture, items in the top left
 quarter, moves between the two kinds, and the tab that the hotkey teaches.
-`grid-lines.test.ts` reads crops of a real quad and a real normal tab (`grid-captures.ts`), each as a tab in a folder and
-outside one and at three scales, and drawn tabs from empty to full.
+`grid-lines.test.ts` reads crops of a real tab of each of the four layouts (`grid-captures.ts`) at three scales, and drawn tabs from empty to full.
 `use-stash-detector.test.ts` runs the app's detector with a fake page, the hotkey, the settings and a focus that main
 sent before the detector started, and `stash-prices-widget.test.ts` renders the line. `stash-prices-settings.test.ts`
 sets the detection settings, `shortcut-actions.test.ts` reads the hotkey, and `config-upgrade.test.ts` checks the

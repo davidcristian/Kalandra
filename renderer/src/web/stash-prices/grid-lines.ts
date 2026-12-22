@@ -8,7 +8,7 @@ const ALONG = [0.2, 0.35, 0.65, 0.8];
 /** How far beside a line the cells are read, and how far from its place a line can be, in cells of a quad tab. */
 const BESIDE = 0.2;
 const TOLERANCE = 0.08;
-/** How much brighter than the cells beside it a line is, as every one in two screenshots of the game is. */
+/** How much brighter than the cells beside it a line is, as every one in screenshots of the four layouts is. */
 const MIN_CONTRAST = 10;
 /** The sides of empty cells that must be readable for a result. */
 const MIN_SIDES = 12;
