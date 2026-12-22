@@ -4,7 +4,7 @@
 519 dataParser/src/services/nd_builder_service.py
 323 ipc/types.ts
 497 renderer/src/assets/data/index.ts
-1757 renderer/src/parser/Parser.ts
+1761 renderer/src/parser/Parser.ts
 356 renderer/src/parser/stat-translations.ts
 768 renderer/src/web/Config.ts
 565 renderer/src/web/background/Prices.ts

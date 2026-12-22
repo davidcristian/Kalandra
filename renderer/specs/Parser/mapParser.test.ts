@@ -1,7 +1,7 @@
 import { __testExports, parseClipboard } from "@/parser/Parser";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
-import { RareMap, RareMapFakeAllProps, TestItem } from "./items";
+import { Map8Mod, RareMap, RareMapFakeAllProps, TestItem } from "./items";
 import { init } from "@/assets/data";
 import { ParsedItem } from "@/parser/ParsedItem";
 import { ModifierType } from "@/parser/modifiers";
@@ -34,6 +34,7 @@ describe("parseWaystone", () => {
 
   it.each([
     ["a copied waystone", RareMap],
+    ["a waystone copied from version 1.0", Map8Mod],
     ["a waystone written by hand with every property", RareMapFakeAllProps],
   ])(
     "reads the tier from the item data and each property line of %s",
@@ -44,7 +45,14 @@ describe("parseWaystone", () => {
     },
   );
 
-  it("skips a section that does not start with the revives line", () => {
+  it("recognizes each modifier of a waystone copied from version 1.0", () => {
+    const item = parseClipboard(Map8Mod.rawText)._unsafeUnwrap();
+
+    expect(item.unknownModifiers).toEqual([]);
+    expect(item.newMods).toHaveLength(8);
+  });
+
+  it("skips a section that starts with neither the monster level nor the revives", () => {
     const item = itemWithMapTier(14);
     const sections = __testExports.itemTextToSections(RareMap.rawText);
 
