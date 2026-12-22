@@ -10,6 +10,7 @@ import {
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
 import { QUICK_MS } from "@/web/stash-prices/stash-reader";
+import { LINGER_MS } from "@/web/stash-prices/shared-capture";
 import type * as UseStashDetector from "@/web/stash-prices/use-stash-detector";
 import {
   stashPricesDefault,
@@ -206,7 +207,7 @@ describe("useStashDetector", () => {
     expect(state).toMatchObject({ capture: "running", open: true });
 
     focus({ game: false, overlay: true });
-    await nextTick();
+    await vi.advanceTimersByTimeAsync(LINGER_MS);
     expect(page.tracks[0].readyState).toBe("ended");
     expect(state).toMatchObject({ capture: "paused", open: true });
   });
@@ -242,6 +243,7 @@ describe("useStashDetector", () => {
 
     await enter("MapWharf");
     expect(state.capture).toBe("no-stash");
+    await vi.advanceTimersByTimeAsync(LINGER_MS);
     expect(page.tracks[0].readyState).toBe("ended");
     await enter("HideoutDreadnought");
     expect(state.capture).toBe("running");

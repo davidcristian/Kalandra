@@ -98,9 +98,11 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - `openGameCapture(env, frameRate)` calls `getDisplayMedia()` for video alone at that frame rate, plays the
   stream in a video element that is never in the page, and returns a `FrameSource`: `size()` (null before the first
   frame), `read(area)`, which draws the top left `width` by `height` pixels of the newest frame at `scale` without
-  smoothing on one canvas per size and returns its `ImageData`, `ended()` (every video track ended, as when the game
+  smoothing on one canvas per size, 3 at most, and returns its `ImageData`, `ended()` (every video track ended, as when the game
   window closes) and `close()`, which stops every track. A video that does not play stops the stream and rejects.
-  `browserCapture()` in `use-stash-detector.ts` is the page's `CaptureEnvironment`: `navigator.mediaDevices`, a
+  `openCapture()` in `shared-capture.ts` opens it for the app, at 10 frames per second (`FRAME_RATE`). Stash detection
+  and the Expedition prices get the same capture, which closes 2 seconds (`LINGER_MS`) after the last of them closed
+  it. `browserCapture()` there is the page's `CaptureEnvironment`: `navigator.mediaDevices`, a
   `<video>` element and an `OffscreenCanvas` with `willReadFrequently`.
 - `createStashDetector(sources)` returns `{ state, update, toggle, stop }`. `state` (`DetectorState`, a
   `shallowReactive`) holds `open`, `source` (`capture` or `hotkey`), `quad`, `folder`, `grid` (in CSS pixels of the overlay,
@@ -176,7 +178,7 @@ screenshot (`reference-cells.ts`), and classifies drawn tabs. `SyntheticFrame` i
 the reference colors: navy and red items with art in their middle, clover in the empty cells, grid lines, noise on
 every pixel, over a scene of random colors. `tab-match.test.ts` matches a drawn tab, the same tab with 10 and 20 new
 items, a scene, a dark scene, an empty tab, another tab, a grid off by half a cell, quad tabs, tabs in a folder and outside one, and too few items.
-`frame-source.test.ts` opens the capture with a fake stream, video and canvas. `stash-detector.test.ts` drives the
+`frame-source.test.ts` opens the capture with a fake stream, video and canvas, and `shared-capture.test.ts` shares one. `stash-detector.test.ts` drives the
 detector with fake timers and `FakeScreen` in `fake-capture.ts`, which shows drawn frames and scales them as a canvas
 does: each reason the capture does not run, 2 frames to open and to close, a windowed game, a quad tab, a frame of
 twice the size, failures, retries and their log lines, an ended capture, a late grant, the hotkey and the layout it

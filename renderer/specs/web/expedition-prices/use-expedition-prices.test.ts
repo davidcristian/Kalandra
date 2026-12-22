@@ -18,6 +18,7 @@ import { AppConfig, type Config } from "@/web/Config";
 import type { DbQuery } from "@/web/background/Prices";
 import { FRAME_MS } from "@/web/expedition-prices/reward-watcher";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
+import { LINGER_MS } from "@/web/stash-prices/shared-capture";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import { gameWindow, recognize, shortRows } from "./captures";
 
@@ -260,7 +261,7 @@ describe("useExpeditionPrices", () => {
         useClientLog().handleLine(
           `2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "${area}" with seed 2001206358`,
         );
-        await vi.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersByTimeAsync(LINGER_MS);
       };
 
       await enter("MapWharf");

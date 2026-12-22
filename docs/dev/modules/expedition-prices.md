@@ -48,7 +48,7 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 - A price is never guessed: an unsure name, level or number is shown as such.
 - It sends no trade request and no input to the game.
 
-**Dependencies.** `openGameCapture()`, `browserCapture()` and `frameMapping()` of
+**Dependencies.** `openCapture()` and `frameMapping()` of
 [stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
 
 **Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads two gray captures of the panel from the game,

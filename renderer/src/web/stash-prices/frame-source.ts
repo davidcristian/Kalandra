@@ -1,6 +1,9 @@
 import type { PixelImage } from "./cell-classifier";
 import type { Size } from "./stash-grid";
 
+/** The most canvases to keep: two for the Expedition panel and one for the stash. */
+const MAX_CANVASES = 3;
+
 /** The part of `MediaStream` that the capture uses. */
 export interface StreamLike {
   getVideoTracks: () => ReadonlyArray<{ readonly readyState: string }>;
@@ -74,8 +77,8 @@ export async function openGameCapture<
     close();
     throw error;
   }
-  let context: FrameContext<Video> | null = null;
-  let contextSize = "";
+  // Each feature reads a part of its own size, so each size keeps its canvas
+  const contexts = new Map<string, FrameContext<Video>>();
   return {
     size: () =>
       video.videoWidth > 0 && video.videoHeight > 0
@@ -84,9 +87,13 @@ export async function openGameCapture<
     read: (area) => {
       const width = Math.max(1, Math.round(area.width * area.scale));
       const height = Math.max(1, Math.round(area.height * area.scale));
-      if (context === null || contextSize !== `${width}x${height}`) {
+      const size = `${width}x${height}`;
+      let context = contexts.get(size);
+      if (!context) {
+        // A window that changes its size leaves canvases that nothing reads again
+        if (contexts.size >= MAX_CANVASES) contexts.clear();
         context = env.createContext(width, height);
-        contextSize = `${width}x${height}`;
+        contexts.set(size, context);
       }
       // Nearest neighbor scaling reads whole pixels of the frame, so a sample never mixes a cell with its border
       context.imageSmoothingEnabled = false;
