@@ -20,9 +20,13 @@ const LARGEST_GAP = 0.016;
 // A wrapped row has a thin dark line between its two bands, and two rows have at least twice that between them
 const DIVIDER = 0.0035;
 
-// The brightest rows must reach this level, and a paper row this share of them, from 0 to 255
+// The brightest rows must reach this level, from 0 to 255
 const DARKEST_PAPER = 90;
-const PAPER_SHARE = 0.68;
+// The least share of the brightest rows' level that is a row. The empty paper under a short list reaches 0.77 of it,
+// and the darkest rows of a long list only 0.7, so the share that finds the most of the list counts
+const PAPER_SHARES = [0.68, 0.72, 0.76, 0.8];
+// Two shares whose rows differ by less than this share of a row's height found the same rows
+const SAME_ROWS = 0.25;
 const PAPER_PERCENTILE = 0.97;
 const LEFT_STEP = 2;
 
@@ -53,14 +57,20 @@ function brightnessSums(image: PixelImage): Float64Array {
   return sums;
 }
 
-/** Returns the bright spans between `left` and `left + width` whose two halves are both paper. */
-function paperSpans(
+/** The brightness of each line between two edges: of its left half, of its right half, and of the brighter one. */
+interface LineLevels {
+  halves: Float64Array[];
+  levels: Float64Array;
+  /** The level of the brightest rows. */
+  brightest: number;
+}
+
+function lineLevels(
   image: PixelImage,
   sums: Float64Array,
   left: number,
   width: number,
-  divider: number,
-): Span[] {
+): LineLevels {
   const stride = image.width + 1;
   const half = Math.floor(width / 2);
   const halves = [
@@ -80,8 +90,17 @@ function paperSpans(
     Float64Array.from(levels).sort()[
       Math.floor((levels.length - 1) * PAPER_PERCENTILE)
     ];
+  return { halves, levels, brightest };
+}
+
+/** Returns the spans of lines whose two halves both reach `share` of the brightest rows. */
+function paperSpans(
+  { halves, levels, brightest }: LineLevels,
+  share: number,
+  divider: number,
+): Span[] {
   if (brightest < DARKEST_PAPER) return [];
-  const paperLevel = brightest * PAPER_SHARE;
+  const paperLevel = brightest * share;
   const isPaper = ({ start, end }: Span) =>
     halves.every(
       (half) =>
@@ -148,6 +167,29 @@ function edgeContrast(
   return lines === 0 ? 0 : sum / lines;
 }
 
+interface FoundRows {
+  left: number;
+  spans: Span[];
+  contrast: number;
+}
+
+function linesOf({ spans }: FoundRows): number {
+  return spans.reduce((sum, { start, end }) => sum + end - start, 0);
+}
+
+/** Returns the rows that cover the most lines, and of those that cover as many, the ones with the clearest edges. */
+function mostRows(found: FoundRows[], windowHeight: number): FoundRows | null {
+  const most = Math.max(...found.map(linesOf));
+  const enough = most - SAME_ROWS * ROW_HEIGHT * windowHeight;
+  return found
+    .filter((rows) => linesOf(rows) >= enough)
+    .reduce<FoundRows | null>(
+      (best, rows) =>
+        best === null || rows.contrast > best.contrast ? rows : best,
+      null,
+    );
+}
+
 /**
  * Returns the whole reward rows of an open Runeshape Combinations panel, from top to bottom, and none when the
  * image does not show the panel. `windowHeight` is the height of the game window in pixels of the image.
@@ -158,20 +200,24 @@ export function findPanelRows(
 ): PanelRow[] {
   const width = Math.round(ROW_WIDTH * windowHeight);
   const sums = brightnessSums(image);
-  let best: { left: number; spans: Span[]; contrast: number } | null = null;
+  const best = new Map<number, FoundRows>();
   for (let left = 0; left + width <= image.width; left += LEFT_STEP) {
-    const spans = rowChain(
-      paperSpans(image, sums, left, width, DIVIDER * windowHeight),
-      windowHeight,
-    );
-    if (spans.length === 0) continue;
-    const contrast = edgeContrast(image, spans, left, width);
-    if (best === null || contrast > best.contrast) {
-      best = { left, spans, contrast };
+    const levels = lineLevels(image, sums, left, width);
+    for (const share of PAPER_SHARES) {
+      const spans = rowChain(
+        paperSpans(levels, share, DIVIDER * windowHeight),
+        windowHeight,
+      );
+      if (spans.length === 0) continue;
+      const contrast = edgeContrast(image, spans, left, width);
+      if (contrast > (best.get(share)?.contrast ?? -Infinity)) {
+        best.set(share, { left, spans, contrast });
+      }
     }
   }
-  if (best === null) return [];
-  const { left, spans } = best;
+  const found = mostRows([...best.values()], windowHeight);
+  if (found === null) return [];
+  const { left, spans } = found;
   return spans.map(({ start, end }) => ({
     left,
     top: start,

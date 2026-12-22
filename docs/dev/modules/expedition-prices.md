@@ -25,8 +25,10 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
   (`RETRY_MS`) and is logged once per message.
 - `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
   height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
-  of bright spans with those heights and small gaps, and returns the place with the sharpest edges. A row that the
-  panel cuts off has another height and is left out.
+  of bright spans with those heights and small gaps, and keeps the place with the sharpest edges. It does so for each
+  brightness in `PAPER_SHARES`, since the empty paper under a short list is brighter than the darkest rows of a long
+  one, and returns the rows that cover the most lines. A row that the panel cuts off has another height and is left
+  out.
 - `reward-text-image.ts`: `rewardTextBox()` finds the name from the right edge of a row to the first gap wider than a
   space, so the runes stay out. `textOnlyImage()` returns those boxes in gray on white, with the strokes darkened.
 - `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
@@ -51,8 +53,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 **Dependencies.** `openCapture()` and `frameMapping()` of
 [stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
 
-**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads two gray captures of the panel from the game,
-at 998 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
+**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads three gray captures of the panel from the game,
+at 998, 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
 game, `read-text.test.ts` answers as main, and `use-expedition-prices.test.ts` runs the whole page side with a fake

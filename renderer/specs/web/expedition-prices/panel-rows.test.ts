@@ -5,7 +5,7 @@ import {
   type PanelRow,
 } from "@/web/expedition-prices/panel-rows";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
-import { gameWindow, shortRows, wrappedRows } from "./captures";
+import { fewRows, gameWindow, shortRows, wrappedRows } from "./captures";
 
 /** Finds the rows as the watcher does, in the frame scaled to a window 720 pixels high, in pixels of the frame. */
 function findRows(frame: PixelImage): PanelRow[] {
@@ -45,6 +45,24 @@ describe("findPanelRows", () => {
       ...Array(4).fill(true),
       ...Array(4).fill(false),
     ]);
+  });
+
+  it("finds the rows of a short list over bright empty paper, wherever the smaller frame's pixels fall", () => {
+    const { image, windowHeight } = fewRows();
+    for (const [left, top] of [
+      [0, 90],
+      [1, 90],
+      [0, 91],
+      [1, 91],
+    ]) {
+      const rows = findRows(gameWindow(windowHeight, image, left, top));
+
+      expect(rows.map((row) => row.wrapped)).toEqual([false, false]);
+      [159, 208].forEach((rowTop, i) => {
+        expect(Math.abs(rows[i].top - top + 90 - rowTop)).toBeLessThan(5);
+        expect(Math.abs(rows[i].left - left - 52)).toBeLessThan(5);
+      });
+    }
   });
 
   it("finds nothing in the game without the panel, in a black frame and in a white one", () => {
