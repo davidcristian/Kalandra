@@ -9,6 +9,9 @@ import type {
 } from "@/web/overlay/widgets";
 import { Host } from "@/web/background/IPC";
 import { registry } from "@/web/overlay/widget-registry";
+import type { ItemCheckWidget } from "@/web/item-check/widget";
+import type { MapCheckStat } from "@/web/map-check/common";
+import { present } from "@specs/present";
 import type { StashSearchWidget } from "@/web/stash-search/widget";
 import type { ColumnOpts, LibraryWidget } from "@/web/library/widget";
 import type { LibraryWidgetWithModOptions } from "@/web/library/saved-mod-options";
@@ -161,6 +164,11 @@ function priceCheckOf(config: Config): PriceCheckWidget {
   return config.widgets.find(
     (w) => w.wmType === "price-check",
   ) as PriceCheckWidget;
+}
+
+function marksOf(config: Config): MapCheckStat[] {
+  const widget = config.widgets.find((w) => w.wmType === "item-check");
+  return present(widget as ItemCheckWidget | undefined).maps.selectedStats;
 }
 
 function libraryOf(config: Config): LibraryWidget {
@@ -852,6 +860,20 @@ describe("initConfig", () => {
       expect(mainLog).toEqual([]);
     },
   );
+
+  it("adds the Waystone mark of Gold found to a version 47 config", async () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 47;
+    const gold = { ref: "#% increased Gold found in Map", decision: "d--" };
+    marksOf(config).push(gold);
+
+    const { loaded } = await load(config);
+
+    expect(marksOf(loaded).slice(-2)).toEqual([
+      gold,
+      { ref: "#% increased Gold found in this Area", decision: "d--" },
+    ]);
+  });
 
   it("adds the library widget with the modOpts the < 33 step sets to a version 32 config without one", async () => {
     const config = readSaved(32);

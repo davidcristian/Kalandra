@@ -53,7 +53,9 @@ export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Quiver, "armour.quiver"],
   [ItemCategory.Ring, "accessory.ring"],
   [ItemCategory.Sceptre, "weapon.sceptre"],
-  [ItemCategory.Shield, "armour.shield"],
+  [ItemCategory.TowerShield, "armour.towershield"],
+  [ItemCategory.Targe, "armour.targe"],
+  [ItemCategory.CrestShield, "armour.crestshield"],
   [ItemCategory.Staff, "weapon.staff"],
   [ItemCategory.TwoHandedAxe, "weapon.twoaxe"],
   [ItemCategory.TwoHandedMace, "weapon.twomace"],
@@ -72,6 +74,7 @@ export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Tablet, "map.tablet"],
   [ItemCategory.MapFragment, "map.fragment"],
   [ItemCategory.Talisman, "weapon.talisman"],
+  [ItemCategory.Trap, "weapon.trap"],
 ]);
 
 const TOTAL_MODS_TEXT = {

@@ -4,10 +4,6 @@ import type { Config } from "@/web/Config";
 import { setupTests } from "@specs/vitest.setup";
 import { describe, expect, it } from "vitest";
 import {
-  DeCoatOfRed,
-  DeCoutureOfCrimson,
-  DePlatedRaiment,
-  DePlatedVestments,
   JaArrayBuckler,
   JaArrayedFocus,
   JaAtziriOnOtherBase,
@@ -70,28 +66,10 @@ describe("parsing an item whose translated name another item shares", () => {
   });
 
   it.each([
-    ["armour and energy shield", DePlatedVestments],
-    ["energy shield only", DePlatedRaiment],
-  ])("picks the base with %s (de)", async (_, expected) => {
-    await loadLanguage("de");
-
-    expectParsedAs(expected);
-  });
-
-  it.each([
     ["Gold Circlet", JaAtzirisDisdain],
     ["Pronged Spear", JaAtzirisContempt],
   ])("picks the unique on %s (ja)", async (_, expected) => {
     await loadLanguage("ja");
-
-    expectParsedAs(expected);
-  });
-
-  it.each([
-    ["Gilded Vestments", DeCoutureOfCrimson],
-    ["Chain Mail", DeCoatOfRed],
-  ])("picks the unique on %s (de)", async (_, expected) => {
-    await loadLanguage("de");
 
     expectParsedAs(expected);
   });

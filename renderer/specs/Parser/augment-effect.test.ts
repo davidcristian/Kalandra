@@ -39,11 +39,12 @@ const SCALED_IN_OWN_LINE: Array<[string, ItemCategory, string[]]> = [
     "Legacy of Erian's Cobble",
     ItemCategory.Helmet,
     [
-      "30 to maximum Life",
+      "30 to Accuracy Rating",
+      "10 to maximum Life",
       "10 to maximum Mana",
       "10% increased Rarity of Items found",
       "10% increased Critical Hit Chance",
-      "10 to all Attributes",
+      "5 to all Attributes",
       "5% to all Elemental Resistances",
       "3 Life Regeneration per second",
     ],
@@ -51,7 +52,7 @@ const SCALED_IN_OWN_LINE: Array<[string, ItemCategory, string[]]> = [
   [
     "Legacy of Hoghunt",
     ItemCategory.TwoHandedMace,
-    ["5% to Critical Hit Chance", "Maim on Critical Hit"],
+    ["3% to Critical Hit Chance", "Maim on Critical Hit"],
   ],
 ];
 

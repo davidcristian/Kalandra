@@ -81,7 +81,7 @@ export const OTHER_PSEUDO_STATS: InternalStatGroup = {
     flat: [],
     incr: [
       stat("#% increased Attack Speed"),
-      stat("#% increased Reload Speed"),
+      stat("#% increased Reload speed"),
     ],
   },
   SPIRIT: {

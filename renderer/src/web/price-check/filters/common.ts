@@ -20,6 +20,7 @@ export function maxUsefulItemLevel(category: ItemCategory | undefined) {
     [ItemCategory.Staff]: 81,
     [ItemCategory.Relic]: 80,
     [ItemCategory.Tablet]: 1,
+    [ItemCategory.AssassinCoin]: 1,
     [ItemCategory.Jewel]: 1,
     [ItemCategory.Map]: 1,
   };

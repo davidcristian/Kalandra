@@ -44,7 +44,7 @@ describe("Reload Time filter", () => {
     expect(filter?.roll?.value).toBe(0.5);
     expect(filter?.sources.map((s) => s.stat.stat.ref).sort()).toEqual([
       "#% increased Attack Speed",
-      "#% increased Reload Speed",
+      "#% increased Reload speed",
     ]);
     expect(filter?.roll?.default).toEqual({ min: 0.52, max: 0.5 });
   });

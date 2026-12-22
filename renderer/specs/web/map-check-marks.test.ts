@@ -23,12 +23,15 @@ import {
 } from "@/web/map-check/mark-target";
 import { prepareMapStats } from "@/web/map-check/prepare-map-stats";
 import {
+  addWaystoneMarks,
   convertTextMarks,
   nameDefaultMarksByRef,
 } from "@/web/map-check/saved-marks";
 
 const GOLD = "#% increased Gold found in Map";
 const ABYSSES = "Map contains # additional Abysses";
+const AREA_GOLD = "#% increased Gold found in this Area";
+const ONE_ABYSS = "Map contains an additional Abyss";
 const CRIT = "Monsters have #% increased Critical Hit Chance";
 const RESISTANCES = "#% maximum Player Resistances";
 const REFLECT = "Monsters reflect #% of Physical Damage";
@@ -95,7 +98,9 @@ describe("converting map check marks saved as text", () => {
       ]),
     ).toEqual([
       { ref: ABYSSES, value: 1, decision: "w--" },
+      { ref: ONE_ABYSS, value: 1, decision: "w--" },
       { ref: ABYSSES, decision: "d--" },
+      { ref: ONE_ABYSS, decision: "d--" },
     ]);
   });
 
@@ -115,7 +120,7 @@ describe("converting map check marks saved as text", () => {
     expect(marks[2]).toBe(removed);
   });
 
-  it("drops a later mark of a modifier that an earlier mark has", async () => {
+  it("drops a later mark of the modifier of a stat that an earlier mark has", async () => {
     await init("en");
 
     expect(
@@ -123,7 +128,10 @@ describe("converting map check marks saved as text", () => {
         { matcher: "#% increased Gold found in Map", decision: "d--" },
         { matcher: "#% increased Gold found in your Maps", decision: "g--" },
       ]),
-    ).toEqual([{ ref: GOLD, decision: "d--" }]);
+    ).toEqual([
+      { ref: GOLD, decision: "d--" },
+      { ref: AREA_GOLD, decision: "g--" },
+    ]);
   });
 });
 
@@ -222,16 +230,68 @@ describe("the settings rows of a stat", () => {
   });
 });
 
-describe("the default marks of earlier versions", () => {
-  function savedConfig(selectedStats: MapCheckStat[]) {
-    return {
-      widgets: [
-        { wmType: "price-check" },
-        { wmType: "item-check", maps: { profile: 1, selectedStats } },
-      ],
-    };
-  }
+function savedConfig(selectedStats: MapCheckStat[]) {
+  return {
+    widgets: [
+      { wmType: "price-check" },
+      { wmType: "item-check", maps: { profile: 1, selectedStats } },
+    ],
+  };
+}
 
+describe("the marks of a modifier that has another ref on a Waystone", () => {
+  it("get a copy under that ref, with the same sign, value and decision", () => {
+    const config = savedConfig([
+      { ref: GOLD, negate: true, decision: "d--" },
+      { ref: CRIT, decision: "w--" },
+      { ref: ABYSSES, value: 1, decision: "g--" },
+    ]);
+
+    addWaystoneMarks(config);
+
+    expect(present(config.widgets[1].maps).selectedStats).toEqual([
+      { ref: GOLD, negate: true, decision: "d--" },
+      { ref: AREA_GOLD, negate: true, decision: "d--" },
+      { ref: CRIT, decision: "w--" },
+      { ref: ABYSSES, value: 1, decision: "g--" },
+      { ref: ONE_ABYSS, value: 1, decision: "g--" },
+    ]);
+  });
+
+  it("keep the mark that the ref already has", () => {
+    const marks = [
+      { ref: AREA_GOLD, decision: "g--" },
+      { ref: GOLD, decision: "d--" },
+    ];
+    const config = savedConfig(marks);
+
+    addWaystoneMarks(config);
+
+    expect(present(config.widgets[1].maps).selectedStats).toEqual([
+      { ref: AREA_GOLD, decision: "g--" },
+      { ref: GOLD, decision: "d--" },
+    ]);
+  });
+
+  it("color the line of a copied Waystone", async () => {
+    await init("en");
+    const config = savedConfig([{ ref: GOLD, decision: "d--" }]);
+    addWaystoneMarks(config);
+    const text = RareMap.rawText.replace(
+      "Monsters fire 2 additional Projectiles",
+      "30(25-35)% increased Gold found in this Area",
+    );
+
+    const stats = prepareMapStats(parseClipboard(text)._unsafeUnwrap());
+    const marks = present(config.widgets[1].maps).selectedStats;
+
+    expect(
+      stats.map((stat) => findMark(marks, stat.target)?.decision),
+    ).toContain("d--");
+  });
+});
+
+describe("the default marks of earlier versions", () => {
   it("are named by ref, and the other marks stay as they are", () => {
     const config = savedConfig([
       { matcher: RESISTANCES, decision: "w--" },
