@@ -25,13 +25,14 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   that workflow runs on the pushed commit, whatever the changed paths.
 - The `renderer` job keeps `renderer/dist` as the `renderer-dist` workflow artifact for one day.
 - The `package` job starts only after `tests` and `renderer` pass, so a commit on which a job of
-  `test.yml` fails uploads nothing. It runs on `windows-2025`, `ubuntu-22.04` and `macos-15`. Each
+  `test.yml` fails uploads nothing. It runs on `windows-2025` and `ubuntu-22.04`. Each
   runs `npm ci` and `npm run build` in `main/`, then `npm run package "--" -p onTagOrDraft`, which
   is electron-builder with `GH_TOKEN` set to the workflow's `GITHUB_TOKEN`. The job gives that
   token `contents: write`, because GitHub lists draft releases only to a token with write access. A
-  last step prints `latest.yml`, `latest-linux.yml` or `latest-mac.yml`.
+  last step prints `latest.yml` or `latest-linux.yml`.
 - `main/electron-builder.yml` sets the targets: an NSIS installer and a portable exe on Windows, an
-  AppImage on Linux and a universal dmg on macOS.
+  AppImage on Linux and a universal dmg on macOS, which CI does not build: hosted macOS runners
+  were often not available, and almost no one downloaded it.
 - Nothing is signed. `mac.identity` is `null`, and the workflow gives electron-builder no
   certificate for Windows. The download page tells users the app is unsigned.
 
@@ -95,25 +96,22 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
 5. **Commit the bump on its own**, for example `chore: set the version to X.Y.Z`.
 6. **Push to master.** You should see:
    - a Build run, which the bump starts because it changes `main/package.json`, whose `tests` jobs
-     pass, whose three `package` jobs each log `uploading` once per file, and whose Hash step prints
+     pass, whose two `package` jobs each log `uploading` once per file, and whose Hash step prints
      a `latest*.yml` with `version: X.Y.Z`;
    - a run of the Docs workflow (`pages.yml`), because the bump changes
      `docs/.vitepress/config.js`. The site then links to the `vX.Y.Z` files, which return 404
      until step 8, so do not wait long between the push and publishing.
-7. **Check the draft.** It has the four files the download page links to, with exactly these
-   names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe`, `Kalandra-X.Y.Z.AppImage` and
-   `Kalandra-X.Y.Z-universal.dmg`. It also has `latest.yml`, `latest-linux.yml` and
-   `latest-mac.yml`, which the auto updater reads. Install the Windows build on a test machine and
+7. **Check the draft.** It has the three files the download page links to, with exactly these
+   names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe` and `Kalandra-X.Y.Z.AppImage`.
+   It also has `latest.yml` and `latest-linux.yml`, which the auto updater reads. Install the Windows build on a test machine and
    run the entries of [in-game-check.md](in-game-check.md) that the release touches.
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:
    - the download page links work;
    - an installed copy finds the update at its next check, which runs at startup and every 16
      hours (`main/src/AppUpdater.ts`). The NSIS install and the AppImage download it and install
-     it on exit. The portable exe only reports it. The macOS build reports it as not supported,
-     but `autoDownload` stays on there, so electron-updater still starts a download.
-     [Refinement 009](../refinements/tasks/009-macos-updater-auto-download.md) describes why that
-     download fails.
+     it on exit. The portable exe only reports it. An older macOS build logs an error, since the
+     release has no `latest-mac.yml`.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 

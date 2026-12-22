@@ -17,17 +17,16 @@ contain malware.
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-Setup-${theme.appVersion}.exe`">Windows 10 or later (installer)</a> | Yes |
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.exe`">Windows 10 or later (portable)</a> | No |
 | <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.AppImage`">Linux (AppImage)</a> | Yes |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
 
 These links download version {{ theme.appVersion }}. If a link returns an error, open the
-[releases page](https://github.com/davidcristian/Kalandra/releases), which lists every published version.
+[releases page](https://github.com/davidcristian/Kalandra/releases), which lists every published version. There is no macOS download after version 0.19.0. The app still builds and runs on a Mac
+[from source](https://github.com/davidcristian/Kalandra/blob/master/DEVELOPING.md).
 
 The portable download runs without being installed. It starts slower than an installed copy because it unpacks
-itself on each start. The macOS file is a universal build that runs on both Intel and Apple silicon Macs.
+itself on each start.
 
-*Kalandra is not code signed, so Windows SmartScreen and macOS Gatekeeper show a warning before its first start. On
-Windows, click More info and then Run anyway. On macOS, follow
-[Apple's steps to open an app anyway](https://support.apple.com/en-us/HT202491#openanyway).*{:.text-sm}
+*Kalandra is not code signed, so Windows SmartScreen shows a warning before its first start. Click More info and then
+Run anyway.*{:.text-sm}
 
 ## After installing
 
@@ -65,7 +64,7 @@ Settings, About checks at once. What happens when a new version exists depends o
 - **Windows installer and Linux AppImage.** Kalandra downloads the update in the background and installs it when you
   quit Kalandra. Settings, About then shows "It will be installed automatically on exit" and an **Install now**
   button, which closes Kalandra and installs the update at once.
-- **Windows portable and macOS.** These downloads do not update themselves. Download the new version from the
+- **Windows portable.** This download does not update itself. Download the new version from the
   releases page yourself: **Open the Downloads page** in Settings, About opens it. Settings, About and the price check
   window show "Update available" with the version number and "You can download it from GitHub".
 

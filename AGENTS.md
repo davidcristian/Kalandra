@@ -103,7 +103,7 @@ except the renderer and main builds, which run only on a push to `master`.
    stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The renderer**: lint, Vitest and the build, after `npm run make-index-files` writes the index files they need.
    Write them again after any data change.
-3. **The main process**: Vitest and the build. CI packages it on Windows, Linux and macOS, so platform-specific code
+3. **The main process**: Vitest and the build. CI packages it on Windows and Linux, so platform-specific code
    needs a `process.platform` check.
 4. **The price service, the scripts and the docs site**: both unit test suites, and the site build, which fails on a
    dead internal link or a missing image. **The data tool** is outside `check.py`: when `dataParser/` changes,
@@ -216,7 +216,7 @@ the dash and banned-word rules; read your own diff for the rest.
 
 - **Ask before anything outward-facing.** Pushing, opening a PR, tagging and releasing need the user's go-ahead. A
   push to `master` that changes `main/`, `renderer/`, `ipc/`, `main.yml` or `test.yml`, as a version bump does, runs
-  the Build workflow, which packages the app on three platforms and uploads it to the draft GitHub release for the
+  the Build workflow, which packages the app on two platforms and uploads it to the draft GitHub release for the
   current version if one exists. Never force-push a published branch.
 - **No secrets and no user files in the repo or the logs.** Never commit a `config.json`, a client log or anything
   from `%APPDATA%`. The only token is CI's `GITHUB_TOKEN`. No log line contains a cookie, a token or a session ID.

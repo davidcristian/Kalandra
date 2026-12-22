@@ -223,7 +223,7 @@ The entry, the server and the app services, in `main/src/`:
 - `HttpProxy` destroys a request to a host outside `PROXY_HOSTS`. Adding a host is a deliberate change to that list
   ([ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
 - A platform-specific path or API checks `process.platform`, as the default file paths, the Linux clipboard marker,
-  the macOS accessibility check and the `Meta` key do. CI packages the app on Windows, Linux and macOS.
+  the macOS accessibility check and the `Meta` key do. CI packages the app on Windows and Linux.
 - Hotkeys are registered only while the game window is active, so they do not take keys from other programs.
 - Item text goes to the last active client only; the log, the updater state, the config and the focus state go to
   every client.
@@ -245,6 +245,6 @@ time it runs, which `npm run dev` does, and electron-builder downloads its own c
 `--coverage`, which fails below the floor in `main/vitest.config.ts` (93.2% of the lines of `src/` on 28 Oct 2026).
 [main-tests.md](main-tests.md) says what each test file checks. `npm run build` in `main/` runs `tsc --noEmit` and the
 production bundle, and `npm run lint` runs ESLint 9 on `src/`, `specs/` and `build/` with the rules in
-`eslint.config.mjs`; the Build workflow packages main on all three platforms. Hotkeys, overlay focus and clipboard
+`eslint.config.mjs`; the Build workflow packages main on Windows and Linux. Hotkeys, overlay focus and clipboard
 capture need the game: [runbooks/in-game-check.md](../runbooks/in-game-check.md) says how to check them,
 [host/index.md](../host/index.md) lists every host check, and each task's Status line says whether it still has to run.
