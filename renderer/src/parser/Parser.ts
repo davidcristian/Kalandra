@@ -349,7 +349,11 @@ function parseMap(section: string[], item: ParsedItem) {
 }
 
 function parseWaystone(section: string[], item: ParsedItem) {
-  if (section[0].startsWith(_$.WAYSTONE_REVIVES) && item.info.map?.tier) {
+  // The game writes the monster level first since version 1.0, and the trade site text has only the revives
+  const isProperties =
+    section[0].startsWith(_$.WAYSTONE_MONSTER_LEVEL) ||
+    section[0].startsWith(_$.WAYSTONE_REVIVES);
+  if (isProperties && item.info.map?.tier) {
     // we are a map now
     item.mapTier = item.info.map.tier;
 
