@@ -42,7 +42,7 @@ export function isSameFrame(
   );
 }
 
-/** Handles the page's requests to capture the game window, and grants one on Windows while stash detection is on. */
+/** Handles the page's requests to capture the game window, and grants one on Windows while a setting that captures is on. */
 export class GameCapture {
   private enabled = false;
   private windowTitle = "";
@@ -91,7 +91,7 @@ export class GameCapture {
     if (process.platform !== "win32") {
       return "only Windows captures the game window";
     }
-    if (!this.enabled) return "stash detection is off";
+    if (!this.enabled) return "no setting that captures is on";
     if (!isSameFrame(request.frame, this.overlay.pageFrame)) {
       return "the request is not from the overlay page";
     }

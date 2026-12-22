@@ -2,24 +2,24 @@
 # Each file must have exactly the count written here. Lower a count when a file shrinks, and remove the
 # file once it is within the limit. Raising a count needs its reason in the commit body.
 519 dataParser/src/services/nd_builder_service.py
-323 ipc/types.ts
+326 ipc/types.ts
 500 renderer/src/assets/data/index.ts
 1763 renderer/src/parser/Parser.ts
 356 renderer/src/parser/stat-translations.ts
-768 renderer/src/web/Config.ts
+776 renderer/src/web/Config.ts
 565 renderer/src/web/background/Prices.ts
 373 renderer/src/web/item-search/WidgetItemSearch.vue
-404 renderer/src/web/overlay/OverlayWindow.vue
+413 renderer/src/web/overlay/OverlayWindow.vue
 424 renderer/src/web/overlay/Widget.vue
 311 renderer/src/web/price-check/CheckedItem.vue
-433 renderer/src/web/price-check/PriceCheckWindow.vue
+434 renderer/src/web/price-check/PriceCheckWindow.vue
 607 renderer/src/web/price-check/filters/FilterModifier.vue
 434 renderer/src/web/price-check/filters/FiltersBlock.vue
 446 renderer/src/web/price-check/filters/create-item-filters.ts
 865 renderer/src/web/price-check/filters/create-stat-filters.ts
 457 renderer/src/web/price-check/filters/pseudo/index.ts
 684 renderer/src/web/price-check/filters/pseudo/item-property.ts
-386 renderer/src/web/price-check/settings-price-check.vue
+389 renderer/src/web/price-check/settings-price-check.vue
 400 renderer/src/web/price-check/trade/TooltipItem.vue
 1827 renderer/src/web/price-check/trade/pathofexile-trade.ts
 513 renderer/src/web/settings/SettingsWindow.vue

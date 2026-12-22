@@ -37,9 +37,10 @@ that a saved config survives every update covers it ([config.md](config.md),
   `create(wmType)`, `setFlag`, `widgets`, `active`, `size` and `poePanelWidth`. A widget reads it with
   `injectWidgetManager()` from `overlay/injections.ts`, which throws when nothing provides it. Showing a widget hides
   the `exclusive` widget that is shown, if any. Under the widgets it renders the stash prices layer, which is not a
-  widget, while `useStashHighlights().shown` holds ([renderer-stash-prices.md](renderer-stash-prices.md)). It sends
+  widget, while `useStashHighlights().shown` holds ([renderer-stash-prices.md](renderer-stash-prices.md)), and the
+  Expedition prices layer while a panel is priced ([expedition-prices.md](expedition-prices.md)). It sends
   `OVERLAY->MAIN::render-state` with `shouldShow` whenever the overlay starts or stops having something to draw, the
-  layer included, saves the config when the window loses focus, and starts the background state: `usePoeninja()`,
+  layers included, saves the config when the window loses focus, and starts the background state: `usePoeninja()`,
   `useLeagues().load()` and `useClientLog()`, the shared `createClientLog()` state, whose `handleLines()` reads the
   `MAIN->CLIENT::game-log` lines in order. A line that throws is logged with `console.error` and skipped, and the lines
   after it are still read. `logToMain()` sends the error of the first such line of a run, without the line, which can

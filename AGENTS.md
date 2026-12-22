@@ -52,7 +52,7 @@ default instead, so its result stays the same. A setting that `main` needs also 
 - **Only `main` reaches the operating system; `renderer` is web code.** Hotkeys, windows, the clipboard, files, game
   logs and network access to other hosts live in `main`. The renderer is a page that `main` serves over HTTP,
   without Node integration, and it never gets Node APIs. On Windows, main lets the overlay page capture the game
-  window alone, for stash detection, and the page keeps no frame ([ADR-0013](docs/dev/adr/ADR-0013-game-capture.md)).
+  window, only for stash prices and [Expedition prices](docs/dev/adr/ADR-0014-expedition-capture.md); no frame is kept.
 - **The boundary is [ipc/types.ts](ipc/types.ts).** The two processes talk only through `IpcEvent` messages on the
   `/events` WebSocket and the `/config`, `/uploads` and `/proxy` HTTP routes of `main/src/server.ts`. A route listens
   on `httpRoutes`, behind its Host and Origin check

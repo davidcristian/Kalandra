@@ -1,0 +1,60 @@
+# Expedition prices: pricing the rewards of the Runeshape Combinations panel
+
+**Purpose.** While an Expedition stone's Runeshape Combinations panel is open in the game, the overlay shows a price
+beside each reward ([user page](../../expedition-prices.md)). The page captures the game window, finds the panel and
+prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition-capture.md)).
+
+## Public contract
+
+- `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on.
+  `ExpeditionPricesOption.vue` is its checkbox on the Price check page. `HostConfig.expeditionPrices` lets main grant
+  the capture (`GameCapture`, [stash-detection.md](stash-detection.md)) and read text (`TextReader`).
+- `useExpeditionPrices()` returns `rows`: the place of each whole row in CSS pixels of the overlay, its `price` (null
+  without one), `each` when the price is for one item, and `best`. It is empty while no panel is open.
+  `OverlayWindow.vue` draws `ExpeditionPrices.vue` while `rows` has entries, and counts it in `render-state`.
+- `OVERLAY->MAIN::read-text` sends `id` and `image`, a PNG in base64. `MAIN->OVERLAY::text-read` answers with the `id`
+  and a `TextReading`: `lines`, each with `text`, `top` and `bottom` in pixels of the image, or `error`.
+
+## The page (`renderer/src/web/expedition-prices/`)
+
+- `use-expedition-prices.ts` captures while the setting is on, in the overlay window on Windows, with the app language
+  English and the game active, and not in a town or hideout while `Client.txt` is read.
+- `reward-watcher.ts` reads a frame every 500 ms (`FRAME_MS`), scaled to a window of 720 lines. When 2 frames in a row
+  show the same rows with their text in the same places, it reads the text once at full size. A change of the rows
+  removes the prices at once, and 2 frames without the panel close it. A failure stops the capture for 30 seconds
+  (`RETRY_MS`) and is logged once per message.
+- `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
+  height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
+  of bright spans with those heights and small gaps, and returns the place with the sharpest edges. A row that the
+  panel cuts off has another height and is left out.
+- `reward-text-image.ts`: `rewardTextBox()` finds the name from the right edge of a row to the first gap wider than a
+  space, so the runes stay out. `textOnlyImage()` returns those boxes in gray on white, with the strokes darkened.
+- `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
+- `reward-names.ts` splits a line into quantity, name and level, and finds the name among the items, uniques and gems
+  of the game data: equal letters first, then the one name with at least 84% equal letters. Two equally close names,
+  an unread level or another level give none.
+- `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
+  unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
+
+## Main (`main/src/windowing/`)
+
+- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time.
+- `text-script.ts` is the PowerShell script. It asks Windows for the English recognizer, or else the one of the user's
+  languages, and writes JSON. It has no double quote, which the Windows command line would need escaped.
+
+## Invariants
+
+- No frame and no image is stored or logged, and only the white image with the names leaves the page.
+- A price is never guessed: an unsure name, level or number is shown as such.
+- It sends no trade request and no input to the game.
+
+**Dependencies.** `openGameCapture()`, `browserCapture()` and `frameMapping()` of
+[stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
+
+**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads two gray captures of the panel from the game,
+at 998 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
+and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
+`reward-price.test.ts` uses the real game data, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
+game, `read-text.test.ts` answers as main, and `use-expedition-prices.test.ts` runs the whole page side with a fake
+page. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
+Windows with a capture from the specs.

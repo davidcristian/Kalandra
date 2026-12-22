@@ -238,6 +238,12 @@ General, sets another path), and uses Alt when the file does not set it
   search writes `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
   `warn [renderer] [stash-prices] Pricing a listing failed: <message>`, once for each new message.
 
+## 9. Expedition prices
+
+- **Setting:** **Price the rewards of Expedition stones (Windows)** on the Price check page. Save.
+- **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
+- **Logs:** `warn [renderer] Expedition prices stopped for 30 seconds: <message>`, and `error [TextReader]` lines.
+
 ## After the check
 
 Write down which entries were checked, on which build, and the result, in the pull request or the

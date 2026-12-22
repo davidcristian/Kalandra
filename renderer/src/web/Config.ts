@@ -143,7 +143,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 48,
+  configVersion: 49,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -740,6 +740,13 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 48;
   }
 
+  if (config.configVersion < 49) {
+    for (const w of config.widgets) {
+      if (w.wmType === "price-check") w.expeditionPrices ??= false;
+    }
+    config.configVersion = 49;
+  }
+
   return config as Config;
 }
 
@@ -764,5 +771,6 @@ function getConfigForHost(): HostConfig {
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
     stashCapture: stashPrices.enabled && stashPrices.captureEnabled,
+    expeditionPrices: priceCheck.expeditionPrices,
   };
 }

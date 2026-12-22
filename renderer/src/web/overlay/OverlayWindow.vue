@@ -10,6 +10,7 @@
       @click="handleBackgroundClick"
     ></div>
     <stash-highlights v-if="stashHighlights" />
+    <expedition-prices v-if="expeditionPrices" />
     <template v-for="widget of widgets" :key="widget.wmId">
       <component
         v-show="isVisible(widget.wmId)"
@@ -67,6 +68,8 @@ import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
+import ExpeditionPrices from "@/web/expedition-prices/ExpeditionPrices.vue";
+import { useExpeditionPrices } from "@/web/expedition-prices/use-expedition-prices";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
 import { usePoeninja } from "@/web/background/Prices";
@@ -77,6 +80,7 @@ type WMID = Widget["wmId"];
 
 export default defineComponent({
   components: {
+    ExpeditionPrices,
     LoadingAnimation,
     StashHighlights,
   },
@@ -258,16 +262,20 @@ export default defineComponent({
       }));
     });
 
-    // The marks over the stash have no widget, so they keep the window shown while the game is active
+    // The marks over the stash and the Expedition prices have no widget, so they keep the window shown while the game is active
     const highlights = useStashHighlights().shown;
     const stashHighlights = computed(() => highlights.value && !hideUI.value);
+    const pricedRows = useExpeditionPrices().rows;
+    const expeditionPrices = computed(
+      () => pricedRows.value.length > 0 && !hideUI.value,
+    );
 
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
       if (active.value) return true;
       if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
-      if (stashHighlights.value) return true;
+      if (stashHighlights.value || expeditionPrices.value) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });
@@ -398,6 +406,7 @@ export default defineComponent({
       ),
       registry,
       stashHighlights,
+      expeditionPrices,
     };
   },
 });

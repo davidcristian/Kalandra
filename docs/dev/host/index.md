@@ -96,3 +96,4 @@ A check is not a design, so it has more outcomes than a refinement:
 - 019: [The price check matches keystone lines to the stat the item has](tasks/019-keystone-lines.md)
 - 020: [Copy the items whose parser cases are built by hand](tasks/020-copy-items-for-hand-built-parser-cases.md)
 - 021: [Stash prices reads, prices and marks the tab in the game as the pages say](tasks/021-stash-detection.md)
+- 022: [Expedition prices show beside the rewards of a stone in the game](tasks/022-expedition-prices.md)

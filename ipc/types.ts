@@ -13,6 +13,7 @@ export interface HostConfig {
   initialDelay: number;
   hideOverlayOnBlur: boolean;
   stashCapture: boolean;
+  expeditionPrices: boolean;
 }
 
 export interface ShortcutAction {
@@ -90,6 +91,8 @@ export type IpcEvent =
   | IpcWriteToFile
   | import("./library").IpcLibrarySession
   | import("./hotkeys").IpcUnregisteredHotkeys
+  | import("./text-reading").IpcReadText
+  | import("./text-reading").IpcTextRead
   | import("./renderer-log").IpcRendererLogEntry;
 
 export type IpcEventPayload<

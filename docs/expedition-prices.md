@@ -1,0 +1,61 @@
+---
+title: Expedition prices
+---
+
+When you click an Expedition stone, the game opens the **Runeshape Combinations** panel: a list of rewards, each with
+the runes it takes. With Expedition prices on, Kalandra shows a price beside each reward while that panel is open,
+without a key press. It is off until you turn it on.
+
+It works on Windows, with the game and the app **Language** in English.
+
+## Turn it on
+
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
+the rewards of Expedition stones (Windows)**, above **Show a suggested price (experimental)**. Click **Save**.
+
+Open a stone in the game. About one to two seconds later the prices show right of the panel. They go when you close
+the panel or scroll it, and the new rows are priced once the list stands still.
+
+## What it shows
+
+- **12 ex**: the price of the whole reward, so `3x Divine Orb` shows the price of three. It is written as the
+  [suggested price](/suggested-price) writes it.
+- **12 ex each**: Kalandra could not read the number before the `x`, so this is the price of one.
+- **A yellow frame**: no other reward in the list with a price is worth more.
+- **no price**: the price file has no price for the reward, or Kalandra could not read it. Skill gems, `Random
+  Currency` and rewards such as `Unique Belt`, which can be any belt, have no price.
+
+A row that the edge of the panel cuts off gets no price until you scroll to it. Kalandra prices the reward alone: it
+does not say which runes to choose or how hard they make the monsters.
+
+The prices come from Kalandra's price file for your league, as the
+[price estimate](/price-check#price-estimate) does. This sends no trade search. A private league has no price file, so
+nothing shows there.
+
+## What Kalandra captures
+
+While the setting is on and the game window is active, Kalandra captures the game window twice a second and looks for
+the rows of the panel. When it finds them, it cuts out the names of the rewards and lets the text recognition built
+into Windows read them on your PC.
+
+- It captures the game window alone, not your screen, other windows or its own overlay.
+- The captures stay in memory. No picture is stored, logged or sent to another computer.
+- It never presses a key and never clicks for this.
+- When **Allow reading of Client.txt file** is on, on the General page, the capture stops in towns and hideouts, which
+  have no Expedition. Otherwise it runs in every area.
+
+**A yellow border around the game:** Windows can draw one around a window while a program captures it, here the whole
+time you are in a map. To hide it, allow desktop apps to turn off the border in Windows Settings, Privacy & security,
+Screenshot borders, and restart Kalandra. With the setting off there is no capture and no border, unless
+[Stash prices](/stash-prices) captures the stash.
+
+## When no prices show
+
+- Settings, [Debug](/settings#debug) shows a line that starts with `Expedition prices stopped for 30 seconds:` and the
+  reason. Kalandra tries again after that time.
+- `Windows has no language with text recognition installed`: add English in Windows Settings, Time & language,
+  Language & region, with its optional text recognition feature.
+- `Found no window named`: **PoE window title** on the General page is not the title of the game window,
+  `Path of Exile 2` by default. When the game runs as administrator, start Kalandra as administrator too.
+- At 1280 x 720 the text is small, and many names are not read. From 1920 x 1080 up, Kalandra read all but a few of
+  the rewards in the captures it was tested with.

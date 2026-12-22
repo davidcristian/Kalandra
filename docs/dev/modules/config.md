@@ -80,6 +80,7 @@ old one and keep that file, so a saved config must survive every update: this is
   `toggleKey` null and `gridCorrection` in pixels with 0 for each value, then `highlightValuable` and
   `highlightTrash` true, `trashThreshold` 1 `chaos` and `alignmentView` false. The `< 48` step
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
+  The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)).
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows
