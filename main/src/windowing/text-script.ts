@@ -1,9 +1,10 @@
 /**
- * The Windows PowerShell script that reads the text of a PNG image. It takes the image in base64 from its input and
- * writes a `TextReading` as JSON. It has no double quote, since Windows would need it escaped on the command line.
+ * The Windows PowerShell script that reads the text of PNG images. For each line of its input, an image in base64,
+ * it writes a line with a `TextReading` as JSON, and it ends when its input closes. It has no double quote, since Windows would need it escaped on the command line.
  */
 export const TEXT_SCRIPT = `
 $ErrorActionPreference = 'Stop'
+$failure = $null
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 try {
   Add-Type -AssemblyName System.Runtime.WindowsRuntime
@@ -23,21 +24,29 @@ try {
   $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($english)
   if ($null -eq $engine) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages() }
   if ($null -eq $engine) { throw 'Windows has no language with text recognition installed' }
-  $bytes = [Convert]::FromBase64String([Console]::In.ReadToEnd())
-  $memory = New-Object System.IO.MemoryStream (, $bytes)
-  $stream = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($memory)
-  $decoder = Wait-Operation ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
-  $bitmap = Wait-Operation ($decoder.GetSoftwareBitmapAsync(
-    [Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8,
-    [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied)) ([Windows.Graphics.Imaging.SoftwareBitmap])
-  $result = Wait-Operation ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-  $lines = @(foreach ($line in $result.Lines) {
-    $top = ($line.Words | ForEach-Object { $_.BoundingRect.Top } | Measure-Object -Minimum).Minimum
-    $bottom = ($line.Words | ForEach-Object { $_.BoundingRect.Bottom } | Measure-Object -Maximum).Maximum
-    @{ text = $line.Text; top = $top; bottom = $bottom }
-  })
-  ConvertTo-Json -Compress @{ lines = $lines }
 } catch {
-  ConvertTo-Json -Compress @{ error = $_.Exception.Message }
+  $failure = $_.Exception.Message
+}
+while ($null -ne ($image = [Console]::In.ReadLine())) {
+  try {
+    if ($null -ne $failure) { throw $failure }
+    $bytes = [Convert]::FromBase64String($image)
+    $memory = New-Object System.IO.MemoryStream (, $bytes)
+    $stream = [System.IO.WindowsRuntimeStreamExtensions]::AsRandomAccessStream($memory)
+    $decoder = Wait-Operation ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $bitmap = Wait-Operation ($decoder.GetSoftwareBitmapAsync(
+      [Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8,
+      [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied)) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $result = Wait-Operation ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
+    $lines = @(foreach ($line in $result.Lines) {
+      $top = ($line.Words | ForEach-Object { $_.BoundingRect.Top } | Measure-Object -Minimum).Minimum
+      $bottom = ($line.Words | ForEach-Object { $_.BoundingRect.Bottom } | Measure-Object -Maximum).Maximum
+      @{ text = $line.Text; top = $top; bottom = $bottom }
+    })
+    $reading = @{ lines = $lines }
+  } catch {
+    $reading = @{ error = $_.Exception.Message }
+  }
+  [Console]::Out.WriteLine((ConvertTo-Json -Compress $reading))
 }
 `;

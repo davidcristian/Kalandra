@@ -16,7 +16,7 @@ import {
 } from "@specs/vitest.setup";
 import { AppConfig, type Config } from "@/web/Config";
 import type { DbQuery } from "@/web/background/Prices";
-import { FRAME_MS } from "@/web/expedition-prices/reward-watcher";
+import { FRAME_MS, IDLE_FRAMES } from "@/web/expedition-prices/reward-watcher";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { LINGER_MS } from "@/web/stash-prices/shared-capture";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
@@ -154,7 +154,7 @@ async function start(
 
 async function show(frame: PixelImage) {
   page.frame = frame;
-  await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
+  await vi.advanceTimersByTimeAsync((IDLE_FRAMES + 1) * FRAME_MS);
 }
 
 const openPanel = () => gameWindow(998, shortRows().image, 30, 120);

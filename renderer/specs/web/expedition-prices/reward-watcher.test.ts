@@ -5,6 +5,8 @@ import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import {
   createRewardWatcher,
   FRAME_MS,
+  FRAMES_TO_CLOSE,
+  IDLE_FRAMES,
   RETRY_MS,
 } from "@/web/expedition-prices/reward-watcher";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
@@ -17,6 +19,8 @@ import {
   wrappedRows,
 } from "./captures";
 
+/** The frames after which an open panel is read: the watcher finds it, and sees it again in the next one. */
+const TO_READ = IDLE_FRAMES + 1;
 const GAME = gameWindow(998, null);
 const SHORT = shortRows();
 const OPEN = gameWindow(998, SHORT.image, 30, 120);
@@ -82,7 +86,36 @@ afterEach(() => {
 });
 
 describe("createRewardWatcher", () => {
-  it("reads the panel once after 2 frames that show it, and never the game without it", async () => {
+  it("reads a frame without the panel 5 times a second, and one with it 10 times", async () => {
+    const { screen } = game;
+    let reads = 0;
+    const watcher = createRewardWatcher({
+      wanted: () => true,
+      viewport: () => game.viewport,
+      openCapture: async () => {
+        const source = await screen.openCapture();
+        return {
+          ...source,
+          read: (area) => {
+            reads++;
+            return source.read(area);
+          },
+        };
+      },
+      readText: async () => await Promise.resolve({ lines: [] }),
+      log: () => {},
+    });
+    watcher.update();
+    await game.show(GAME, 10);
+    expect(reads).toBe(5);
+
+    await game.show(OPEN, TO_READ);
+    reads = 0;
+    await game.show(OPEN, 10);
+    expect(reads).toBe(10);
+  });
+
+  it("reads the panel once after 2 frames in a row show it, and never the game without it", async () => {
     await game.show(GAME, 4);
     expect(game.images).toHaveLength(0);
 
@@ -108,7 +141,7 @@ describe("createRewardWatcher", () => {
       game.viewport = viewport;
       game.texts = rewards;
 
-      await game.show(gameWindow(windowHeight, image, 60, 250), 2);
+      await game.show(gameWindow(windowHeight, image, 60, 250), TO_READ);
 
       expect(game.rewards).toEqual(rewards);
       const [first] = game.watcher.state.rewards;
@@ -122,7 +155,7 @@ describe("createRewardWatcher", () => {
   );
 
   it("sends only the text of the rewards to be read: no rune and nothing of the game around the panel", async () => {
-    await game.show(OPEN, 2);
+    await game.show(OPEN, TO_READ);
 
     const [{ width, height, data }] = game.images;
     expect(height).toBeLessThan(320);
@@ -134,20 +167,20 @@ describe("createRewardWatcher", () => {
     }
   });
 
-  it("removes the rewards after 2 frames without the panel, and reads it again when it opens again", async () => {
-    await game.show(OPEN, 2);
-    await game.show(GAME, 1);
+  it("removes the rewards after 3 frames without the panel, and reads it again when it opens again", async () => {
+    await game.show(OPEN, TO_READ);
+    await game.show(GAME, FRAMES_TO_CLOSE - 1);
     expect(game.rewards).toEqual(SHORT.rewards);
     await game.show(GAME, 1);
     expect(game.rewards).toEqual([]);
 
-    await game.show(OPEN, 2);
+    await game.show(OPEN, TO_READ);
     expect(game.rewards).toEqual(SHORT.rewards);
     expect(game.images).toHaveLength(2);
   });
 
   it("reads the panel again when its rows move, as when the player scrolls", async () => {
-    await game.show(OPEN, 2);
+    await game.show(OPEN, TO_READ);
     const moved = gameWindow(998, SHORT.image, 30, 150);
 
     await game.show(moved, 1);
@@ -160,8 +193,8 @@ describe("createRewardWatcher", () => {
 
   it("drops a reading that ends after the panel closed", async () => {
     game.hold = true;
-    await game.show(OPEN, 2);
-    await game.show(GAME, 2);
+    await game.show(OPEN, TO_READ);
+    await game.show(GAME, FRAMES_TO_CLOSE);
 
     game.answer();
     await vi.advanceTimersByTimeAsync(0);
@@ -170,7 +203,7 @@ describe("createRewardWatcher", () => {
   });
 
   it("captures only while it is wanted", async () => {
-    await game.show(OPEN, 2);
+    await game.show(OPEN, TO_READ);
     game.wanted = false;
     game.watcher.update();
 
@@ -180,7 +213,7 @@ describe("createRewardWatcher", () => {
     game.wanted = true;
     game.watcher.update();
     game.watcher.update();
-    await game.show(OPEN, 2);
+    await game.show(OPEN, TO_READ);
     expect(game.screen.opened).toBe(2);
     expect(game.rewards).toEqual(SHORT.rewards);
   });
@@ -221,11 +254,11 @@ describe("createRewardWatcher", () => {
     "stops for 30 seconds and logs it once when %s",
     async (_, message, breakIt) => {
       breakIt();
-      await game.show(OPEN, 3);
+      await game.show(OPEN, TO_READ + 1);
 
       expect(game.screen.closed).toBe(1);
       expect(game.rewards).toEqual([]);
-      await vi.advanceTimersByTimeAsync(RETRY_MS + 3 * FRAME_MS);
+      await vi.advanceTimersByTimeAsync(RETRY_MS + 4 * FRAME_MS);
       expect(game.screen.opened).toBeGreaterThan(1);
       expect(game.logged).toEqual([
         `Expedition prices stopped for 30 seconds: ${message}`,
@@ -234,7 +267,7 @@ describe("createRewardWatcher", () => {
       game.screen.ended = false;
       game.screen.readFailure = null;
       game.result = null;
-      await vi.advanceTimersByTimeAsync(RETRY_MS + 3 * FRAME_MS);
+      await vi.advanceTimersByTimeAsync(RETRY_MS + 4 * FRAME_MS);
       expect(game.rewards).toEqual(SHORT.rewards);
     },
   );
@@ -250,6 +283,8 @@ describe("createRewardWatcher", () => {
     ]);
     refused.wanted = false;
     refused.watcher.update();
+    game.wanted = false;
+    game.watcher.update();
     await vi.advanceTimersByTimeAsync(2 * RETRY_MS);
     expect(refused.screen.opened).toBe(1);
   });

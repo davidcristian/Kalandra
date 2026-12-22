@@ -19,9 +19,10 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 
 - `use-expedition-prices.ts` captures while the setting is on, in the overlay window on Windows, with the app language
   English and the game active, and not in a town or hideout while `Client.txt` is read.
-- `reward-watcher.ts` reads a frame every 500 ms (`FRAME_MS`), scaled to a window of 720 lines. When 2 frames in a row
+- `reward-watcher.ts` reads a frame every 100 ms (`FRAME_MS`) while it sees the panel and every 200 ms otherwise
+  (`IDLE_FRAMES`), scaled to a window of 720 lines. When 2 frames in a row
   show the same rows with their text in the same places, it reads the text once at full size. A change of the rows
-  removes the prices at once, and 2 frames without the panel close it. A failure stops the capture for 30 seconds
+  removes the prices at once, and 3 frames without the panel close it. A failure stops the capture for 30 seconds
   (`RETRY_MS`) and is logged once per message.
 - `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
   height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
@@ -40,9 +41,11 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 
 ## Main (`main/src/windowing/`)
 
-- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time.
+- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts
+  PowerShell with the setting and stops it with the setting, and starts another after a failure.
+- `line-program.ts`: `startLineProgram()` runs a program that writes one line for each line it is given.
 - `text-script.ts` is the PowerShell script. It asks Windows for the English recognizer, or else the one of the user's
-  languages, and writes JSON. It has no double quote, which the Windows command line would need escaped.
+  languages, and writes a line of JSON for each image. It has no double quote, which the Windows command line would need escaped.
 
 ## Invariants
 
