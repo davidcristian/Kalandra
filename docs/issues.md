@@ -50,7 +50,7 @@ latest at the next price check. When the window is still in the wrong place, res
 - the display mode and the resolution in the game's options,
 - the **Font size** on the **General** settings page,
 - the lines from the **Debug** settings page, copied before you quit Kalandra. A line with `Moved the overlay from`
-  names the place the overlay had and the place of the game window.
+  or `Cannot move the overlay` names the place the overlay had and the place of the game window.
 
 When the marks of [Stash prices](/stash-prices) are off and the price check window is not, set the
 [grid correction](/stash-prices#how-kalandra-sees-the-open-tab): Kalandra places the grid from 16:9 screenshots.

@@ -10,7 +10,12 @@ check window, and what keeps the window on the screen. A DIP is a pixel divided 
   game window and, when they differ by more than 2 DIPs, places the overlay again and logs
   `warn [Overlay] Moved the overlay from ...`. It runs 100 ms after the last `resize` or `move` of the overlay or
   `display-metrics-changed` of `screen`, and `Shortcuts` calls it at each `copy-item` press through
-  `OverlayWindow.coverGame()`. It does nothing outside Windows, where the library's bounds have other units.
+  `OverlayWindow.coverGame()`. It does nothing outside Windows, where the library's bounds have other units, or while the
+  game window is on no display: Windows gives a minimized window the size 0 x 0 and the place -32000, -32000.
+- A correction moves the overlay, which starts the next check, so the corrections are limited. After one that leaves the
+  overlay out of place, or 3 in a row (`MAX_CORRECTIONS`) that something else undoes, the checks stop until the game
+  window has other bounds, a display changes or a price check starts. A failure logs
+  `warn [Overlay] Cannot move the overlay over ...` once, and again only when the places in it differ.
 - [window-area.ts](../../../renderer/src/web/price-check/window-area.ts): `priceWindowArea()` returns the side, the
   space for the game's panel and the left edge of the price check window. When the overlay is too narrow for the panel
   and the window, the window covers a part of the panel. `useWindowArea()` follows the overlay's size, and sends
