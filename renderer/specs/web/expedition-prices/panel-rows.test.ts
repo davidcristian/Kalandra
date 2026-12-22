@@ -9,6 +9,7 @@ import {
   controllerRows,
   fewRows,
   gameWindow,
+  selectedRow,
   shortRows,
   wrappedRows,
 } from "./captures";
@@ -89,6 +90,19 @@ describe("findPanelRows", () => {
           expect(Math.abs(row.top - 278 - i * ROW)).toBeLessThan(5);
         });
       }
+    }
+  });
+
+  it("leaves the border of the selected row out, wherever the smaller frame's pixels fall", () => {
+    const { image, windowHeight } = selectedRow();
+    for (const top of [632, 633]) {
+      const rows = findRows(gameWindow(windowHeight, image, 50, top));
+
+      expect(rows.map((row) => row.wrapped)).toEqual(Array(4).fill(true));
+      [643, 752, 860, 968].forEach((rowTop, i) => {
+        expect(Math.abs(rows[i].top - top + 632 - rowTop)).toBeLessThan(5);
+        expect(rows[i].height).toBeLessThan(102);
+      });
     }
   });
 
