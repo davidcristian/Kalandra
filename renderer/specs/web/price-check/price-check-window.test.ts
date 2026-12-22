@@ -12,6 +12,7 @@ import { renderToString } from "vue/server-renderer";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { init as loadGameData } from "@/assets/data";
 import { init } from "@/web/i18n";
+import PriceCheckWindow from "@/web/price-check/PriceCheckWindow.vue";
 
 // PriceTrend.vue imports vue3-apexcharts, which reads window when it loads; no test draws a chart
 vi.mock("vue3-apexcharts", () => ({ default: {} }));
@@ -45,9 +46,6 @@ describe("PriceCheckWindow.vue", () => {
     "leaves the space for the game's panel that fits in a %d x %d overlay",
     async (width, height, gap) => {
       const plugin = await init("en");
-      const { default: PriceCheckWindow } = await import(
-        "@/web/price-check/PriceCheckWindow.vue"
-      );
       const app = createSSRApp(PriceCheckWindow, {
         config: priceCheckWidgetMock(),
       });
