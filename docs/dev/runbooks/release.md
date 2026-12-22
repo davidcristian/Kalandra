@@ -25,7 +25,7 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   that workflow runs on the pushed commit, whatever the changed paths.
 - The `renderer` job keeps `renderer/dist` as the `renderer-dist` workflow artifact for one day.
 - The `package` job starts only after `tests` and `renderer` pass, so a commit on which a job of
-  `test.yml` fails uploads nothing. It runs on `windows-2025`, `ubuntu-22.04` and `macos-14`. Each
+  `test.yml` fails uploads nothing. It runs on `windows-2025`, `ubuntu-22.04` and `macos-15`. Each
   runs `npm ci` and `npm run build` in `main/`, then `npm run package "--" -p onTagOrDraft`, which
   is electron-builder with `GH_TOKEN` set to the workflow's `GITHUB_TOKEN`. The job gives that
   token `contents: write`, because GitHub lists draft releases only to a token with write access. A
