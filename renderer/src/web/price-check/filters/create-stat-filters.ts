@@ -81,7 +81,10 @@ export function createExactStatFilters(
   if (
     (item.rarity === ItemRarity.Magic ||
       (item.rarity === ItemRarity.Rare &&
-        explicitModifierCount(item).total < 5)) &&
+        // Corruption can give a tablet or a jewel five modifiers or more
+        (explicitModifierCount(item).total < 5 ||
+          item.category === ItemCategory.Tablet ||
+          item.category === ItemCategory.Jewel))) &&
     item.category !== ItemCategory.Map
   ) {
     keepByType.push(ModifierType.Explicit);
