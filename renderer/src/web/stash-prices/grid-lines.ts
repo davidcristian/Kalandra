@@ -1,16 +1,16 @@
-/** Reads which stash grid a frame shows from the lines between empty cells: a quad tab has them at half the distance. */
+/** Reads which stash grid a frame shows from the lines between its cells: a quad tab has them at half the distance. */
 
 import { type PixelImage, pixelKind } from "./cell-classifier";
 import { type Grid, QUAD_SIDE, type TabLayout } from "./stash-grid";
 
 /** Where a line is read along the side of a quad tab's cell, away from the lines that cross it. */
-const ALONG = [0.2, 0.35, 0.65, 0.8];
+const ALONG = [0.15, 0.3, 0.7, 0.85];
 /** How far beside a line the cells are read, and how far from its place a line can be, in cells of a quad tab. */
-const BESIDE = 0.2;
+const BESIDE = 0.15;
 const TOLERANCE = 0.08;
 /** How much brighter than the cells beside it a line is, as every one in screenshots of the four layouts is. */
 const MIN_CONTRAST = 10;
-/** The sides of empty cells that must be readable for a result. */
+/** The sides of cells that must be readable for a result. */
 const MIN_SIDES = 12;
 /** The least share of the sides with a line where the grid has one, since scaling a frame drops some, and the most elsewhere. */
 const MIN_LINES = 0.5;
@@ -23,7 +23,7 @@ interface LineCount {
   lines: number;
 }
 
-/** Returns whether a side of a quad tab's cell has a line, or null when an item or something else covers it. */
+/** Returns whether a side of a quad tab's cell has a line, or null when item art or something else covers it. */
 function hasLine(
   image: PixelImage,
   grid: Grid,
@@ -34,8 +34,8 @@ function hasLine(
   const byColumn = axis === "across";
   const lineStart = byColumn ? grid.left : grid.top;
   const cellStart = byColumn ? grid.top : grid.left;
-  /** Returns the mean brightness along the side, `offset` cells beside it, or null when a pixel is not of an empty cell. */
-  const brightness = (offset: number, onlyEmpty: boolean): number | null => {
+  /** Returns the mean brightness along the side, `offset` cells beside it, or null when a pixel of a cell is of neither an item's background nor an empty cell. */
+  const brightness = (offset: number, isCell: boolean): number | null => {
     const place = Math.floor(lineStart + (line + offset) * grid.cell);
     let sum = 0;
     for (const along of ALONG) {
@@ -45,7 +45,7 @@ function hasLine(
       if (x < 0 || y < 0 || x >= image.width || y >= image.height) return null;
       const at = (y * image.width + x) * 4;
       const [red, green, blue] = [0, 1, 2].map((c) => image.data[at + c]);
-      if (onlyEmpty && pixelKind(red, green, blue) !== "empty") return null;
+      if (isCell && pixelKind(red, green, blue) === "other") return null;
       sum += (red + green + blue) / 3;
     }
     return sum / ALONG.length;
@@ -81,8 +81,9 @@ function countLines(
 }
 
 /**
- * Returns the layout of the grid that a frame shows, for any normal or quad tab, empty ones too. Returns null without
- * a grid in the four places, with too few empty cells side by side, or with lines that fit no layout.
+ * Returns the layout of the grid that a frame shows, for any normal or quad tab, empty and full ones too: the
+ * game draws the lines over an item's background. Returns null without a grid in the four places, when item art covers
+ * most sides, or with lines that fit no layout.
  */
 export function readGridLayout(
   image: PixelImage,

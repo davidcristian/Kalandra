@@ -7,7 +7,7 @@ import {
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
 import { drawScaled } from "./fake-capture";
-import { realTab } from "./grid-captures";
+import { realFullTab, realTab } from "./grid-captures";
 import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
 
 const LAYOUTS: TabLayout[] = [
@@ -83,11 +83,22 @@ describe("readGridLayout", () => {
     }
   });
 
+  it("reads a real tab through its items when no cell is empty", () => {
+    const { image, gridOf } = realFullTab();
+
+    expect(readGridLayout(image, gridOf)).toEqual({
+      quad: false,
+      folder: true,
+    });
+  });
+
   it.each(LAYOUTS)(
-    "reads a drawn tab that is empty, half full and almost full: %o",
+    "reads a drawn tab that is empty, half full and almost full, and a full quad one: %o",
     (layout) => {
       const side = layout.quad ? QUAD_SIDE : 12;
-      for (const free of [side * side, (side * side) / 2, 2 * side]) {
+      // The drawn art of 1 x 1 items covers every place between the lines of a full normal tab
+      const least = layout.quad ? [6, 0] : [2 * side];
+      for (const free of [side * side, (side * side) / 2, ...least]) {
         const items = fullTab(side, free);
         for (const dark of [false, true]) {
           expect(readGridLayout(drawn(layout, items, dark), gridOf)).toEqual(
@@ -98,11 +109,8 @@ describe("readGridLayout", () => {
     },
   );
 
-  it("returns null for a full tab, a scene and a dark scene, which show no line between empty cells", () => {
+  it("returns null for a scene and a dark scene", () => {
     for (const image of [
-      ...LAYOUTS.map((layout) =>
-        drawn(layout, fullTab(layout.quad ? QUAD_SIDE : 12, 0)),
-      ),
       new SyntheticFrame(700, 800).gameWorld(),
       new SyntheticFrame(700, 800).gameWorld(true),
     ]) {

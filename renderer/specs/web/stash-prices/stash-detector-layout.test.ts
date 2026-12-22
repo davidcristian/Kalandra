@@ -266,4 +266,74 @@ describe("the grid of a quad tab and of a normal one", () => {
       });
     },
   );
+
+  describe("a quad tab with more items than a check reads", () => {
+    /** Fills a quad tab with 1 x 1 items, a column at a time, but for `free` cells spread over it from `from` on. */
+    function almostFull(free: number, from: number): SyntheticItem[] {
+      const step = free === 0 ? 0 : Math.floor(576 / free);
+      const empty = new Set(
+        Array.from({ length: free }, (_, at) => (from + at * step) % 576),
+      );
+      return Array.from({ length: 576 }, (_, at) => at)
+        .filter((at) => !empty.has(at))
+        .map((at) => ({ x: Math.floor(at / 24), y: at % 24, w: 1, h: 1 }));
+    }
+
+    it("does not see it or another full tab by the 100 listings alone", async () => {
+      const items = almostFull(20, 3);
+      setListings(items.slice(-100));
+
+      for (const shown of [items, almostFull(20, 9), almostFull(0, 0)]) {
+        await show(tab(QUAD_TAB, shown));
+        expect(detector.state.open).toBe(false);
+      }
+    });
+
+    it.each([
+      [57, true],
+      [58, false],
+    ])(
+      "with %i items that the listings do not have is seen: %s",
+      async (more, seen) => {
+        const items = almostFull(0, 0).slice(0, 100 + more);
+        setListings([...items.slice(0, 99), { ...FAR_ITEM, y: 23 }]);
+        await show(
+          tab(QUAD_TAB, [...items.slice(0, 99 + more), { ...FAR_ITEM, y: 23 }]),
+        );
+
+        expect(detector.state.open).toBe(seen);
+      },
+    );
+
+    it.each(
+      [
+        ["almost full", 20],
+        ["full", 0],
+      ].flatMap(([name, free]) =>
+        [true, false].map((folder) => ({ name, free: Number(free), folder })),
+      ),
+    )(
+      "is learned with the hotkey, closes with the stash and is seen again: %o",
+      async ({ free, folder }) => {
+        const layout = { quad: true, folder };
+        const items = almostFull(free, 3);
+        // The newest items, in the top left quarter, do not show that the tab is a quad one
+        setListings(items.filter(({ x, y }) => x < 12 && y < 12).slice(-100));
+        await show(tab(layout, items));
+        expect(detector.state.open).toBe(false);
+
+        detector.toggle();
+        await show(tab(layout, items));
+        expect(detector.state).toMatchObject({
+          open: true,
+          source: "capture",
+          ...layout,
+        });
+        await show(scene);
+        expect(detector.state.open).toBe(false);
+        await show(tab(layout, items));
+        expect(detector.state).toMatchObject({ open: true, ...layout });
+      },
+    );
+  });
 });

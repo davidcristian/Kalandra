@@ -82,6 +82,8 @@ lines; a constant that is off becomes one with the measured numbers.
    tab, each in a folder and outside one, empty and with items: the lines change to the cells of each within half a
    second. Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn the capture off, check
    **The tab is a quad tab** and Save: 24 x 24 cells show.
+   Then open a quad tab with more than 160 items and press the hotkey: the marks show, go when the stash closes, and come
+   back without the hotkey. Record whether they also show over another full quad tab.
 10. **A paused capture.** With the tab open, press the overlay key, press it again and close the stash at once.
     Record how long the marks stay after the game gets the focus back.
 
