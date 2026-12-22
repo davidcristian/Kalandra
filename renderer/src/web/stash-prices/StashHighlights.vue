@@ -31,12 +31,18 @@
 import { computed, defineComponent } from "vue";
 import { useNow } from "@vueuse/core";
 import { AppConfig } from "@/web/Config";
+import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { requireWidget } from "@/web/settings/utils";
 import type { Rect } from "./highlight-marks";
 import { readerReserve } from "./pricer-state";
-import { listingNames, pricingStatusText, progressText } from "./pricing-text";
+import {
+  emptyTabText,
+  listingNames,
+  pricingStatusText,
+  progressText,
+} from "./pricing-text";
 import { useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
 import { useStashPricer } from "./use-stash-pricer";
@@ -68,6 +74,7 @@ export default defineComponent({
     const detector = useStashDetector();
     const pricer = useStashPricer();
     const reader = useStashReader();
+    const leagues = useLeagues();
     const now = useNow({ interval: 1000 });
 
     return {
@@ -99,6 +106,13 @@ export default defineComponent({
           "stash-prices",
           AppConfig(),
         );
+        const empty = emptyTabText(
+          reader.state,
+          widget.tabName,
+          leagues.selectedId.value,
+          (key, values) => t(key, values),
+        );
+        if (empty) return empty;
         const status = pricingStatusText(
           pricer.state,
           listingNames(reader.state.listings),

@@ -17,6 +17,7 @@
         {{ t(":only_newest", { read: state.read, total: state.total }) }}
         {{ t(":price_other_tabs") }}
       </div>
+      <div v-if="noItems" class="text-orange-400">{{ noItems }}</div>
       <div :class="statusClass" class="mt-1">{{ statusText }}</div>
       <detection-line />
       <pricing-panel :config="config" />
@@ -42,6 +43,7 @@ import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { emptyTabText } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
 import type { ReaderStatus } from "./stash-reader";
 import { threeHourSearchCount } from "./stash-requests";
@@ -115,6 +117,14 @@ export default defineComponent({
       budget: computed(() => clampBudget(props.config.searchBudget)),
       onlyNewest: computed(
         () => state.total !== null && state.total > state.read,
+      ),
+      noItems: computed(() =>
+        emptyTabText(
+          state,
+          props.config.tabName,
+          leagues.selectedId.value,
+          (key, values) => t(key, values),
+        ),
       ),
       statusText: computed(() =>
         t(STATUS_TEXT[state.status], { error: state.error ?? "" }),

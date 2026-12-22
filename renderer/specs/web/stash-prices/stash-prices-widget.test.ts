@@ -169,10 +169,18 @@ describe("the stash prices widget", () => {
   }
 
   it("shows the tab, the count, the checks, the searches and the status", async () => {
-    const text = await panelText({}, { status: "waiting" });
+    const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Stash tab: kalandra-price-check \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 3 hours: \? of 400 \| The tab is read\. \| Stash tab not seen\. Capture off: the tab needs items on 3 cells or more\. \| Check now/,
+      /^Stash tab: kalandra-price-check \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 3 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the tab needs items on 3 cells or more\. \| Check now/,
+    );
+  });
+
+  it("says what to check when a check found no item in the tab", async () => {
+    const text = await panelText({ tabName: "Q1" }, { status: "waiting" });
+
+    expect(text).toMatch(
+      /The trade site lists no item without a price in the tab Q1 in the .+ league\. .+ \| The tab is read\./,
     );
   });
 

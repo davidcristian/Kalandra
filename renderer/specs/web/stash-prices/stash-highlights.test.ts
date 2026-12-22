@@ -271,6 +271,21 @@ describe("the highlights over the stash", () => {
     return await renderToString(app);
   }
 
+  it("says on the bar what to check when a check found no item, as after the hotkey", async () => {
+    await setup({ tabName: "Q1" }, []);
+    const { useStashReader } = await import(
+      "@/web/stash-prices/use-stash-reader"
+    );
+    useStashReader().state.status = "waiting";
+
+    const html = await layerHtml();
+
+    expect(html).toContain(
+      "The trade site lists no item without a price in the tab Q1 in the Standard league.",
+    );
+    expect(html).not.toContain("Priced 0 of 0");
+  });
+
   it("draws the price on a valuable item, a trash icon on a trash item and the progress bar with the status", async () => {
     await setup(
       {},

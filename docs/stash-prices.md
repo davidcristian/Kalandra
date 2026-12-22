@@ -58,6 +58,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 | Paused by the trade site's rate limit. | The rate limit holds the next search, for example after a `Rate limit exceeded` error. It tries again 30 seconds later. |
 | Reading the tab. | A check runs. |
 | The tab is read. | The last check worked. |
+| The trade site lists no item without a price in the tab | The last check found nothing, so there is nothing to mark or to detect. Check that the **league** is the one of your character, that **Stash tab name** is the tab's name, and that the tab is public. The bar over the stash says it too when you press the hotkey. |
 | The trade site failed: | The last check ended with the trade site's error after the colon. It checks again after the interval, and the [Debug](/settings#debug) log has the same message. |
 
 ## How Kalandra sees the open tab
