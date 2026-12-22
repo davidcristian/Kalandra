@@ -11,8 +11,8 @@ many trade searches it may still use. It is off until you turn it on, and it nee
 
 ## Set up the tab
 
-1. In Path of Exile 2, make a premium stash tab public and name it `kalandra`, or the name you set in
-   **Stash tab name**.
+1. In Path of Exile 2, make a premium stash tab public, a normal or a quad one, and name it `kalandra`,
+   or the name you set in **Stash tab name**. Kalandra tells a quad tab by itself.
 2. Put the items in it without a price: set no price on the tab and none on the items. Kalandra reads only listings
    without a price.
 3. Press the overlay key (`Shift + Space` by default), click the cog icon to open the Settings window, and enter your
