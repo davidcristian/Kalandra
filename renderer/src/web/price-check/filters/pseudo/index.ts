@@ -250,7 +250,7 @@ export function filterPseudo(ctx: FiltersCreationContext) {
       }
     }
 
-    const pseudoStat = STAT_BY_REF(rule.pseudo);
+    const pseudoStat = STAT_BY_REF(rule.pseudo, ModifierType.Pseudo);
     if (!pseudoStat) continue;
     const filter = calculatedStatToFilter(
       {

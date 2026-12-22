@@ -6,8 +6,8 @@ import {
 } from "@/assets/data";
 import type { StatMatcher, Stat, BaseType } from "@/assets/data";
 import { ModifierType } from "./modifiers";
-import { ItemCategory } from "./meta";
 import { idsFitType, statFitsModifier, statMatchForLine } from "./match-stats";
+import type { StatLineItem } from "./stat-groups";
 
 // This file is a little messy and scary,
 // but that's how stats translations are parsed :-D
@@ -169,21 +169,18 @@ function* _statPlaceholderGenerator(stat: string) {
 export function tryParseTranslation(
   stat: StatString,
   modType: ModifierType,
-  itemCategory: ItemCategory | undefined,
+  item: StatLineItem,
 ): ParsedStat | undefined {
   let backupParsedStat: ParsedStat | undefined;
   let backupParsedCombination;
 
   for (const combination of _statPlaceholderGenerator(stat.string)) {
-    const found = findAndResolveTranslation({
-      matchStr: combination.stat,
-      modType: modType,
-      itemCategory: itemCategory,
-      roll:
-        combination.values.length === 1
-          ? combination.values[0].roll
-          : undefined,
-    });
+    const found = statMatchForLine(
+      STAT_BY_MATCH_STR(combination.stat),
+      combination.stat,
+      modType,
+      item,
+    );
     const realType =
       modType === ModifierType.AddedAugment ? ModifierType.Augment : modType;
     if (!found || !statFitsModifier(found.stat, realType)) {
@@ -350,20 +347,6 @@ function tryTradeStatTranslation(stat: string, type: ModifierType) {
   };
 
   return { stat: statLine, translation: statLine.matchers[0] };
-}
-
-interface FindResolveParams {
-  matchStr: string;
-  modType: ModifierType;
-  itemCategory: ItemCategory | undefined;
-  roll: number | undefined;
-}
-
-function findAndResolveTranslation(
-  params: FindResolveParams,
-): { matcher: StatMatcher; stat: Stat } | undefined {
-  const { matchStr, modType } = params;
-  return statMatchForLine(STAT_BY_MATCH_STR(matchStr), matchStr, modType);
 }
 
 // eslint-disable-next-line @typescript-eslint/naming-convention -- the name marks an object exported only for tests

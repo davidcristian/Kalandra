@@ -43,6 +43,20 @@ describe("make-index-files", () => {
     }
   });
 
+  it("writes a row for each stat of a group, at the start of its line", () => {
+    const group = `{"resolve": {"strat": "trivial-merge"}, "stats": [${STAT}, ${STAT}]}`;
+    for (const lang of LANGUAGES) {
+      fs.writeFileSync(dataFile(lang, "stats.ndjson"), `${STAT}\n${group}\n`);
+    }
+
+    expect(makeIndexFiles().status).toBe(0);
+
+    const bytes = fs.readFileSync(dataFile("en", "stats-ref.index.bin"));
+    const rows = new Uint32Array(new Uint8Array(bytes).buffer);
+    const groupStart = STAT.length + 1;
+    expect([rows[1], rows[3], rows[5]]).toEqual([0, groupStart, groupStart]);
+  });
+
   it("fails and names the file and line of an item without a refName", () => {
     fs.writeFileSync(
       dataFile("de", "items.ndjson"),

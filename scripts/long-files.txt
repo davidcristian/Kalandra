@@ -3,9 +3,9 @@
 # file once it is within the limit. Raising a count needs its reason in the commit body.
 519 dataParser/src/services/nd_builder_service.py
 323 ipc/types.ts
-484 renderer/src/assets/data/index.ts
+497 renderer/src/assets/data/index.ts
 1758 renderer/src/parser/Parser.ts
-372 renderer/src/parser/stat-translations.ts
+355 renderer/src/parser/stat-translations.ts
 760 renderer/src/web/Config.ts
 565 renderer/src/web/background/Prices.ts
 373 renderer/src/web/item-search/WidgetItemSearch.vue

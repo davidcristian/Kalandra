@@ -49,7 +49,7 @@ The other files, each called from `Parser.ts` or from the price check:
 | File | What it does |
 | --- | --- |
 | `advanced-mod-desc.ts` | `parseModInfoLine` reads one `{ ... }` line, `groupLinesByMod` pairs it with its stat lines, `parseModType` reads a suffix such as ` (implicit)`, ` (enchant)` or ` (rune)` |
-| `stat-translations.ts` | `linesToStatStrings` joins lines into candidate stat texts and skips reminder text in parentheses; `tryParseTranslation` replaces numbers with `#`, finds the stats with that text through `STAT_BY_MATCH_STR`, picks one with `statMatchForLine`, and falls back to the trade site's stat text when its trade ids fit the line's modifier type (`idsFitType` in `match-stats.ts`). That text is English in every app language, so the fallback matches only English item text ([refinement 063](../refinements/tasks/063-trade-lists-english-only.md)) |
+| `stat-translations.ts` | `linesToStatStrings` joins lines into candidate stat texts and skips reminder text in parentheses; `tryParseTranslation` replaces numbers with `#`, finds the stats with that text through `STAT_BY_MATCH_STR`, picks one with `statMatchForLine`, which gives a stat group's test (`stat-groups.ts`) the item's category, rarity and `refName`, and falls back to the trade site's stat text when its trade ids fit the line's modifier type (`idsFitType` in `match-stats.ts`). That text is English in every app language, so the fallback matches only English item text ([refinement 063](../refinements/tasks/063-trade-lists-english-only.md)) |
 | `modifiers.ts` | `ModifierType`, `StatCalculated`, `sumStatsByModType`, `translateStatWithRoll`; `SEARCHED_AS_EXPLICIT`, the fractured, desecrated and crafted types that `initUiModFilters` searches by a stat's explicit id when it has one; `hasTradeIdOfType`, which the stat filters call to make a filter only for a stat with a trade id of its type |
 | `magic-name.ts` | `magicBasetype` finds the base type in a magic item name by trying every run of words against the item data |
 | `match-records.ts` | `recordsMatchingItem` keeps the records of an item lookup that match the copied item: a unique by its base type, and base types that share a translated name by the armour, evasion and energy shield lines the item shows. `findInDatabase` in `Parser.ts` takes the first record it keeps, or the first of all when none matches ([refinement 059](../refinements/tasks/059-shared-translated-item-names.md)) |
@@ -87,8 +87,8 @@ for a key a language lacks, and the `:` keys of `useI18nNs(name)`, which read `n
   that builds lists from them uses `cachePerDataLoad(build)` from `loads.ts`: it builds each key's value once per
   load, and a computed that calls it runs again after the next load.
 - Lookups: `ITEM_BY_REF(namespace, refName)` and `ITEM_BY_TRANSLATED(namespace, name)` return `BaseType[]`, where
-  the namespace is `ITEM`, `GEM`, `UNIQUE`, `DIVINATION_CARD` or `CAPTURED_BEAST`; `STAT_BY_REF(ref)` returns the
-  `Stat` with that ref or `undefined`; `STAT_BY_MATCH_STR(text)` returns every `Stat` with a `StatMatcher` whose
+  the namespace is `ITEM`, `GEM`, `UNIQUE`, `DIVINATION_CARD` or `CAPTURED_BEAST`; `STAT_BY_REF(ref, type?)` returns the
+  `Stat` with that ref, in a group first one with a trade id of `type`, or `undefined`; `STAT_BY_MATCH_STR(text)` returns every `Stat` with a `StatMatcher` whose
   text or advanced text is exactly `text`, each with that matcher, in file order;
   `ITEMS_ITERATOR` and `STATS_ITERATOR` scan the raw text for a substring. `TRADE_ITEM_BY_REF`,
   `TRADE_STAT_BY_MATCH_STR` and `TRADE_STAT_BY_STAT_ID` read the trade site lists, for items and stats that the
@@ -104,7 +104,7 @@ The files, per language under `renderer/public/data/<lang>/`:
 | --- | --- | --- |
 | `client_strings.js` | the `TranslationDict` (type in `interfaces.ts`): every game string and regular expression the parser matches | `dataParser` |
 | `items.ndjson` | one `BaseType` JSON object per line | `dataParser` |
-| `stats.ndjson` | one `Stat` per line: its `ref`, its matchers (the stat texts with `#` for each number) and its trade ids by modifier type, or `null` for a stat without any | `dataParser` |
+| `stats.ndjson` | one `Stat` or `StatGroup` per line. A group is `{"resolve", "stats"}`: stats that share a text, such as the local and global `# to Armour`, and the test that picks one for an item ([Stat groups](#stat-groups)). A `Stat` is its `ref`, its matchers (the stat texts with `#` for each number) and its trade ids by modifier type, or `null` for a stat without any | `dataParser` |
 | `*.index.bin` | sorted pairs of a 32-bit FNV-1a hash and the start of a line in the `.ndjson` file, as a JavaScript string index | `npm run make-index-files` |
 | `app_i18n.json` | the UI text, not game text; `en` is the source and a missing key falls back to English ([AGENTS.md](../../../AGENTS.md)). A translation has the placeholders, such as `{0}`, of the English text, which `specs/web/i18n-placeholders.test.ts` checks, with a test that the languages with a translation are those of the `language` setting other than `en`. `specs/web/i18n-keys.test.ts` checks that the English file defines each literal key that `src/` passes to `t()` and each key of a translation, apart from those [task 019](../refinements/tasks/019-ui-text-not-in-app-i18n.md) lists. It also checks that `src/` names each English key in a quoted string or builds it from a key prefix the test lists, apart from two keys kept for tasks 016 and 019. `specs/web/i18n-syntax.test.ts` checks that each file holds only texts and groups of texts, and that vue-i18n compiles each text, since `t()` throws on a syntax error such as an unclosed `{` | by hand |
 
@@ -120,6 +120,22 @@ order, and keeps each stat with a matcher whose text is exactly the key, which s
 same hash.
 The stats ref index has one row per stat. `STAT_BY_REF` (`statByRef` in `stat-by-ref.ts`) reads the line of each
 row with the key's hash in file order and returns the first stat whose `ref` is the key, or `undefined`.
+Both stats indexes have the rows of each stat of a group, at the start of the group's line.
+
+### Stat groups
+
+`resolveGroup` in `stat-groups.ts` picks among a group's stats that have the line's text and a trade id for its
+modifier type. When only one stat is left, it is the one. Else `resolve.strat` says how `test`, with one entry per
+stat, picks:
+
+- `select` and `filter`: the stats whose entry is the item's category (`ARMOUR` and `WEAPON` name a set of them),
+  else its rarity, else its `refName`, else those whose entry is `null`.
+- `only-type`: the same, where an entry such as `{"rune": "Body Armour"}` is only for lines of that modifier type.
+- `with-ref`: the stat whose entry is the item's `refName`, else the `null` entry.
+- `trivial-merge`, which has no `test`: one stat with the trade ids of all, so a search finds any of them.
+
+A group with no stat for the item gives none, and the line falls back to the trade site's stat text.
+
 [make-index-files.mjs](../../../renderer/src/assets/make-index-files.mjs) writes `stats-ref`,
 `stats-matcher`, `items-name` and `items-ref` for each language in its `LANGUAGES` list: `en`, `ru`, `cmn-Hant`,
 `ko`, `ja`, `de`, `es`, `pt` and `fr`, the same nine as the `language` setting in `Config.ts`.

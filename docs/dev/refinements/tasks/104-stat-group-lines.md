@@ -1,9 +1,9 @@
 # The data loader cannot read the stat group lines of Exiled Exchange 2's newer data
 
-**Status:** declined 2026-10-27
+**Status:** done 2026-12-22
 **Area:** data
 **Origin:** [docs/dev/runbooks/cherry-pick-upstream.md](../../runbooks/cherry-pick-upstream.md)
-**Verified:** 2026-10-26
+**Verified:** 2026-12-22
 
 Two commits by Kvan7 on `upstream/dev` were tried as cherry-picks and aborted:
 
@@ -45,3 +45,7 @@ jewel and a helmet.
   ([052](052-dataparser-older-than-committed-data.md)), writes none. The first conflicts with
   Kalandra's lookups, which read every row with a hash. A later need for group lines starts as a new
   task.
+- 2026-12-22: Done. The game data for Path of Exile 2 version 1.0 has 47 to 64 group lines per
+  language, so the loader reads groups and `resolveGroup` in `renderer/src/parser/stat-groups.ts`
+  picks the stat. The two commits were not taken: Kalandra's lookups already read every row with a
+  hash, so the groups were added to them.
