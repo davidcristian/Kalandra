@@ -20,7 +20,7 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 - `use-expedition-prices.ts` captures while the setting is on, in the overlay window on Windows, with the app language
   English and the game active, and not in a town or hideout while `Client.txt` is read.
 - `reward-watcher.ts` reads a frame every 100 ms (`FRAME_MS`) while it sees the panel and every 200 ms otherwise
-  (`IDLE_FRAMES`), scaled to a window of 720 lines. When 2 frames in a row
+  (`IDLE_FRAMES`), scaled to a window of 720 lines and without a windowed game's title bar, which can be brighter than the paper. When 2 frames in a row
   show the same rows with their text in the same places, it reads the text once at full size. A change of the rows
   removes the prices at once, and 3 frames without the panel close it. A failure stops the capture for 30 seconds
   (`RETRY_MS`) and is logged once per message.
