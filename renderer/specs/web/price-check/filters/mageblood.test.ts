@@ -34,7 +34,7 @@ function mageblood(legacies: Kind[]): string {
     "--------",
     ...legacies.flatMap((kind) => [
       "{ Unique Modifier }",
-      `Legacy of ${kind}(Amethyst-Topaz) — Unscalable Value`, // dashcheck: allow, the game's item text
+      `Legacy of ${kind}(...) — Unscalable Value`, // dashcheck: allow, the game's item text
     ]),
     "{ Unique Modifier }",
     "All Mage's Legacies have 40(25-50)% increased effect per duplicate Mage's Legacy you have",

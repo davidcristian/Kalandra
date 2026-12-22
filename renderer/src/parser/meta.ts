@@ -7,7 +7,6 @@ export enum ItemCategory {
   BodyArmour = "Body Armour",
   Gloves = "Gloves",
   Boots = "Boots",
-  Shield = "Shield",
   Amulet = "Amulet",
   Belt = "Belt",
   Ring = "Ring",
@@ -43,6 +42,10 @@ export enum ItemCategory {
   Spear = "Spear",
   Flail = "Flail",
   Buckler = "Buckler",
+  TowerShield = "Shield",
+  Targe = "Targe",
+  CrestShield = "CrestShield",
+  Trap = "TrapTool",
   MapFragment = "MapFragment",
   Talisman = "Talisman",
   Wombgift = "BrequelFruit",
@@ -55,6 +58,7 @@ export enum ItemCategory {
   Breachstone = "Breachstone",
   ExpeditionLogbook = "ExpeditionLogbook",
   Incubator = "Incubator",
+  AssassinCoin = "AssassinCoin",
 }
 
 export const WEAPON_ONE_HANDED_MELEE = new Set([
@@ -84,6 +88,7 @@ export const WEAPON_TWO_HANDED_MELEE = new Set([
 export const MARTIAL_WEAPON = new Set([
   ItemCategory.Bow,
   ItemCategory.Crossbow,
+  ItemCategory.Trap,
   ...WEAPON_ONE_HANDED_MELEE,
   ...WEAPON_TWO_HANDED_MELEE,
 ]);
@@ -94,14 +99,20 @@ export const WEAPON = new Set([
   ...MARTIAL_WEAPON,
 ]);
 
+export const SHIELD = new Set([
+  ItemCategory.Buckler,
+  ItemCategory.TowerShield,
+  ItemCategory.Targe,
+  ItemCategory.CrestShield,
+]);
+
 export const ARMOUR = new Set([
   ItemCategory.BodyArmour,
   ItemCategory.Boots,
   ItemCategory.Gloves,
   ItemCategory.Helmet,
-  ItemCategory.Shield,
   ItemCategory.Focus,
-  ItemCategory.Buckler,
+  ...SHIELD,
 ]);
 
 export const ACCESSORY = new Set([
@@ -119,8 +130,8 @@ export const GRANTS_REAL_SKILL = new Set([
 export const GRANTS_SKILL = new Set([
   ...GRANTS_REAL_SKILL,
   ItemCategory.Spear,
-  ItemCategory.Shield,
-  ItemCategory.Buckler,
+  ItemCategory.Trap,
+  ...SHIELD,
 ]);
 
 export const GEM = new Set([

@@ -8,7 +8,7 @@ import {
   parseClipboard,
 } from "@/parser";
 import { ItemCheckWidget } from "./widget";
-import { ARMOUR, ItemCategory } from "@/parser/meta";
+import { ARMOUR, SHIELD, ItemCategory } from "@/parser/meta";
 import { offersCraftOfExile } from "./craft-of-exile";
 
 const POEDB_LANGS = {
@@ -43,6 +43,7 @@ const POE2DB_CONVERSIONS = new Map([
   [ItemCategory.Warstaff, "Quarterstaves"],
   [ItemCategory.Crossbow, "Crossbows"],
   [ItemCategory.Talisman, "Talismans"],
+  [ItemCategory.Trap, "Traps"],
   // Jewelery
   [ItemCategory.Amulet, "Amulets"],
   [ItemCategory.Ring, "Rings"],
@@ -54,7 +55,9 @@ const POE2DB_CONVERSIONS = new Map([
   [ItemCategory.Boots, "Boots"],
   // offhand
   [ItemCategory.Quiver, "Quivers"],
-  [ItemCategory.Shield, "Shields"],
+  [ItemCategory.TowerShield, "Tower_Shields"],
+  [ItemCategory.Targe, "Targes"],
+  [ItemCategory.CrestShield, "Crest_Shields"],
   [ItemCategory.Focus, "Foci"],
   [ItemCategory.Buckler, "Bucklers"],
   // Jewels
@@ -193,7 +196,8 @@ function getPoe2dbPath(item: ParsedItem) {
 
   if (
     ARMOUR.has(category) &&
-    !(category === ItemCategory.Buckler || category === ItemCategory.Focus)
+    category !== ItemCategory.Focus &&
+    !SHIELD.has(category)
   ) {
     if (item.armourAR) {
       path += "_str";

@@ -93,7 +93,7 @@ describe("the poe2db page of an item", () => {
     [
       "a shield with armour and evasion",
       NormalShield.rawText,
-      "Shields_str_dex#ModifiersCalc",
+      "Targes#ModifiersCalc",
     ],
     [
       "boots with energy shield",
@@ -132,14 +132,15 @@ describe("the poe2db page of an item", () => {
       ),
     ]);
 
-    expect(Object.fromEntries(pages)).toEqual(
-      Object.fromEntries(
+    expect(Object.fromEntries(pages)).toEqual({
+      "Anemic Flask": "https://poe2db.tw/us/Anemic_Flask",
+      ...Object.fromEntries(
         sizes.flatMap((size) => [
           [`${size} Life Flask`, life],
           [`${size} Mana Flask`, mana],
         ]),
       ),
-    );
+    });
   });
 
   it("is a focus or buckler page without defences, in the app's language", async () => {

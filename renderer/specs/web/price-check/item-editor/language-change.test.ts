@@ -27,7 +27,7 @@ describe("the item editor lists after a language change", () => {
 
     await loadForLang("de");
 
-    expect(greaterIron().name).toBe("Große Eisen-Rune");
+    expect(greaterIron().name).toBe("Große Eisenrune");
   });
 
   it("shows the catalysts of the current category in the new language", async () => {

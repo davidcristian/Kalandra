@@ -645,7 +645,7 @@ WandRareItem.note = "~b/o 5 exalted";
 // #endregion WandRareItem
 
 // #region NormalShield
-export const NormalShield = new TestItem(`Item Class: Shields
+export const NormalShield = new TestItem(`Item Class: Targes
 Rarity: Normal
 Polished Targe
 --------
@@ -661,7 +661,7 @@ Grants Skill: Raise Shield
 --------
 Note: ~b/o 1 aug
 `);
-NormalShield.category = ItemCategory.Shield;
+NormalShield.category = ItemCategory.Targe;
 NormalShield.rarity = ItemRarity.Normal;
 NormalShield.itemLevel = 54;
 NormalShield.armourAR = 71;
@@ -1473,7 +1473,7 @@ export const ReloadSpeedCrossbow = itemWithLine(
     "Reload Time: 0.50 (augmented)",
   ),
   "+7 to Level of all Projectile Skills",
-  "24(20-25)% increased Reload Speed",
+  "24(20-25)% increased Reload speed",
 );
 ReloadSpeedCrossbow.weaponRELOAD = 0.5;
 // #endregion ReloadSpeedCrossbow
@@ -1648,21 +1648,6 @@ Gegenstandsstufe: 81
   ItemRarity.Normal,
 );
 
-// From NormalItem
-export const DePlatedRaiment = sharedNameItem(
-  `Gegenstandsklasse: Körperrüstungen
-Seltenheit: Normal
-Plattiertes Gewand
---------
-Energieschild: 60
---------
-Gegenstandsstufe: 81
-`,
-  "Plated Raiment",
-  ItemCategory.BodyArmour,
-  ItemRarity.Normal,
-);
-
 // From NormalItem; Vagabond Armour and Wanderer Armour show the same defences
 export const JaVagabondArmour = sharedNameItem(
   `アイテムクラス: 鎧
@@ -1723,39 +1708,6 @@ export const JaAtziriOnOtherBase = sharedNameItem(
   ItemRarity.Unique,
 );
 
-// From UniqueItem
-export const DeCoutureOfCrimson = sharedNameItem(
-  `Gegenstandsklasse: Körperrüstungen
-Seltenheit: Einzigartig
-Blutroter Mantel
-Vergoldetes Gewand
---------
-Rüstung: 222
-Energieschild: 63
---------
-Gegenstandsstufe: 81
-`,
-  "Couture of Crimson",
-  ItemCategory.BodyArmour,
-  ItemRarity.Unique,
-);
-
-// From UniqueItem
-export const DeCoatOfRed = sharedNameItem(
-  `Gegenstandsklasse: Körperrüstungen
-Seltenheit: Einzigartig
-Blutroter Mantel
-Kettenpanzer
---------
-Rüstung: 25
-Ausweichwert: 16
---------
-Gegenstandsstufe: 81
-`,
-  "Coat of Red",
-  ItemCategory.BodyArmour,
-  ItemRarity.Unique,
-);
 // #endregion SharedNameItems
 
 // #region MagicNameWithHashOfAnotherItem

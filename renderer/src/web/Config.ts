@@ -14,7 +14,10 @@ import { addMissingWidgets, addNewWidget } from "./missing-widgets";
 import { warnIfNewerConfig } from "./newer-config";
 import * as removed from "./removed-widgets";
 import { shortcutActions } from "./shortcut-actions";
-import { nameDefaultMarksByRef } from "./map-check/saved-marks";
+import {
+  addWaystoneMarks,
+  nameDefaultMarksByRef,
+} from "./map-check/saved-marks";
 import { moveMartialWeaponAugments } from "./price-check/saved-augments";
 import { ENGLISH_DEFAULTS_40, namePresetEntries } from "./stash-search/presets";
 import { DEFAULT_FONT_SIZE, validFontSize } from "./settings/font-size";
@@ -140,7 +143,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 47,
+  configVersion: 48,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -730,6 +733,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 47) {
     addHighlightSettings(config.widgets);
     config.configVersion = 47;
+  }
+
+  if (config.configVersion < 48) {
+    addWaystoneMarks(config);
+    config.configVersion = 48;
   }
 
   return config as Config;

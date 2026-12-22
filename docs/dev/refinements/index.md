@@ -189,3 +189,4 @@ layout and its reasons.
 - 125: [The trash threshold keeps an old currency price while the exchange rate stays the same](tasks/125-stash-threshold-after-a-new-price-file.md)
 - 126: [Decide whether the stash marks stay while Alt is held](tasks/126-stash-marks-while-alt-is-held.md)
 - 127: [OverlayWindow.vue has tests only for the render-state of the stash layer](tasks/127-overlay-window-tests.md)
+- 128: [Five uniques of game version 1.0 have no name in the item data](tasks/128-uniques-without-a-name-in-1-0.md)

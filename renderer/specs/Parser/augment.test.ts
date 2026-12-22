@@ -112,7 +112,7 @@ describe("determineAugments", () => {
       { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
       [
         makeCalcStat(
-          "Idols socketed in this item gain the benefits of their Bonded modifiers",
+          "Other Idols socketed in this item gain the benefits of their Bonded modifiers",
           1,
           ModifierType.Augment,
         ),
@@ -434,7 +434,7 @@ describe("applyAugmentSockets", () => {
       ModifierType.Augment,
     );
     const nonBonded = makeCalcStat(
-      "Idols socketed in this item gain the benefits of their Bonded modifiers",
+      "Other Idols socketed in this item gain the benefits of their Bonded modifiers",
       1,
       ModifierType.Augment,
     );
