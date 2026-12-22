@@ -83,9 +83,11 @@ describe("compareLayout", () => {
 });
 
 describe("showsTab", () => {
-  it("shows the tab only with 3 item cells and 90% of the item cells and of all cells", () => {
+  it("shows the tab with 90% of the item cells and of all cells, and 99% of all for fewer than 3 item cells", () => {
     expect(showsTab({ itemCells: 3, items: 0.9, cells: 0.9 })).toBe(true);
-    expect(showsTab({ itemCells: 2, items: 1, cells: 1 })).toBe(false);
+    expect(showsTab({ itemCells: 2, items: 1, cells: 0.98 })).toBe(false);
+    expect(showsTab({ itemCells: 2, items: 1, cells: 0.99 })).toBe(true);
+    expect(showsTab({ itemCells: 0, items: 0, cells: 1 })).toBe(false);
     expect(showsTab({ itemCells: 40, items: 0.89, cells: 1 })).toBe(false);
     expect(showsTab({ itemCells: 40, items: 1, cells: 0.89 })).toBe(false);
   });
@@ -176,11 +178,14 @@ describe("matchTab", () => {
     });
   });
 
-  it("never sees a tab whose listings fill fewer than 3 cells", () => {
-    const listings = [{ x: 0, y: 0, w: 1, h: 2 }];
+  it("sees a tab with one item only when almost no other cell differs", () => {
+    const listings = [{ x: 0, y: 0, w: 1, h: 1 }];
+    const seenWith = (others: SyntheticItem[]) =>
+      matchTab(frameOf(NORMAL, 12, [...listings, ...others]), gridOf, listings)
+        .seen;
 
-    expect(
-      matchTab(frameOf(NORMAL, 12, listings), gridOf, listings),
-    ).toMatchObject({ seen: false, itemCells: 2, items: 1, cells: 1 });
+    expect(seenWith([])).toBe(true);
+    expect(seenWith([{ x: 5, y: 5, w: 1, h: 2 }])).toBe(false);
+    expect(matchTab(frameOf(NORMAL, 12, []), gridOf, []).seen).toBe(false);
   });
 });

@@ -43,25 +43,11 @@ import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
-import { emptyTabText } from "./pricing-text";
+import { emptyTabText, READER_TEXT } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
-import type { ReaderStatus } from "./stash-reader";
 import { threeHourSearchCount } from "./stash-requests";
 import { useStashReader } from "./use-stash-reader";
 import { stashPricesDefault, type StashPricesWidget } from "./widget";
-
-const STATUS_TEXT: Record<ReaderStatus, string> = {
-  "off": "stash_prices.status_off",
-  "no-account": "stash_prices.status_no_account",
-  "no-league": "stash_prices.status_no_league",
-  "price-check-open": "stash_prices.status_price_check_open",
-  "busy": "stash_prices.status_busy",
-  "budget-reached": "stash_prices.status_budget_reached",
-  "rate-limited": "stash_prices.status_rate_limited",
-  "checking": "stash_prices.status_checking",
-  "waiting": "stash_prices.status_waiting",
-  "error": "stash_prices.status_error",
-};
 
 function clockTime(millis: number): string {
   return DateTime.fromMillis(millis).toLocaleString(DateTime.TIME_SIMPLE);
@@ -127,7 +113,7 @@ export default defineComponent({
         ),
       ),
       statusText: computed(() =>
-        t(STATUS_TEXT[state.status], { error: state.error ?? "" }),
+        t(READER_TEXT[state.status], { error: state.error ?? "" }),
       ),
       statusClass: computed(() => ({
         "text-red-400": state.status === "error",

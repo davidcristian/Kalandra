@@ -92,7 +92,12 @@ describe("createStashDetector", () => {
     vi.useFakeTimers();
     screen = new FakeScreen();
     screen.frame = sceneFrame;
-    settings = { enabled: true, capture: true, correction: NONE };
+    settings = {
+      enabled: true,
+      capture: true,
+      tabName: "kalandra",
+      correction: NONE,
+    };
     listings = ITEMS.map(placed);
     platform = null;
     awayFromStash = false;
@@ -133,9 +138,9 @@ describe("createStashDetector", () => {
     expect(
       await statusFor(() => {
         platform = null;
-        listings = [placed({ x: 0, y: 0, w: 1, h: 2 })];
+        listings = [];
       }),
-    ).toBe("few-items");
+    ).toBe("no-items");
     expect(
       await statusFor(() => {
         listings = ITEMS.map(placed);
@@ -258,7 +263,7 @@ describe("createStashDetector", () => {
     expect(detector.state).toMatchObject({ capture: "running", match: null });
   });
 
-  it("keeps what it saw while the game is not active, and forgets it when the tab has too few items", async () => {
+  it("keeps what it saw while the game is not active, and forgets it when the tab has no items", async () => {
     const detector = createDetector();
     detector.update();
     screen.frame = tabFrame;
@@ -271,7 +276,7 @@ describe("createStashDetector", () => {
     gameActive = true;
     listings = [];
     detector.update();
-    expect(detector.state).toMatchObject({ open: false, capture: "few-items" });
+    expect(detector.state).toMatchObject({ open: false, capture: "no-items" });
   });
 
   it("logs a failed capture once, tries again after 30 seconds, and logs a new failure", async () => {

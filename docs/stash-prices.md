@@ -71,12 +71,12 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 ## How Kalandra sees the open tab
 
 To mark the items in the game, Kalandra must detect when the stash shows this tab. On Windows it looks at the game
-window: while **Price a stash tab in the background** is on, the game window is active and the tab holds items on 3
-cells or more, the overlay captures the game window 10 times a second. It reads 4 pixels near the corners of each stash
+window: while **Price a stash tab in the background** is on, the game window is active and the trade site lists an
+item in the tab, the overlay captures the game window 10 times a second. It reads 4 pixels near the corners of each stash
 cell: a cell under an item has a navy background, or a red one for an item your character cannot use, and an empty cell
 is dark gray. When at least 90% of the cells under the items it read from the trade site look filled, and 90% of all
 cells look as those items say, in 2 captures in a row, the tab counts as open. After 2 captures that do not match, it
-counts as closed.
+counts as closed. With items on fewer than 3 cells, 99% of all cells must match.
 
 - Kalandra captures the game window alone, the window named as **PoE window title** on the General page says, not
   your screen, other windows or its own overlay.
@@ -118,7 +118,7 @@ The widget's line under the status says what Kalandra sees, and what the capture
 | Stash tab seen. / Stash tab not seen. | Whether the stash shows the tab now. |
 | Capture: 96% of the item cells and 98% of all cells match. | The last capture: the share of the cells under the items that look filled, and of all cells that look as the items say. Both must be 90% or more. After you move items, it compares with the last capture that showed the tab instead. |
 | Capture paused while the game window is not active. | The capture runs again when you return to the game. The widget shows only while the overlay is active, so it also names the shares of the last capture. |
-| Capture off: the tab needs items on 3 cells or more. | Too few items to tell the tab from an empty one. |
+| Capture off: the trade site lists no item in the tab yet. | Kalandra has no items to know the tab by. Open the tab and press the hotkey: Kalandra learns how it looks, and sees it by itself until you restart. |
 | Capture off: this area has no stash. It starts in a town or a hideout. | Client.txt says you are somewhere else. In an area with a stash that Kalandra does not know, use the hotkey. |
 | Capture off: it works only on Windows, so use the hotkey. | Linux and macOS. |
 | Capture off: turned off in the settings, so use the hotkey. | **Find the open tab in the game window (Windows)** is off. |
@@ -143,9 +143,9 @@ the open tab in the game window (Windows)** off there is no capture and no borde
 
 While the stash shows the tab, Kalandra draws over it:
 
-- A bar under the grid, filled by the share of the items done, that says **Priced 14 of 40, next search in 12 s.**,
+- Always, so you know that Kalandra sees the tab: a bar under the grid, filled by the share of the items done, that says **Priced 14 of 40, next search in 12 s.**,
   with the seconds to the next pricing search, and why pricing waits, as the
-  [pricing table](#how-kalandra-prices-the-items) says.
+  [pricing table](#how-kalandra-prices-the-items) says. Before the trade site lists an item, it says what it waits for.
 - On a **valuable** item, whose whole stack is worth the trash threshold or more: a yellow frame with its price,
   written as the [suggested price](/suggested-price) writes it.
 - On a **trash** item, whose whole stack is worth less than the threshold: a red fill with a trash icon.

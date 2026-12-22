@@ -165,7 +165,7 @@ are the only code that sends trade requests without a key press, under the rules
   and its price as `suggestedPriceText()` writes it, `trash` with a red fill and the `fa-trash` icon, `unpriced`
   with a dashed gray border and `pricing` with a light blue one. The progress bar under the grid is filled by the
   share of the listings done and reads `progressText()` and `pricingStatusText()`, as the pricing block does, or
-  `emptyTabText()`, which names the tab and the league, when a check found no item (the widget shows it too), and
+  `emptyTabText()`, which names the tab and the league, when a check found no item (the widget shows it too), or the reader's status without listings, and
   grows down when that text wraps. Its text is 0.28 of a normal tab's cell, at least 10 pixels.
 
 ### The settings page

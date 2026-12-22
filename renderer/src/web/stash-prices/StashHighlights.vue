@@ -42,6 +42,7 @@ import {
   listingNames,
   pricingStatusText,
   progressText,
+  READER_TEXT,
 } from "./pricing-text";
 import { useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
@@ -113,6 +114,11 @@ export default defineComponent({
           (key, values) => t(key, values),
         );
         if (empty) return empty;
+        if (reader.state.listings.length === 0) {
+          return t(READER_TEXT[reader.state.status], {
+            error: reader.state.error ?? "",
+          });
+        }
         const status = pricingStatusText(
           pricer.state,
           listingNames(reader.state.listings),

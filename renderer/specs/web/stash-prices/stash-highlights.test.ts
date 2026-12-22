@@ -284,6 +284,9 @@ describe("the highlights over the stash", () => {
       "The trade site lists no item without a price in the tab Q1 in the Standard league.",
     );
     expect(html).not.toContain("Priced 0 of 0");
+
+    useStashReader().state.status = "checking";
+    expect(await layerHtml()).toContain("Reading the tab.");
   });
 
   it("draws the price on a valuable item, a trash icon on a trash item and the progress bar with the status", async () => {

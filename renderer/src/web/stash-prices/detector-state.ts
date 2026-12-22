@@ -11,7 +11,7 @@ export type CaptureStatus =
   | "not-windows"
   | "off"
   | "setting-off"
-  | "few-items"
+  | "no-items"
   | "no-stash"
   | "paused"
   | "starting"
@@ -38,6 +38,7 @@ export interface DetectorSettings {
   enabled: boolean;
   /** Whether the user lets Windows capture the game window. */
   capture: boolean;
+  tabName: string;
   correction: GridCorrection;
 }
 
