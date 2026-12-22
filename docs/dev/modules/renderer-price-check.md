@@ -20,11 +20,10 @@ that the route needs ([main.md](main.md)).
   When the item is valid, it calls `queuePricesFetch()`.
 - Its two hotkeys are in `initInstance`: `hotkeyHold` plus `hotkey`, `Ctrl` and `D` by default ("Auto-hide
   Mode"), and `hotkeyLocked`, `Ctrl + Alt + D` by default ("Open without auto-hide"). `shortcutActions()` sends
-  both to main as `copy-item` actions with target `price-check`, the second with `focusOverlay: true`
-  ([config.md](config.md)). After the auto-hide key the window sends `OVERLAY->MAIN::track-area` with its screen
-  area, the hold key and a distance. Main then hides it with `MAIN->OVERLAY::hide-exclusive-widget` when the
-  cursor moves farther than that distance with the hold key up. Main gives the overlay focus when the cursor
-  moves inside the area with the hold key down, or when the user clicks in the area.
+  both to main as `copy-item` actions with target `price-check`, the second with `focusOverlay: true` ([config.md](config.md)).
+  After the auto-hide key the window sends `OVERLAY->MAIN::track-area` with its screen area, the hold key and a distance,
+  which main uses to hide the window or give it the focus ([main.md](main.md)). `window-area.ts` computes the window's
+  side and place, inside the overlay at any size ([overlay-placement.md](overlay-placement.md)).
 - [CheckedItem.vue](../../../renderer/src/web/price-check/CheckedItem.vue) builds the presets for each item with
   `presetOptions()` (`preset-options.ts`), chooses the search API with `apiToSatisfySearch`, and either searches at
   once or waits for the Search button. `apiToSatisfySearch` returns `trade` when a stat filter is enabled. For a

@@ -1,7 +1,7 @@
 # The overlay's place over the game window
 
 **Purpose.** This doc says which values are screen pixels and which are DIPs between the hotkey and the drawn price
-check window, and what keeps the overlay over the game window. A DIP is a pixel divided by the scale of its display, so a
+check window, and what keeps the window on the screen. A DIP is a pixel divided by the scale of its display, so a
 5120 x 2160 display at 150% is about 3414 x 1440 DIPs. A CSS pixel of the overlay page is one DIP.
 
 ## Public contract
@@ -11,6 +11,10 @@ check window, and what keeps the overlay over the game window. A DIP is a pixel 
   `warn [Overlay] Moved the overlay from ...`. It runs 100 ms after the last `resize` or `move` of the overlay or
   `display-metrics-changed` of `screen`, and `Shortcuts` calls it at each `copy-item` press through
   `OverlayWindow.coverGame()`. It does nothing outside Windows, where the library's bounds have other units.
+- [window-area.ts](../../../renderer/src/web/price-check/window-area.ts): `priceWindowArea()` returns the side, the
+  space for the game's panel and the left edge of the price check window. When the overlay is too narrow for the panel
+  and the window, the window covers a part of the panel. `useWindowArea()` follows the overlay's size, and sends
+  `OVERLAY->MAIN::track-area` again when the size changes while the window waits for the cursor.
 
 ## Units
 
@@ -36,10 +40,13 @@ So the library and `coverGame()` call it twice: the first `setBounds()` moves th
 - An overlay of 5120 x 2160 DIPs over a 5120 x 2160 pixel game at 150% is 1.5 times too large. The price check window for
   an item on the right starts at pixel 4993, so 127 of its 690 pixels are on the screen. For an item on the left it
   starts at pixel 1997 in place of 1331. At 3840 x 2160 the same error leaves the whole window on the screen.
+- Electron 44 gives a page the new size of a hidden overlay only when the window shows, so the page computes the side
+  and the area again when its size changes.
 
 These were checked on 2026-12-22 in Electron 44.9.3 with a transparent window on two displays at 100% and 175%. A real
 change of the scale and a 5120 x 2160 display were not ([host task 023](../host/tasks/023-overlay-display-scale.md)).
 
 **Dependencies.** Electron's `screen`, `electron-overlay-window` 4.0.2 and `uiohook-napi`.
 
-**Tests.** `main/specs/overlay-placement.test.ts`.
+**Tests.** `main/specs/overlay-placement.test.ts`, `renderer/specs/web/price-check/window-area.test.ts` and
+`price-check-window.test.ts` beside it.
