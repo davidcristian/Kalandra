@@ -70,8 +70,8 @@ No estimate shows when:
 The filters set what the trade search looks for. Kalandra turns some on by default; you choose the rest.
 
 - The item name button shows what the search matches: a unique's name, a base type, or a category such as
-  **Category: Boots**. When it shows a category, click it to search by the base type instead, and click again to go
-  back. **Corrupted** or **Not Corrupted** next to it switches the corrupted filter.
+  **Category: Boots**. When it shows a category, click it to search by the base type instead, as a charm
+  starts, and click again to go back. **Corrupted** or **Not Corrupted** next to it switches the corrupted filter.
 - Property buttons such as **Item Level:**, **Sockets:** (without those of a bound augment), **Quality:** and **Stock:** turn on or off when you click
   the name. Type a value in the field, or right-click the field to clear it.
 - The stats button (for example **4 of 8, stats**) counts the stat filters that are on and hides or shows the stat
