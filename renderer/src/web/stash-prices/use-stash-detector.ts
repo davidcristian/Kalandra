@@ -5,36 +5,11 @@ import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
 import { isTownOrHideout, useClientLog } from "@/web/client-log/client-log";
 import { requireWidget } from "@/web/settings/utils";
-import { type CaptureEnvironment, openGameCapture } from "./frame-source";
-import { createStashDetector, FRAME_MS } from "./stash-detector";
+import { openCapture } from "./shared-capture";
+import { createStashDetector } from "./stash-detector";
 import type { Viewport } from "./stash-grid";
 import { useStashReader } from "./use-stash-reader";
 import { type StashPricesWidget, TOGGLE_TARGET } from "./widget";
-
-/** Returns the page's way to capture: `getDisplayMedia()`, a video element and an offscreen canvas. */
-export function browserCapture(): CaptureEnvironment<
-  HTMLVideoElement,
-  MediaStream
-> {
-  return {
-    getDisplayMedia: async (options) =>
-      await navigator.mediaDevices.getDisplayMedia(options),
-    play: async (stream) => {
-      const video = document.createElement("video");
-      video.muted = true;
-      video.srcObject = stream;
-      await video.play();
-      return video;
-    },
-    createContext: (width, height) => {
-      const context = new OffscreenCanvas(width, height).getContext("2d", {
-        willReadFrequently: true,
-      });
-      if (context === null) throw new Error("the page has no 2D canvas");
-      return context;
-    },
-  };
-}
 
 function readViewport(): Viewport {
   return {
@@ -71,8 +46,7 @@ export const useStashDetector = createGlobalState(() => {
     awayFromStash,
     gameActive: () => Host.focus.value.game,
     viewport: () => viewport.value,
-    openCapture: async () =>
-      await openGameCapture(browserCapture(), 1000 / FRAME_MS),
+    openCapture,
     tabChanged: () => {
       reader.expectChange(false);
     },

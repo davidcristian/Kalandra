@@ -8,13 +8,12 @@ import { isTownOrHideout, useClientLog } from "@/web/client-log/client-log";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { requireWidget } from "@/web/settings/utils";
-import { openGameCapture } from "@/web/stash-prices/frame-source";
 import type { Viewport } from "@/web/stash-prices/stash-grid";
-import { browserCapture } from "@/web/stash-prices/use-stash-detector";
+import { openCapture } from "@/web/stash-prices/shared-capture";
 import { readText } from "./read-text";
 import type { RewardIndex } from "./reward-names";
 import { gameDataIndex, rewardQuery, rewardValue } from "./reward-price";
-import { createRewardWatcher, FRAME_MS } from "./reward-watcher";
+import { createRewardWatcher } from "./reward-watcher";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
 export interface PricedRow {
@@ -61,8 +60,7 @@ export const useExpeditionPrices = createGlobalState(() => {
   const watcher = createRewardWatcher({
     wanted,
     viewport: () => viewport.value,
-    openCapture: async () =>
-      await openGameCapture(browserCapture(), 1000 / FRAME_MS),
+    openCapture,
     readText: async (image) => await readText(image),
     log: (message) => {
       logToMain("warn", message);

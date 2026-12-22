@@ -121,6 +121,19 @@ describe("openGameCapture", () => {
     ]);
   });
 
+  it("keeps the canvases of 3 sizes, so two features that take turns make no new ones", async () => {
+    const { env, contexts } = fakeEnvironment();
+    const capture = await openGameCapture(env, 10);
+    const read = (width: number) =>
+      capture.read({ width, height: 100, scale: 1 });
+
+    for (const width of [100, 200, 300, 100, 200, 300]) read(width);
+    expect(contexts).toHaveLength(3);
+    read(400);
+    read(100);
+    expect(contexts).toHaveLength(5);
+  });
+
   it("ends when the video track ends, and stops the audio track on close", async () => {
     const { env, streams } = fakeEnvironment();
     const capture = await openGameCapture(env, 10);
