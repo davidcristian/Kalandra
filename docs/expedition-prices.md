@@ -18,8 +18,8 @@ the panel or scroll it, and the new rows are priced once the list stands still.
 
 ## What it shows
 
-- **12 ex**: the price of the whole reward, so `3x Divine Orb` shows the price of three. It is written as the
-  [suggested price](/suggested-price) writes it.
+- **12 ex**: the price of the whole reward, so `3x Divine Orb` shows the price of three. It is in the most
+  valuable of Divine, Chaos and Exalted Orbs that the reward is worth at least one of.
 - **12 ex each**: Kalandra could not read the number before the `x`, so this is the price of one.
 - **A yellow frame**: no other reward in the list with a price is worth more.
 - **no price**: the price file has no price for the reward, or Kalandra could not read it. Skill gems, `Random

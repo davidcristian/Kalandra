@@ -3,16 +3,20 @@ import { computed, shallowRef, watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
-import { usePoeninja } from "@/web/background/Prices";
+import { type DbQuery, usePoeninja } from "@/web/background/Prices";
 import { isTownOrHideout, useClientLog } from "@/web/client-log/client-log";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
-import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { requireWidget } from "@/web/settings/utils";
 import type { Viewport } from "@/web/stash-prices/stash-grid";
 import { openCapture } from "@/web/stash-prices/shared-capture";
 import { readText } from "./read-text";
 import type { RewardIndex } from "./reward-names";
-import { gameDataIndex, rewardQuery, rewardValue } from "./reward-price";
+import {
+  gameDataIndex,
+  priceText,
+  rewardQuery,
+  rewardValue,
+} from "./reward-price";
 import { createRewardWatcher } from "./reward-watcher";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
@@ -91,27 +95,22 @@ export const useExpeditionPrices = createGlobalState(() => {
     const names = (index ??= gameDataIndex());
     // Something else in the game can look like the panel's rows, but its text names no item
     if (!rewards.some(({ reward }) => rewardQuery(names, reward))) return [];
+    const priceOf = (query: DbQuery) =>
+      poeninja.findPriceByQuery(query)?.primaryValue;
     const values = rewards.map(({ reward }) =>
-      rewardValue(
-        names,
-        reward,
-        (query) => poeninja.findPriceByQuery(query)?.primaryValue,
-      ),
+      rewardValue(names, reward, priceOf),
     );
     const best = Math.max(...values.map((worth) => worth?.value ?? 0));
     return rewards.map(({ left, top, width, height }, i) => {
       const worth = values[i];
-      const value = worth?.value ?? 0;
       return {
         left,
         top,
         width,
         height,
-        price: worth
-          ? suggestedPriceText({ price: value, low: value, high: value }).price
-          : null,
+        price: worth ? priceText(worth.value, priceOf) : null,
         each: worth?.each ?? false,
-        best: worth !== null && value === best,
+        best: worth !== null && worth.value === best,
       };
     });
   });
