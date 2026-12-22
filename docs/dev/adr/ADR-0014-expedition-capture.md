@@ -37,9 +37,10 @@ that recognition ([ADR-0004](ADR-0004-process-boundary.md)), and a file would ou
 must be equal. A number that cannot be read shows the price of one item, marked as such. Reason: the user chooses a
 reward by the price, so a wrong one costs more than a missing one.
 
-**6. Prices come from the price file alone, and nothing acts on the game.** There is no trade search and no key press
-or click. Reason: [ADR-0006](ADR-0006-own-price-service.md), [ADR-0012](ADR-0012-background-trade-searches.md), and
-decision 5 of ADR-0013.
+**6. Prices come from the price file, and for a gem that it does not price from a trade search. Nothing acts on the
+game.** There is no key press or click. Reason: [ADR-0006](ADR-0006-own-price-service.md), and decision 5 of ADR-0013.
+The file has no skill or support gems but the lineage ones, and a panel can list a dozen, so the user chose to search
+them, within decision 7 of [ADR-0012](ADR-0012-background-trade-searches.md).
 
 ## Consequences
 

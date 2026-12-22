@@ -64,6 +64,18 @@ describe("reading a reward", () => {
   });
 });
 
+describe("the level of a gem", () => {
+  it.each([
+    ["Skill Level 20: Refutation", 20],
+    ["Skill Level 2O: Refutation", 20],
+    ["Skill Level ??: Refutation", null],
+    ["Skill: Refutation", undefined],
+    ["Support: Healing Runes", undefined],
+  ])("reads %s", (line, level) => {
+    expect(parseReward(line)).toMatchObject({ level, gem: true });
+  });
+});
+
 describe("editDistance", () => {
   it("counts the letters to add, remove or change", () => {
     expect(editDistance("alloy", "alloy")).toBe(0);

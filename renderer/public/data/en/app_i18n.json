@@ -502,9 +502,13 @@
   },
   "expedition_prices": {
     "enabled": "Price the rewards of Expedition stones (Windows)",
-    "enabled_note": "Shows a price beside each reward of the Runeshape Combinations panel while it is open. Kalandra captures the game window for this, also in maps, so Windows can draw a yellow border around the game. It reads the English client only.",
+    "enabled_note": "Shows a price beside each reward of the Runeshape Combinations panel while it is open. Kalandra captures the game window for this, also in maps, so Windows can draw a yellow border around the game. It reads the English client only. A gem that the price file does not price takes one trade search, within the search budget on the Stash prices page.",
     "each": "{0} each",
-    "no_price": "no price"
+    "no_price": "no price",
+    "queued": "waiting",
+    "searching": "searching",
+    "too_few": "few listings",
+    "budget_reached": "search budget reached"
   },
   "stash_prices": {
     "name": "Stash prices",

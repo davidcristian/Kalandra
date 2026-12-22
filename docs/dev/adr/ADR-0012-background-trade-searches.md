@@ -1,6 +1,6 @@
 # ADR-0012: Trade searches without a key press only for stash prices, within the user's budget
 
-**Status:** Accepted (2026-10-29)
+**Status:** Accepted (2026-12-22)
 
 ## Context
 
@@ -19,13 +19,14 @@ that sends them on a timer can reach the limit without the user noticing. On 202
 
 ## Decision
 
-**1. Only the stash prices reader and pricer send trade requests without a key press.** They are
-`createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
-`stash-pricer.ts` beside it. Another trade request without a key press needs a new decision. Reason: one module
-keeps the rules below, and a review sees any new background request.
+**1. Only the stash prices reader and pricer and the Expedition gem pricer send trade requests without a key press.**
+They are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts`, `createStashPricer()` in
+`stash-pricer.ts` beside it, and `createGemPricer()` in `renderer/src/web/expedition-prices/gem-pricer.ts`. Another trade request without a key press needs a new decision. Reason: few modules
+keep the rules below, and a review sees any new background request.
 
 **2. It runs only while the user turned it on.** The stash prices widget's `enabled` setting is off by default, and
-turning it off stops the timer and the running check. It also needs the account name and a league. Reason: the
+turning it off stops the timer and the running check. The gem pricer runs only while the Expedition prices, also off by
+default, show an open panel. It also needs the account name and a league. Reason: the
 searches use the user's IP and the user's share of the limit.
 
 **3. It is paced.** The reader sends one search per check, one check per interval: 10 minutes by default and 5 at
@@ -59,6 +60,13 @@ would fail it with `Retry after N seconds`.
 included, ends the check, or stops pricing for the interval, and the limiters then hold every later request for the
 time the site gave. Reason: [ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 4; the site counts per
 IP, so a separate limiter set would not count the price checks.
+
+**7. The Expedition gems are searched faster, and leave room.** The user chooses a reward while the panel is open, so a
+gem is searched at most every 3 seconds instead of 15, one at a time, and only a gem that the price file does not price.
+A search goes out only when more than 5 requests are free in each window of more than 10 requests, under the rules of
+decisions 4, 5 and 6, and a trade error stops the gems for a minute. A price is kept for an hour, since the same gems
+return in many panels, and no further gem is searched once the panel closes. Reason: the limits of 2026-12-22 allow 5
+searches in 10 seconds and 15 in a minute, so a price check always finds a free one.
 
 ## Consequences
 
