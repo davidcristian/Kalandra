@@ -1,8 +1,9 @@
 export const DEFAULT_INTERVAL_MINUTES = 10;
 export const MIN_INTERVAL_MINUTES = 5;
 export const DEFAULT_SEARCH_BUDGET = 400;
-// The trade site allows 600 searches per IP in 3 hours (x-rate-limit-ip of a search)
+// The trade site allows 600 searches per IP in 6 hours (x-rate-limit-ip of a search on 2026-12-22)
 export const MAX_SEARCH_BUDGET = 600;
+export const SEARCH_WINDOW_HOURS = 6;
 
 /** The settings of the stash prices widget that the reader reads. */
 export interface ReaderSettings {

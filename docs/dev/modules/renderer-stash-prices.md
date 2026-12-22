@@ -38,8 +38,8 @@ are the only code that sends trade requests without a key press, under the rules
   `clampBudget()` (0 to 600, 400 for a value that is not a number), with the defaults as constants.
 - `stash-requests.ts`: `sendSearch()` and `sendFetch()` wait on `RATE_LIMIT_RULES.SEARCH` and `.FETCH` with
   `RateLimiter.waitMulti`, call `adjustRateLimits` with the response headers and read the body with `readTradeData()`.
-  `threeHourSearchCount()` returns the stack length of the SEARCH limiter with the longest window, or `undefined` before
-  the site sent a window of 3 hours. `holdForFetch()` waits before a background fetch as step 5 of [the order of a
+  `longSearchCount()` returns the stack length of the SEARCH limiter with the longest window, or `undefined` before
+  the site sent a window of 3 hours or more. `holdForFetch()` waits before a background fetch as step 5 of [the order of a
   check](#the-order-of-a-check) says, and returns why it stopped waiting. `readSearch()` throws a `TradeResponseError`
   for a search response without a query id, string ids or a total, and `readListing()` returns `undefined` for a fetch
   result it cannot read.
@@ -98,8 +98,8 @@ are the only code that sends trade requests without a key press, under the rules
    seconds (`PACE_MS`) after the last one started, and never while another runs.
 4. `searchPause()` in `pricer-state.ts` holds the search 30 seconds while the price check is shown, the reader
    checks (`reading`), or a request waits in the SEARCH or FETCH limiters (`busy`), or while a search or a fetch
-   would wait in them (`rate-limited`). It holds it for the interval while the 3 hour count is at or above the
-   budget less `readerReserve()`: 180 minutes divided by the interval, the searches the reader needs in 3 hours.
+   would wait in them (`rate-limited`). It holds it for the interval while the 6 hour count is at or above the
+   budget less `readerReserve()`: 360 minutes divided by the interval, the searches the reader needs in 6 hours.
 5. `holdForFetch()` holds each fetch as the reader's, up to 45 seconds; past that the listing is queued again and
    the next run finds its search in the price check's cache. A trade error, a 429 included, makes the listing
    `failed`, logs each new message once to main's log, and stops pricing for the interval.
@@ -121,7 +121,7 @@ are the only code that sends trade requests without a key press, under the rules
   ([renderer-widgets.md](renderer-widgets.md)), so the reader runs while the panel is hidden: a watcher calls
   `refresh()` at once and whenever `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, the account name or the
   league changes. The panel, in the `Widget.vue` frame, shows the tab name, the number of listings in the tab, the
-  times of the last and the next check, the 3 hour search count of the budget (`?` before the site sent that
+  times of the last and the next check, the 6 hour search count of the budget (`?` before the site sent that
   window), "Only the newest N of your M listings without a price are read." and how to read them all when the
   search returned fewer ids than `total`, the text of the status (`stash_prices.status_*` in `app_i18n.json`), the line on whether the stash
   shows the tab ([stash-detection.md](stash-detection.md)), the pricing block, and **Check now**, which calls
@@ -181,7 +181,7 @@ either setting.
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
 `settings/menu.ts`), after Price check in the whole window's menu and alone for the widget's edit button. Its first
 line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **Check the tab every**
-goes through `clampInterval()` and **Search budget for 3 hours** through `clampBudget()` when the field loses focus.
+goes through `clampInterval()` and **Search budget for 6 hours** through `clampBudget()` when the field loses focus.
 The page lists the steps that set up the tab and warns when the account name on the Price check page is empty.
 Settings edits a copy of the config, so the reader sees a change on Save.
 Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](stash-detection.md)) and
@@ -194,7 +194,7 @@ Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](sta
 1. Not `enabled`: `stop()`. No account name: `no-account`. No league in `leagueId()`: `no-league`.
 2. The price check shown: `price-check-open`. A request in a SEARCH limiter's queue: `busy`. These four retry after 30
    seconds (`RETRY_MS`).
-3. `threeHourSearchCount()` at or above `clampBudget(searchBudget)`, an unknown count being 0: `budget-reached`, and
+3. `longSearchCount()` at or above `clampBudget(searchBudget)`, an unknown count being 0: `budget-reached`, and
    the next check after the interval. A budget of 0 sends no search at all.
 4. `RateLimiter.estimateTime(1, SEARCH)` above 0, as during a restriction after a 429: `rate-limited`, retry after
    30 seconds. The reader never waits in a limiter's queue.
@@ -233,7 +233,7 @@ renders the pricing block: the progress, the next search, the most valuable firs
 is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings
 page and checks its on and off line, the limits of the number fields, the account name warning, the two highlight
 buttons, the threshold's currencies and the alignment view.
-`stash-listings.test.ts` checks `readSearch()`, `readListing()`, `threeHourSearchCount()` and the setting limits. `item-text.test.ts` writes and parses the 23 saved listings of `specs/docs/fetchResponses.json` and
+`stash-listings.test.ts` checks `readSearch()`, `readListing()`, `longSearchCount()` and the setting limits. `item-text.test.ts` writes and parses the 23 saved listings of `specs/docs/fetchResponses.json` and
 `fetchResponses2.json`: the exact text of a magic helmet and of a crossbow with every modifier kind, the tiers, ranges
 and summed lines, an unrevealed modifier, a unique, a waystone, a rune from a socket as a currency stack, a barya, a
 relic, an unidentified copy and the unreadable cases. `stash-highlights.test.ts` runs `useStashHighlights()` on the test

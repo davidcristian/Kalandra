@@ -202,7 +202,7 @@ describe("the stash tab reader", () => {
   });
 
   it("sends no quick check while off, over the budget or after an error", async () => {
-    site.searchesIn3Hours = 400;
+    site.searchesIn6Hours = 400;
     await checkNow();
     reader.expectChange(true);
     await vi.advanceTimersByTimeAsync(QUICK_MS);
@@ -302,8 +302,8 @@ describe("the stash tab reader", () => {
     expect(reader.state.status).toBe("waiting");
   });
 
-  it("sends no search while the 3 hour search count is at the budget, and checks again after the interval", async () => {
-    site.searchesIn3Hours = 400;
+  it("sends no search while the 6 hour search count is at the budget, and checks again after the interval", async () => {
+    site.searchesIn6Hours = 400;
     await checkNow();
     expect(site.searches).toHaveLength(1);
 
@@ -317,7 +317,7 @@ describe("the stash tab reader", () => {
     expect(site.searches).toHaveLength(2);
   });
 
-  it("sends no search with a budget of 0, before the site has sent its 3 hour window", async () => {
+  it("sends no search with a budget of 0, before the site has sent its 6 hour window", async () => {
     app.settings.searchBudget = 0;
 
     await checkNow();

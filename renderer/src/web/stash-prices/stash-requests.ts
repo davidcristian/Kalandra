@@ -14,18 +14,18 @@ import {
   type StashSearch,
 } from "./stash-listings";
 
-// The trade site's longest search window, 10800 seconds in x-rate-limit-ip; a limiter's window adds apiLatencySeconds
-const THREE_HOURS_SECONDS = 3 * 60 * 60;
+// The site sent a longest window of 3 hours on 2026-10-28 and of 6 on 2026-12-22; the budget applies to either
+const LONG_WINDOW_SECONDS = 3 * 60 * 60;
 
-/** Returns the searches counted in the SEARCH limiter with the longest window, or undefined before the site sent a 3 hour window. */
-export function threeHourSearchCount(
+/** Returns the searches counted in the SEARCH limiter with the longest window, or undefined before the site sent one of 3 hours or more. */
+export function longSearchCount(
   limiters: Iterable<RateLimiter> = RATE_LIMIT_RULES.SEARCH,
 ): number | undefined {
   let longest: RateLimiter | undefined;
   for (const limiter of limiters) {
     if (!longest || limiter.window > longest.window) longest = limiter;
   }
-  return longest && longest.window >= THREE_HOURS_SECONDS
+  return longest && longest.window >= LONG_WINDOW_SECONDS
     ? longest.stack.length
     : undefined;
 }

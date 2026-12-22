@@ -45,7 +45,7 @@ import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { emptyTabText, READER_TEXT } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
-import { threeHourSearchCount } from "./stash-requests";
+import { longSearchCount } from "./stash-requests";
 import { useStashReader } from "./use-stash-reader";
 import { stashPricesDefault, type StashPricesWidget } from "./widget";
 
@@ -97,9 +97,7 @@ export default defineComponent({
       nextCheck: computed(() =>
         state.nextCheckAt === null ? null : clockTime(state.nextCheckAt),
       ),
-      searches: computed(
-        () => threeHourSearchCount(RATE_LIMIT_RULES.SEARCH) ?? "?",
-      ),
+      searches: computed(() => longSearchCount(RATE_LIMIT_RULES.SEARCH) ?? "?"),
       budget: computed(() => clampBudget(props.config.searchBudget)),
       onlyNewest: computed(
         () => state.total !== null && state.total > state.read,

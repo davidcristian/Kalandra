@@ -9,7 +9,7 @@ import {
   RETRY_MS,
   sendFetch,
   sendSearch,
-  threeHourSearchCount,
+  longSearchCount,
   waitTime,
 } from "./stash-requests";
 import {
@@ -104,7 +104,7 @@ export function createStashReader(sources: ReaderSources) {
     if (!sources.leagueId()) return "no-league";
     if (sources.priceCheckShown()) return "price-check-open";
     if (hasQueue(RATE_LIMIT_RULES.SEARCH)) return "busy";
-    const searches = threeHourSearchCount() ?? 0;
+    const searches = longSearchCount() ?? 0;
     if (searches >= clampBudget(settings.searchBudget)) return "budget-reached";
     if (waitTime(RATE_LIMIT_RULES.SEARCH) > 0) return "rate-limited";
     return null;

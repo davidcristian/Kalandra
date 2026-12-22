@@ -35,7 +35,7 @@ lines; a constant that is off becomes one with the measured numbers.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
    a stack of 20 or more of one currency, a gem, an uncut gem, a waystone and an Expedition Logbook. Restart Kalandra.
    Pass: within a minute of the league list loading, the widget says `The tab is read.`, `Items in the tab:` counts the
-   items, and `Searches in the last 3 hours:` shows a number. Then move one item without a price from another public
+   items, and `Searches in the last 6 hours:` shows a number. Then move one item without a price from another public
    tab into this one and click **Check now** every minute: pass when it appears within two checks, and record the time.
    Move one out: it leaves at the next check. Settings, Debug has no `[stash-prices]` line.
 3. **Pricing.** Pass: `Priced N of M, next search in S s.` counts down once a second and N grows by at most one
