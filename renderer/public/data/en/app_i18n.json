@@ -524,6 +524,7 @@
     "no_account": "The account name on the Price check page is empty, so the tab is not read.",
     "tab": "Stash tab: {name}",
     "items_in_tab": "Items in the tab: {count}",
+    "no_items": "The trade site lists no item without a price in the tab {tab} in the {league} league. Check the league, the tab name, and that the tab is public. New items take a few minutes to be listed.",
     "last_check": "Last check: {time}",
     "never": "never",
     "next_check": "Next check: {time}",

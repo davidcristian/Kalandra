@@ -2,6 +2,7 @@
 
 import type { PricerState, PricerStatus } from "./pricer-state";
 import type { StashListing } from "./stash-listings";
+import type { ReaderState } from "./stash-reader";
 
 // A run that waits for its next search or has nothing left has no status line, only the progress
 const STATUS_TEXT: Partial<Record<PricerStatus, string>> = {
@@ -28,6 +29,17 @@ export function listingNames(
   return new Map(
     listings.map((listing) => [listing.id, listing.name || listing.typeLine]),
   );
+}
+
+/** Returns the line that says what to check when a check of the tab found no item, or null. */
+export function emptyTabText(
+  state: Pick<ReaderState, "status" | "listings">,
+  tab: string,
+  league: string | undefined,
+  t: Translate,
+): string | null {
+  if (state.status !== "waiting" || state.listings.length > 0) return null;
+  return t("stash_prices.no_items", { tab, league: league ?? "" });
 }
 
 /** Returns the progress line: the items priced so far, and the seconds to the next search when one is set. */
