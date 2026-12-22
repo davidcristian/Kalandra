@@ -209,7 +209,7 @@ General, sets another path), and uses Alt when the file does not set it
   `<name> (<class>) is now level <n>`. Both patterns are `LOG_ZONE_GEN` and `LOG_LEVEL_UP` in
   `renderer/public/data/en/client_strings.js`. An area whose id contains `town` or `hideout`
   leaves the area level as it was (`renderer/src/web/client-log/client-log.ts`). Main reads only
-  the lines written after it opened the file, and looks for new ones every 450 ms. The area level
+  the lines written after it opened the file, and looks for new ones every 100 ms. The area level
   also follows the area entered after the setting was turned off and on again, and the area entered
   after `Client.txt` was emptied.
 - **Logs:**

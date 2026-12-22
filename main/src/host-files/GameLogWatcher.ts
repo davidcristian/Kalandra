@@ -54,7 +54,8 @@ export interface FileWatch {
 
 const pollFile: FileWatch = {
   watch: (file, onChange) => {
-    watchFile(file, { interval: 450 }, () => {
+    // A zone change shows in the overlay only after a poll, and a poll is one stat() call
+    watchFile(file, { interval: 100 }, () => {
       void onChange();
     });
   },

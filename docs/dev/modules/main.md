@@ -191,7 +191,7 @@ The entry, the server and the app services, in `main/src/`:
   again until a read succeeds; after that, only a new path reads it again.
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
   With no path it tries `defaultLogFiles(platform)`, then Steam's other libraries (`steam-logs.ts`), none on macOS;
-  when two exist it logs an error that asks for a path. It polls the file every 450 ms (`fs.watchFile`), starts at the end
+  when two exist it logs an error that asks for a path. It polls the file every 100 ms (`fs.watchFile`), starts at the end
   of the file, and sends new non-empty lines as `MAIN->CLIENT::game-log`. `LineSplitter.ts` keeps a partial line until
   the game writes the rest, so a line or a character that the end of a 64 KiB read cuts is sent whole, and it skips a
   line longer than 64 KiB with a warning. Each time it reads, it first compares the open file with the path: when the

@@ -44,7 +44,7 @@ vi.mock("fs/promises", async (importOriginal) => {
   return withUnreadableFiles(await importOriginal());
 });
 
-/** Stands in for fs.watchFile: a test calls change() where the 450 ms poll would see a change. */
+/** Stands in for fs.watchFile: a test calls change() where the 100 ms poll would see a change. */
 class FakeFileWatch implements FileWatch {
   private listeners = new Map<string, () => Promise<void>>();
 
@@ -431,11 +431,11 @@ describe("GameLogWatcher after a failed open of a new log", () => {
 });
 
 describe("the default FileWatch", () => {
-  it("polls the log every 450 ms with fs.watchFile until reading is turned off", async () => {
+  it("polls the log every 100 ms with fs.watchFile until reading is turned off", async () => {
     watcher = new GameLogWatcher(server, logger);
     await fs.writeFile(file, "");
     await watcher.restart(file, true);
-    expect(polls.get(file)?.interval).toBe(450);
+    expect(polls.get(file)?.interval).toBe(100);
 
     await fs.writeFile(file, "a new line\n");
     polls.get(file)?.listener();
