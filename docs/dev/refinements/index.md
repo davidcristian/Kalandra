@@ -190,3 +190,4 @@ layout and its reasons.
 - 126: [Decide whether the stash marks stay while Alt is held](tasks/126-stash-marks-while-alt-is-held.md)
 - 127: [OverlayWindow.vue has tests only for the render-state of the stash layer](tasks/127-overlay-window-tests.md)
 - 128: [Five uniques of game version 1.0 have no name in the item data](tasks/128-uniques-without-a-name-in-1-0.md)
+- 129: [Exiled Exchange 2 changes left out when version 1.0 was taken](tasks/129-upstream-changes-not-taken-for-1-0.md)
