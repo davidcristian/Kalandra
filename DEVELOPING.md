@@ -16,7 +16,7 @@ describes the parts of the app and how they talk to each other.
   `.pre-commit-config.yaml` changes. It installs the pre-commit hooks and the commit-msg hooks,
   which check each commit's message.
 - **Windows with Path of Exile 2** to see the overlay over the game. The app also builds and runs on
-  Linux and macOS, and CI packages it on Windows and Linux.
+  Linux and macOS, and CI packages it on all three.
 
 ## Run the app from source
 

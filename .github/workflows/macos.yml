@@ -1,0 +1,56 @@
+name: macOS
+
+# Hosted macOS runners are often not available, so the dmg is built apart from Build and added to a published release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the published release that gets the dmg, such as v0.20.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+        persist-credentials: false
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+    - run: npm ci
+      working-directory: ./renderer
+    - run: npm run make-index-files
+      working-directory: ./renderer
+    - run: npm run build
+      working-directory: ./renderer
+    - run: npm ci
+      working-directory: ./main
+    - run: npm run build
+      working-directory: ./main
+    - run: npm run package "--" --mac -p never
+      working-directory: ./main
+    - name: Check that the version is the tag's
+      working-directory: ./main/dist
+      run: |
+        cat latest-mac.yml
+        grep -qx "version: ${TAG#v}" latest-mac.yml
+    - name: Add the files to the release
+      working-directory: ./main/dist
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: gh release upload "$TAG" ./*.dmg ./*.dmg.blockmap latest-mac.yml --clobber --repo "$GITHUB_REPOSITORY"

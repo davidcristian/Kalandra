@@ -103,7 +103,7 @@ except the renderer and main builds, which run only on a push to `master`.
    stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The renderer**: lint, Vitest and the build, after `npm run make-index-files` writes the index files they need.
    Write them again after any data change.
-3. **The main process**: Vitest and the build. CI packages it on Windows and Linux, so platform-specific code
+3. **The main process**: Vitest and the build. CI packages it on Windows, Linux and macOS, so platform-specific code
    needs a `process.platform` check.
 4. **The price service, the scripts and the docs site**: both unit test suites, and the site build, which fails on a
    dead internal link or a missing image. **The data tool** is outside `check.py`: when `dataParser/` changes,

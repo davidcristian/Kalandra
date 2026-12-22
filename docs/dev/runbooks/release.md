@@ -31,8 +31,9 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   token `contents: write`, because GitHub lists draft releases only to a token with write access. A
   last step prints `latest.yml` or `latest-linux.yml`.
 - `main/electron-builder.yml` sets the targets: an NSIS installer and a portable exe on Windows, an
-  AppImage on Linux and a universal dmg on macOS, which CI does not build: hosted macOS runners
-  were often not available, and almost no one downloaded it.
+  AppImage on Linux and a universal dmg on macOS.
+- `.github/workflows/macos.yml`, the workflow named macOS, builds the dmg of a release once it is published and
+  adds it with `latest-mac.yml`, since a hosted macOS runner can take hours to get.
 - Nothing is signed. `mac.identity` is `null`, and the workflow gives electron-builder no
   certificate for Windows. The download page tells users the app is unsigned.
 
@@ -110,8 +111,9 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
    - the download page links work;
    - an installed copy finds the update at its next check, which runs at startup and every 16
      hours (`main/src/AppUpdater.ts`). The NSIS install and the AppImage download it and install
-     it on exit. The portable exe only reports it. An older macOS build logs an error, since the
-     release has no `latest-mac.yml`.
+     it on exit. The portable exe only reports it. The macOS build reports it too, once the
+     release has its `latest-mac.yml`;
+   - a run of the macOS workflow, which adds `Kalandra-X.Y.Z-universal.dmg` to the release.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 
@@ -144,5 +146,7 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
 - **One `package` job fails.** The matrix uses the default `fail-fast`, so GitHub cancels the other
   `package` jobs, and the draft can hold files from some platforms only. Fix the cause and choose
   Re-run all jobs; the new uploads replace the files with the same names.
+- **The macOS run fails with `The job was not acquired by Runner`.** No hosted macOS runner was free. Choose Re-run
+  all jobs later; the other downloads are not affected.
 - **A download link returns 404 after publishing.** A file name in the release differs from the
   name `docs/download.md` builds from `appVersion`. Compare the two.
