@@ -7,7 +7,7 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import type { CaptureStatus } from "./stash-detector";
+import type { CaptureStatus } from "./detector-state";
 import { useStashDetector } from "./use-stash-detector";
 
 const CAPTURE_TEXT: Record<CaptureStatus, string> = {
