@@ -139,7 +139,8 @@ export function createFilters(
     ) {
       filters.searchRelaxed = {
         category: item.category,
-        disabled: item.category !== ItemCategory.Charm && opts.exact,
+        // A charm is worth what its base does
+        disabled: opts.exact || item.category === ItemCategory.Charm,
       };
     }
   }

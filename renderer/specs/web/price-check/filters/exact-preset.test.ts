@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTestCreateOptions } from "@specs/helper";
-import { TempleTablet } from "@specs/Parser/items";
+import { CharmQuality, TempleTablet } from "@specs/Parser/items";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { ItemRarity, parseClipboard } from "@/parser";
@@ -26,6 +26,15 @@ describe("the filters of an item that sells by its base", () => {
     expect(presets).toHaveLength(1);
     expect(presets[0].stats.map((filter) => filter.tag)).toContain(
       FilterTag.Explicit,
+    );
+  });
+
+  it("searches a charm by its base in every preset", () => {
+    const item = parseClipboard(CharmQuality.rawText)._unsafeUnwrap();
+    const { presets } = createPresets(item, createTestCreateOptions());
+
+    expect(presets.map(({ filters }) => filters.searchRelaxed)).toEqual(
+      presets.map(() => ({ category: item.category, disabled: true })),
     );
   });
 });
