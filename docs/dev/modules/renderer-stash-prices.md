@@ -143,7 +143,7 @@ are the only code that sends trade requests without a key press, under the rules
   when the file has no positive price for it. `clampThresholdAmount()` keeps an amount at 0 or more, 1 for a value
   that is not a number.
 - `highlightView(input)` returns what to draw: while the tab is open, each mark on its item's cells (`itemRect()`,
-  `grid.left + x * grid.cell` and so on) and the progress bar, as wide as the grid, under it; and the grid's cells
+  `grid.left + x * grid.cell` and so on) and the progress bar, right of the chat icon and under a folder tab's grid; and the grid's cells
   for the grid alignment view, whether the tab is open or not.
 
 ### The layer over the stash (`use-stash-highlights.ts`, `StashHighlights.vue`)
