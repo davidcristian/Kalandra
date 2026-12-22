@@ -65,6 +65,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.enableAlphas = true;
     config.alphas = ["library"];
     widgetOf<PriceCheckWidget>(config, "price-check").initialDelay = 120;
+    widgetOf<PriceCheckWidget>(config, "price-check").expeditionPrices = true;
     widgetOf<LibraryWidget>(config, "library").libraryOutputPath =
       "D:\\Library";
 
@@ -85,6 +86,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       initialDelay: 120,
       hideOverlayOnBlur: true,
       stashCapture: false,
+      expeditionPrices: true,
     } satisfies HostConfig);
   });
 

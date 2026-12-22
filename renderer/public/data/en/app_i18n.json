@@ -500,6 +500,12 @@
     "exp": "Exp",
     "over": "Over:"
   },
+  "expedition_prices": {
+    "enabled": "Price the rewards of Expedition stones (Windows)",
+    "enabled_note": "Shows a price beside each reward of the Runeshape Combinations panel while it is open. Kalandra captures the game window for this, also in maps, so Windows can draw a yellow border around the game. It reads the English client only.",
+    "each": "{0} each",
+    "no_price": "no price"
+  },
   "stash_prices": {
     "name": "Stash prices",
     "intro": "Reads one public stash tab of your account from the trade site in the background, lists the items in it that have no price, and prices them as a price check would. Each check uses one trade search from the same limit as your price checks, and so does each item without a price estimate.",

@@ -51,6 +51,7 @@
         />
       </div>
     </div>
+    <expedition-prices-option :config="config" />
     <div class="mb-2">
       <ui-checkbox class="mb-1" v-model="suggestedPrice">{{
         t(":suggested_price")
@@ -251,6 +252,7 @@ import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
+import ExpeditionPricesOption from "../expedition-prices/ExpeditionPricesOption.vue";
 import StashPricesOption from "../stash-prices/StashPricesOption.vue";
 import { suggestedPriceModel } from "../stash-prices/widget";
 
@@ -262,6 +264,7 @@ export default defineComponent({
     UiToggle,
     UiErrorBox,
     UiItemImg,
+    ExpeditionPricesOption,
     StashPricesOption,
   },
   props: configProp(),

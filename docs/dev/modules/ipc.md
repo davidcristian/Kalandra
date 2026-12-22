@@ -43,6 +43,8 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->OVERLAY::focus-change` | `game`, `overlay` | `OverlayWindow`; `server.ts` sends the current focus (`OverlayWindow.focus`) to a new client | `OverlayWindow.vue`, `Host` (`Host.focus`, which `useStashDetector()` reads) |
 | `MAIN->OVERLAY::visibility` | `isVisible` | `OverlayVisibility` | `OverlayWindow.vue` |
 | `MAIN->OVERLAY::hide-exclusive-widget` | none | `WidgetAreaTracker` | `PriceCheckWindow.vue` |
+| `MAIN->OVERLAY::text-read` | `id`, `result`: the `lines` of an image or an `error` | `TextReader` | `readText()` in `expedition-prices/read-text.ts` |
+| `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
 | `OVERLAY->MAIN::render-state` | `shouldShow` | `OverlayWindow.vue` | `OverlayWindow` |
 | `OVERLAY->MAIN::track-area` | `holdKey`, `closeThreshold`, `from`, `area`, `dpr` | `PriceCheckWindow.vue` | `WidgetAreaTracker` |
@@ -63,6 +65,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `libraryAlpha` | `enableAlphas` with `library` in `alphas` | `FileWriter.restart()` |
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
 | `stashCapture` | the stash prices widget's `enabled` and `captureEnabled` | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
+| `expeditionPrices` | the price check widget's `expeditionPrices` | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first
   in the order `Ctrl`, `Shift`, `Alt` (`hotkeyToString()`), such as `Ctrl + Alt + D`. With `keepModKeys`, main

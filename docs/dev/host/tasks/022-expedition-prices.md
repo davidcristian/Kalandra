@@ -1,0 +1,38 @@
+# Expedition prices show beside the rewards of a stone in the game
+
+**Status:** never attempted
+**Needs:** Path of Exile 2 on Windows in English, and an area with an Expedition stone
+**Origin:** [docs/expedition-prices.md](../../../expedition-prices.md)
+**Verified:** 2026-12-22
+
+**Claims.** The user page says that with the setting on, a price shows right of each reward of the open Runeshape
+Combinations panel one to two seconds after it opens, and goes when it closes or scrolls. The finder, the text
+recognition of Windows and the names ran on captures of the panel, and the capture on a video of one, in a hidden
+window ([expedition-prices.md](../../modules/expedition-prices.md)). The game, the look of the prices and the border
+were not checked.
+
+**Do.** The steps below, at your usual resolution and in Windowed mode.
+[Section 9 of the runbook](../../runbooks/in-game-check.md#9-expedition-prices) has the setup and the log lines.
+**Pass.** Each step's result holds. **Record.** In the History: the build, the game patch, the resolution, how long the
+prices took, each reward that was read wrong with a screenshot, and whether the border shows.
+
+## Steps
+
+1. **Off.** With the setting off and stash prices off, enter a map. Pass: no border, and no `[GameCapture]` line.
+2. **A stone.** Turn the setting on, Save, and open a stone. Pass: a price or `no price` stands right of each whole
+   row, level with it, and covers neither the panel nor its close button. Compare three prices with a price check of
+   the same item. The yellow frame is on the row worth most.
+3. **Rows of both kinds.** Find a panel with names under the runes. Pass: the prices are level with their rows.
+4. **Scrolling and closing.** Scroll a long list: the prices go, and new ones show once it stands still. Close the
+   panel: they go within about a second. Open another stone: it is priced again.
+5. **The mouse.** Hold the cursor over a row and choose runes. Pass: the prices stay, and a click on one reaches the
+   game. If the panel looks different while you choose runes, take a screenshot.
+6. **Towns.** With **Allow reading of Client.txt file** on, enter a town or hideout. Pass: the border goes, and comes
+   back in the next map.
+7. **Cost.** Record Kalandra's CPU use in Task Manager in a map with the setting on and off, and whether the frame rate
+   of the game changes.
+8. **Other panels.** Open the inventory, a vendor, the stash and the character panel in a map. Pass: no price shows.
+
+## History
+
+- 2026-12-22: Filed with the Expedition prices.

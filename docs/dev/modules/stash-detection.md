@@ -3,7 +3,7 @@
 **Purpose.** The stash prices feature ([renderer-stash-prices.md](renderer-stash-prices.md)) marks the items of one
 stash tab while the user has that tab open in the game. On Windows the overlay page finds that out from a capture of
 the game window, which only main can grant ([ADR-0004](../adr/ADR-0004-process-boundary.md)), under the rules of
-[ADR-0013](../adr/ADR-0013-game-capture.md). This document covers the capture handler in main, and the grid, the
+[ADR-0013](../adr/ADR-0013-game-capture.md). The [Expedition prices](expedition-prices.md) use the same capture. This document covers the capture handler in main, and the grid, the
 cells, the match and the capture loop in the renderer. Code that marks the items over the stash reads `open`, `quad`,
 `grid` and `source` from `useStashDetector().state`.
 
@@ -24,7 +24,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - It writes each result to the log once, and again only after a different result: `warn [GameCapture] Denied a
   capture: <reason>`, `warn [GameCapture] Found no window named "<title>"`, `error [GameCapture] Cannot list the
   windows: <message>` or `info [GameCapture] Captures the window "<title>"`.
-- `update(enabled, windowTitle)` takes `stashCapture` and `windowTitle` of `CLIENT->MAIN::update-host-config`
+- `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of `CLIENT->MAIN::update-host-config`
   through `passHostConfig()` ([ipc.md](ipc.md)). The renderer sets `stashCapture` when the stash prices widget's
   `enabled` and `captureEnabled` are both on.
 

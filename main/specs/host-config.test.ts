@@ -76,6 +76,14 @@ class FakeGameCapture {
   }
 }
 
+class FakeTextReader {
+  enabled = false;
+
+  update(enabled: boolean) {
+    this.enabled = enabled;
+  }
+}
+
 class FakeLogger {
   lines: string[] = [];
 
@@ -93,6 +101,7 @@ function createServices() {
     tray: { overlayKey: "Shift + Space" },
     fileWriter: new FakeFileWriter(),
     gameCapture: new FakeGameCapture(),
+    textReader: new FakeTextReader(),
     logger: new FakeLogger(),
   };
 }
@@ -116,6 +125,7 @@ const CONFIG: HostConfig = {
   initialDelay: 120,
   hideOverlayOnBlur: false,
   stashCapture: false,
+  expeditionPrices: false,
 };
 
 type Switch = {
@@ -130,7 +140,10 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
   readClientLog: (services) => services.gameLogWatcher.readLog,
   libraryAlpha: (services) => services.fileWriter.enabled,
   hideOverlayOnBlur: (services) => services.overlay.hideOverlayOnBlur,
-  stashCapture: (services) => services.gameCapture.enabled,
+  stashCapture: (services) =>
+    services.gameCapture.enabled && !services.textReader.enabled,
+  expeditionPrices: (services) =>
+    services.gameCapture.enabled && services.textReader.enabled,
 };
 
 function switchesOn(services: Services): string[] {

@@ -52,6 +52,13 @@ Details: [Map check](/map-check).
 
 ![Map check of a waystone, with one mod marked good, one dangerous and one warning](/reference-images/MapCheck.png)
 
+## Expedition prices
+
+Shows a price beside each reward of an Expedition stone while its Runeshape Combinations panel is open. On Windows, with
+the game in English. It is off until you turn it on in Settings, Price check.
+
+Details: [Expedition prices](/expedition-prices).
+
 ## Stash search
 
 A Stash search widget holds saved search texts and regular expressions (patterns that match text) for the game's

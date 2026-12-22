@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createRenderer, nextTick } from "vue";
+import { createRenderer, nextTick, shallowRef } from "vue";
 import type { IpcEvent, IpcEventPayload } from "@ipc/types";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupFetchMock } from "@specs/vitest.setup";
@@ -257,7 +257,7 @@ describe("OverlayWindow.vue", () => {
   }
 
   // Vitest names the class of a CSS module `_<name>_<hash>`
-  function hasStashLayer(body: FakeNode): boolean {
+  function hasLayer(body: FakeNode): boolean {
     return descendants(body).some((node) =>
       String(node.props.class).startsWith("_layer_"),
     );
@@ -340,18 +340,37 @@ describe("OverlayWindow.vue", () => {
       overlay: false,
     });
     expect(renderStates()).toEqual([true]);
-    expect(hasStashLayer(body)).toBe(true);
+    expect(hasLayer(body)).toBe(true);
     expect(isDrawn(body, XP_TRACKER)).toBe(true);
 
     await receive("MAIN->OVERLAY::visibility", { isVisible: false });
     expect(renderStates()).toEqual([true, false]);
-    expect(hasStashLayer(body)).toBe(false);
+    expect(hasLayer(body)).toBe(false);
     expect(isDrawn(body, XP_TRACKER)).toBe(false);
 
     await receive("MAIN->OVERLAY::visibility", { isVisible: true });
     expect(renderStates()).toEqual([true, false, true]);
-    expect(hasStashLayer(body)).toBe(true);
+    expect(hasLayer(body)).toBe(true);
     expect(isDrawn(body, XP_TRACKER)).toBe(true);
+  });
+
+  it("keeps the window shown over the game while a panel has prices, and hides them with the rest of the overlay", async () => {
+    const rows = shallowRef<unknown[]>([]);
+    vi.doMock("@/web/expedition-prices/use-expedition-prices", () => ({
+      useExpeditionPrices: () => ({ rows }),
+    }));
+    const body = await mountOverlay(testWidgets([]));
+    expect(renderStates()).toEqual([false]);
+
+    rows.value = [{ left: 0, top: 10, width: 9, height: 9, price: "2 div" }];
+    await nextTick();
+    expect(renderStates()).toEqual([false, true]);
+    expect(hasLayer(body)).toBe(true);
+
+    await receive("MAIN->OVERLAY::visibility", { isVisible: false });
+    expect(renderStates()).toEqual([false, true, false]);
+    expect(hasLayer(body)).toBe(false);
+    vi.doUnmock("@/web/expedition-prices/use-expedition-prices");
   });
 
   it("saves the config with its changes when the window loses focus", async () => {

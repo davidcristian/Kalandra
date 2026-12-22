@@ -15,6 +15,7 @@ import { Logger } from "./RemoteLogger";
 import { logRendererEntries } from "./renderer-log";
 import { passHostConfig } from "./host-config";
 import { GameCapture } from "./windowing/GameCapture";
+import { TextReader } from "./windowing/TextReader";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
@@ -118,6 +119,7 @@ void startWhenReady(
         tray,
         fileWriter,
         gameCapture,
+        textReader: new TextReader(eventPipe, logger),
         logger,
       });
       uIOhook.start();

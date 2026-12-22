@@ -581,6 +581,29 @@ describe("upgradeConfig", () => {
     expect(upgrade(config)).toEqual(expected);
   });
 
+  it("adds the Expedition prices, off, to every price check widget of a version 48 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    expected.widgets.push({ ...priceCheckOf(expected), wmId: 900 });
+    const config = asSaved(expected);
+    config.configVersion = 48;
+    for (const widget of config.widgets) {
+      if (widget.wmType !== "price-check") continue;
+      delete (widget as Partial<PriceCheckWidget>).expeditionPrices;
+    }
+
+    expect(upgrade(config)).toEqual(expected);
+    expect(priceCheckOf(expected).expeditionPrices).toBe(false);
+  });
+
+  it("keeps the Expedition prices on in a version 48 config that has them", () => {
+    const expected = asSaved(actual.defaultConfig());
+    priceCheckOf(expected).expeditionPrices = true;
+    const config = asSaved(expected);
+    config.configVersion = 48;
+
+    expect(upgrade(config)).toEqual(expected);
+  });
+
   it("adds the stash prices widget, off and out of the menu, with the next free wmId to a version 44 config", () => {
     const expected = asSaved(actual.defaultConfig());
     const stashPrices = stashPricesOf(expected);

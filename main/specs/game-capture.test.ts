@@ -123,7 +123,7 @@ describe("GameCapture", () => {
     },
   );
 
-  it("denies while stash detection is off, and grants again once it is on", async () => {
+  it("denies while no setting that captures is on, and grants again once it is on", async () => {
     onPlatform("win32");
     const { desktop, logger, capture } = createCapture();
     capture.update(false, "Path of Exile 2");
@@ -134,7 +134,7 @@ describe("GameCapture", () => {
     capture.update(true, "Path of Exile 2");
     expect(await ask(capture)).toEqual(GAME);
     expect(logger.lines).toEqual([
-      "warn [GameCapture] Denied a capture: stash detection is off",
+      "warn [GameCapture] Denied a capture: no setting that captures is on",
       'info [GameCapture] Captures the window "Path of Exile 2"',
     ]);
   });

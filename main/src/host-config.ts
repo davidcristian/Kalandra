@@ -3,6 +3,7 @@ import type { FileWriter } from "./host-files/FileWriter";
 import type { GameConfig } from "./host-files/GameConfig";
 import type { GameLogWatcher } from "./host-files/GameLogWatcher";
 import type { GameCapture } from "./windowing/GameCapture";
+import type { TextReader } from "./windowing/TextReader";
 import { type Logger, logRejection } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
 import type { Shortcuts } from "./shortcuts/Shortcuts";
@@ -17,6 +18,7 @@ export interface HostConfigServices {
   tray: Pick<AppTray, "overlayKey">;
   fileWriter: Pick<FileWriter, "restart">;
   gameCapture: Pick<GameCapture, "update">;
+  textReader: Pick<TextReader, "update">;
   logger: Pick<Logger, "write">;
 }
 
@@ -33,6 +35,7 @@ export function passHostConfig(
     tray,
     fileWriter,
     gameCapture,
+    textReader,
   } = services;
   server.onEventAnyClient("CLIENT->MAIN::update-host-config", (cfg) => {
     overlay.updateOpts(cfg);
@@ -44,6 +47,10 @@ export function passHostConfig(
     void gameConfig.readConfig(cfg.gameConfig ?? ""); // logs a failed read
     tray.overlayKey = cfg.overlayKey;
     void fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath); // logs a failed write
-    gameCapture.update(cfg.stashCapture, cfg.windowTitle);
+    gameCapture.update(
+      cfg.stashCapture || cfg.expeditionPrices,
+      cfg.windowTitle,
+    );
+    textReader.update(cfg.expeditionPrices);
   });
 }

@@ -1,4 +1,4 @@
-# ADR-0013: Kalandra captures the game window only to see the open stash tab, and keeps no frame
+# ADR-0013: Kalandra captures the game window to see the open stash tab, and keeps no frame
 
 **Status:** Accepted (2026-12-22)
 
@@ -20,7 +20,8 @@ the items Kalandra read, so the open tab is the one whose filled and empty cells
 
 ## Decision
 
-**1. Only stash detection captures, on Windows, while the user turned it on.** `GameCapture` in
+**1. It captures on Windows, while the user turned it on.** The Expedition prices are the only other user of the capture,
+under [ADR-0014](ADR-0014-expedition-capture.md), and the rest of this record is about stash detection. `GameCapture` in
 `main/src/windowing/GameCapture.ts` handles each `getDisplayMedia()` request of the default session. It grants one
 only on Windows, only while the stash prices widget and its **Find the open tab in the game window** setting are on
 (`stashCapture` in `HostConfig`), and only to the main frame of the overlay window's page, and denies every other

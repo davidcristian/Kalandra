@@ -201,6 +201,7 @@ export default defineComponent({
         rememberListingType: false,
         initialDelay: 48,
         suggestedPrice: true,
+        expeditionPrices: false,
         savedAugments: {},
       };
     },
