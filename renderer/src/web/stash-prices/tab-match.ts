@@ -4,7 +4,7 @@ import {
   type PixelImage,
 } from "./cell-classifier";
 import type { StashListing } from "./stash-listings";
-import { type Grid, needsQuad, sideOf } from "./stash-grid";
+import { type Grid, needsQuad, sideOf, type TabLayout } from "./stash-grid";
 
 type Place = Pick<StashListing, "x" | "y" | "w" | "h">;
 
@@ -24,8 +24,7 @@ export interface LayoutMatch {
   cells: number;
 }
 
-export interface TabMatch extends LayoutMatch {
-  quad: boolean;
+export interface TabMatch extends LayoutMatch, TabLayout {
   seen: boolean;
 }
 
@@ -77,22 +76,26 @@ export function showsTab(match: LayoutMatch): boolean {
 }
 
 /**
- * Compares an image of the game window with the listings of the tab: as a quad tab, and also as a normal tab when
- * the listings fit one. Returns the layout that shows the tab, or else the one where more cells match.
+ * Compares an image of the game window with the listings of the tab, in a folder and not: as a quad tab, and also as
+ * a normal tab when the listings fit one. Returns the layout that shows the tab, or else the one where more cells match.
  */
 export function matchTab(
   image: PixelImage,
-  gridOf: (quad: boolean) => Grid,
+  gridOf: (layout: TabLayout) => Grid,
   listings: readonly Place[],
 ): TabMatch {
-  const layouts = needsQuad(listings) ? [true] : [false, true];
-  const matches = layouts.map((quad): TabMatch => {
-    const side = sideOf(quad);
+  const kinds = needsQuad(listings) ? [true] : [false, true];
+  const layouts = kinds.flatMap((quad) => [
+    { quad, folder: true },
+    { quad, folder: false },
+  ]);
+  const matches = layouts.map((layout): TabMatch => {
+    const side = sideOf(layout.quad);
     const match = compareLayout(
-      classifyCells(image, gridOf(quad), side),
+      classifyCells(image, gridOf(layout), side),
       expectedCells(listings, side),
     );
-    return { ...match, quad, seen: showsTab(match) };
+    return { ...match, ...layout, seen: showsTab(match) };
   });
   return matches.reduce((best, match) =>
     (match.seen && !best.seen) ||

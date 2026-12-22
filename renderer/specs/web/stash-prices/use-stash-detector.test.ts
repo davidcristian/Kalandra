@@ -15,7 +15,11 @@ import {
   type StashPricesWidget,
 } from "@/web/stash-prices/widget";
 import { drawScaled, placed } from "./fake-capture";
-import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
+import {
+  NORMAL_TAB,
+  type SyntheticItem,
+  SyntheticFrame,
+} from "./synthetic-stash";
 
 // PriceTrend.vue imports vue3-apexcharts, which reads window when it loads; no test draws a chart
 vi.mock("vue3-apexcharts", () => ({ default: {} }));
@@ -192,7 +196,7 @@ describe("useStashDetector", () => {
     await nextTick();
     page.frame = new SyntheticFrame(1280, 720)
       .gameWorld()
-      .stash(stashGrid(VIEW, false, NONE), 12, ITEMS);
+      .stash(stashGrid(VIEW, NORMAL_TAB, NONE), 12, ITEMS);
     await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
 
     expect(page.requests).toEqual([
@@ -210,7 +214,7 @@ describe("useStashDetector", () => {
     focus({ game: true, overlay: false });
     page.frame = new SyntheticFrame(1280, 720)
       .gameWorld()
-      .stash(stashGrid(VIEW, false, NONE), 12, ITEMS);
+      .stash(stashGrid(VIEW, NORMAL_TAB, NONE), 12, ITEMS);
 
     const { state } = await start();
     await vi.advanceTimersByTimeAsync(2 * FRAME_MS);

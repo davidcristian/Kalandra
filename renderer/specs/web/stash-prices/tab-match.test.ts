@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CellState } from "@/web/stash-prices/cell-classifier";
-import type { Grid } from "@/web/stash-prices/stash-grid";
+import type { Grid, TabLayout } from "@/web/stash-prices/stash-grid";
 import {
   compareLayout,
   expectedCells,
@@ -11,7 +11,11 @@ import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
 
 const NORMAL: Grid = { left: 17, top: 126.5, cell: 52.5 };
 const QUAD: Grid = { ...NORMAL, cell: NORMAL.cell / 2 };
-const gridOf = (quad: boolean) => (quad ? QUAD : NORMAL);
+/** The grids above are of a tab outside a folder; the row of a folder's tabs moves them down. */
+const gridOf = ({ quad, folder }: TabLayout) => {
+  const grid = quad ? QUAD : NORMAL;
+  return folder ? { ...grid, top: grid.top + 35.25 } : grid;
+};
 
 // A dump tab filled from the top left, a column at a time, as the game places items
 const TAB: SyntheticItem[] = [
@@ -129,6 +133,20 @@ describe("matchTab", () => {
     const shifted = { ...NORMAL, left: NORMAL.left + NORMAL.cell / 2 };
 
     expect(matchTab(frame, () => shifted, TAB).seen).toBe(false);
+  });
+
+  it.each([
+    { quad: false, folder: true },
+    { quad: false, folder: false },
+    { quad: true, folder: true },
+    { quad: true, folder: false },
+  ])("tells a tab in a folder from one outside: %o", (layout) => {
+    const frame = frameOf(gridOf(layout), layout.quad ? 24 : 12, TAB);
+
+    expect(matchTab(frame, gridOf, TAB)).toMatchObject({
+      ...layout,
+      seen: true,
+    });
   });
 
   it("sees a quad tab whose listings fit in a normal tab's cells", () => {

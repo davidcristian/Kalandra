@@ -315,7 +315,13 @@ describe("the stash prices widget", () => {
   ] as const)("says whether it sees the tab: %o", async (detection, shown) => {
     const match =
       "match" in detection && detection.match
-        ? { ...detection.match, itemCells: 9, quad: false, seen: true }
+        ? {
+            ...detection.match,
+            itemCells: 9,
+            quad: false,
+            folder: true,
+            seen: true,
+          }
         : null;
 
     const text = await panelText(

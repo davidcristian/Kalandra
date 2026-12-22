@@ -1,14 +1,22 @@
 import type { StashListing } from "./stash-listings";
 
-// The grid of a normal tab as fractions of the game window's height: the left edge and the cell from a 3840 x 2160
-// screenshot of the stash, the top from a 1920 x 1080 screenshot with the overlay's marks in it (stash-detection.md)
+// The grid of a normal tab in a folder as fractions of the game window's height: the left edge and the cell from a
+// 3840 x 2160 screenshot of the stash, the top from a 1920 x 1080 one with the overlay's marks in it (stash-detection.md)
 export const GRID_LEFT = 17 / 1080;
 export const GRID_TOP = 161 / 1080;
 export const GRID_CELL = 52.5 / 1080;
+/** The height of the row of a folder's tabs, which moves the grid down, from two 2560 x 1440 screenshots. */
+export const FOLDER_ROW = 47 / 1440;
 
 /** The cells on each side of a normal tab and of a quad tab, which has the same size. */
 export const NORMAL_SIDE = 12;
 export const QUAD_SIDE = 24;
+
+/** What places a tab's grid: its kind, and whether it is in a folder. */
+export interface TabLayout {
+  quad: boolean;
+  folder: boolean;
+}
 
 export type GridUnit = "px" | "%";
 
@@ -62,7 +70,7 @@ export function needsQuad(
 /** Returns the tab's grid in CSS pixels of the overlay, which covers the game window's client area. */
 export function stashGrid(
   view: Viewport,
-  quad: boolean,
+  layout: TabLayout,
   correction: GridCorrection,
 ): Grid {
   const toCss = (value: number) => {
@@ -74,8 +82,10 @@ export function stashGrid(
   const cell = Math.max(1, view.height * GRID_CELL + toCss(correction.cell));
   return {
     left: view.height * GRID_LEFT + toCss(correction.left),
-    top: view.height * GRID_TOP + toCss(correction.top),
-    cell: quad ? cell / 2 : cell,
+    top:
+      view.height * (layout.folder ? GRID_TOP : GRID_TOP - FOLDER_ROW) +
+      toCss(correction.top),
+    cell: layout.quad ? cell / 2 : cell,
   };
 }
 
