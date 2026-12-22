@@ -22,8 +22,15 @@ many trade searches it may still use. It is off until you turn it on, and it nee
 
 Kalandra checks the tab once it has loaded the league list from the trade site, and again after each **Check the tab
 every** interval. The trade site lists an item some time after it reaches a public tab, so an item can first appear at
-a later check. An item you move, within the tab or into it, keeps its old place and mark until the next check. Click
-**Check now** in the widget to check at once.
+a later check. An item you move, within the tab or into it, keeps its old place and mark until the next check. You do not have
+to wait for the interval:
+
+- Press the [hotkey](#how-kalandra-sees-the-open-tab) with the tab open: Kalandra checks at once.
+- Close the tab after you moved items: on Windows, Kalandra checks a minute later.
+- Click **Check now** in the widget.
+
+After the first two, it checks up to 3 times, a minute apart, until it finds a change. These checks count toward your
+search budget.
 
 ## The widget
 
@@ -165,7 +172,7 @@ for your price checks, the trade website and these checks together, and an addre
 limit errors for up to an hour. So Kalandra checks the tab only:
 
 - while **Price a stash tab in the background** is on and the account name is set,
-- once per **Check the tab every** interval, or when you click **Check now**,
+- once per **Check the tab every** interval, up to 3 times after you change the tab, or when you click **Check now**,
 - while the count of searches in the last 3 hours is below your **Search budget**,
 - while the price check window is closed and none of your own searches waits for the rate limit.
 

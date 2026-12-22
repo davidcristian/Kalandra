@@ -57,6 +57,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
   let screen: FakeScreen;
   let listings: StashListing[];
   let awayFromStash: boolean;
+  let changes: number;
   let detector: ReturnType<typeof createStashDetector>;
 
   beforeAll(() => {
@@ -74,6 +75,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
     screen = new FakeScreen();
     listings = READ.map(placed);
     awayFromStash = false;
+    changes = 0;
     detector = createStashDetector({
       settings: () => ({ enabled: true, capture: true, correction: NONE }),
       listings: () => listings,
@@ -82,6 +84,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
       gameActive: () => true,
       viewport: () => VIEW,
       openCapture: screen.openCapture,
+      tabChanged: () => changes++,
       log: () => {},
     });
     detector.update();
@@ -190,6 +193,29 @@ describe("the hotkey and the tab's changes after the last read", () => {
     detector.toggle();
     detector.update();
     expect(detector.state).toMatchObject({ open: true, source: "hotkey" });
+  });
+
+  it("reports a tab that closes with other items than the listings, once until its items change again", async () => {
+    const visit = async (items: SyntheticItem[]) => {
+      await show(tab(items));
+      await show(scene);
+    };
+    await visit(READ);
+    expect(changes).toBe(0);
+
+    await show(tab(READ));
+    await visit(ONE_TAKEN);
+    expect(changes).toBe(1);
+    await visit(ONE_TAKEN);
+    expect(changes).toBe(1);
+
+    await show(tab(ONE_TAKEN));
+    await visit(TWO_TAKEN);
+    expect(changes).toBe(2);
+
+    listings = TWO_TAKEN.map(placed);
+    await visit(TWO_TAKEN);
+    expect(changes).toBe(2);
   });
 
   it("closes the tab when the capture ends", async () => {

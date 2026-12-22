@@ -12,7 +12,7 @@ are the only code that sends trade requests without a key press, under the rules
 
 ### The reader (`stash-reader.ts`)
 
-- `createStashReader(sources)` returns `{ state, refresh, checkNow, stop }`. `sources` gives what the reader reads
+- `createStashReader(sources)` returns `{ state, refresh, expectChange, checkNow, stop }`. `sources` gives what the reader reads
   each time it needs it: `settings()` (`ReaderSettings`: `enabled`, `tabName`, `intervalMinutes`, `searchBudget`),
   `accountName()`, `leagueId()` and `priceCheckShown()`.
 - `state` is a `shallowReactive` `ReaderState`: `status`, `error` (the message of the last failed check),
@@ -32,9 +32,8 @@ are the only code that sends trade requests without a key press, under the rules
   result without a readable id, size or stash place is logged with `console.warn` and left out of the tab.
 - `refresh()` applies changed settings: off stops the reader, a changed tab name, account or league empties
   `listings`, stops a running check and checks at once with nothing fetched, and otherwise the next check is at the
-  last one plus the interval.
-  `checkNow()` checks at once unless a check runs. `stop()` clears the timer, ends the running check and forgets
-  every listing.
+  last one plus the interval. `expectChange(now)` starts the quick checks of ADR-0012, decision 3. `checkNow()` checks
+  at once unless one runs. `stop()` clears the timer, ends the running check and forgets every listing.
 - `reader-settings.ts`: `clampInterval()` (at least 5 minutes, 10 for a value that is not a number) and
   `clampBudget()` (0 to 600, 400 for a value that is not a number), with the defaults as constants.
 - `stash-requests.ts`: `sendSearch()` and `sendFetch()` wait on `RATE_LIMIT_RULES.SEARCH` and `.FETCH` with

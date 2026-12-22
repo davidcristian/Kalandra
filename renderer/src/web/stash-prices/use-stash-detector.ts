@@ -71,12 +71,17 @@ export const useStashDetector = createGlobalState(() => {
     gameActive: () => Host.focus.value.game,
     viewport: () => viewport.value,
     openCapture: async () => await openGameCapture(browserCapture()),
+    tabChanged: () => {
+      reader.expectChange(false);
+    },
     log: (message) => {
       logToMain("warn", message);
     },
   });
   Host.onEvent("MAIN->CLIENT::widget-action", (action) => {
-    if (action.target === TOGGLE_TARGET) detector.toggle();
+    if (action.target !== TOGGLE_TARGET) return;
+    detector.toggle();
+    if (detector.state.open) reader.expectChange(true);
   });
   window.addEventListener("resize", () => {
     viewport.value = readViewport();

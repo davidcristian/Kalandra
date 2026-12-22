@@ -1,7 +1,9 @@
 import type { CellState } from "./cell-classifier";
-import type { TabLayout } from "./stash-grid";
+import { sideOf, type TabLayout } from "./stash-grid";
+import type { StashListing } from "./stash-listings";
 import {
   bestReading,
+  expectedCells,
   type LayoutReading,
   MIN_AGREEMENT,
   MIN_ITEM_CELLS,
@@ -39,6 +41,7 @@ function compareSaved(reading: LayoutReading, saved: SavedTab) {
 export function createTabMemory() {
   let saved: SavedTab | null = null;
   let framesToLearn = 0;
+  let reported = "";
 
   function save({ quad, folder, states }: LayoutReading) {
     const before =
@@ -91,6 +94,19 @@ export function createTabMemory() {
     return found;
   }
 
+  /** Returns whether the saved tab differs from the listings, once for each look: items with a price always differ. */
+  function changed(listings: readonly StashListing[]): boolean {
+    if (saved === null) return false;
+    const expected = expectedCells(listings, sideOf(saved.layout.quad));
+    const cells = saved.states.flatMap((state, at) =>
+      state !== "unknown" && (state === "filled") !== expected[at] ? [at] : [],
+    );
+    const look = cells.join();
+    const isNew = look !== "" && look !== reported;
+    reported = look;
+    return isNew;
+  }
+
   /** Lets the next frames teach how the tab looks, since the user says that it is open. */
   function learn() {
     framesToLearn = FRAMES_TO_LEARN;
@@ -101,5 +117,5 @@ export function createTabMemory() {
     framesToLearn = 0;
   }
 
-  return { match, learn, forget };
+  return { match, changed, learn, forget };
 }

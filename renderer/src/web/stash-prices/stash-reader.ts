@@ -21,6 +21,12 @@ import {
 // The trade site returns at most 10 listings per fetch request
 const FETCH_SIZE = 10;
 
+/** The least time between two checks after the user changed the tab: the site lists an item about a minute later. */
+export const QUICK_MS = 60_000;
+
+/** The most quick checks after one change, since each check also sends up to 10 fetches. */
+export const QUICK_CHECKS = 3;
+
 /** What the reader reads from the app, each time it needs the value. */
 export interface ReaderSources {
   settings: () => ReaderSettings;
@@ -73,6 +79,7 @@ export function createStashReader(sources: ReaderSources) {
   let runId = 0;
   let running = false;
   let loggedError: string | null = null;
+  let quickChecks = 0;
 
   const intervalMs = (settings: ReaderSettings) =>
     clampInterval(settings.intervalMinutes) * 60_000;
@@ -108,6 +115,10 @@ export function createStashReader(sources: ReaderSources) {
       const listing = fetched.get(id);
       return listing?.stashName === tabName ? [listing] : [];
     });
+  }
+
+  function places(): string {
+    return JSON.stringify(state.listings.map(({ id, x, y }) => [id, x, y]));
   }
 
   async function read(
@@ -194,6 +205,8 @@ export function createStashReader(sources: ReaderSources) {
     running = true;
     state.status = "checking";
     state.error = null;
+    const before = places();
+    quickChecks = Math.max(0, quickChecks - 1);
     try {
       const end = await read(id, settings, Date.now() + intervalMs(settings));
       if (end === "stopped") return;
@@ -201,7 +214,8 @@ export function createStashReader(sources: ReaderSources) {
         state.status = "waiting";
         state.lastCheckAt = Date.now();
         loggedError = null;
-        schedule(intervalMs(settings));
+        if (places() !== before) quickChecks = 0;
+        schedule(quickChecks > 0 ? QUICK_MS : intervalMs(settings));
       } else {
         state.status = end;
         schedule(RETRY_MS);
@@ -226,6 +240,7 @@ export function createStashReader(sources: ReaderSources) {
   function stop() {
     runId++;
     running = false;
+    quickChecks = 0;
     clearTimeout(timer);
     forget();
     Object.assign(state, {
@@ -257,12 +272,23 @@ export function createStashReader(sources: ReaderSources) {
     schedule(Math.max(0, Math.min(due, state.nextCheckAt ?? due) - Date.now()));
   }
 
+  /** Checks soon after the user changed the tab, or at once when `now`, until a check finds a change, 3 times at most. */
+  function expectChange(now: boolean) {
+    // After an error the interval is the wait that the trade site's limits need
+    if (state.status === "error") return;
+    quickChecks = QUICK_CHECKS;
+    if (running) return;
+    const last = state.lastCheckAt ?? Number.NEGATIVE_INFINITY;
+    const due = Math.max(Date.now() + (now ? 0 : QUICK_MS), last + QUICK_MS);
+    schedule(Math.min(due, state.nextCheckAt ?? due) - Date.now());
+  }
+
   /** Checks at once, unless a check runs; the budget and the pauses still apply. */
   function checkNow(): Promise<void> {
     return check();
   }
 
-  return { state, refresh, checkNow, stop };
+  return { state, refresh, expectChange, checkNow, stop };
 }
 
 export type StashReader = ReturnType<typeof createStashReader>;

@@ -124,6 +124,9 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   layout when the listings stop needing a quad tab, as after a move to a normal tab. `folder` is as the last frame that
   showed the tab had it, and true before one did. The capture changes `quad` again
   only when it sees the tab open or close. `toggle()` does nothing while the widget is off.
+- `tabChanged()` runs when the capture sees the tab close and the memory's `changed(listings)` finds a new difference
+  from the listings. The app then calls the reader's `expectChange(false)`, and `expectChange(true)` when the hotkey
+  opens the tab.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`. It reads the widget's `enabled`,
   `captureEnabled` and `gridCorrection`, the reader's listings, the game's focus from `Host.focus` and the window's
   size and `devicePixelRatio`, and calls `update()` when one of them changes. `Host.focus` is the last

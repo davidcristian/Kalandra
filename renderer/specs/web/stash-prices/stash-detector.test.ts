@@ -76,6 +76,7 @@ describe("createStashDetector", () => {
       gameActive: () => gameActive,
       viewport: () => view,
       openCapture: screen.openCapture,
+      tabChanged: () => {},
       log: (message) => logged.push(message),
     });
   }
