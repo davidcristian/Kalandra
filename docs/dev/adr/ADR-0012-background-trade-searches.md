@@ -28,7 +28,8 @@ turning it off stops the timer and the running check. It also needs the account 
 searches use the user's IP and the user's share of the limit.
 
 **3. It is paced.** The reader sends one search per check, one check per interval: 10 minutes by default and 5 at
-least. It fetches every listing the search returns, 10 per request and one request at a time, so at most 10 requests
+least. After the user opens the tab with the hotkey, or closes it with other items than the last check found, it checks
+again up to 3 times, at least a minute apart, and stops at the first check that finds a change. It fetches every listing the search returns, 10 per request and one request at a time, so at most 10 requests
 a check. The pricer sends at most one search every 15 seconds, never two at once, and fetches the 20 cheapest listings
 of it in two requests; an item that the price file prices needs no request. Reason: the search order does not change
 when an item moves within the tab or a whole tab moves, so only a fetch shows an item's place; 15 seconds keeps the

@@ -17,6 +17,7 @@ const IN_ALCHEM = SAVED.filter(
 ).map((saved) => saved.id);
 const INTERVAL = 10 * 60_000;
 const RETRY = 30_000;
+const QUICK_MS = 60_000;
 
 function ids(listings: StashListing[]): string[] {
   return listings.map((listing) => listing.id);
@@ -161,6 +162,65 @@ describe("the stash tab reader", () => {
     expect(site.fetches.map((fetch) => fetch.length)).toEqual([10, 10, 3]);
     expect(ids(reader.state.listings)).toEqual(["new-in-tab", ...IN_TAB]);
     expect(reader.state.listings[3]).toMatchObject({ x: 4, y: 7 });
+  });
+
+  it("checks a minute after a change of the tab, and then at the interval once a check found it", async () => {
+    await checkNow();
+    reader.expectChange(false);
+    await vi.advanceTimersByTimeAsync(QUICK_MS - 1);
+    expect(site.searches).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.searches).toHaveLength(2);
+
+    site.listings.unshift(copyOf(SAVED[0], "new-in-tab", TAB));
+    await vi.advanceTimersByTimeAsync(QUICK_MS);
+    expect(site.searches).toHaveLength(3);
+    expect(reader.state.nextCheckAt).toBe(Date.now() + INTERVAL);
+  });
+
+  it("stops after 3 quick checks that find no change", async () => {
+    await checkNow();
+    reader.expectChange(false);
+    await vi.advanceTimersByTimeAsync(3 * QUICK_MS);
+
+    expect(site.searches).toHaveLength(4);
+    expect(reader.state.nextCheckAt).toBe(Date.now() + INTERVAL);
+  });
+
+  it("checks at once for the hotkey, but never twice in a minute", async () => {
+    await checkNow();
+    await vi.advanceTimersByTimeAsync(2 * QUICK_MS);
+    reader.expectChange(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(site.searches).toHaveLength(2);
+
+    for (let press = 0; press < 5; press++) reader.expectChange(true);
+    await vi.advanceTimersByTimeAsync(QUICK_MS - 1);
+    expect(site.searches).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.searches).toHaveLength(3);
+  });
+
+  it("sends no quick check while off, over the budget or after an error", async () => {
+    site.searchesIn3Hours = 400;
+    await checkNow();
+    reader.expectChange(true);
+    await vi.advanceTimersByTimeAsync(QUICK_MS);
+    expect(site.searches).toHaveLength(1);
+
+    app.settings.searchBudget = 600;
+    site.failure = { status: 500, body: "" };
+    await checkNow();
+    expect(reader.state.status).toBe("error");
+    reader.expectChange(true);
+    await vi.advanceTimersByTimeAsync(QUICK_MS);
+    expect(site.searches).toHaveLength(2);
+
+    app.settings.enabled = false;
+    reader.refresh();
+    reader.expectChange(true);
+    await vi.advanceTimersByTimeAsync(INTERVAL);
+    expect(site.searches).toHaveLength(2);
   });
 
   it("checks at most every 5 minutes, whatever the interval says", async () => {

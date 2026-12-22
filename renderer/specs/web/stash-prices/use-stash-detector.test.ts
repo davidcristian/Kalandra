@@ -9,6 +9,7 @@ import {
   stashGrid,
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
+import { QUICK_MS } from "@/web/stash-prices/stash-reader";
 import type * as UseStashDetector from "@/web/stash-prices/use-stash-detector";
 import {
   stashPricesDefault,
@@ -282,6 +283,44 @@ describe("useStashDetector", () => {
     expect(state).toMatchObject({ open: true, source: "hotkey" });
     widgetAction({ target: "stash-prices-toggle" });
     expect(state.open).toBe(false);
+  });
+
+  it("lets the reader check the tab at once when the hotkey opens it, and not when it hides it", async () => {
+    await start();
+    const { useStashReader } = await import(
+      "@/web/stash-prices/use-stash-reader"
+    );
+    const reader = useStashReader();
+    reader.stop();
+
+    widgetAction({ target: "stash-prices-toggle" });
+    expect(reader.state.nextCheckAt).toBeLessThanOrEqual(Date.now());
+    reader.stop();
+    widgetAction({ target: "stash-prices-toggle" });
+    expect(reader.state.nextCheckAt).toBeNull();
+  });
+
+  it("lets the reader check a minute after the tab closes with other items", async () => {
+    await start();
+    const { useStashReader } = await import(
+      "@/web/stash-prices/use-stash-reader"
+    );
+    const reader = useStashReader();
+    focus({ game: true, overlay: false });
+    const scene = page.frame;
+    const grid = stashGrid(VIEW, NORMAL_TAB, NONE);
+    for (const frame of [
+      new SyntheticFrame(1280, 720)
+        .gameWorld()
+        .stash(grid, 12, [...ITEMS, { x: 5, y: 5, w: 1, h: 1 }]),
+      scene,
+    ]) {
+      page.frame = frame;
+      await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
+    }
+
+    expect(reader.state.nextCheckAt).toBe(Date.now() + QUICK_MS);
+    reader.stop();
   });
 
   it("places the grid with the widget's correction, and captures nothing with the capture turned off", async () => {

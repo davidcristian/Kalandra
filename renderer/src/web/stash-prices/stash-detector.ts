@@ -76,6 +76,8 @@ export interface DetectorSources {
   gameActive: () => boolean;
   viewport: () => Viewport;
   openCapture: () => Promise<FrameSource>;
+  /** Called when the tab closes with other items than the listings. */
+  tabChanged: () => void;
   /** Writes a line to main's log. */
   log: (message: string) => void;
 }
@@ -147,6 +149,7 @@ export function createStashDetector(sources: DetectorSources) {
     state.open = open;
     state.source = "capture";
     if (open && seenQuad !== null) state.quad = seenQuad;
+    if (!open && memory.changed(sources.listings())) sources.tabChanged();
     state.folder = seenFolder;
     placeGrid();
   }
