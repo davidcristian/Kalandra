@@ -80,11 +80,20 @@ function onPlatform(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
 }
 
-function createWatcher(possiblePaths?: string[]) {
+function createWatcher(
+  possiblePaths?: string[],
+  steamLibraries: string | null = null,
+) {
   server = new FakeServer();
   logger = new Logger(server);
   files = new FakeFileWatch();
-  watcher = new GameLogWatcher(server, logger, possiblePaths, files);
+  watcher = new GameLogWatcher(
+    server,
+    logger,
+    possiblePaths,
+    files,
+    steamLibraries,
+  );
 }
 
 /** Follows an empty log, then writes `content` to it and reads the change. */
@@ -149,6 +158,49 @@ describe("GameLogWatcher.restart", () => {
     await fs.writeFile(steam, "");
     await watcher.restart("", true);
     expect(files.watched).toEqual([steam]);
+  });
+
+  it("follows the log in another Steam library folder only without one in the default folders", async () => {
+    const standalone = path.join(folder, "standalone", "Client.txt");
+    const library = path.join(folder, "Games", "Steam");
+    const steam = path.join(
+      library,
+      "steamapps/common/Path of Exile 2/logs/Client.txt",
+    );
+    const libraries = path.join(folder, "libraryfolders.vdf");
+    await fs.writeFile(
+      libraries,
+      ["C:\\No Steam here", library]
+        .map(
+          (folder, i) =>
+            `\t"${i}"\n\t{\n\t\t"path"\t\t"${folder.replaceAll("\\", "\\\\")}"\n\t\t"label"\t\t""\n\t}\n`,
+        )
+        .join(""),
+    );
+    await fs.mkdir(path.dirname(steam), { recursive: true });
+    await fs.writeFile(steam, "");
+    createWatcher([standalone], libraries);
+
+    await watcher.restart("", true);
+    expect(files.watched).toEqual([steam]);
+
+    await watcher.restart("", false);
+    await fs.mkdir(path.dirname(standalone));
+    await fs.writeFile(standalone, "");
+    await watcher.restart("", true);
+    expect(files.watched).toEqual([standalone]);
+  });
+
+  it("follows only the new path when it changes while the default folders are searched", async () => {
+    const standalone = path.join(folder, "standalone", "Client.txt");
+    await fs.mkdir(path.dirname(standalone));
+    await fs.writeFile(standalone, "");
+    await fs.writeFile(file, "");
+    createWatcher([standalone]);
+
+    await Promise.all([watcher.restart("", true), watcher.restart(file, true)]);
+
+    expect(files.watched).toEqual([file]);
   });
 
   it("logs why a default log file cannot be read, and then that none was found", async () => {
