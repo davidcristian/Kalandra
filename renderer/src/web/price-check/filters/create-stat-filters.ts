@@ -30,6 +30,7 @@ import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 import { enableValuableFilters } from "./value-filters";
 import { notCannonFilter } from "./not-cannon";
+import { manyModifiersFilter } from "./waystone-modifiers";
 
 export interface FiltersCreationContext {
   readonly item: ParsedItem;
@@ -279,7 +280,11 @@ export function initUiModFilters(
     enableAllFilters(ctx.filters);
   }
 
-  return [...ctx.filters, ...notCannonFilter(item, "filters.hide_not_cannon")];
+  return [
+    ...manyModifiersFilter(item),
+    ...ctx.filters,
+    ...notCannonFilter(item, "filters.hide_not_cannon"),
+  ];
 }
 
 export function shortRollToFilter(

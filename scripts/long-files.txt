@@ -16,7 +16,7 @@
 607 renderer/src/web/price-check/filters/FilterModifier.vue
 434 renderer/src/web/price-check/filters/FiltersBlock.vue
 441 renderer/src/web/price-check/filters/create-item-filters.ts
-854 renderer/src/web/price-check/filters/create-stat-filters.ts
+859 renderer/src/web/price-check/filters/create-stat-filters.ts
 457 renderer/src/web/price-check/filters/pseudo/index.ts
 684 renderer/src/web/price-check/filters/pseudo/item-property.ts
 386 renderer/src/web/price-check/settings-price-check.vue
