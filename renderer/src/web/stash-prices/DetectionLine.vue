@@ -16,6 +16,7 @@ const CAPTURE_TEXT: Record<CaptureStatus, string> = {
   "off": "stash_prices.capture_off",
   "setting-off": "stash_prices.capture_setting_off",
   "few-items": "stash_prices.capture_few_items",
+  "no-stash": "stash_prices.capture_no_stash",
   "paused": "stash_prices.capture_paused",
   "starting": "stash_prices.capture_starting",
   "running": "stash_prices.capture_running",

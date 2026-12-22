@@ -176,6 +176,14 @@ describe("useStashDetector", () => {
     vi.useRealTimers();
   });
 
+  /** Loads the texts that the client log parser matches, into the modules this test imports. */
+  async function loadGameData() {
+    const { connectTradeLists } = await import("@/web/background/TradeData");
+    connectTradeLists();
+    const { init } = await import("@/assets/data");
+    await init("en");
+  }
+
   it("captures the game window once it is active and sees the tab in its frames", async () => {
     const { state } = await start();
     expect(state.capture).toBe("paused");
@@ -209,6 +217,47 @@ describe("useStashDetector", () => {
 
     expect(page.requests).toHaveLength(1);
     expect(state).toMatchObject({ capture: "running", open: true });
+  });
+
+  it("captures only in a town or a hideout once Client.txt names the area", async () => {
+    const mock = { widgets: [priceCheckWidgetMock(), enabledWidget()] };
+    setupTests({ ...mock, readClientLog: true });
+    const { useClientLog } = await import("@/web/client-log/client-log");
+    const enter = async (area: string) => {
+      useClientLog().handleLine(
+        `2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "${area}" with seed 2001206358`,
+      );
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    await loadGameData();
+    const { state } = await start();
+    focus({ game: true, overlay: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(state.capture).toBe("running");
+
+    await enter("MapWharf");
+    expect(state.capture).toBe("no-stash");
+    expect(page.tracks[0].readyState).toBe("ended");
+    await enter("HideoutDreadnought");
+    expect(state.capture).toBe("running");
+    await enter("Abyss_Depths3");
+    expect(state.capture).toBe("no-stash");
+    await enter("G_Endgame_Town");
+    expect(state.capture).toBe("running");
+  });
+
+  it("captures in every area when the last one came before the log was turned off", async () => {
+    const { useClientLog } = await import("@/web/client-log/client-log");
+    await loadGameData();
+    useClientLog().handleLine(
+      '2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "MapWharf" with seed 2001206358',
+    );
+    const { state } = await start();
+    focus({ game: true, overlay: false });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(useClientLog().area.value).toBe("mapwharf");
+    expect(state.capture).toBe("running");
   });
 
   it("moves the grid when the window changes size", async () => {

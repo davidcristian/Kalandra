@@ -53,6 +53,8 @@ lines; a constant that is off becomes one with the measured numbers.
    has it: still seen. The percentages stay the same with the marks drawn, since the capture shows the game window
    without the overlay. Record Kalandra's CPU use in Task Manager with the stash open, closed, and with stash prices
    off.
+   With **Allow reading of Client.txt file** on, enter a map: the line says `Capture off: this area has no stash.` and
+   any yellow border around the game goes; back in the hideout the capture runs. Record whether the border shows.
 5. **The hotkey.** Set **Hotkey that marks the tab open or closed** and Save. Press it in the game: the marks show
    and the line says `Stash tab shown with the hotkey.`; press it again: they go. Hold Ctrl and press it: it works,
    and Ctrl stays held in the game. With **Find the open tab in the game window (Windows)** off, only the hotkey

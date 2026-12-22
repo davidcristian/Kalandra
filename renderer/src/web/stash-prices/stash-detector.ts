@@ -36,6 +36,7 @@ export type CaptureStatus =
   | "off"
   | "setting-off"
   | "few-items"
+  | "no-stash"
   | "paused"
   | "starting"
   | "running"
@@ -67,6 +68,8 @@ export interface DetectorSources {
   listings: () => readonly StashListing[];
   /** Why this page cannot capture the game window, or null when it can. */
   platform: () => "browser" | "not-windows" | null;
+  /** Whether the player is in an area without a stash; false when the area is not known. */
+  awayFromStash: () => boolean;
   gameActive: () => boolean;
   viewport: () => Viewport;
   openCapture: () => Promise<FrameSource>;
@@ -113,6 +116,7 @@ export function createStashDetector(sources: DetectorSources) {
     if (platform !== null) return platform;
     if (!settings.capture) return "setting-off";
     if (itemCells(listings) < MIN_ITEM_CELLS) return "few-items";
+    if (sources.awayFromStash()) return "no-stash";
     return sources.gameActive() ? null : "paused";
   }
 
@@ -217,7 +221,7 @@ export function createStashDetector(sources: DetectorSources) {
     }
   }
 
-  /** Starts or stops the capture for the current settings, listings, platform, game focus and window size. */
+  /** Starts or stops the capture for the current settings, listings, platform, area, game focus and window size. */
   function update() {
     const needQuad = needsQuad(sources.listings());
     // The last sighting was of a quad layout that the listings no longer have, as after a move to a normal tab

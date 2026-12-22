@@ -3,6 +3,7 @@ import { shallowRef, watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
+import { isTownOrHideout, useClientLog } from "@/web/client-log/client-log";
 import { requireWidget } from "@/web/settings/utils";
 import { type CaptureEnvironment, openGameCapture } from "./frame-source";
 import { createStashDetector } from "./stash-detector";
@@ -43,10 +44,16 @@ function readViewport(): Viewport {
   };
 }
 
-/** Returns the app's one detector of the open stash tab, which follows the widget, the listings and the game's focus. */
+/** Returns the app's one detector of the open stash tab, which follows the widget, the listings, the area and the game's focus. */
 export const useStashDetector = createGlobalState(() => {
   const reader = useStashReader();
   const viewport = shallowRef(readViewport());
+  const { area } = useClientLog();
+  // The last area stays in `area` after the user turns the log off, so it counts only while the log is read
+  const awayFromStash = () =>
+    AppConfig().readClientLog &&
+    area.value !== null &&
+    !isTownOrHideout(area.value);
   const widget = () =>
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
   const detector = createStashDetector({
@@ -60,6 +67,7 @@ export const useStashDetector = createGlobalState(() => {
       if (!Host.isElectron) return "browser";
       return navigator.userAgent.includes("Windows") ? null : "not-windows";
     },
+    awayFromStash,
     gameActive: () => Host.focus.value.game,
     viewport: () => viewport.value,
     openCapture: async () => await openGameCapture(browserCapture()),
@@ -79,6 +87,7 @@ export const useStashDetector = createGlobalState(() => {
       widget().captureEnabled,
       ...Object.values(widget().gridCorrection),
       reader.state.listings,
+      awayFromStash(),
       Host.focus.value.game,
       viewport.value,
     ],

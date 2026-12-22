@@ -8,10 +8,17 @@ import { ClientLogInfoType, parseClientLogText } from "./client-log-parser";
 const LogRegex =
   /^(?<datetime>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}) (?<millis>\d+) (?<source>[a-f0-9]+) \[\S+ \S+ \S+\] (?<text>.*)$/;
 
+/** Returns whether a `Client.txt` area id, in lowercase, is a town or a hideout, the areas with a stash. */
+export function isTownOrHideout(area: string): boolean {
+  return area.includes("town") || area.includes("hideout");
+}
+
 /** Builds a client log state; the app shares one through `useClientLog()`. */
 export function createClientLog() {
   const areaLevel = shallowRef<number>(1);
   const playerLevel = shallowRef<number>(1);
+  /** The id of the area the player entered last, in lowercase, or null when the log did not name one yet. */
+  const area = shallowRef<string | null>(null);
   let gameStartMillis = 0;
 
   let currentDateTime = 0;
@@ -75,9 +82,11 @@ export function createClientLog() {
   function updateRefsFromData(data: ClientLogEvent) {
     if (data.type === ClientLogInfoType.GameStart) {
       gameStartMillis = data.ms;
+      area.value = null;
     } else if (data.type === ClientLogInfoType.LoadZone) {
+      area.value = data.zone;
       // ignore town/hideout for purpose of level tracking
-      if (!(data.zone.includes("town") || data.zone.includes("hideout"))) {
+      if (!isTownOrHideout(data.zone)) {
         if (data.zone === "g1_1") {
           // can only be on riverbank if new character
           playerLevel.value = 1;
@@ -106,6 +115,7 @@ export function createClientLog() {
     handleLines,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
+    area: readonly(area),
     setPlayerLevel,
   };
 }

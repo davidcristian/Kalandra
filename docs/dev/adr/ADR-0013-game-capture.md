@@ -1,6 +1,6 @@
 # ADR-0013: Kalandra captures the game window only to see the open stash tab, and keeps no frame
 
-**Status:** Accepted (2026-10-28)
+**Status:** Accepted (2026-12-22)
 
 ## Context
 
@@ -34,8 +34,9 @@ Reason: the smallest capture that shows whether the tab is open, and frames that
 
 **3. Only while a frame can change the result, 2 frames a second.** The page asks for the capture only in the overlay
 window (`Host.isElectron`), while the game window is active and the tab's listings fill at least 3 cells, and stops
-it otherwise. It asks for video alone at 2 frames per second and reads one frame every 500 ms. Reason: the stash
-opens and closes at the speed of a hand, and a capture of an inactive game or of an empty tab changes nothing.
+it otherwise. While the user lets Kalandra read `Client.txt`, it also runs only in a town or a hideout, once the log
+names the area. It asks for video alone at 2 frames per second and reads one frame every 500 ms. Reason: the stash
+opens and closes at the speed of a hand, and a capture of an inactive game, of an empty tab or of an area without a stash changes nothing.
 
 **4. The frames stay in memory, and only the match leaves.** The page draws the newest frame's part up to the far
 corner of the stash grid onto a canvas, reads 4 pixels near the corners of each cell, and keeps the shares of cells
@@ -60,6 +61,8 @@ without a capture, and a capture on another platform needs its own check first.
   can correct the grid in the settings.
 - Items that the reader has not read yet, and items with a price, count against the match, since the layout comes
   from the trade site. A tab whose listings fill fewer than 3 cells is never seen by the capture.
+- Windows can draw a yellow border around the game while the capture runs. Electron asks for none, and Windows decides
+  by its Screenshot borders permission, so the border can show in towns and hideouts, and everywhere without the log.
 - A capture that main granted runs until the page stops it; turning the feature off denies the next request.
 - On 2026-10-28, on Windows 11 with Electron 44.9.3, a fake game window that drew the stash colors was captured this
   way: `getDisplayMedia()` resolved without a user gesture, a translucent window over the stash was not in the frames,
@@ -72,6 +75,8 @@ without a capture, and a capture on another platform needs its own check first.
   its thumbnails, not the game alone.
 - **`OverlayController.screenshot()` of `electron-overlay-window`.** It copies the screen under the game window,
   overlay included, so the marks would change the frames, and it blocks main's thread for each copy.
+- **Code loaded into the game that copies its rendered frames.** It draws no border, but Kalandra does not change the
+  game's process, which could put the user's account at risk.
 - **Reading the tab's name with text recognition.** It needs a recognizer and its data for every game language, and
   the cell layout needs neither.
 - **The hotkey alone on Windows.** It works, but the user would press it each time the stash opens and closes.
