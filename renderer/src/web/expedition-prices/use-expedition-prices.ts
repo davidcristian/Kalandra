@@ -13,7 +13,7 @@ import type { Viewport } from "@/web/stash-prices/stash-grid";
 import { browserCapture } from "@/web/stash-prices/use-stash-detector";
 import { readText } from "./read-text";
 import type { RewardIndex } from "./reward-names";
-import { gameDataIndex, rewardValue } from "./reward-price";
+import { gameDataIndex, rewardQuery, rewardValue } from "./reward-price";
 import { createRewardWatcher } from "./reward-watcher";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
@@ -90,6 +90,8 @@ export const useExpeditionPrices = createGlobalState(() => {
     // findPriceByQuery is not reactive, so this reads the load time
     if (rewards.length === 0 || !poeninja.loadedAt.value) return [];
     const names = (index ??= gameDataIndex());
+    // Something else in the game can look like the panel's rows, but its text names no item
+    if (!rewards.some(({ reward }) => rewardQuery(names, reward))) return [];
     const values = rewards.map(({ reward }) =>
       rewardValue(
         names,

@@ -42,7 +42,8 @@ into Windows read them on your PC.
 - The captures stay in memory. No picture is stored, logged or sent to another computer.
 - It never presses a key and never clicks for this.
 - When **Allow reading of Client.txt file** is on, on the General page, the capture stops in towns and hideouts, which
-  have no Expedition. Otherwise it runs in every area.
+  have no Expedition. Otherwise, and until the log names your area after Kalandra starts, it runs in every area.
+- It shows nothing when none of the text it reads names an item, since other parts of the game can look like the panel.
 
 **A yellow border around the game:** Windows can draw one around a window while a program captures it, here the whole
 time you are in a map. To hide it, allow desktop apps to turn off the border in Windows Settings, Privacy & security,
