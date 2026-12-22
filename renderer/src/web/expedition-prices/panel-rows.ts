@@ -17,11 +17,11 @@ const ROW_HEIGHT = 0.037;
 const WRAPPED_HEIGHT = 0.068;
 const HEIGHT_TOLERANCE = 0.007;
 const LARGEST_GAP = 0.016;
-// A wrapped row has a thin dark line between its two bands, and two rows have at least twice that between them
-const DIVIDER = 0.0035;
-// The controller's rows have a thicker line between their bands. It keeps this share of the paper's brightness, and
-// the gap between two rows does not
-const DIVIDER_LEVEL = 0.63;
+// The line between the two bands of a wrapped row keeps this share of the paper's brightness. The gap between two
+// rows does not, and neither does the one between a row and the border that the controller's selection draws around it
+const DIVIDER_LEVEL = 0.68;
+// The border is lower than this, and pulses
+const BORDER_HEIGHT = 0.008;
 
 // The brightest rows must reach this level, from 0 to 255
 const DARKEST_PAPER = 90;
@@ -110,7 +110,6 @@ function inOneRow(
   lower: Span,
   windowHeight: number,
 ): boolean {
-  if (lower.start - upper.end <= DIVIDER * windowHeight) return true;
   // The name can split the lower band too, so the joined spans can still be lower than a whole row
   const highest = (WRAPPED_HEIGHT + HEIGHT_TOLERANCE) * windowHeight;
   if (lower.end - upper.start > highest) return false;
@@ -158,6 +157,7 @@ function rowChain(spans: Span[], windowHeight: number): Span[] {
   let best: Span[] = [];
   let chain: Span[] = [];
   for (const span of spans) {
+    if (span.end - span.start <= BORDER_HEIGHT * windowHeight) continue;
     const previous = chain.at(-1);
     if (!isRow(span)) {
       chain = [];

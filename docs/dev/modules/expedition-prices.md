@@ -29,8 +29,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
   of bright spans with those heights and small gaps, and keeps the place with the sharpest edges. It does so for each
   brightness in `PAPER_SHARES`, since the empty paper under a short list is brighter than the darkest rows of a long
   one, and returns the rows that cover the most lines. A row that the panel cuts off has another height and is left
-  out. The controller's rows have a thick line between the runes and the name. It is lighter than the gap between two
-  rows, so `DIVIDER_LEVEL` tells the two apart.
+  out. The line between the runes and the name is lighter than the gap between two rows, so `DIVIDER_LEVEL` tells the
+  two apart. The controller's selection draws a pulsing border around a row, which is thinner than `BORDER_HEIGHT`.
 - `reward-text-image.ts`: `rewardTextBox()` finds the name from the right edge of a row to the first gap wider than a
   space, so the runes stay out. `textOnlyImage()` returns those boxes in gray on white, with the strokes darkened.
 - `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
@@ -62,8 +62,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 **Dependencies.** `openCapture()` and `frameMapping()` of
 [stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
 
-**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads four gray captures of the panel from the game,
-at 998, 1124 (with a controller), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
+**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads five gray captures of the panel from the game,
+at 998, 1124 and 1440 (both with a controller), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
