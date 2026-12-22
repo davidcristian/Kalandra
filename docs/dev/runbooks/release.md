@@ -114,6 +114,9 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
      it on exit. The portable exe only reports it. The macOS build reports it too, once the
      release has its `latest-mac.yml`;
    - a run of the macOS workflow, which adds `Kalandra-X.Y.Z-universal.dmg` to the release.
+   To give a fix to a few people without an update for everyone, publish it as a pre-release. Installed copies then
+   find no update, since the updater reads GitHub's latest release, which is never a pre-release. The download page
+   links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 

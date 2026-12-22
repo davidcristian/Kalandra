@@ -43,3 +43,5 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
 ## History
 
 - 2026-12-22: Filed with the Expedition prices.
+- 2026-12-22: Step 10 passed in a test build after 0.20.1, at 2560 x 1440: the maintainer moved through the rows with a
+  controller and every whole row kept its price while the selection's border pulsed.
