@@ -79,6 +79,17 @@ The command-line options the app reads (`--no-overlay`, `--listen` and `--no-upd
 user page [docs/cmd-flags.md](docs/cmd-flags.md). `main/build/script.mjs` starts Electron without
 options.
 
+## Update packages and actions
+
+- **npm packages.** In `renderer/`, `main/` and `docs/`, `npm audit` lists the packages with known
+  security holes, and `npm audit fix --package-lock-only --before=<date>` updates them within the
+  ranges of `package.json`. Set the date to 3 days ago, since a package that someone took over is
+  usually found within days. Then run `npm ci`, `npm audit signatures` and the checks.
+- **Workflow actions.** Each `uses:` names the full commit hash with its version in a comment,
+  because the owner of an action can move a tag to other code. To update one, take the hash from
+  `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, and check that its own `action.yml`
+  names other actions by hash too.
+
 ## Checks
 
 `python scripts/check.py` runs every check in
