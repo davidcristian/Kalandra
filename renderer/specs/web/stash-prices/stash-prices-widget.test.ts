@@ -172,7 +172,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Stash tab: kalandra-price-check \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 3 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the tab needs items on 3 cells or more\. \| Check now/,
+      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 3 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the tab needs items on 3 cells or more\. \| Check now/,
     );
   });
 
@@ -212,11 +212,7 @@ describe("the stash prices widget", () => {
   /** Listings of the first saved items in the tab, one for each price given. */
   function priced(prices: ListingPrice[]) {
     const listings = prices.map((_, idx) =>
-      present(
-        readListing(
-          copyOf(SAVED[idx], `listing-${idx}`, "kalandra-price-check"),
-        ),
-      ),
+      present(readListing(copyOf(SAVED[idx], `listing-${idx}`, "kalandra"))),
     );
     const map = new Map(prices.map((price, idx) => [`listing-${idx}`, price]));
     return { listings, map };

@@ -11,7 +11,7 @@ many trade searches it may still use. It is off until you turn it on, and it nee
 
 ## Set up the tab
 
-1. In Path of Exile 2, make a premium stash tab public and name it `kalandra-price-check`, or the name you set in
+1. In Path of Exile 2, make a premium stash tab public and name it `kalandra`, or the name you set in
    **Stash tab name**.
 2. Put the items in it without a price: set no price on the tab and none on the items. Kalandra reads only listings
    without a price.
@@ -238,7 +238,7 @@ suggested price turns it off too. The **Stash prices** page of the Settings wind
 
 | Setting | Default | What it changes |
 | --- | --- | --- |
-| **Stash tab name** | `kalandra-price-check` | The name of the tab to read, as the game shows it. |
+| **Stash tab name** | `kalandra` | The name of the tab to read, as the game shows it. |
 | **Check the tab every** | 10 minutes | The time between two checks, at least 5 minutes. |
 | **Search budget for 3 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 3 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
 | **Find the open tab in the game window (Windows)** | On | Captures the game window to see when the stash shows the tab ([how](#how-kalandra-sees-the-open-tab)). |

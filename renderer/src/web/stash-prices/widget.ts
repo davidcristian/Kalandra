@@ -17,7 +17,7 @@ import {
 } from "./reader-settings";
 import type { GridCorrection } from "./stash-grid";
 
-export const DEFAULT_TAB_NAME = "kalandra-price-check";
+export const DEFAULT_TAB_NAME = "kalandra";
 
 export interface StashPricesWidget extends Widget {
   anchor: Anchor;

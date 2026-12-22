@@ -29,7 +29,7 @@ vi.mock("@/web/background/Leagues", async () => {
   return { useLeagues: () => ({ selectedId, selected }) };
 });
 
-const TAB = "kalandra-price-check";
+const TAB = "kalandra";
 const PACE = 15_000;
 const RETRY = 30_000;
 const INTERVAL = 10 * 60_000;

@@ -77,7 +77,7 @@ export class FakeScreen {
 /** A listing of the tab at a place, with only the fields a listing needs. */
 export function placed(item: SyntheticItem): StashListing {
   const id = `item-${item.x}-${item.y}`;
-  const stash = { name: "kalandra-price-check", x: item.x, y: item.y };
+  const stash = { name: "kalandra", x: item.x, y: item.y };
   return {
     id,
     itemId: id,
