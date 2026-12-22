@@ -6,9 +6,15 @@
       :class="[$style.price, { [$style.best]: row.best }]"
       :style="row.style"
     >
-      <span v-if="row.price === null" class="text-gray-400">{{
-        t(":no_price")
-      }}</span>
+      <template v-if="row.price === null">
+        <i
+          v-if="row.search === 'searching'"
+          class="fas fa-spinner fa-spin mr-2 text-blue-300"
+        />
+        <span class="text-gray-400">{{
+          t(NO_PRICE[row.search ?? "none"])
+        }}</span>
+      </template>
       <template v-else>{{
         row.each ? t(":each", [row.price]) : row.price
       }}</template>
@@ -26,6 +32,15 @@ const FRAME_WIDTH = 0.105;
 const FONT_SHARE = 0.48;
 const MAX_FONT_ROW = 0.09;
 
+// What a row without a price shows
+const NO_PRICE = {
+  "none": ":no_price",
+  "queued": ":queued",
+  "searching": ":searching",
+  "too-few": ":too_few",
+  "budget-reached": ":budget_reached",
+};
+
 /** The prices beside the rows of the open Runeshape Combinations panel. */
 export default defineComponent({
   setup() {
@@ -34,6 +49,7 @@ export default defineComponent({
 
     return {
       t,
+      NO_PRICE,
       placed: computed(() =>
         rows.value.map((row) => ({
           ...row,

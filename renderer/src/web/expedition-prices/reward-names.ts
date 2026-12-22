@@ -8,7 +8,7 @@ export interface RewardText {
   /** The number before the `x`, or null when the row has none or it cannot be read. */
   quantity: number | null;
   name: string;
-  /** The number in brackets at the end, as in `(Level 19)`; null when it cannot be read, undefined without brackets. */
+  /** The number in `(Level 19)` or `Skill Level 20:`; null when it cannot be read, undefined when there is none. */
   level: number | null | undefined;
   /** Whether the row names a gem, as in `Skill Level 20: Rain of Blades`. */
   gem: boolean;
@@ -42,6 +42,7 @@ const QUANTITY = /^\s*(?:\S{1,3}\s+)?([\dIl|iOo]{1,3})\s*[xX×]\s*(?=\S)/;
 // A number that reads as something else, such as `DIX` or `'x`, still ends in an x
 const UNREAD_QUANTITY = /^\s*\S{1,3}[xX×]\s+(?=\S)/;
 const BRACKETS = /[([{]([^()[\]{}]*)[)\]}]?\s*$/;
+const GEM_LEVEL = /Level\s+(\S+)\s*$/i;
 const MIN_NAME_LENGTH = 4;
 const MIN_FUZZY_LENGTH = 6;
 const MAX_LENGTH_DIFFERENCE = 3;
@@ -70,10 +71,11 @@ export function parseReward(line: string): RewardText {
   }
   const colon = rest.indexOf(":");
   if (colon !== -1) {
+    const level = GEM_LEVEL.exec(rest.slice(0, colon));
     return {
       quantity,
       name: rest.slice(colon + 1).trim(),
-      level: undefined,
+      level: level ? readNumber(level[1]) : undefined,
       gem: true,
     };
   }

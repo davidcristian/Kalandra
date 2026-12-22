@@ -1,0 +1,183 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createGemPricer,
+  FAILED_MS,
+  FRESH_MS,
+  type GemReward,
+  HELD_MS,
+  PACE_MS,
+} from "@/web/expedition-prices/gem-pricer";
+import type { ListingPrice } from "@/web/stash-prices/price-item";
+import type { PricerStatus } from "@/web/stash-prices/pricer-state";
+
+const NOVA: GemReward = { name: "Frostflame Nova", level: 20 };
+const MARCH: GemReward = { name: "Eternal March", level: 20 };
+const ANY_NOVA: GemReward = { name: "Frostflame Nova", level: undefined };
+
+const priced = (value: number): ListingPrice => ({
+  status: "priced",
+  value,
+  low: value,
+  high: value,
+  reliability: "low",
+  source: "listings",
+});
+
+class FakeTrade {
+  readonly searched: string[] = [];
+  readonly logged: string[] = [];
+  league: string | undefined = "Standard";
+  paused: PricerStatus | null = null;
+  result: ListingPrice | string | Error = priced(0.5);
+  /** While set, a search waits until `answer()`. */
+  hold = false;
+  answer: () => void = () => {};
+
+  pricer = createGemPricer({
+    leagueId: () => this.league,
+    pause: () => this.paused,
+    search: async ({ name, level }, league) => {
+      this.searched.push(`${league} ${name} ${level ?? "any"}`);
+      if (this.hold) {
+        await new Promise<void>((resolve) => {
+          this.answer = resolve;
+        });
+      }
+      if (this.result instanceof Error) throw this.result;
+      return this.result;
+    },
+    log: (message) => {
+      this.logged.push(message);
+    },
+  });
+
+  async want(gems: GemReward[], ms = 0) {
+    this.pricer.want(gems);
+    await vi.advanceTimersByTimeAsync(ms);
+  }
+
+  statuses(...gems: GemReward[]) {
+    return gems.map((gem) => this.pricer.priceOf(gem)?.status);
+  }
+}
+
+let trade: FakeTrade;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  trade = new FakeTrade();
+});
+
+afterEach(() => {
+  trade.pricer.want([]);
+  vi.useRealTimers();
+});
+
+describe("createGemPricer", () => {
+  it("searches the gems from the top, one every 3 seconds, and each level on its own", async () => {
+    await trade.want([NOVA, MARCH, ANY_NOVA]);
+    expect(trade.searched).toEqual(["Standard Frostflame Nova 20"]);
+    expect(trade.pricer.priceOf(NOVA)).toEqual({
+      status: "priced",
+      value: 0.5,
+    });
+    expect(trade.statuses(MARCH, ANY_NOVA)).toEqual([undefined, undefined]);
+
+    await vi.advanceTimersByTimeAsync(PACE_MS - 1);
+    expect(trade.searched).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(PACE_MS + 1);
+    expect(trade.searched.slice(1)).toEqual([
+      "Standard Eternal March 20",
+      "Standard Frostflame Nova any",
+    ]);
+  });
+
+  it("never runs two searches at once, and says which gem it searches", async () => {
+    trade.hold = true;
+    await trade.want([NOVA, MARCH], 5 * PACE_MS);
+    await trade.want([NOVA, MARCH], 5 * PACE_MS);
+
+    expect(trade.searched).toHaveLength(1);
+    expect(trade.statuses(NOVA, MARCH)).toEqual(["searching", undefined]);
+
+    trade.answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(trade.statuses(NOVA, MARCH)).toEqual(["priced", "searching"]);
+    trade.answer();
+  });
+
+  it("keeps a price, and a gem with too few listings, for an hour and in its league", async () => {
+    trade.result = { status: "too-few" };
+    await trade.want([NOVA]);
+    await trade.want([]);
+    await trade.want([NOVA], FRESH_MS - 1);
+    expect(trade.searched).toHaveLength(1);
+    expect(trade.statuses(NOVA)).toEqual(["too-few"]);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await trade.want([NOVA]);
+    expect(trade.searched).toHaveLength(2);
+
+    trade.league = "Hardcore";
+    expect(trade.statuses(NOVA)).toEqual([undefined]);
+    await trade.want([NOVA], PACE_MS);
+    expect(trade.searched.at(-1)).toBe("Hardcore Frostflame Nova 20");
+  });
+
+  it("stops after the running search when the panel closes", async () => {
+    trade.hold = true;
+    await trade.want([NOVA, MARCH]);
+    await trade.want([]);
+    trade.answer();
+    await vi.advanceTimersByTimeAsync(5 * PACE_MS);
+
+    expect(trade.searched).toHaveLength(1);
+    expect(trade.statuses(NOVA)).toEqual(["priced"]);
+  });
+
+  it("waits while a search may not go out, and says when the budget holds it", async () => {
+    trade.paused = "price-check-open";
+    await trade.want([NOVA], 3 * HELD_MS);
+    expect(trade.searched).toEqual([]);
+    expect(trade.pricer.state.budgetReached).toBe(false);
+
+    trade.paused = "budget-reached";
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+    expect(trade.pricer.state.budgetReached).toBe(true);
+
+    trade.paused = null;
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+    expect(trade.searched).toHaveLength(1);
+    expect(trade.pricer.state.budgetReached).toBe(false);
+  });
+
+  it("searches a gem again whose fetch the price check held", async () => {
+    trade.result = "price-check-open";
+    await trade.want([NOVA]);
+    expect(trade.statuses(NOVA)).toEqual([undefined]);
+
+    trade.result = priced(2);
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(trade.statuses(NOVA)).toEqual(["priced"]);
+  });
+
+  it("searches nothing for a minute after a trade error, and logs it once", async () => {
+    trade.result = new Error("Rate limit exceeded");
+    await trade.want([NOVA, MARCH], FAILED_MS - 1);
+    expect(trade.searched).toHaveLength(1);
+    expect(trade.statuses(NOVA)).toEqual(["failed"]);
+
+    await vi.advanceTimersByTimeAsync(FAILED_MS);
+    expect(trade.searched.length).toBeGreaterThan(1);
+    expect(trade.logged).toEqual([
+      "Pricing an Expedition gem failed: Rate limit exceeded",
+    ]);
+  });
+
+  it("searches nothing before a league is known", async () => {
+    trade.league = undefined;
+    await trade.want([NOVA], PACE_MS);
+
+    expect(trade.searched).toEqual([]);
+  });
+});

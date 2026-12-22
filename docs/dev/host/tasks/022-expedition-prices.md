@@ -33,6 +33,9 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
 7. **Cost.** Record Kalandra's CPU use in Task Manager in a map with the setting on and off, and whether the frame rate
    of the game changes.
 8. **Other panels.** Open the inventory, a vendor, the stash and the character panel in a map. Pass: no price shows.
+9. **Gems.** Open a stone with skill gems. Pass: the other rows are priced at once; one gem shows a spinner while the
+   others wait; the prices fill in from the top and match a price check of a gem. Do a price check during it: it is not
+   slower, and the gems go on after it closes.
 
 ## History
 

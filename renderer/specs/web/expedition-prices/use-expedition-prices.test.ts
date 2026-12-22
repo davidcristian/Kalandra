@@ -17,6 +17,7 @@ import {
 import { AppConfig, type Config } from "@/web/Config";
 import type { DbQuery } from "@/web/background/Prices";
 import { FRAME_MS, IDLE_FRAMES } from "@/web/expedition-prices/reward-watcher";
+import { createGemPricer, PACE_MS } from "@/web/expedition-prices/gem-pricer";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { LINGER_MS } from "@/web/stash-prices/shared-capture";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
@@ -28,6 +29,7 @@ const PRICES: Record<string, number> = {
   "Warding Rune of Hollowing": 0.5,
   "Warding Rune of Bodyguards": 2,
   "Warding Rune of Equinox": 0.002,
+  "Atalui's Bloodletting": 0.8,
   "Chaos Orb": 0.04,
   "Exalted Orb": 0.004,
 };
@@ -56,6 +58,53 @@ vi.mock("@/web/expedition-prices/read-text", () => ({
     lines: recognize(image, page.lines),
   }),
 }));
+
+const trade = vi.hoisted(() => ({
+  searched: [] as string[],
+  budgetReached: false,
+  answer: (() => {}) as (status: "priced" | "too-few" | "error") => void,
+}));
+
+// The pricer of the app without the trade site: each search waits for `trade.answer()`
+function fakeGemPricer() {
+  return createGemPricer({
+    leagueId: () => "Standard",
+    pause: () => (trade.budgetReached ? "budget-reached" : null),
+    search: async ({ name, level }) => {
+      trade.searched.push(`${name} ${level ?? "any"}`);
+      return await new Promise((resolve, reject) => {
+        trade.answer = (status) => {
+          if (status === "error") reject(new Error("no answer"));
+          else if (status === "too-few") resolve({ status });
+          else {
+            resolve({
+              status,
+              value: 3,
+              low: 3,
+              high: 3,
+              reliability: "low",
+              source: "listings",
+            });
+          }
+        };
+      });
+    },
+    log: () => {},
+  });
+}
+
+let gemPricer: ReturnType<typeof fakeGemPricer>;
+vi.mock("@/web/expedition-prices/use-gem-pricer", () => ({
+  useGemPricer: () => gemPricer,
+}));
+
+const GEM_LINES = [
+  "Skill Level 20: Frostflame Nova",
+  "Skill: Repulsion",
+  "1x Warding Rune of Bodyguards",
+  "1x Warding Rune of Obsession",
+  "Support: Atalui's Bloodletting",
+];
 
 const page = {
   frame: gameWindow(998, null),
@@ -163,6 +212,9 @@ beforeEach(() => {
   prices.loadedAt.value = 1;
   prices.queued = 0;
   page.lines = LINES;
+  trade.searched = [];
+  trade.budgetReached = false;
+  gemPricer = fakeGemPricer();
   focus = shallowRef({ game: true, overlay: false });
 });
 
@@ -205,6 +257,59 @@ describe("useExpeditionPrices", () => {
     page.lines = ["Unique Belt", "", "", "1x Warding Rune of Obsession", ""];
     await show(openPanel());
     expect(rows.value.map(({ price }) => price)).toEqual(Array(5).fill(null));
+  });
+
+  it("prices the other rows at once while a trade search prices each gem without a price", async () => {
+    page.lines = GEM_LINES;
+    const { rows } = await start();
+    await show(openPanel());
+    const shown = () =>
+      rows.value.map(({ price, search, best }) => [price, search, best]);
+
+    expect(shown()).toEqual([
+      [null, "searching", false],
+      [null, "queued", false],
+      ["2 div", null, true],
+      [null, null, false],
+      ["20 c", null, false],
+    ]);
+
+    trade.answer("priced");
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(shown().slice(0, 3)).toEqual([
+      ["3 div", null, true],
+      [null, "searching", false],
+      ["2 div", null, false],
+    ]);
+    trade.answer("too-few");
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(shown()[1]).toEqual([null, "too-few", false]);
+    expect(trade.searched).toEqual(["Frostflame Nova 20", "Repulsion any"]);
+  });
+
+  it("says when the search budget holds the gems, and shows no price after an error", async () => {
+    page.lines = GEM_LINES;
+    trade.budgetReached = true;
+    const { rows } = await start();
+    await show(openPanel());
+    expect(rows.value[0]).toMatchObject({ search: "budget-reached" });
+
+    trade.budgetReached = false;
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    trade.answer("error");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rows.value[0]).toMatchObject({ price: null, search: null });
+  });
+
+  it("searches no gem after the panel closed", async () => {
+    page.lines = GEM_LINES;
+    await start();
+    await show(openPanel());
+    await show(gameWindow(998, null));
+    trade.answer("priced");
+    await vi.advanceTimersByTimeAsync(5 * PACE_MS);
+
+    expect(trade.searched).toHaveLength(1);
   });
 
   it("shows nothing before the price file is loaded", async () => {
@@ -286,6 +391,26 @@ describe("ExpeditionPrices.vue", () => {
     const left = Number(/left:([\d.]+)px/.exec(html)?.[1]);
     expect(left).toBeGreaterThan(rows.value[0].left + rows.value[0].width);
     expect(left).toBeLessThan(560);
+  });
+});
+
+describe("a gem in ExpeditionPrices.vue", () => {
+  it("shows a spinner beside the gem that is searched, and which gems wait", async () => {
+    page.lines = GEM_LINES;
+    await start();
+    await show(openPanel());
+    const { init } = await import("@/web/i18n");
+    const { default: layer } = await import(
+      "@/web/expedition-prices/ExpeditionPrices.vue"
+    );
+
+    const html = await renderToString(
+      createSSRApp(layer).use(await init("en")),
+    );
+
+    expect(html).toMatch(/fa-spinner[^>]*>(<[^>]*>)*searching/);
+    expect(html.match(/fa-spinner/g)).toHaveLength(1);
+    expect(html).toContain("waiting");
   });
 });
 

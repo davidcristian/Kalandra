@@ -38,6 +38,10 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
   an unread level or another level give none.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
+- `gem-pricer.ts`: `want(gems)` searches the panel's gems without a file price from the top, one every 3 seconds
+  (`PACE_MS`), and keeps each price for an hour. An empty list stops it after the running search.
+- `use-gem-pricer.ts` connects it to `searchPrice()` and `searchPause()` of the
+  [stash prices](renderer-stash-prices.md), and leaves 5 requests of each longer window free (`LEFT_FREE`).
 
 ## Main (`main/src/windowing/`)
 
@@ -51,7 +55,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 
 - No frame and no image is stored or logged, and only the white image with the names leaves the page.
 - A price is never guessed: an unsure name, level or number is shown as such.
-- It sends no trade request and no input to the game.
+- It sends no input to the game, and a trade request only for a gem of the open panel, by the rules of
+  [ADR-0012](../adr/ADR-0012-background-trade-searches.md). No other row waits for one.
 
 **Dependencies.** `openCapture()` and `frameMapping()` of
 [stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
@@ -59,7 +64,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 **Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads three gray captures of the panel from the game,
 at 998, 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
-`reward-price.test.ts` uses the real game data, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
+`reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
+trade site of the stash prices, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
 game, `read-text.test.ts` answers as main, and `use-expedition-prices.test.ts` runs the whole page side with a fake
 page. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
 Windows with a capture from the specs.

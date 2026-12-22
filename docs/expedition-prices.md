@@ -24,15 +24,31 @@ the panel or scroll it, and the new rows are priced once the list stands still.
   valuable of Divine, Chaos and Exalted Orbs that the reward is worth at least one of.
 - **12 ex each**: Kalandra could not read the number before the `x`, so this is the price of one.
 - **A yellow frame**: no other reward in the list with a price is worth more.
-- **no price**: the price file has no price for the reward, or Kalandra could not read it. Skill gems, `Random
-  Currency` and rewards such as `Unique Belt`, which can be any belt, have no price.
+- **no price**: the price file has no price for the reward, or Kalandra could not read it. `Random Currency`,
+  `Verisium Pile`, whose size the panel does not name, and rewards such as `Unique Belt`, which can be any belt, have no price.
 
 A row that the edge of the panel cuts off gets no price until you scroll to it. Kalandra prices the reward alone: it
 does not say which runes to choose or how hard they make the monsters.
 
 The prices come from Kalandra's price file for your league, as the
-[price estimate](/price-check#price-estimate) does. This sends no trade search. A private league has no price file, so
+[price estimate](/price-check#price-estimate) does. A private league has no price file, so
 nothing shows there.
+
+## Skill and support gems
+
+The price file has no price for most gems, so Kalandra searches the trade site for them while the panel is open. The
+other rows get their prices at once and do not wait for the gems.
+
+- **A spinner with `searching`**: this gem's search runs now. **`waiting`**: it is searched after the ones above it.
+- The price is the [suggested price](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
+  gems of level 20 and up, and a gem without a level in the panel with every level of it.
+- **`few listings`**: fewer than three sellers list the gem, so there is no price to suggest.
+- **`search budget reached`**: the searches of the last 6 hours reached your **Search budget** on the
+  [Stash prices](/stash-prices#how-it-uses-the-trade-site) page of the settings. It counts here also with stash prices off, and a
+  budget of 0 turns the gem searches off.
+
+A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Your own price checks go first:
+no gem is searched while the price check is open, and the gems always leave a few searches free for you.
 
 ## What Kalandra captures
 

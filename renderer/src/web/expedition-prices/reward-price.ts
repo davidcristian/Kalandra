@@ -40,7 +40,9 @@ export function rewardQuery(
   }
   // The price file has an uncut gem once per level, and the game data once for all levels
   const name =
-    typeof reward.level === "number" && !item.refName.endsWith(")")
+    found.namespace === "ITEM" &&
+    typeof reward.level === "number" &&
+    !item.refName.endsWith(")")
       ? `${item.refName} (Level ${reward.level})`
       : item.refName;
   return { ns: found.namespace, name };
