@@ -59,10 +59,10 @@ export default defineComponent({
 
 .price {
   @apply absolute flex items-center px-2 whitespace-nowrap leading-none;
-  @apply rounded border border-gray-600 bg-gray-900/90 text-gray-100;
+  @apply rounded border border-gray-600 bg-black/75 text-yellow-300;
 }
 
 .best {
-  @apply border-yellow-400 text-yellow-300;
+  @apply border-yellow-400;
 }
 </style>

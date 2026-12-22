@@ -27,7 +27,9 @@ type Option = ComponentPublicInstance & { enabled: boolean };
 const PRICES: Record<string, number> = {
   "Warding Rune of Hollowing": 0.5,
   "Warding Rune of Bodyguards": 2,
-  "Warding Rune of Equinox": 0.25,
+  "Warding Rune of Equinox": 0.002,
+  "Chaos Orb": 0.04,
+  "Exalted Orb": 0.004,
 };
 const LINES = [
   "1x Warding Rune of Hollowing",
@@ -46,12 +48,6 @@ vi.mock("@/web/background/Prices", async (importOriginal) => ({
     findPriceByQuery: ({ name }: DbQuery) =>
       name in PRICES ? { primaryValue: PRICES[name] } : null,
     queuePricesFetch: () => prices.queued++,
-    autoCurrency: ([min, max]: [number, number]) => ({
-      min,
-      max,
-      currency: "div",
-    }),
-    xchgRateCurrency: { value: undefined },
   }),
 }));
 
@@ -187,9 +183,9 @@ describe("useExpeditionPrices", () => {
     expect(
       rows.value.map(({ price, each, best }) => [price, each, best]),
     ).toEqual([
-      ["0\u200A.\u200A5 div", false, false],
+      ["13 c", false, false],
       ["2 div", true, true],
-      ["0\u200A.\u200A8 div", false, false],
+      ["1\u200A.\u200A5 ex", false, false],
       [null, false, false],
       [null, false, false],
     ]);

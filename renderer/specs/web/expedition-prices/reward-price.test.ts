@@ -8,6 +8,7 @@ import {
 } from "@/web/expedition-prices/reward-names";
 import {
   gameDataIndex,
+  priceText,
   rewardQuery,
   rewardValue,
 } from "@/web/expedition-prices/reward-price";
@@ -64,5 +65,29 @@ describe("rewardValue", () => {
     ["Unique Belt", null],
   ])("values %s", (line, value) => {
     expect(rewardValue(index, parseReward(line), priceOf)).toEqual(value);
+  });
+});
+
+describe("priceText", () => {
+  const currencies = ({ name }: DbQuery) =>
+    ({ "Chaos Orb": 0.04, "Exalted Orb": 0.004 })[name];
+
+  it.each([
+    [60, "60 div"],
+    [0.95, "1 div"],
+    [0.945, "24 c"],
+    [0.0381, "1 c"],
+    [0.0379, "9\u200A.\u200A5 ex"],
+    [0.002, "0\u200A.\u200A5 ex"],
+  ])("writes %s divines as %s", (value, text) => {
+    expect(priceText(value, currencies)).toBe(text);
+  });
+
+  it("uses only the currencies that the price file has", () => {
+    const noChaos = (query: DbQuery) =>
+      query.name === "Chaos Orb" ? undefined : currencies(query);
+
+    expect(priceText(0.4, noChaos)).toBe("100 ex");
+    expect(priceText(0.4, () => undefined)).toBe("0\u200A.\u200A4 div");
   });
 });
