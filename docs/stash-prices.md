@@ -72,7 +72,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 
 To mark the items in the game, Kalandra must detect when the stash shows this tab. On Windows it looks at the game
 window: while **Price a stash tab in the background** is on, the game window is active and the trade site lists an
-item in the tab, the overlay captures the game window 10 times a second. It finds the grid by the lines between the empty
+item in the tab, the overlay captures the game window 10 times a second. It finds the grid by the lines between the
 cells, which a quad tab has at half the distance, and reads 4 pixels near the corners of each cell: a cell under an item has a navy background, or a red one for an item your character cannot use, and an empty cell
 is dark gray. When at least 90% of the cells under the items it read from the trade site look filled, and 90% of all
 cells look as those items say, in 2 captures in a row, the tab counts as open. After 2 captures that do not match, it
@@ -84,11 +84,11 @@ counts as closed. With items on fewer than 3 cells, 99% of all cells must match.
 - Kalandra never presses a key or clicks for this.
 - When **Allow reading of Client.txt file** is on, the capture runs only in towns and hideouts, where you can open the
   stash. Until the log names your area, or with the setting off, it runs in every area.
-- Items you put in the tab after the last check, and items with a price, count against the match: up to 14 such
-  cells of a normal tab still match. Once Kalandra has seen the tab, it keeps the look of its cells in memory and
+- Items that Kalandra did not read count against the match: new ones, ones with a price, and in a full quad tab those past
+  the newest 100. Up to 14 such cells of a normal tab and 57 of a quad tab still match. Once Kalandra has seen the tab, it keeps the look of its cells in memory and
   follows the items you move while the tab is open, until you restart it.
-- When it does not see a tab that changed a lot, open the tab and press the hotkey below once: Kalandra learns how the
-  tab looks now and sees it by itself from then on. Click **Check now** to read the new items too.
+- When it does not see a tab that changed a lot or has more items, open it and press the hotkey below once: Kalandra learns
+  how it looks and sees it by itself until you restart. Another tab that is as full can then look the same.
 - Linux and macOS have no capture: there, and when you turn the capture off, use the hotkey below.
 
 **Hotkey that marks the tab open or closed**: press it when you open the tab and again when you close it. On Windows,
@@ -108,7 +108,7 @@ page, in pixels of the game window or in percent of its height, which stays righ
 
 **Grid alignment view**: turn it on, under the grid correction, to see where Kalandra places the grid. It draws the line
 of every cell over the game while stash prices is on, and captures the game window also without listings. It follows the
-tab in the game, normal or quad, in a folder or not, from the lines between its empty cells. Open the tab, change the
+tab in the game, normal or quad, in a folder or not, from the lines between its cells. Open the tab, change the
 grid correction until the lines match the cells, and turn the view off.
 
 The widget's line under the status says what Kalandra sees, and what the capture does:

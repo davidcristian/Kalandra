@@ -38,6 +38,19 @@ export interface GridCapture {
   gridOf: (layout: TabLayout) => Grid;
 }
 
+/** Returns 7 full columns of a real normal tab in a 2160 pixel high game, docs/reference-images/DumpSortCurrency.jpg, at half its size. */
+export function realFullTab(): GridCapture {
+  const cell = 105 / 2;
+  return {
+    image: readRgbPng("full-tab-2160.png"),
+    gridOf: ({ quad, folder }) => ({
+      left: 0,
+      top: folder ? -4 * cell : (-4 - (47 / 1440) * (1080 / 52.5)) * cell,
+      cell: quad ? cell / 2 : cell,
+    }),
+  };
+}
+
 /** Returns the real empty tab with the layout. */
 export function realTab(tab: TabLayout): GridCapture {
   const kind = tab.quad ? "quad" : "normal";

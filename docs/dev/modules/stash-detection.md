@@ -58,15 +58,17 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 ### The lines of the grid (`grid-lines.ts`)
 
 - `readGridLayout(image, gridOf)` returns the `TabLayout` of the grid in a frame, for any normal or quad tab, or null. In
-  the game a brown line separates the cells, 24 to 70 brighter than the empty cells beside it, and a quad tab has lines
+  the game a brown line separates the cells, 24 to 70 brighter than the empty cells beside it, also over the background of an item, and a quad tab has lines
   at half the distance.
 - It reads each side of the 24 x 24 cells at four points, with the brightest pixel within 8% of a cell, and skips a side
-  without empty cells on both sides, since an item covers the lines. A side has a line when it is 10 brighter.
+  unless the pixels at 15% of a cell on both sides of it are of an item's background or an empty cell, since item art hides
+  the line. A side has a line when it is 10 brighter.
 - The place is the folder position where at least 50% of the horizontal lines of a normal tab are there: scaling the
   frame without smoothing drops some thin lines. The kind is quad when 50% of the lines between them are there and normal
-  when at most 20% are, in both directions. Fewer than 12 readable sides, as in a full tab, or anything else gives null.
+  when at most 20% are, in both directions. Fewer than 12 readable sides, as when art covers a full tab, or anything else gives null.
 - In screenshots of all four layouts, empty, the right layout had 63% or more of its lines, also at 0.61 of the size, and
-  the horizontal lines at the other folder position none. A grid more than about 2 pixels off at a window height of 1125 gives
+  the horizontal lines at the other folder position none. The 7 full columns of the reference screenshot also give a
+  normal tab. A grid more than about 2 pixels off at a window height of 1125 gives
   null, so the user then needs the grid correction, and `quadTab` for a quad tab.
 
 ### The cells and the match (`cell-classifier.ts`, `tab-match.ts`)
@@ -89,7 +91,9 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - `showsTab(match)` holds for at least one item cell and at least 90% (`MIN_AGREEMENT`) of `items` and of `cells`, or
   99% of `cells` (`MIN_FEW_AGREEMENT`) with fewer than 3 item cells, since other tabs can be nearly as empty. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
   cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
-  new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab still match.
+  new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab and 57 of a quad tab still
+  match. So a quad tab with many more items than the newest 100 is not seen by its listings, and the hotkey teaches it
+  ([refinement 130](../refinements/tasks/130-full-quad-tab-not-seen-by-listings.md)).
 - `readLayouts(image, gridOf, listings, shown)` compares the image with the layout `shown` that `readGridLayout()`
   returned, or, when it is null, in a folder and outside one, as a quad tab, and also as a normal tab when the listings
   fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with `quad`, `folder`,
@@ -203,7 +207,8 @@ gives a quad tab. `stash-detector-hotkey.test.ts` moves items after the last che
 match with the hotkey, and closes the stash after each. `stash-detector-layout.test.ts` checks the grid of a quad and a
 normal tab: the alignment view on an empty tab without listings, the setting, the hotkey without a capture, items in the top left
 quarter, moves between the two kinds, and the tab that the hotkey teaches.
-`grid-lines.test.ts` reads crops of a real tab of each of the four layouts (`grid-captures.ts`) at three scales, and drawn tabs from empty to full.
+`grid-lines.test.ts` reads crops of a real tab of each of the four layouts (`grid-captures.ts`) at three scales, and drawn tabs from empty to full, and the full columns of the
+reference screenshot. `stash-detector-layout.test.ts` also teaches a full and an almost full quad tab with 100 listings.
 `use-stash-detector.test.ts` runs the app's detector with a fake page, the hotkey, the settings and a focus that main
 sent before the detector started, and `stash-prices-widget.test.ts` renders the line. `stash-prices-settings.test.ts`
 sets the detection settings, `shortcut-actions.test.ts` reads the hotkey, and `config-upgrade.test.ts` checks the
