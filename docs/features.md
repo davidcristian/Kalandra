@@ -59,6 +59,8 @@ the game in English. It is off until you turn it on in Settings, Price check.
 
 Details: [Expedition prices](/expedition-prices).
 
+![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
+
 ## Stash search
 
 A Stash search widget holds saved search texts and regular expressions (patterns that match text) for the game's

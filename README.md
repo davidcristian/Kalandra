@@ -33,6 +33,14 @@ price setting: [how to set it up](https://davidcristian.github.io/Kalandra/stash
 
 ![A stash tab in the game, with a yellow price frame on each valuable item and a red trash mark on the rest](./docs/reference-images/StashPricesMarks.png)
 
+### Expedition prices
+
+Open an Expedition stone and Kalandra shows a price beside each reward in the list, so you see which one is worth
+making. It works on Windows with the English game client, and is off by default:
+[how to turn it on](https://davidcristian.github.io/Kalandra/expedition-prices).
+
+![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](./docs/reference-images/ExpeditionPrices.png)
+
 ## Moving from Exiled Exchange 2 or Awakened PoE Trade
 
 Kalandra installs beside both and keeps its settings in its own folder. The

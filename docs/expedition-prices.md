@@ -16,6 +16,8 @@ the rewards of Expedition stones (Windows)**, above **Show a suggested price (ex
 Open a stone in the game. Less than a second later the prices show right of the panel. They go when you close
 the panel or scroll it, and the new rows are priced once the list stands still.
 
+![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
+
 ## What it shows
 
 - **12 ex**: the price of the whole reward, so `3x Divine Orb` shows the price of three. It is in the most
