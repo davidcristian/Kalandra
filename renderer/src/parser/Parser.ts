@@ -9,6 +9,7 @@ import {
   TRADE_ITEM_BY_REF,
   AUGMENT_DATA_BY_TRADE_ID,
 } from "@/assets/data";
+import { withoutZeroWidth } from "@/assets/data/zero-width";
 import { ModifierType, StatCalculated, sumStatsByModType } from "./modifiers";
 import {
   linesToStatStrings,
@@ -188,14 +189,15 @@ const parsers: Array<
 
 export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
   try {
-    const sections = itemTextToSections(clipboard);
+    const text = withoutZeroWidth(clipboard);
+    const sections = itemTextToSections(text);
 
     if (sections[0][2] === _$.CANNOT_USE_ITEM) {
       sections[0].pop(); // remove CANNOT_USE_ITEM line
       sections[1].unshift(...sections[0]); // prepend item class & rarity into second section
       sections.shift(); // remove first section where CANNOT_USE_ITEM line was
     }
-    const plate = parseNamePlate(sections[0], clipboard);
+    const plate = parseNamePlate(sections[0], text);
     if (!plate.isOk()) return plate;
 
     sections.shift();

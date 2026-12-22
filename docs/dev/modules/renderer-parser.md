@@ -108,6 +108,9 @@ The files, per language under `renderer/public/data/<lang>/`:
 | `*.index.bin` | sorted pairs of a 32-bit FNV-1a hash and the start of a line in the `.ndjson` file, as a JavaScript string index | `npm run make-index-files` |
 | `app_i18n.json` | the UI text, not game text; `en` is the source and a missing key falls back to English ([AGENTS.md](../../../AGENTS.md)). A translation has the placeholders, such as `{0}`, of the English text, which `specs/web/i18n-placeholders.test.ts` checks, with a test that the languages with a translation are those of the `language` setting other than `en`. `specs/web/i18n-keys.test.ts` checks that the English file defines each literal key that `src/` passes to `t()` and each key of a translation, apart from those [task 019](../refinements/tasks/019-ui-text-not-in-app-i18n.md) lists. It also checks that `src/` names each English key in a quoted string or builds it from a key prefix the test lists, apart from two keys kept for tasks 016 and 019. `specs/web/i18n-syntax.test.ts` checks that each file holds only texts and groups of texts, and that vue-i18n compiles each text, since `t()` throws on a syntax error such as an unclosed `{` | by hand |
 
+`stats.ndjson` can contain zero-width spaces, as one Portuguese stat does. `make-index-files.mjs`, `loadStats` and
+`parseClipboard` all remove them, so the index offsets, the stat texts and the copied text agree.
+
 A lookup hashes its key with `@sindresorhus/fnv1a`, binary searches the index file, and parses the line that
 starts there. The item index files have one row per namespace and `refName`, so items that share a translated name
 have rows with the same hash. An item lookup reads the line of each such row (`lineStartsByHash` in `hash-index.ts`)

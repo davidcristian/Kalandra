@@ -57,6 +57,20 @@ describe("make-index-files", () => {
     expect([rows[1], rows[3], rows[5]]).toEqual([0, groupStart, groupStart]);
   });
 
+  it("counts a line start without the zero-width spaces before it", () => {
+    const marked = STAT.replace('"string": "Life"', '"string": "\u200bLife"');
+    for (const lang of LANGUAGES) {
+      fs.writeFileSync(dataFile(lang, "stats.ndjson"), `${marked}\n${STAT}\n`);
+    }
+
+    expect(makeIndexFiles().status).toBe(0);
+
+    const bytes = fs.readFileSync(dataFile("en", "stats-matcher.index.bin"));
+    const rows = new Uint32Array(new Uint8Array(bytes).buffer);
+    expect([rows[1], rows[3]]).toEqual([0, STAT.length + 1]);
+    expect(rows[0]).toBe(rows[2]);
+  });
+
   it("fails and names the file and line of an item without a refName", () => {
     fs.writeFileSync(
       dataFile("de", "items.ndjson"),
