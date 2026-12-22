@@ -72,7 +72,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 
 To mark the items in the game, Kalandra must detect when the stash shows this tab. On Windows it looks at the game
 window: while **Price a stash tab in the background** is on, the game window is active and the tab holds items on 3
-cells or more, the overlay captures the game window twice a second. It reads 4 pixels near the corners of each stash
+cells or more, the overlay captures the game window 10 times a second. It reads 4 pixels near the corners of each stash
 cell: a cell under an item has a navy background, or a red one for an item your character cannot use, and an empty cell
 is dark gray. When at least 90% of the cells under the items it read from the trade site look filled, and 90% of all
 cells look as those items say, in 2 captures in a row, the tab counts as open. After 2 captures that do not match, it
@@ -160,8 +160,8 @@ stack of 20 Chaos Orbs is worth 20 Chaos Orbs. Kalandra converts it with the pri
 and when the price file has none, no item is trash.
 
 The marks show while the game window is active, and stay while you use the overlay, since the capture then pauses.
-They go about a second after the tab or the stash closes, or when you press the hotkey. Holding `Alt` hides them with
-the rest of the overlay. They never take a click.
+They show and go a fraction of a second after the tab opens or closes, or when you press the hotkey. Holding `Alt`
+hides them with the rest of the overlay. They never take a click.
 
 ## How it uses the trade site
 

@@ -16,6 +16,7 @@ import {
   stashGrid,
   type Viewport,
 } from "@/web/stash-prices/stash-grid";
+import { FRAMES_TO_LEARN } from "@/web/stash-prices/tab-memory";
 import type { StashListing } from "@/web/stash-prices/stash-listings";
 import { FakeScreen, placed } from "./fake-capture";
 import {
@@ -155,7 +156,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
 
   it("does not learn the game scene, and learns nothing later than 2 seconds after the hotkey", async () => {
     detector.toggle();
-    await show(scene, 4);
+    await show(scene, FRAMES_TO_LEARN);
     expect(detector.state).toMatchObject({ open: true, source: "hotkey" });
 
     await show(tab(OTHER_TAB));
@@ -197,7 +198,7 @@ describe("the hotkey and the tab's changes after the last read", () => {
 
   it("reports a tab that closes with other items than the listings, once until its items change again", async () => {
     const visit = async (items: SyntheticItem[]) => {
-      await show(tab(items));
+      await show(tab(items), 5);
       await show(scene);
     };
     await visit(READ);
@@ -216,6 +217,36 @@ describe("the hotkey and the tab's changes after the last read", () => {
     listings = TWO_TAKEN.map(placed);
     await visit(TWO_TAKEN);
     expect(changes).toBe(2);
+  });
+
+  it("takes no item for removed when a frame shows the stash half closed", async () => {
+    const changed = [...ONE_TAKEN, { x: 0, y: 8, w: 1, h: 1 }];
+    await show(tab(READ), 5);
+    await show(tab(changed), 5);
+    await show(tab(changed.slice(1)), 1);
+    await show(tab(changed.slice(2)), 1);
+    await show(scene);
+    expect(changes).toBe(1);
+
+    listings = changed.map(placed);
+    await show(tab(changed), 5);
+    await show(tab(changed.slice(1)), 1);
+    await show(scene);
+    expect(changes).toBe(1);
+  });
+
+  it("sees a changed tab again after its last frames showed the stash half closed", async () => {
+    const added = [0, 2, 4, 6].map((x) => ({ x, y: 8, w: 2, h: 4 }));
+    const full = [...TWO_TAKEN, ...added];
+    detector.toggle();
+    await show(tab(full), 5);
+    await show(tab([...TWO_TAKEN, ...added.slice(1)]), 1);
+    await show(tab([...TWO_TAKEN, ...added.slice(2)]), 1);
+    await show(scene);
+    expect(detector.state.open).toBe(false);
+
+    await show(tab(full));
+    expect(detector.state.open).toBe(true);
   });
 
   it("closes the tab when the capture ends", async () => {

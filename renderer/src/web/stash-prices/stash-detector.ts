@@ -21,8 +21,8 @@ import {
 } from "./tab-match";
 import { createTabMemory } from "./tab-memory";
 
-/** The time between two frames that the detector reads, at the capture's frame rate. */
-export const FRAME_MS = 500;
+/** The time between two frames that the detector reads. A read took 20 ms at 2560 x 1440, most of it waiting. */
+export const FRAME_MS = 100;
 
 /** The wait before the detector asks for the capture again after it failed or ended. */
 export const RETRY_MS = 30_000;

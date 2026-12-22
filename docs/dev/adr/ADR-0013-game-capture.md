@@ -33,11 +33,12 @@ setting, the title `electron-overlay-window` attaches to, which does not expose 
 shows the window's own content, so the overlay window over it, with Kalandra's own marks, is not in the frames.
 Reason: the smallest capture that shows whether the tab is open, and frames that the marks cannot change.
 
-**3. Only while a frame can change the result, 2 frames a second.** The page asks for the capture only in the overlay
+**3. Only while a frame can change the result, 10 frames a second.** The page asks for the capture only in the overlay
 window (`Host.isElectron`), while the game window is active and the tab's listings fill at least 3 cells, and stops
 it otherwise. While the user lets Kalandra read `Client.txt`, it also runs only in a town or a hideout, once the log
-names the area. It asks for video alone at 2 frames per second and reads one frame every 500 ms. Reason: the stash
-opens and closes at the speed of a hand, and a capture of an inactive game, of an empty tab or of an area without a stash changes nothing.
+names the area. It asks for video alone at 10 frames per second and reads one frame every 100 ms. Reason: at 2 frames per second the marks showed
+and went over a second late. On 2026-12-22, for a 2560 x 1440 window on a 24-core laptop, 10 frames took 0.5% of the CPU
+and 2 frames 0.1%. A capture of an inactive game, of an empty tab or of an area without a stash changes nothing.
 
 **4. The frames stay in memory, and only the match leaves.** The page draws the newest frame's part up to the far
 corner of the stash grid onto a canvas, reads 4 pixels near the corners of each cell, and keeps the shares of cells

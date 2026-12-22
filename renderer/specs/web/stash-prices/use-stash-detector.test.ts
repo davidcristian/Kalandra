@@ -201,7 +201,7 @@ describe("useStashDetector", () => {
     await vi.advanceTimersByTimeAsync(2 * FRAME_MS);
 
     expect(page.requests).toEqual([
-      { video: { frameRate: { ideal: 2, max: 2 } }, audio: false },
+      { video: { frameRate: { ideal: 10, max: 10 } }, audio: false },
     ]);
     expect(state).toMatchObject({ capture: "running", open: true });
 

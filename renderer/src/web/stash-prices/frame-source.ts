@@ -1,9 +1,6 @@
 import type { PixelImage } from "./cell-classifier";
 import type { Size } from "./stash-grid";
 
-/** The frames per second the capture asks for: enough to follow the stash opening and closing. */
-export const FRAME_RATE = 2;
-
 /** The part of `MediaStream` that the capture uses. */
 export interface StreamLike {
   getVideoTracks: () => ReadonlyArray<{ readonly readyState: string }>;
@@ -55,13 +52,16 @@ export interface FrameSource {
   close: () => void;
 }
 
-/** Asks main for the game window's capture and plays it, video only, at `FRAME_RATE`. */
+/** Asks main for the game window's capture and plays it, video only, at `frameRate` frames per second. */
 export async function openGameCapture<
   Video extends VideoLike,
   Stream extends StreamLike,
->(env: CaptureEnvironment<Video, Stream>): Promise<FrameSource> {
+>(
+  env: CaptureEnvironment<Video, Stream>,
+  frameRate: number,
+): Promise<FrameSource> {
   const stream = await env.getDisplayMedia({
-    video: { frameRate: { ideal: FRAME_RATE, max: FRAME_RATE } },
+    video: { frameRate: { ideal: frameRate, max: frameRate } },
     audio: false,
   });
   const close = () => {

@@ -87,13 +87,14 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   reading that the listings match, else the one that those states match. For the saved states, 90% of all cells must
   be the same, and 90% of the item cells, or 50% (`MIN_KEPT_ITEMS`) while the tab is open, since one frame can miss a
   large item. Each match saves the frame, so the memory follows the items that the user moves.
-- `learn()` lets the next 4 frames (`FRAMES_TO_LEARN`) save a tab that the listings do not match, when 90% of its cells
+  It keeps the last 4 frames, and compares with the oldest too, since the last ones can show the stash half closed.
+- `learn()` lets the next 20 frames (`FRAMES_TO_LEARN`) save a tab that the listings do not match, when 90% of its cells
   are readable and 3 or more hold an item. `forget()` drops the saved states. The detector calls `learn()` when the
   hotkey opens the tab, and `forget()` when the hotkey hides it, when there are no listings, and on `stop()`.
 
 ### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `use-stash-detector.ts`)
 
-- `openGameCapture(env)` calls `getDisplayMedia()` for video alone at 2 frames per second (`FRAME_RATE`), plays the
+- `openGameCapture(env, frameRate)` calls `getDisplayMedia()` for video alone at that frame rate, plays the
   stream in a video element that is never in the page, and returns a `FrameSource`: `size()` (null before the first
   frame), `read(area)`, which draws the top left `width` by `height` pixels of the newest frame at `scale` without
   smoothing on one canvas per size and returns its `ImageData`, `ended()` (every video track ended, as when the game
@@ -109,7 +110,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   cells), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
   `client-log.ts`) or `paused` (the game window is not active). Each of these closes the capture. `off` closes the tab; the
   others but `paused` close a tab that the capture opened, and `paused` keeps it.
-- While it may run, it asks once (`starting`), and then reads a frame every 500 ms (`FRAME_MS`, `running`): it maps
+- While it may run, it asks once (`starting`), and then reads a frame every 100 ms (`FRAME_MS`, `running`): it maps
   the overlay into the frame with `frameMapping()`, reads `sampleArea()` and runs `readLayouts()` and the memory's `match()`. The
   tab opens after 2 frames in a row show it and closes after 2 miss it (`FRAMES_TO_CHANGE`). A request that fails or
   a frame that cannot be read is `failed` with its message; a capture that ends is `failed` with `the capture ended`.
