@@ -8,6 +8,7 @@ import {
 } from "@/web/stash-prices/highlight-marks";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { countPrices } from "@/web/stash-prices/pricer-state";
+import { stashGrid } from "@/web/stash-prices/stash-grid";
 import { placed } from "./fake-capture";
 
 // Divine Orbs per unit in the price file fixture of priceService/tests
@@ -44,6 +45,7 @@ function input(
   return {
     open: true,
     quad: false,
+    folder: true,
     grid: GRID,
     listings,
     prices,
@@ -163,7 +165,7 @@ describe("the view over the stash", () => {
     ]);
   });
 
-  it("puts the progress bar under the grid, as wide as it, filled by the share of the items done", () => {
+  it("puts the progress bar under the grid, right of the chat icon, filled by the share of the items done", () => {
     const view = highlightView(
       input([
         [0, 0, 1, 1, priced(2)],
@@ -174,9 +176,9 @@ describe("the view over the stash", () => {
     );
 
     expect(view.bar).toEqual({
-      left: 17,
+      left: 17 + 13.125,
       top: 126.5 + 12 * 52.5 + 5.25,
-      width: 630,
+      width: 630 - 13.125,
       height: 52.5 * 0.45,
       done: 2,
       total: 4,
@@ -196,8 +198,28 @@ describe("the view over the stash", () => {
       width: 26.25,
       height: 52.5,
     });
-    expect(view.bar).toMatchObject({ width: 630, height: 52.5 * 0.45 });
+    expect(view.bar).toMatchObject({
+      width: 630 - 13.125,
+      height: 52.5 * 0.45,
+    });
   });
+
+  it.each([false, true])(
+    "keeps the bar at one place for a tab in a folder and outside one, quad: %s",
+    (quad) => {
+      const view = { width: 2560, height: 1440, dpr: 1 };
+      const none = { unit: "px" as const, left: 0, top: 0, cell: 0 };
+      const [inFolder, outside] = [true, false].map((folder) => {
+        const grid = stashGrid(view, { quad, folder }, none);
+        return highlightView(input([], { quad, folder, grid })).bar;
+      });
+
+      expect(outside?.top).toBeCloseTo(inFolder?.top ?? 0);
+      expect(outside?.left).toBe(inFolder?.left);
+      // The chat icon ends at 33 pixels in a screenshot of this size
+      expect(inFolder?.left).toBeGreaterThan(36);
+    },
+  );
 
   it("draws nothing over a closed tab", () => {
     const view = highlightView(

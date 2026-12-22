@@ -40,6 +40,7 @@ export const useStashHighlights = createGlobalState(() => {
     highlightView({
       open: detector.state.open,
       quad: detector.state.quad,
+      folder: detector.state.folder,
       grid: detector.state.grid,
       listings: reader.state.listings,
       prices: pricer.state.prices,
