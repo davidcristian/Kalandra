@@ -37,6 +37,9 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
    others wait; the prices fill in from the top and match a price check of a gem. Do a price check during it: it is not
    slower, and the gems go on after it closes.
 
+10. **A controller.** Open a stone with the controller's interface and move through the rows for 20 seconds. Pass: every
+    row has one price, and no price disappears while the list stands still.
+
 ## History
 
 - 2026-12-22: Filed with the Expedition prices.

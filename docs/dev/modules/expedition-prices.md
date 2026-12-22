@@ -21,15 +21,16 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
   English and the game active, and not in a town or hideout while `Client.txt` is read.
 - `reward-watcher.ts` reads a frame every 100 ms (`FRAME_MS`) while it sees the panel and every 200 ms otherwise
   (`IDLE_FRAMES`), scaled to a window of 720 lines and without a windowed game's title bar, which can be brighter than the paper. When 2 frames in a row
-  show the same rows with their text in the same places, it reads the text once at full size. A change of the rows
-  removes the prices at once, and 3 frames without the panel close it. A failure stops the capture for 30 seconds
+  show the same rows with their text in the same places, it reads the text once at full size. Other rows in 2
+  frames in a row (`FRAMES_TO_CHANGE`) remove the prices, and 3 frames without the panel close it. A failure stops the capture for 30 seconds
   (`RETRY_MS`) and is logged once per message.
 - `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
   height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
   of bright spans with those heights and small gaps, and keeps the place with the sharpest edges. It does so for each
   brightness in `PAPER_SHARES`, since the empty paper under a short list is brighter than the darkest rows of a long
   one, and returns the rows that cover the most lines. A row that the panel cuts off has another height and is left
-  out.
+  out. The controller's rows have a thick line between the runes and the name. It is lighter than the gap between two
+  rows, so `DIVIDER_LEVEL` tells the two apart.
 - `reward-text-image.ts`: `rewardTextBox()` finds the name from the right edge of a row to the first gap wider than a
   space, so the runes stay out. `textOnlyImage()` returns those boxes in gray on white, with the strokes darkened.
 - `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
@@ -61,8 +62,8 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 **Dependencies.** `openCapture()` and `frameMapping()` of
 [stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
 
-**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads three gray captures of the panel from the game,
-at 998, 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
+**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads four gray captures of the panel from the game,
+at 998, 1124 (with a controller), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake

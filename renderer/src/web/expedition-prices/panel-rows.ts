@@ -19,6 +19,9 @@ const HEIGHT_TOLERANCE = 0.007;
 const LARGEST_GAP = 0.016;
 // A wrapped row has a thin dark line between its two bands, and two rows have at least twice that between them
 const DIVIDER = 0.0035;
+// The controller's rows have a thicker line between their bands. It keeps this share of the paper's brightness, and
+// the gap between two rows does not
+const DIVIDER_LEVEL = 0.63;
 
 // The brightest rows must reach this level, from 0 to 255
 const DARKEST_PAPER = 90;
@@ -36,6 +39,13 @@ export const PANEL_AREA = { width: 0.62, height: 0.8 };
 interface Span {
   start: number;
   end: number;
+}
+
+function mean(levels: Float64Array, { start, end }: Span): number {
+  const sum = levels
+    .subarray(start, end)
+    .reduce((total, level) => total + level, 0);
+  return sum / (end - start);
 }
 
 /** Returns the brightness of a pixel, from 0 to 255. */
@@ -93,20 +103,32 @@ function lineLevels(
   return { halves, levels, brightest };
 }
 
+/** Returns whether two spans are parts of one wrapped row, and not two rows. */
+function inOneRow(
+  levels: Float64Array,
+  upper: Span,
+  lower: Span,
+  windowHeight: number,
+): boolean {
+  if (lower.start - upper.end <= DIVIDER * windowHeight) return true;
+  // The name can split the lower band too, so the joined spans can still be lower than a whole row
+  const highest = (WRAPPED_HEIGHT + HEIGHT_TOLERANCE) * windowHeight;
+  if (lower.end - upper.start > highest) return false;
+  const paper = Math.max(mean(levels, upper), mean(levels, lower));
+  const darkest = Math.min(...levels.subarray(upper.end, lower.start));
+  return darkest >= DIVIDER_LEVEL * paper;
+}
+
 /** Returns the spans of lines whose two halves both reach `share` of the brightest rows. */
 function paperSpans(
   { halves, levels, brightest }: LineLevels,
   share: number,
-  divider: number,
+  windowHeight: number,
 ): Span[] {
   if (brightest < DARKEST_PAPER) return [];
   const paperLevel = brightest * share;
-  const isPaper = ({ start, end }: Span) =>
-    halves.every(
-      (half) =>
-        half.subarray(start, end).reduce((sum, level) => sum + level, 0) >=
-        paperLevel * (end - start),
-    );
+  const isPaper = (span: Span) =>
+    halves.every((half) => mean(half, span) >= paperLevel);
   const spans: Span[] = [];
   let start = -1;
   for (let y = 0; y <= levels.length; y++) {
@@ -114,8 +136,12 @@ function paperSpans(
     if (paper && start === -1) start = y;
     if (!paper && start !== -1) {
       const previous = spans.at(-1);
-      if (previous && start - previous.end <= divider) previous.end = y;
-      else spans.push({ start, end: y });
+      const span = { start, end: y };
+      if (previous && inOneRow(levels, previous, span, windowHeight)) {
+        previous.end = y;
+      } else {
+        spans.push(span);
+      }
       start = -1;
     }
   }
@@ -205,7 +231,7 @@ export function findPanelRows(
     const levels = lineLevels(image, sums, left, width);
     for (const share of PAPER_SHARES) {
       const spans = rowChain(
-        paperSpans(levels, share, DIVIDER * windowHeight),
+        paperSpans(levels, share, windowHeight),
         windowHeight,
       );
       if (spans.length === 0) continue;

@@ -24,6 +24,9 @@ export const RETRY_MS = 30_000;
 /** The frames in a row that must miss the panel to close it. */
 export const FRAMES_TO_CLOSE = 3;
 
+/** The frames in a row that must show other rows to remove the prices, since the game can light one frame differently. */
+export const FRAMES_TO_CHANGE = 2;
+
 // The window height, in pixels, that a frame is scaled to for finding the panel
 const SEARCH_HEIGHT = 720;
 // How far a row or its text can move between two frames that show the same rewards, as a share of the window's height
@@ -86,9 +89,7 @@ function lineText(reading: TextReading, box: TextBox, offset: number): string {
 
 /** Creates the watcher of the Runeshape Combinations panel, which reads the text once each time the panel changes. */
 export function createRewardWatcher(sources: WatcherSources) {
-  const state = shallowReactive<WatcherState>({
-    rewards: [],
-  });
+  const state = shallowReactive<WatcherState>({ rewards: [] });
   let frames: FrameSource | null = null;
   let opening = 0;
   let openings = 0;
@@ -97,6 +98,7 @@ export function createRewardWatcher(sources: WatcherSources) {
   let lastSeen: FoundPanel | null = null;
   let lastRead: FoundPanel | null = null;
   let missed = 0;
+  let changed = 0;
   let skipped = 0;
   // Counts the panels, so a reading that ends after its panel changed is dropped
   let panel = 0;
@@ -108,6 +110,7 @@ export function createRewardWatcher(sources: WatcherSources) {
     lastSeen = null;
     lastRead = null;
     missed = 0;
+    changed = 0;
     state.rewards = [];
   }
 
@@ -245,7 +248,11 @@ export function createRewardWatcher(sources: WatcherSources) {
       missed = 0;
       const settled = samePanel(lastSeen, found);
       lastSeen = found;
-      if (samePanel(lastRead, found)) return;
+      if (samePanel(lastRead, found)) {
+        changed = 0;
+        return;
+      }
+      if (++changed < FRAMES_TO_CHANGE && lastRead !== null) return;
       if (state.rewards.length > 0) {
         panel++;
         state.rewards = [];

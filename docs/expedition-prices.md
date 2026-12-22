@@ -6,7 +6,7 @@ When you click an Expedition stone, the game opens the **Runeshape Combinations*
 the runes it takes. With Expedition prices on, Kalandra shows a price beside each reward while that panel is open,
 without a key press. It is off until you turn it on.
 
-It works on Windows, with the game and the app **Language** in English.
+It works on Windows, with the game and the app **Language** in English, with mouse and keyboard or a controller.
 
 ## Turn it on
 
@@ -26,6 +26,7 @@ the panel or scroll it, and the new rows are priced once the list stands still.
 - **A yellow frame**: no other reward in the list with a price is worth more.
 - **no price**: the price file has no price for the reward, or Kalandra could not read it. `Random Currency`,
   `Verisium Pile`, whose size the panel does not name, and rewards such as `Unique Belt`, which can be any belt, have no price.
+  Neither has an `Uncut Skill Gem` that the panel names without a level, since the price depends on the level.
 
 A row that the edge of the panel cuts off gets no price until you scroll to it. Kalandra prices the reward alone: it
 does not say which runes to choose or how hard they make the monsters.
