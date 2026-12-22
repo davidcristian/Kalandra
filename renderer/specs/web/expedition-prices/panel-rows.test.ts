@@ -5,7 +5,13 @@ import {
   type PanelRow,
 } from "@/web/expedition-prices/panel-rows";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
-import { fewRows, gameWindow, shortRows, wrappedRows } from "./captures";
+import {
+  controllerRows,
+  fewRows,
+  gameWindow,
+  shortRows,
+  wrappedRows,
+} from "./captures";
 
 /** Finds the rows as the watcher does, in the frame scaled to a window 720 pixels high, in pixels of the frame. */
 function findRows(frame: PixelImage): PanelRow[] {
@@ -62,6 +68,27 @@ describe("findPanelRows", () => {
         expect(Math.abs(rows[i].top - top + 90 - rowTop)).toBeLessThan(5);
         expect(Math.abs(rows[i].left - left - 52)).toBeLessThan(5);
       });
+    }
+  });
+
+  it("finds the same rows of the controller's panel in every frame, however the game lights them", () => {
+    const { image, windowHeight } = controllerRows();
+    const ROW = 84.3;
+    for (const lit of [0, 1, 2, 3]) {
+      for (const light of [1, 1.06, 1.12, 1.18]) {
+        const data = image.data.map((level, i) => {
+          const y = Math.floor(i / 4 / image.width);
+          return Math.floor((y - 16) / ROW) === lit ? level * light : level;
+        });
+        const rows = findRows(
+          gameWindow(windowHeight, { ...image, data }, 36, 262),
+        );
+
+        expect(rows.map((row) => row.wrapped)).toEqual(Array(4).fill(true));
+        rows.forEach((row, i) => {
+          expect(Math.abs(row.top - 278 - i * ROW)).toBeLessThan(5);
+        });
+      }
     }
   });
 

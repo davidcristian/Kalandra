@@ -5,6 +5,7 @@ import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import {
   createRewardWatcher,
   FRAME_MS,
+  FRAMES_TO_CHANGE,
   FRAMES_TO_CLOSE,
   IDLE_FRAMES,
   RETRY_MS,
@@ -12,6 +13,7 @@ import {
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import type { Viewport } from "@/web/stash-prices/stash-grid";
 import {
+  controllerRows,
   gameWindow,
   type PanelCapture,
   recognize,
@@ -64,8 +66,8 @@ class FakeGame {
 
   /** The rewards as the panel writes them. */
   get rewards(): string[] {
-    return this.watcher.state.rewards.map(
-      ({ reward }) => `${reward.quantity}x ${reward.name}`,
+    return this.watcher.state.rewards.map(({ reward: { quantity, name } }) =>
+      quantity === null ? name : `${quantity}x ${name}`,
     );
   }
 }
@@ -129,6 +131,11 @@ describe("createRewardWatcher", () => {
 
   it.each<[string, () => PanelCapture, Viewport]>([
     ["short", shortRows, { width: 1774, height: 998, dpr: 1 }],
+    [
+      "with a controller",
+      controllerRows,
+      { width: 1998, height: 1124, dpr: 1 },
+    ],
     [
       "wrapped, in a 4K window",
       wrappedRows,
@@ -205,12 +212,33 @@ describe("createRewardWatcher", () => {
     await game.show(OPEN, TO_READ);
     const moved = gameWindow(998, SHORT.image, 30, 150);
 
-    await game.show(moved, 1);
-    expect(game.rewards).toEqual([]);
-    await game.show(moved, 1);
+    await game.show(moved, FRAMES_TO_CHANGE);
 
     expect(game.images).toHaveLength(2);
     expect(game.rewards).toEqual(SHORT.rewards);
+  });
+
+  it("removes the prices while the rows keep moving", async () => {
+    await game.show(OPEN, TO_READ);
+    for (const top of [130, 140]) {
+      await game.show(gameWindow(998, SHORT.image, 30, top), 1);
+    }
+
+    expect(game.rewards).toEqual([]);
+    expect(game.images).toHaveLength(1);
+  });
+
+  it("keeps the prices when single frames show other rows", async () => {
+    await game.show(OPEN, TO_READ);
+    const odd = gameWindow(998, SHORT.image, 30, 150);
+    for (let i = 0; i < 3; i++) {
+      await game.show(odd, 1);
+      expect(game.rewards).toEqual(SHORT.rewards);
+      await game.show(OPEN, 1);
+      expect(game.rewards).toEqual(SHORT.rewards);
+    }
+
+    expect(game.images).toHaveLength(1);
   });
 
   it("drops a reading that ends after the panel closed", async () => {
