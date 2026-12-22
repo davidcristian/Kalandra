@@ -10,12 +10,12 @@
     <div
       v-if="!isBrowserShown"
       class="layout-column shrink-0"
-      style="width: var(--game-panel)"
+      :style="{ width: `${area.gap}px` }"
     ></div>
     <div
       id="price-window"
       class="layout-column shrink-0 text-gray-200 pointer-events-auto"
-      style="width: 28.75rem"
+      style="width: 28.75rem; max-width: 100%"
     >
       <AppTitleBar
         @close="closePriceCheck"
@@ -158,6 +158,7 @@ import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { PriceCheckWidget, WidgetSpec } from "../overlay/interfaces";
 import { loadUltraLateItems } from "@/assets/data";
+import { useWindowArea } from "./window-area";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
 
 type ParseError = {
@@ -253,35 +254,18 @@ export default defineComponent({
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
+    const { area, trackArea } = useWindowArea(
+      () => props.config,
+      wm,
+      checkPosition,
+      advancedCheck,
+    );
 
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
       if (e.target !== "price-check") return;
 
       if (Host.isElectron && !e.focusOverlay) {
-        // everything in CSS pixels
-        const width = 28.75 * AppConfig().fontSize;
-        const screenX =
-          e.position.x - window.screenX > window.innerWidth / 2
-            ? window.screenX +
-              window.innerWidth -
-              wm.poePanelWidth.value -
-              width
-            : window.screenX + wm.poePanelWidth.value;
-        MainProcess.sendEvent({
-          name: "OVERLAY->MAIN::track-area",
-          payload: {
-            holdKey: props.config.hotkeyHold,
-            closeThreshold: 2.5 * AppConfig().fontSize,
-            from: e.position,
-            area: {
-              x: screenX,
-              y: window.screenY,
-              width,
-              height: window.innerHeight,
-            },
-            dpr: window.devicePixelRatio,
-          },
-        });
+        trackArea(e.position);
       }
       closeBrowser();
       wm.show(props.config.wmId);
@@ -350,15 +334,9 @@ export default defineComponent({
       () => wm.active.value && props.config.showCursor,
     );
     const isLeagueSelected = computed(() => Boolean(leagues.selectedId.value));
-    const clickPosition = computed(() => {
-      if (isBrowserShown.value) {
-        return "inventory";
-      } else {
-        return checkPosition.value.x > window.screenX + window.innerWidth / 2
-          ? "inventory"
-          : "stash";
-      }
-    });
+    const clickPosition = computed(() =>
+      isBrowserShown.value ? "inventory" : area.value.side,
+    );
 
     watch(isBrowserShown, (isShown) => {
       if (isShown) {
@@ -412,6 +390,7 @@ export default defineComponent({
 
     return {
       t,
+      area,
       clickPosition,
       isBrowserShown,
       iframeEl,
