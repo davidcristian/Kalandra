@@ -8,7 +8,7 @@ function decimalPlaces(value: number, dp: number | boolean): number {
   }
 }
 
-export function roundRoll(value: number, dp: boolean) {
+export function roundRoll(value: number, dp: number | boolean) {
   const rounding = Math.pow(10, decimalPlaces(value, dp));
   const scaled = value * rounding;
   // 1.15 * 100 is 114.99999999999999, so a small step away from zero keeps 1.15
@@ -31,7 +31,7 @@ export function percentRollDelta(
   delta: number,
   p: number,
   method: Math["floor"] | Math["ceil"],
-  dp = false,
+  dp: number | boolean = false,
 ): number {
   const res = value + (delta * p) / 100;
   const rounding = Math.pow(10, decimalPlaces(value, dp));

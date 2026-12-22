@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import {
   ArmourHighValueRareItem,
+  HighCritWeapon,
   HighDamageRareItem,
   NormalItem,
   NormalShield,
@@ -10,7 +11,10 @@ import {
 } from "@specs/Parser/items";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
-import { FiltersCreationContext } from "@/web/price-check/filters/create-stat-filters";
+import {
+  FiltersCreationContext,
+  initUiModFilters,
+} from "@/web/price-check/filters/create-stat-filters";
 import { filterItemProp } from "@/web/price-check/filters/pseudo/item-property";
 
 function itemPropFilters(rawText: string) {
@@ -57,6 +61,26 @@ describe("Reload Time filter", () => {
       "#% increased Attack Speed",
     ]);
     expect(filter?.roll?.default).toEqual({ min: 0.6, max: 0.61 });
+  });
+});
+
+describe("Critical Hit Chance filter", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("keeps both decimals of a chance of 10% or more", () => {
+    const item = parseClipboard(HighCritWeapon.rawText)._unsafeUnwrap();
+    const crit = initUiModFilters(item, {
+      searchStatRange: 10,
+      defaultAllSelected: false,
+      valuableSelected: false,
+    }).find((filter) => filter.tradeId[0] === "item.crit");
+
+    expect(item.weaponCRIT).toBe(15.95);
+    expect(crit?.roll?.value).toBe(15.95);
+    expect(crit?.roll?.default.min).toBe(15.41);
   });
 });
 

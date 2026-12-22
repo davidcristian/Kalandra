@@ -441,9 +441,12 @@ export function calculatedStatToFilter(
         (s) => s.stat.stat.ref === calc.stat.ref && s.stat.roll?.dp,
       );
 
+    // The game shows a critical hit chance of 10% or more with two decimals too
+    const decimals = stat.trade.ids?.pseudo?.[0] === "item.crit" ? 2 : dp;
+
     const filterBounds = {
-      min: percentRoll(roll.min, -0, Math.floor, dp),
-      max: percentRoll(roll.max, +0, Math.ceil, dp),
+      min: percentRoll(roll.min, -0, Math.floor, decimals),
+      max: percentRoll(roll.max, +0, Math.ceil, decimals),
     };
 
     const filterDefault =
@@ -456,26 +459,26 @@ export function calculatedStatToFilter(
                 roll.max - roll.min,
                 -percent,
                 Math.floor,
-                dp,
+                decimals,
               ),
               max: percentRollDelta(
                 roll.value,
                 roll.max - roll.min,
                 +percent,
                 Math.ceil,
-                dp,
+                decimals,
               ),
             }
           : {
-              min: percentRoll(roll.value, -percent, Math.floor, dp),
-              max: percentRoll(roll.value, +percent, Math.ceil, dp),
+              min: percentRoll(roll.value, -percent, Math.floor, decimals),
+              max: percentRoll(roll.value, +percent, Math.ceil, decimals),
             };
 
     filterDefault.min = Math.max(filterDefault.min, filterBounds.min);
     filterDefault.max = Math.min(filterDefault.max, filterBounds.max);
 
     filter.roll = {
-      value: roundRoll(roll.value, dp),
+      value: roundRoll(roll.value, decimals),
       min: undefined,
       max: undefined,
       default: filterDefault,
