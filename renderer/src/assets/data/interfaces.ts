@@ -33,6 +33,20 @@ export interface Stat {
   };
 }
 
+/** Stats that share a text, on one line of stats.ndjson, with the test that picks the stat of an item's line. */
+export interface StatGroup {
+  resolve: StatGroupResolver;
+  stats: Stat[];
+}
+
+export type StatOrGroup = Stat | StatGroup;
+
+/** Each entry of `test` is for the stat at the same index, and null is the stat of any other item. */
+export type StatGroupResolver =
+  | { strat: "select" | "filter" | "with-ref"; test: Array<string | null> }
+  | { strat: "only-type"; test: Array<{ [type: string]: string } | null> }
+  | { strat: "trivial-merge" };
+
 export interface DropEntry {
   query: string[];
   items: string[];

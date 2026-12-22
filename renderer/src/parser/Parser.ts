@@ -1452,11 +1452,11 @@ export function parseStatsFromMod(
       stat.value.string = stat.value.string.replace("()", "");
     }
 
-    const parsedStat = tryParseTranslation(
-      stat.value,
-      modifier.info.type,
-      item.category,
-    );
+    const parsedStat = tryParseTranslation(stat.value, modifier.info.type, {
+      category: item.category,
+      rarity: item.rarity,
+      refName: item.info.refName,
+    });
 
     // fully skip builtin skills
     if (

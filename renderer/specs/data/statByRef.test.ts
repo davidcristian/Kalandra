@@ -52,6 +52,21 @@ describe("statByRef", () => {
     expect(statByRef(NDJSON, index, "Unwavering Stance")).toBeUndefined();
   });
 
+  it("returns the stat of a group that has an id of the type, or the first", () => {
+    const local = { ...fakeStat("Speed"), trade: { ids: { explicit: ["e"] } } };
+    const pseudo = { ...fakeStat("Speed"), trade: { ids: { pseudo: ["p"] } } };
+    const group = {
+      resolve: { strat: "select", test: ["WEAPON", null] },
+      stats: [local, pseudo],
+    };
+    const line = `${JSON.stringify(group)}\n`;
+    const index = new Uint32Array([hash("Speed"), 0]);
+
+    expect(statByRef(line, index, "Speed")).toEqual(local);
+    expect(statByRef(line, index, "Speed", "pseudo")).toEqual(pseudo);
+    expect(statByRef(line, index, "Speed", "rune")).toEqual(local);
+  });
+
   it("returns nothing for a ref that no row has", () => {
     expect(statByRef(NDJSON, indexOf(), "Unwavering Stance")).toBeUndefined();
     expect(statByRef(NDJSON, new Uint32Array(), "Other")).toBeUndefined();

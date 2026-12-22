@@ -75,6 +75,27 @@ describe("statsByMatcherText", () => {
     ]);
   });
 
+  it("returns each stat of a group that has the text, with its group", () => {
+    const group = {
+      resolve: { strat: "select", test: ["Jewel", null, null] },
+      stats: [
+        stat("Local", [{ string: "Shared" }]),
+        stat("Global", [{ string: "Shared" }]),
+        stat("Third", [{ string: "Not shared" }]),
+      ],
+    };
+    const index = new Uint32Array([hash("Shared"), 0]);
+
+    const matches = statsByMatcherText(
+      `${JSON.stringify(group)}\n`,
+      index,
+      "Shared",
+    );
+
+    expect(matches.map(({ stat }) => stat.ref)).toEqual(["Local", "Global"]);
+    expect(matches.map((match) => match.group)).toEqual([group, group]);
+  });
+
   it("returns nothing for a text that no row has", () => {
     expect(refsFor("Unwavering Stance")).toEqual([]);
     expect(refsFor("Iron Reflexes", new Uint32Array())).toEqual([]);

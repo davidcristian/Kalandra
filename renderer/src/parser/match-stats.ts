@@ -1,10 +1,11 @@
 import { CLIENT_STRINGS_REF as _$REF } from "@/assets/data";
-import type { Stat, StatMatch } from "@/assets/data";
+import type { Stat, StatGroup, StatMatch } from "@/assets/data";
 import {
   hasTradeIdOfType,
   ModifierType,
   SEARCHED_AS_EXPLICIT,
 } from "./modifiers";
+import { resolveGroup, type StatLineItem } from "./stat-groups";
 
 /**
  * Returns whether the trade ids can search a line of this modifier type: they have an id of the type, or the
@@ -34,17 +35,35 @@ export function statFitsModifier(stat: Stat, modType: ModifierType): boolean {
   return stat.trade.ids == null || idsFitType(stat.trade.ids, modType);
 }
 
+function resolveGroups(
+  matches: StatMatch[],
+  modType: ModifierType,
+  item: StatLineItem,
+): StatMatch[] {
+  const done = new Set<StatGroup>();
+  return matches.flatMap((match) => {
+    const { group } = match;
+    if (!group) return [match];
+    if (done.has(group)) return [];
+    done.add(group);
+    const members = matches.filter((other) => other.group === group);
+    return resolveGroup(group, members, modType, item);
+  });
+}
+
 /**
- * Picks the stat of a line among the stats that share its text: one the modifier type fits, then one with no other
- * advanced text, because the game writes that text in the advanced copy the app makes. Else the first in the data.
+ * Picks the stat of a line among the stats that share its text: one the modifier type fits, then the one its group
+ * has for the item, then one with no other advanced text, because the game writes that text in the advanced copy the
+ * app makes. Else the first in the data.
  */
 export function statMatchForLine(
   matches: StatMatch[],
   text: string,
   modType: ModifierType,
+  item: StatLineItem = {},
 ): StatMatch | undefined {
   const fitting = matches.filter(({ stat }) => statFitsModifier(stat, modType));
-  const pool = fitting.length ? fitting : matches;
+  const pool = resolveGroups(fitting.length ? fitting : matches, modType, item);
   return (
     pool.find(
       ({ matcher }) =>

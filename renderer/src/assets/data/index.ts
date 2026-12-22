@@ -4,6 +4,7 @@ import type {
   DropEntry,
   AugmentDataByTradeId,
   Stat,
+  StatOrGroup,
   TranslationDict,
   AugmentGroup,
   CatalystGroup,
@@ -13,7 +14,11 @@ import { fetchData } from "./fetch-data";
 import { lineStartsByHash } from "./hash-index";
 import { markItemDataLoaded } from "./loads";
 import { statByRef } from "./stat-by-ref";
-import { type StatMatch, statsByMatcherText } from "./stats-by-matcher";
+import {
+  type StatMatch,
+  statsByMatcherText,
+  statsOfRecord,
+} from "./stats-by-matcher";
 import { tradeLists } from "./trade-lists";
 import { GEM, ItemCategory } from "@/parser/meta";
 import { ItemRarity } from "@/parser/ParsedItem";
@@ -70,7 +75,10 @@ export let ITEM_NS_NAMES: () => Generator<string> = function* () {};
 export let TRADE_TAG_TO_REF = new Map<string, string>();
 
 export let STAT_BY_MATCH_STR: (text: string) => StatMatch[] = () => [];
-export let STAT_BY_REF: (name: string) => Stat | undefined = () => undefined;
+export let STAT_BY_REF: (
+  name: string,
+  type?: string,
+) => Stat | undefined = () => undefined;
 export let STATS_ITERATOR: (
   includes: string,
   andIncludes?: string[],
@@ -195,10 +203,15 @@ async function loadStats(language: string) {
     ).arrayBuffer(),
   );
 
-  STAT_BY_REF = (ref) => statByRef(ndjson, indexRef, ref);
+  STAT_BY_REF = (ref, type) => statByRef(ndjson, indexRef, ref, type);
   STAT_BY_MATCH_STR = (text) => statsByMatcherText(ndjson, indexMatcher, text);
 
-  STATS_ITERATOR = ndjsonFindLines<Stat>(ndjson);
+  const findRecords = ndjsonFindLines<StatOrGroup>(ndjson);
+  STATS_ITERATOR = function* (includes, andIncludes) {
+    for (const record of findRecords(includes, andIncludes)) {
+      yield* statsOfRecord(record);
+    }
+  };
 }
 
 // assertion, to avoid regressions in stats.ndjson

@@ -21,22 +21,24 @@ for (const lang of LANGUAGES) {
     let start = 0;
     while (start !== ndjson.length) {
       const end = ndjson.indexOf("\n", start);
-      /** @type {import('./data/interfaces').Stat} */
-      const stat = JSON.parse(ndjson.slice(start, end));
-      lineStarts.statsByRef.push({
-        start,
-        hash: Number(fnv1a(stat.ref, { size: 32 })),
-      });
-      for (const matcher of stat.matchers) {
-        lineStarts.matchers.push({
+      /** @type {import('./data/interfaces').StatOrGroup} */
+      const record = JSON.parse(ndjson.slice(start, end));
+      for (const stat of "stats" in record ? record.stats : [record]) {
+        lineStarts.statsByRef.push({
           start,
-          hash: Number(fnv1a(matcher.string, { size: 32 })),
+          hash: Number(fnv1a(stat.ref, { size: 32 })),
         });
-        if (matcher.advanced) {
+        for (const matcher of stat.matchers) {
           lineStarts.matchers.push({
             start,
-            hash: Number(fnv1a(matcher.advanced, { size: 32 })),
+            hash: Number(fnv1a(matcher.string, { size: 32 })),
           });
+          if (matcher.advanced) {
+            lineStarts.matchers.push({
+              start,
+              hash: Number(fnv1a(matcher.advanced, { size: 32 })),
+            });
+          }
         }
       }
       start = end + 1;

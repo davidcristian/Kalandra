@@ -92,7 +92,7 @@ function parse(string: string, type = ModifierType.Explicit) {
   return __testExports.tryParseTranslation(
     { string, unscalable: false },
     type,
-    undefined,
+    {},
   );
 }
 
