@@ -116,6 +116,7 @@ export class FakePage extends EventTarget {
     bottom: 0,
   });
 
+  documentElement = new FakeElement(this, "html", this.body.box);
   isFocused = true;
   isPopupOpen = false;
   scrolledTo = "";
@@ -180,6 +181,11 @@ export class FakePage extends EventTarget {
           x >= box.left && x < box.right && y >= box.top && y < box.bottom,
       ) ?? null
     );
+  }
+
+  /** Whether the page hides the cursor of the mouse. */
+  get hidesMouse() {
+    return this.documentElement.attributes.has("data-controller-in-use");
   }
 
   /** The name of the element under the cursor. */

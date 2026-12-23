@@ -26,7 +26,8 @@ overlay with the controller. This document covers `renderer/src/web/controller/`
   release. Back closes a change, then a menu, and then sends `OVERLAY->MAIN::focus-game`.
 - `navigation-input.ts`: `navigationReader()` turns the pads into steps, presses, releases and scrolling. What is held at its
   first reading counts only after a release.
-- `cursor.ts` keeps the element that the controller points at, marked with `data-controller-cursor`, and sends the mouse events
+- `cursor.ts` keeps the element that the controller points at, marked with `data-controller-cursor`, hides the arrow of the mouse
+  meanwhile (`data-controller-in-use`), and sends the mouse events
   that components listen for. It stops at buttons, fields, links, `role="button"`, `.cursor-pointer` and
   `data-controller-stop`: give one of these to an element that a click changes. `mouseenter` is sent after a click and not at a
   step, so a menu does not open on the way past it.
