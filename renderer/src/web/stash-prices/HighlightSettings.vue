@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="text-lg mb-1">{{ t(":marks") }}</div>
-    <div class="flex items-center mb-1">
+    <div class="flex items-center mb-4">
       <span class="flex-1">{{ t(":highlight") }}</span>
       <div class="flex gap-px">
         <button
@@ -19,8 +19,7 @@
         </button>
       </div>
     </div>
-    <div class="italic text-gray-500 mb-4">{{ t(":highlight_help") }}</div>
-    <div class="flex items-center mb-1">
+    <div class="flex items-center mb-4">
       <label class="flex-1">{{ t(":threshold") }}</label>
       <input
         v-model.lazy.number="amount"
@@ -39,7 +38,6 @@
         </option>
       </select>
     </div>
-    <div class="italic text-gray-500 mb-4">{{ t(":threshold_help") }}</div>
   </div>
 </template>
 

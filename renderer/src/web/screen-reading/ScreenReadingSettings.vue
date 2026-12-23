@@ -13,7 +13,7 @@
     </div>
     <div class="italic text-gray-500 mb-4">{{ t(":key_help") }}</div>
     <template v-if="SEARCH_ON_CLICK && feature === 'expedition'">
-      <div class="flex flex-wrap items-center gap-y-1 mb-1">
+      <div class="flex flex-wrap items-center gap-y-1 mb-4">
         <label class="flex-1" :class="{ 'basis-full': hasController }">{{
           t(":search_key")
         }}</label>
@@ -21,16 +21,15 @@
           <hotkey-input v-model="searchKey" />
         </binding-input>
       </div>
-      <div class="italic text-gray-500 mb-4">{{ t(":search_key_help") }}</div>
     </template>
-    <ui-checkbox class="mb-1" v-model="hideNote">{{
+    <ui-checkbox class="mb-4" v-model="hideNote">{{
       t(feature === "stash" ? ":hide_stash_note" : ":hide_remnant_note")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
-      {{ t(feature === "stash" ? ":stash_note_help" : ":remnant_note_help") }}
-      <span v-if="!hideNote && !config.readClientLog" class="text-orange-400">{{
-        t(":notes_no_log")
-      }}</span>
+    <div
+      v-if="!hideNote && !config.readClientLog"
+      class="italic text-orange-400 mb-4"
+    >
+      {{ t(":notes_no_log") }}
     </div>
   </div>
 </template>
