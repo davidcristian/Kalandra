@@ -57,10 +57,11 @@ picked the item up, although `ButtonShield` covered the button.
 3. `ItemCopier` in main keeps the mouse at its place (`CursorHold`), gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
    once through `Shortcuts.copyItemText()`, and gives the overlay the focus back. One copy runs at a time.
    `isCopying()` keeps `OverlayWindow.vue` from hiding its widgets for that moment.
-   `CursorHold` runs `CURSOR_SCRIPT` in PowerShell, from the start of the mode until 5 minutes without a use. The script sets the
-   area of the mouse to one pixel (`ClipCursor`) and drops its clicks and wheel with a low level hook, for 2 seconds at most,
-   so a second click does not reach the game either. At the end it puts the mouse where the
-   user moved it meanwhile, once the overlay has the focus. It sends nothing to the game. On 2026-12-23 a hold took 9 ms and its end 17.
+   `CursorHold` runs `CURSOR_SCRIPT` in PowerShell, from the start of the mode until 5 minutes without a use. A low level
+   hook of the script drops the moves, clicks and wheel of the mouse, for 2 seconds at most, so a second click does not reach the
+   game either. Once the overlay has the focus, the mouse goes in one step to where the moves would have led. It sends nothing to
+   the game. Windows waits for the hook at each move, so its thread waits for messages and never sleeps: on 2026-12-23, 150
+   moves in 150 ms ended on the same pixel as without a hold, and with a sleep of 2 ms they took 2 seconds and ended 450 pixels short.
    Where PowerShell cannot run it, the copy goes on without it, and `ItemCopier` drops the text when the mouse moved.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and where the cursor was. `copied()` drops the text when the cursor
    had left the item, since it would be another item's.
