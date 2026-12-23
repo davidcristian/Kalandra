@@ -136,6 +136,12 @@ vi.mock("electron-overlay-window", async () => {
   };
 });
 
+// The real one would press keys on this computer
+vi.mock("uiohook-napi", () => ({
+  uIOhook: { keyToggle: () => {} },
+  UiohookKey: {},
+}));
+
 const { OverlayController } = await import("electron-overlay-window");
 const PLATFORM = process.platform;
 

@@ -11,6 +11,7 @@ import type { ServerEvents } from "../server";
 import { type Logger, logRejection } from "../RemoteLogger";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
+import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
 import { watchPage } from "./page-watch";
@@ -29,12 +30,14 @@ export class OverlayWindow {
   private overlayKey: string = "Shift + Space";
   private shouldShowOverlay = true;
   private hideOverlayOnBlur = false;
+  private readonly overlayFocus: OverlayFocus;
 
   constructor(
     private server: ServerEvents,
     private logger: Logger,
     private poeWindow: GameWindow,
   ) {
+    this.overlayFocus = new OverlayFocus(logger, () => this.isInteractable);
     this.server.onEventAnyClient(
       "OVERLAY->MAIN::focus-game",
       this.assertGameActive,
@@ -152,7 +155,7 @@ export class OverlayWindow {
 
       this.onOverlayActive();
 
-      OverlayController.activateOverlay();
+      this.overlayFocus.take();
       this.poeWindow.isActive = false;
     }
   };
