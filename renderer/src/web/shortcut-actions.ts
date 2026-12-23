@@ -7,8 +7,7 @@ import type { StashSearchWidget } from "./stash-search/widget";
 import { entrySearchText } from "./stash-search/presets";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { LibraryWidget } from "./library/widget";
-import { READ_SCREEN_TARGET, SEARCH_REWARDS_TARGET } from "@ipc/screen-reading";
-import { SEARCH_ON_CLICK } from "./expedition-prices/search-mode";
+import { READ_SCREEN_TARGET } from "@ipc/screen-reading";
 import type { StashPricesWidget } from "./stash-prices/widget";
 import { offersCraftOfExile } from "./item-check/craft-of-exile";
 
@@ -109,20 +108,11 @@ export function hotkeyActions(config: Config): HotkeyActions {
     config,
     "stash-prices",
   );
-  const { key, searchKey } = config.screenReading;
   if (priceCheck.expeditionPrices || stashPrices?.enabled) {
     add(
-      key,
+      config.screenReading.key,
       "read-screen",
       { type: "trigger-event", target: READ_SCREEN_TARGET },
-      true,
-    );
-  }
-  if (SEARCH_ON_CLICK && priceCheck.expeditionPrices) {
-    add(
-      searchKey,
-      "search-rewards",
-      { type: "trigger-event", target: SEARCH_REWARDS_TARGET },
       true,
     );
   }

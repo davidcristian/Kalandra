@@ -264,6 +264,33 @@ describe("the stash pricer", () => {
     expect(price.high).toBeCloseTo(31 * EXALTED);
   });
 
+  it("searches an item again without the answers that the price check keeps", async () => {
+    site.offers = offers([10, 10, 10, 10, 10, 10, 10, 10]);
+    const { searchPrice } = await import("@/web/stash-prices/price-item");
+    const { listingItem } = await import("@/web/stash-prices/item-text");
+    const item = listingItem(listing("hammer", HAMMER).raw)._unsafeUnwrap();
+    const search = async (isAgain: boolean) => {
+      const searching = searchPrice(item, {
+        league: "Standard",
+        accountName: "",
+        holdFetch: async () => null,
+        isAgain,
+      });
+      await vi.advanceTimersByTimeAsync(PACE);
+      await searching;
+    };
+    // The first fetch with a currency drops what the price check kept before
+    await search(false);
+    await search(false);
+    const [searches, fetches] = [site.searches.length, site.fetches.length];
+    await search(false);
+    expect(site.searches).toHaveLength(searches);
+
+    await search(true);
+    expect(site.searches).toHaveLength(searches + 1);
+    expect(site.fetches).toHaveLength(fetches + 1);
+  });
+
   it("prices the newest listing first and sends at most one search every 15 seconds", async () => {
     site.offers = offers([10, 10, 10, 10, 10, 10, 10, 10]);
     await show([

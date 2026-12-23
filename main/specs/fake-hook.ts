@@ -52,6 +52,10 @@ export class FakeHook extends EventEmitter {
     this.emit("mousedown", { ...mouseEvent(x, y, {}), button });
   }
 
+  up(x: number, y: number, button = 1) {
+    this.emit("mouseup", { ...mouseEvent(x, y, {}), button });
+  }
+
   keyToggle(keycode: number | undefined, direction: "down" | "up") {
     this.record(`${keyName(keycode)} ${direction}`);
   }

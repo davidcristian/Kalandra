@@ -1,3 +1,4 @@
+import { shallowReactive } from "vue";
 import { vi } from "vitest";
 import fs from "fs";
 import path from "path";
@@ -158,6 +159,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     gameConfig: null,
     windowTitle: "Test Window",
     logKeys: false,
+    alternativePricing: false,
     accountName: "TestAccount",
     stashScroll: false,
     language: "en",
@@ -176,13 +178,18 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     controller: { enabled: false, bindings: {} },
     screenReading: {
       key: "F6",
-      searchKey: null,
       hideStashNote: false,
       hideRemnantNote: false,
+      showButton: false,
     },
   };
 
   mockConfig = { ...defaultConfig, ...overrides };
+};
+
+/** Lets watchers see a change of a top-level setting of the test config, as in the app. */
+export const makeConfigReactive = () => {
+  mockConfig = shallowReactive(mockConfig);
 };
 
 export const setupTests = (configOverrides: Partial<Config> = {}) => {

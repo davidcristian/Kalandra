@@ -10,7 +10,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on.
   `ExpeditionPricesOption.vue` is its checkbox on the Price check page, with the hotkeys under it. `HostConfig.expeditionPrices`
   lets main grant the picture (`GameCapture`) and read text (`TextReader`).
-- `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()`, `searchRow(row)` and `searchAll()`. `rows` has the place of
+- `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()` and `searchRow(row)`. `rows` has the place of
   each whole row in CSS pixels of the overlay, its `price` (null without one), `each` when the price is for one item,
   `search` and `best`. `OverlayWindow.vue` draws `ExpeditionPrices.vue` while it has entries, and counts it in `render-state`.
 - `read(frame)` returns whether the frame shows the panel: one row names an item of the game data. It shows its prices, or hides
@@ -40,16 +40,18 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   an unread level or another level give none.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
-- `gem-pricer.ts`: `ask(gem)` adds a gem to the queue, whose gems are searched one after another, every 3 seconds at most
-  (`PACE_MS`). Each price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()`
-  stops it after the running search.
+- `gem-pricer.ts`: `createGemPricer()` is the search queue of the stash prices (`createSearchQueue()`) with a gem's name and level as
+  its key. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
+  price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()` stops it after
+  the running search.
 - `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md). It waits while the
   price check is shown, the stash reader checks or the search budget less the reader's searches is reached, and leaves 5
   requests of each longer window free (`LEFT_FREE`).
-- `search-mode.ts`: `SEARCH_ON_CLICK` is false, so a reading asks for every gem of the panel, and `search` of a row is
-  `queued`, `searching`, `budget-reached`, `too-few` or null. With it on, a row is `offer` or `failed` until the user
-  clicks its button in `ExpeditionPrices.vue`, or presses `screenReading.searchKey`, the budget does not count, and
-  `ReadingInput` and `ButtonShield` in main take the click ([stash-detection.md](stash-detection.md)). The tests run both.
+- With `Config.alternativePricing` off, a reading asks for every gem of the panel, and `search` of a row is `queued`,
+  `searching`, `budget-reached`, `too-few` or null. With it on, a row is `offer` or `failed` until the user clicks its button in
+  `ExpeditionPrices.vue`, and the budget does not count
+  ([stash-pricing-mode.md](stash-pricing-mode.md)). `ReadingInput` and `ButtonShield` in main take the click
+  ([stash-detection.md](stash-detection.md)).
 
 ## Main (`main/src/windowing/`)
 

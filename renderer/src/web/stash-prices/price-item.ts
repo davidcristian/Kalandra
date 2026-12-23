@@ -7,6 +7,7 @@ import { presetOptions } from "@/web/price-check/preset-options";
 import { apiToSatisfySearch } from "@/web/price-check/trade/common";
 import {
   createTradeRequest,
+  forgetTradeResults,
   type PricingResult,
   requestResults,
   requestTradeResultList,
@@ -16,6 +17,7 @@ import {
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
+import { UNREADABLE } from "./item-text";
 import type { PauseReason } from "./stash-requests";
 
 /** The price of one listing of the tab, or why it has none yet. */
@@ -76,9 +78,14 @@ export function priceWithoutSearch(
   item: ParsedItem,
   league: string,
 ): ListingPrice | undefined {
-  const estimate = fileEstimate(item);
-  if (estimate || searchPreset(item, league)) return estimate;
-  return { status: "cannot-read", reason: NO_ESTIMATE };
+  try {
+    const estimate = fileEstimate(item);
+    if (estimate || searchPreset(item, league)) return estimate;
+    return { status: "cannot-read", reason: NO_ESTIMATE };
+  } catch (error) {
+    console.warn("[stash-prices] Cannot build the item's filters:", error);
+    return { status: "cannot-read", reason: UNREADABLE };
+  }
 }
 
 /** What a search needs from the pricer: where to search, and the wait before each fetch. */
@@ -86,6 +93,8 @@ export interface SearchRequest {
   league: string;
   accountName: string;
   holdFetch: () => Promise<PauseReason | "stopped" | null>;
+  /** Whether the answers that the price check keeps for 5 minutes do not count. */
+  isAgain?: boolean;
 }
 
 /**
@@ -100,10 +109,9 @@ export async function searchPrice(
   const preset = searchPreset(item, request.league);
   if (!preset) return { status: "cannot-read", reason: NO_ESTIMATE };
 
-  const search = await requestTradeResultList(
-    createTradeRequest(preset.filters, preset.stats, item),
-    request.league,
-  );
+  const body = createTradeRequest(preset.filters, preset.stats, item);
+  if (request.isAgain) forgetTradeResults(body, request.league);
+  const search = await requestTradeResultList(body, request.league);
   const ids = search.result.slice(0, COMPARED);
   const listings: PricingResult[] = [];
   for (let start = 0; start < ids.length; start += FETCH_SIZE) {

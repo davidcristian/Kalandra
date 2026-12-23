@@ -30,6 +30,12 @@ export class Cache {
     this.cached.set(_key, { value, timer });
   }
 
+  delete(key: unknown): void {
+    const _key = keyOf(key);
+    clearTimeout(this.cached.get(_key)?.timer);
+    this.cached.delete(_key);
+  }
+
   purgeIfDifferentCurrency(currency: string | undefined) {
     if (!currency || this.currency === currency) return;
     this.currency = currency;

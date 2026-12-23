@@ -49,7 +49,10 @@ neither process's type check reads it. The routes that move the messages are in
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
 | `OVERLAY->MAIN::controller-press` | `buttons`, of one of the `controllerActions` | `startControllerActions()` ([renderer-controller.md](renderer-controller.md)) | `Shortcuts` |
 | `MAIN->OVERLAY::close-reading` | `by`: `escape` or `mouse` | `ReadingInput` | `useScreenReader()` |
-| `MAIN->OVERLAY::reading-button` | `button`, its place in `buttons` | `ReadingInput` | `useScreenReader()` |
+| `OVERLAY->MAIN::focus-overlay` | none | `usePricingMode()` | `OverlayWindow.assertOverlayActive()` |
+| `OVERLAY->MAIN::copy-item` | `id` of the clicked item | `usePricingMode()` | `ItemCopier` ([stash-pricing-mode.md](stash-pricing-mode.md)) |
+| `MAIN->OVERLAY::item-copied` | `id`, `text` or null, `x` and `y` of the cursor | `ItemCopier` | `useScreenReader()` |
+| `MAIN->OVERLAY::reading-button` | `id` of the button in `buttons` | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
 | `OVERLAY->MAIN::render-state` | `shouldShow` | `OverlayWindow.vue` | `OverlayWindow` |
 | `OVERLAY->MAIN::track-area` | `holdKey`, `closeThreshold`, `from`, `area`, `dpr` | `PriceCheckWindow.vue` | `WidgetAreaTracker` |
@@ -80,7 +83,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `type` | Fields | What main does | Built from |
 | --- | --- | --- | --- |
 | `copy-item` | `target`, `focusOverlay?` | presses the copy keys and sends `item-text` with `target` | the price check (`price-check`), the item check widget (`item-check`, `open-wiki`, `open-craft-of-exile`, `open-poedb`, `search-similar`, `search-same-priced`), the library (`log-item`) |
-| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while stash prices or the Expedition prices are on, `search-rewards` for `screenReading.searchKey` only with `SEARCH_ON_CLICK` |
+| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while stash prices or the Expedition prices are on |
 | `stash-search` | `text` | types `text` into the stash search | the stash search widget's entries, when its hotkeys are on |
 | `toggle-overlay` | none | moves the focus between the overlay and the game | `overlayKey` |
 | `paste-in-chat` | `text`, `send` | types a chat command | each entry in `commands` with a hotkey |

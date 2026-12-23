@@ -1,27 +1,32 @@
-/** The settings of the hotkeys that read the game window and search what it shows. */
+/** The settings of the hotkey that reads the game window. */
 export interface ScreenReadingConfig {
   /** The hotkey that reads the game window once. */
   key: string | null;
-  /** The hotkey that searches every gem without a price, which only `SEARCH_ON_CLICK` uses. */
-  searchKey: string | null;
   /** Whether the note that names the hotkey is left out when the player enters a hideout. */
   hideStashNote: boolean;
   /** Whether the note is left out when the player enters an Expedition logbook. */
   hideRemnantNote: boolean;
+  /** Whether the overlay has a button that reads the game window as the hotkey does. */
+  showButton: boolean;
 }
+
+/** The settings of version 51, which `addScreenReading` adds. */
+type FirstScreenReading = Omit<ScreenReadingConfig, "showButton"> & {
+  searchKey?: string | null;
+};
 
 export function screenReadingDefault(): ScreenReadingConfig {
   return {
     key: "F6",
-    searchKey: null,
     hideStashNote: false,
     hideRemnantNote: false,
+    showButton: true,
   };
 }
 
 /** The parts of a saved config that `addScreenReading` reads and changes. */
 interface SavedConfig {
-  screenReading?: ScreenReadingConfig;
+  screenReading?: FirstScreenReading;
   widgets: Array<Record<string, unknown>>;
 }
 
@@ -49,7 +54,23 @@ export function addScreenReading(config: SavedConfig): void {
 
 /** Adds the setting of version 52, no controller buttons, which version 54 moves to `controller`. */
 export function addControllerButtons(config: {
-  screenReading: ScreenReadingConfig & { controllerButtons?: number[] };
+  screenReading: FirstScreenReading & { controllerButtons?: number[] };
 }): void {
   config.screenReading.controllerButtons ??= [];
+}
+
+/** Adds the setting of version 57, the button above the experience bar, which is on. */
+export function addShowButton(config: {
+  screenReading: Partial<Pick<ScreenReadingConfig, "showButton">>;
+}): void {
+  config.screenReading.showButton ??= true;
+}
+
+/** Removes the hotkey that searched every gem of the panel, and its controller buttons, from a config of version 57. */
+export function removeSearchKey(config: {
+  screenReading: object;
+  controller: { bindings: object };
+}): void {
+  Reflect.deleteProperty(config.screenReading, "searchKey");
+  Reflect.deleteProperty(config.controller.bindings, "search-rewards");
 }

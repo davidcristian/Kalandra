@@ -1,6 +1,8 @@
 import {
   addControllerButtons,
   addScreenReading,
+  addShowButton,
+  removeSearchKey,
   type ScreenReadingConfig,
   screenReadingDefault,
 } from "./screen-reading/settings";
@@ -157,10 +159,12 @@ export interface Config {
   screenReading: ScreenReadingConfig;
   controller: ControllerConfig;
   showReferral: boolean;
+  /** Whether the user starts each trade search of the stash and Expedition prices with a button. */
+  alternativePricing: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 55,
+  configVersion: 58,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -236,6 +240,7 @@ export const defaultConfig = (): Config => ({
   screenReading: screenReadingDefault(),
   controller: controllerDefault(),
   showReferral: true,
+  alternativePricing: false,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -795,6 +800,21 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 55) {
     addOverlayButtons(config);
     config.configVersion = 55;
+  }
+
+  if (config.configVersion < 56) {
+    config.alternativePricing ??= false;
+    config.configVersion = 56;
+  }
+
+  if (config.configVersion < 57) {
+    addShowButton(config);
+    config.configVersion = 57;
+  }
+
+  if (config.configVersion < 58) {
+    removeSearchKey(config);
+    config.configVersion = 58;
   }
 
   return config as Config;
