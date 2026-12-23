@@ -48,7 +48,6 @@ export const usePricingMode = createGlobalState(() => {
         leave();
         focusGame();
       } else if (picksItems()) {
-        poeninja.queuePricesFetch();
         isOn.value = true;
         Host.sendEvent({
           name: "OVERLAY->MAIN::focus-overlay",
@@ -91,7 +90,8 @@ export const usePricingMode = createGlobalState(() => {
   watch(
     () => detector.state.open && picksItems(),
     (available) => {
-      if (!available) leave();
+      if (available) poeninja.queuePricesFetch();
+      else leave();
     },
   );
 

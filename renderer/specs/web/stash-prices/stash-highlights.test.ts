@@ -492,8 +492,13 @@ describe("the highlights over the stash", () => {
     });
 
     it("boxes every item of the picture, with a button on those that a click prices", async () => {
+      // The picture of the items also loads the prices
+      file = priceFile();
       const { buttons, view } = await setupPicture();
-      await loadPrices(priceFile());
+      const { usePoeninja } = await import("@/web/background/Prices");
+      await vi.waitFor(() =>
+        expect(usePoeninja().loadedAt.value).toBeGreaterThan(0),
+      );
       await press("pricing-mode");
 
       expect(view.value.marks).toEqual([]);

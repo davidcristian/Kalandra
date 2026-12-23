@@ -21,6 +21,7 @@ let again: boolean[];
 let answer: (price: ListingPrice | Error) => void;
 let filePrice: ListingPrice | undefined;
 let league: string | undefined;
+let loading: Promise<void> | null;
 
 function start() {
   const queue = createSearchQueue<ParsedItem>({
@@ -42,6 +43,7 @@ function start() {
   });
   const pricer = createPicturePricer({
     leagueId: () => league,
+    priceFile: () => loading,
     withoutSearch: () => filePrice,
     queue,
   });
@@ -66,6 +68,7 @@ beforeEach(async () => {
   again = [];
   filePrice = undefined;
   league = "Standard";
+  loading = null;
 });
 
 describe("the pricer of the clicked items", () => {
@@ -98,6 +101,25 @@ describe("the pricer of the clicked items", () => {
     answer({ status: "too-few" });
     await settle();
     expect([status("a"), status("b")]).toEqual(["too-few", "pricing"]);
+  });
+
+  it("waits for the price file before it searches, and forgets an item of another picture", async () => {
+    const { click, clear, status } = start();
+    let loaded = () => {};
+    loading = new Promise((resolve) => (loaded = resolve));
+    click("a", MagicItem.rawText);
+    click("b", RareItem.rawText);
+    await settle();
+    expect([status("a"), status("b")]).toEqual(["pricing", "pricing"]);
+    expect(searched).toEqual([]);
+
+    clear();
+    click("a", MagicItem.rawText);
+    filePrice = PRICED;
+    loaded();
+    await settle();
+    expect([status("a"), status("b")]).toEqual(["priced", undefined]);
+    expect(searched).toEqual([]);
   });
 
   it("copies an item again only after a failure", async () => {

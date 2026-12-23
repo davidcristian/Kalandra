@@ -65,7 +65,8 @@ picked the item up, although `ButtonShield` covered the button.
    Where PowerShell cannot run it, the copy goes on without it, and `ItemCopier` drops the text when the mouse moved.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and where the cursor was. `copied()` drops the text when the cursor
    had left the item, since it would be another item's.
-5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue.
+5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue. The file loads
+   when the items show, and a click waits up to 5 seconds for its first download, so an item in it is never searched.
 
 `createSearchQueue()` in `search-queue.ts` is also the queue of the Expedition gems: one search every 3 seconds at most, and a
 price is kept for an hour. `search-hold.ts` has the waits of both: the price check goes first, and 5 requests of each longer
