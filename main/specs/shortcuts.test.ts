@@ -413,7 +413,7 @@ describe("Shortcuts.copyItemText", () => {
     vi.restoreAllMocks();
   });
 
-  it("presses the copy keys of the advanced descriptions once, and returns the text", async () => {
+  it("presses the copy keys of the advanced descriptions once, returns the text and releases the keys", async () => {
     vi.spyOn(HostClipboard.prototype, "readItemText").mockImplementation(
       async (press) => {
         press();
@@ -424,6 +424,10 @@ describe("Shortcuts.copyItemText", () => {
     expect(await shortcuts.copyItemText()).toBe("Item Class: Rings");
     expect(hook.pressed.filter((key) => key === "C tap")).toHaveLength(1);
     expect(hook.pressed).toContain("Ctrl down");
+    // The keys go up 10 ms later, which would otherwise add them to the presses of a later test
+    await vi.waitFor(() => {
+      expect(hook.pressed.at(-1)).toBe("Ctrl up");
+    });
   });
 
   it("returns null without an item, and logs any other failure", async () => {
