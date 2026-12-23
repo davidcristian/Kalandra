@@ -48,7 +48,7 @@
       </div>
       <trade-links v-if="result" :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <div class="trade-results layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
           <tr class="text-left">

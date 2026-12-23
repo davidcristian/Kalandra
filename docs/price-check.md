@@ -124,7 +124,7 @@ next to it (a clock icon with **Instant**, **Online** or **Offline**) opens when
 
 The menu turns orange when a currency or a listed time of a week or less is set, and names a league other than yours.
 
-The table lists up to 20 listings, cheapest first. Columns: **Price**, **Stock** for stackable items, **iLvl** when
+The table lists up to 20 listings, cheapest first, and scrolls after 17. Columns: **Price**, **Stock** for stackable items, **iLvl** when
 the item level filter exists, **Level** for gems, **Sockets** for gems and for a staff, wand or sceptre
 (most of any socketed gem), **Quality** for gems or when the quality filter is on, **Listed**, and **Seller** when
 **Show seller** is set.
