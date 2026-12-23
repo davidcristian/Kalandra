@@ -52,6 +52,7 @@
         <div
           v-if="priceData.change"
           @click="openNinja"
+          role="button"
           :class="$style['trend-btn']"
         >
           <div class="text-center">

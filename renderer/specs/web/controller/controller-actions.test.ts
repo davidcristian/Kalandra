@@ -6,8 +6,10 @@ import { hotkeyConfig } from "@specs/web/hotkey-config";
 import type { Config } from "@/web/Config";
 import type { ControllerConfig } from "@/web/controller/bindings";
 import { connectControllers, moveStick } from "./fake-controller";
+import { type FakePage, openPage } from "./fake-page";
 
 let events: string[];
+let page: FakePage;
 let config: Config;
 let hold: ReturnType<typeof connectControllers>;
 
@@ -48,6 +50,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.resetModules();
   events = [];
+  page = openPage();
+  page.isFocused = false;
 });
 
 afterEach(() => {
@@ -129,6 +133,22 @@ describe("a price check that closes when the player moves on", () => {
     expect(await reading(10)).toEqual([HIDE, "press 10"]);
     await reading();
     expect(await reading(15)).toEqual([HIDE]);
+  });
+
+  it("stays for the buttons that switch to the overlay, and for each button after", async () => {
+    const buttons = { ...bindings, overlay: [4, 5] };
+    await start({ enabled: true, bindings: buttons });
+    await reading(10);
+    await reading();
+
+    expect(await reading(4)).toEqual([]);
+    expect(await reading(4, 5)).toEqual(["press 4+5"]);
+    page.isFocused = true;
+    await reading();
+    expect(await reading(15)).toEqual([]);
+    page.isFocused = false;
+    await reading();
+    expect(await reading(15)).toEqual([]);
   });
 
   it("does not close the one that stays open", async () => {

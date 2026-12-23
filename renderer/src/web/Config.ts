@@ -22,6 +22,7 @@ import * as removed from "./removed-widgets";
 import { hotkeyActions } from "./shortcut-actions";
 import {
   addControllerConfig,
+  addOverlayButtons,
   type ControllerConfig,
   controllerDefault,
 } from "./controller/bindings";
@@ -159,7 +160,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 54,
+  configVersion: 55,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -789,6 +790,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 54) {
     addControllerConfig(config);
     config.configVersion = 54;
+  }
+
+  if (config.configVersion < 55) {
+    addOverlayButtons(config);
+    config.configVersion = 55;
   }
 
   return config as Config;

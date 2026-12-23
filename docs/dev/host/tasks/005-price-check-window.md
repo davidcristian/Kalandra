@@ -30,6 +30,9 @@
 cursor on items at the left and the right of the screen, at two resolutions. After Ctrl + D,
 release Ctrl, move the cursor to the window and click it. Price check a rare item whose advanced
 description shows tier numbers.
+Then turn on **Enable binding controller buttons**, set buttons for the price check keys and **Overlay**, and use the window
+with a controller as [Controller buttons](../../../settings.md#controller-buttons) says: change a number, search, show the
+item of a listing and go back. Check whether the game moves or acts on the same presses while the overlay has the focus.
 
 **Pass.** Each claim holds, and the window never covers the open side panel.
 
@@ -41,3 +44,4 @@ the same commit as this file's History line.
 
 - 2026-10-18: Filed from the claims the writers of the price check pages could not settle without
   the overlay over the game.
+- 2026-12-23: Added the use of the window with a controller, tried in a browser tab with a simulated one.

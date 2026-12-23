@@ -1,7 +1,10 @@
 <template>
   <div :class="$style.titlebar">
     <slot />
-    <button @click="emit('click')" class="truncate">{{ title }}</button>
+    <button v-if="onClick" @click="onClick" class="truncate">
+      {{ title }}
+    </button>
+    <span v-else class="truncate px-2 pt-px">{{ title }}</span>
     <button
       @click.stop="emit('close')"
       tabindex="-1"
@@ -18,10 +21,12 @@ import { useI18n } from "vue-i18n";
 
 defineProps<{
   title?: string;
+  /** Without a listener for it, the title is plain text. */
+  onClick?: () => void;
 }>();
 
 const emit = defineEmits<{
-  (e: "click" | "close"): void;
+  (e: "close"): void;
 }>();
 
 const { t } = useI18n();

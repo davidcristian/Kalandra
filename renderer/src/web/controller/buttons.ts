@@ -3,9 +3,10 @@
 /** How often the buttons are read. A quick press of a button lasts about 50 ms. */
 export const POLL_MS = 16;
 /** How far a stick is from its middle when the player moves it. A worn stick rests a little off the middle. */
-const STICK_MOVED = 0.6;
+export const STICK_MOVED = 0.6;
 
-function connectedPads(): Gamepad[] {
+/** Returns the connected controllers. */
+export function connectedPads(): Gamepad[] {
   return navigator.getGamepads().filter((pad) => pad !== null);
 }
 

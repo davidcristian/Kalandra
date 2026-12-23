@@ -13,7 +13,7 @@ It works on Windows, with the game and the app **Language** in English, with mou
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
 the rewards of Expedition Remnants (Windows)**, above **Show an estimated value (experimental)**. Click **Save**.
 
-Open a Remnant in the game and press **Hotkey that reads the game window**, `F6` by default. The prices show right of the
+Open a Remnant in the game and press the hotkey **Read the game window**, `F6` by default. The prices show right of the
 panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you
 scrolled, press the hotkey again for the new rows. Pressing it over the same rows hides the prices.
 

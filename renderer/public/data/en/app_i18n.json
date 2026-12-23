@@ -380,7 +380,7 @@
     "chat_cmd_add": "Add command",
     "chat_cmd_send": "press Enter",
     "no_key": "Not Set",
-    "clear_hotkey": "You can clear hotkey by pressing Backspace",
+    "clear_hotkey": "You can clear a hotkey by pressing Backspace",
     "hotkey_duplicate": "Another action uses this hotkey. Give each action its own hotkey.",
     "hotkey_unknown_key": "Kalandra did not register this hotkey, because it has a key name that Kalandra does not support. Set the hotkey again.",
     "hotkey_game_key": "The game uses this hotkey, so Kalandra did not register it. Choose another hotkey.",
@@ -550,9 +550,9 @@
     "button_other": "Button {number}"
   },
   "screen_reading": {
-    "key": "Hotkey that reads the game window",
+    "key": "Read the game window",
     "key_help": "One press reads the game window once. Press it again to hide the prices.",
-    "search_key": "Hotkey that searches every gem without a price",
+    "search_key": "Search unpriced gems",
     "notes_no_log": "The note needs Allow reading of Client.txt file on the General page.",
     "press_stash": "Open your stash tab and press {key} to show its prices",
     "no_tab": "No normal or quad stash tab on the screen. Open your tab and press {key} again.",

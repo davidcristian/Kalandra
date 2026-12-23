@@ -2,8 +2,10 @@
   <!-- Render nothing directly, all behavior is applied to the element passed via ref -->
   <tr
     ref="target"
+    data-controller-stop
     @mouseenter="isHovered = true"
-    @mouseleave="isHovered = false"
+    @mouseleave="handleLeave"
+    @click="showForController"
   >
     <td class="px-2 whitespace-nowrap">
       <span
@@ -156,24 +158,39 @@ export default defineComponent({
     const target = ref<HTMLElement | null>(null);
     const content = ref<HTMLElement | null>(null);
     const { t } = useI18nNs("trade_result");
-    let instance: Instance;
+    let instance: Instance | undefined;
+    let isShownForController = false;
 
     const isHovered = ref(false); // Track hover state
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Shift") {
-        instance.enable();
+        instance?.enable();
         if (isHovered.value) {
-          instance.show();
+          instance?.show();
         }
       }
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
       if (event.key === "Shift") {
-        instance.hide();
-        instance.disable();
+        instance?.hide();
+        instance?.disable();
       }
+    };
+
+    // A controller has no Shift key, and only a click that a script sends is not trusted
+    const showForController = (event: MouseEvent) => {
+      if (event.isTrusted || tooltipOption.value !== "keybind") return;
+      isShownForController = true;
+      instance?.enable();
+      instance?.show();
+    };
+
+    const handleLeave = () => {
+      isHovered.value = false;
+      if (isShownForController) instance?.disable();
+      isShownForController = false;
     };
 
     onMounted(() => {
@@ -212,6 +229,8 @@ export default defineComponent({
       target,
       content,
       isHovered,
+      showForController,
+      handleLeave,
       markers: computed(() => listingMarkers(props.result, props.showSeller)),
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),

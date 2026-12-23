@@ -1,8 +1,10 @@
 <template>
-  <BindingLabels />
-  <template v-for="itemOrGroup of hotkeys">
+  <template v-for="(itemOrGroup, index) of hotkeys">
     <div v-if="'items' in itemOrGroup" class="flex flex-col gap-1">
-      <div>{{ t(itemOrGroup.translationKey) }}</div>
+      <div class="flex justify-between">
+        {{ t(itemOrGroup.translationKey) }}
+        <BindingLabels v-if="index === 0" />
+      </div>
       <div class="flex flex-col gap-2 pl-4 text-gray-500">
         <SettingsHotkey v-for="item in itemOrGroup.items" :schema="item" />
       </div>

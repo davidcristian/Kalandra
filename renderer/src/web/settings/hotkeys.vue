@@ -1,20 +1,28 @@
 <template>
-  <div class="p-2" :class="hasController ? 'max-w-xl' : 'max-w-md'">
+  <div class="p-2">
     <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
-    <div class="flex flex-col gap-4 mb-8">
-      <HotkeysGeneric :hotkeys="hotkeys" />
-    </div>
-    <div class="mb-8 flex">
-      <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
-      <div class="flex gap-x-4">
-        <ui-radio v-model="stashScroll" :value="true" class="font-poe"
-          >Ctrl + MouseWheel</ui-radio
-        >
-        <ui-radio v-model="stashScroll" :value="false">{{
-          t("Disabled")
-        }}</ui-radio>
+    <div :class="hasController ? 'max-w-xl' : 'max-w-md'">
+      <ui-checkbox class="mb-1" v-model="controllerEnabled">{{
+        t("settings.bind_controller")
+      }}</ui-checkbox>
+      <div class="italic text-gray-500 mb-4">
+        {{ t("settings.bind_controller_explain") }}
+      </div>
+      <div class="flex flex-col gap-4 mb-8">
+        <HotkeysGeneric :hotkeys="hotkeys" />
+      </div>
+      <div class="mb-8 flex">
+        <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
+        <div class="flex gap-x-4">
+          <ui-radio v-model="stashScroll" :value="true" class="font-poe"
+            >Ctrl + MouseWheel</ui-radio
+          >
+          <ui-radio v-model="stashScroll" :value="false">{{
+            t("Disabled")
+          }}</ui-radio>
+        </div>
       </div>
     </div>
   </div>
@@ -40,6 +48,7 @@ import { ItemCheckWidget } from "../item-check/widget.js";
 
 import { bindingModel, type BindingSlot } from "../controller/bindings";
 import { useControllerFields } from "../controller/controller-fields";
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
@@ -91,6 +100,10 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   ];
 });
 
+const controllerEnabled = configModelValue(
+  () => props.config.controller,
+  "enabled",
+);
 const stashScroll = configModelValue(() => props.config, "stashScroll");
 
 const { t } = useI18n();

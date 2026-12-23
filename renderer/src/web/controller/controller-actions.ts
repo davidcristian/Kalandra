@@ -2,6 +2,7 @@ import { computed, watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { hotkeyActions } from "@/web/shortcut-actions";
+import { startNavigation } from "./navigation";
 import {
   heldButtons,
   isRecording,
@@ -10,8 +11,9 @@ import {
   pressDetector,
 } from "./buttons";
 
-/** Watches the connected controllers for the buttons in the config, and tells main of each press, which runs its action. */
+/** Tells main of each press of the buttons in the config, which runs its action, and starts the use of the overlay. */
 export function startControllerActions(): void {
+  startNavigation();
   // As text, so a change of another setting does not restart the reading
   const bindings = computed(() =>
     Host.isElectron && AppConfig().controller.enabled
@@ -44,6 +46,15 @@ function opensAutoHide(buttons: number[]): boolean {
   );
 }
 
+/** Returns whether the buttons are part of the ones that switch to the overlay, where the price check stays open. */
+function entersOverlay(buttons: number[]): boolean {
+  return hotkeyActions(AppConfig()).controller.some(
+    (entry) =>
+      entry.action.type === "toggle-overlay" &&
+      buttons.every((button) => entry.buttons.includes(button)),
+  );
+}
+
 function createReader(bindings: number[][]): () => void {
   const detect = pressDetector(bindings);
   // While such a price check is open: the buttons that were down at the last reading
@@ -54,9 +65,12 @@ function createReader(bindings: number[][]): () => void {
     const pressed = detect(pads);
     if (isRecording()) return;
     const held = pads.flat();
+    // Once the player uses the overlay, its buttons no longer close the price check
+    if (document.hasFocus()) heldWhileOpen = null;
     const wasHeld = heldWhileOpen;
     if (wasHeld) {
-      if (isStickMoved() || held.some((button) => !wasHeld.has(button))) {
+      const added = held.filter((button) => !wasHeld.has(button));
+      if (isStickMoved() || (added.length > 0 && !entersOverlay(added))) {
         heldWhileOpen = null;
         Host.selfDispatch({
           name: "MAIN->OVERLAY::hide-exclusive-widget",

@@ -24,8 +24,9 @@ export interface ControllerConfig {
   bindings: Partial<Record<BindingSlot, number[]>>;
 }
 
+/** Off, with L3 and R3 pressed together for the overlay. */
 export function controllerDefault(): ControllerConfig {
-  return { enabled: false, bindings: {} };
+  return { enabled: false, bindings: { overlay: [10, 11] } };
 }
 
 /** The parts of a saved config that `addControllerConfig` reads and changes. */
@@ -43,6 +44,18 @@ export function addControllerConfig(config: SavedConfig): void {
     bindings: hasButtons ? { "read-screen": controllerButtons } : {},
   };
   delete config.screenReading.controllerButtons;
+}
+
+/** Gives the overlay key of a saved config L3 and R3, unless it has buttons or another hotkey has these. */
+export function addOverlayButtons({
+  controller: { bindings },
+}: {
+  controller: ControllerConfig;
+}): void {
+  const isTaken = Object.values(bindings).some(
+    (buttons) => String(buttons) === "10,11",
+  );
+  if (!bindings.overlay?.length && !isTaken) bindings.overlay = [10, 11];
 }
 
 /** Returns the buttons of a hotkey, and none while the setting is off. */
