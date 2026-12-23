@@ -17,7 +17,10 @@ const { FakeWindow } = vi.hoisted(() => {
       FakeWindow.all.push(this);
     }
 
-    loadURL = async () => {
+    page = "";
+
+    loadURL = async (url: string) => {
+      this.page = decodeURIComponent(url);
       if (FakeWindow.loadFailure) throw FakeWindow.loadFailure;
     };
 
@@ -61,7 +64,8 @@ describe("ButtonShield", () => {
     shield.cover([TOP, LOWER]);
 
     expect(shownBounds()).toEqual([TOP, LOWER]);
-    for (const { options, level } of FakeWindow.all) {
+    for (const { options, level, page } of FakeWindow.all) {
+      expect(page).toContain("cursor:pointer");
       expect(options).toMatchObject({ focusable: false, show: false });
       expect(level).toBe("screen-saver");
     }

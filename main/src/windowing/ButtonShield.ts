@@ -2,6 +2,11 @@ import { BrowserWindow, type Rectangle } from "electron";
 import { type Logger, logRejection } from "../RemoteLogger";
 import type { ClickShield } from "./ReadingInput";
 
+/** Shows the hand over the whole window. Windows can let clicks through a pixel with no color at all. */
+const PAGE = `data:text/html,${encodeURIComponent(
+  '<body style="margin:0;height:100vh;cursor:pointer;background:rgb(0 0 0/1%)">',
+)}`;
+
 /**
  * Covers each button of the overlay with a window that never takes the focus. The overlay lets every click through to
  * the game while the game is active, so without this a click on a button would also be one in the game.
@@ -39,7 +44,7 @@ export class ButtonShield implements ClickShield {
       thickFrame: false,
     });
     window
-      .loadURL("about:blank")
+      .loadURL(PAGE)
       .catch(logRejection(this.logger, "ButtonShield", "load its page"));
     return window;
   }
