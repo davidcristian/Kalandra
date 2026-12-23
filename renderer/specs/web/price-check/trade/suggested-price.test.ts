@@ -227,4 +227,16 @@ describe("suggestPrice", () => {
       "low",
     ]);
   });
+
+  it("is at most medium reliable when the search matched more than 1000 listings", () => {
+    const same = sellers(...Array.from({ length: 20 }, () => 10));
+    const rate = (matched: number) => suggestPrice(same, matched)?.reliability;
+
+    expect([rate(1000), rate(1001), rate(10000)]).toEqual([
+      "high",
+      "medium",
+      "medium",
+    ]);
+    expect(suggestPrice(sellers(10, 10, 10), 10000)?.reliability).toBe("low");
+  });
 });

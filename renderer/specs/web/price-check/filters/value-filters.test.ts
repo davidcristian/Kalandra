@@ -2,13 +2,20 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import { ParsedItem, parseClipboard } from "@/parser";
 import { createPresets } from "@/web/price-check/filters/create-presets";
+import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
 import { createTestCreateOptions } from "@specs/helper";
-import { HypnoticKnuckle } from "@specs/Parser/items";
+import {
+  HypnoticKnuckle,
+  MagicGoldRing,
+  MagicJewel,
+} from "@specs/Parser/items";
+import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
 
 const PHYSICAL = "Adds # to # Physical Damage to Attacks";
 const CRIT_BONUS = "#% increased Critical Damage Bonus";
 const MANA_ON_KILL = "Gain # Mana per enemy killed";
+const MAGIC = "Rarity: Magic";
 
 function parsed(text: string): ParsedItem {
   return parseClipboard(text)._unsafeUnwrap();
@@ -27,6 +34,22 @@ function tickedExplicits(item: ParsedItem, valuableSelected: boolean) {
   return activeStats(item, valuableSelected)
     .filter((filter) => filter.tag === "explicit" && !filter.disabled)
     .map((filter) => filter.statRef);
+}
+
+/** The stat refs of every filter the active preset turns on, and the rarity its search sends. */
+function defaultSearch(item: ParsedItem, valuableSelected: boolean) {
+  const { presets, active } = createPresets(item, {
+    ...createTestCreateOptions(),
+    valuableSelected,
+  });
+  const { filters, stats } = present(
+    presets.find((preset) => preset.id === active),
+  );
+  const { query } = createTradeRequest(filters, stats, item);
+  return {
+    ticked: stats.filter((stat) => !stat.disabled).map((stat) => stat.statRef),
+    rarity: query.filters.type_filters?.filters.rarity?.option,
+  };
 }
 
 describe("enableValuableFilters", () => {
@@ -66,15 +89,46 @@ describe("enableValuableFilters", () => {
     ]);
   });
 
-  it("leaves the stats of a magic item off", () => {
-    const magic = HypnoticKnuckle.rawText
-      .replace("Rarity: Rare", "Rarity: Magic")
-      .replace(
-        "Hypnotic Knuckle\nCultist Gauntlets",
-        "Flaring Cultist Gauntlets of Ferocity",
-      );
+  it("searches a magic crafting base among magic items, with its valuable stats", () => {
+    const ring = parsed(MagicGoldRing.rawText);
 
-    expect(tickedExplicits(parsed(magic), true)).toEqual([]);
+    expect(defaultSearch(ring, true)).toEqual({
+      ticked: ["#% total Elemental Resistance", PHYSICAL, MAGIC],
+      rarity: "magic",
+    });
+    expect(defaultSearch(ring, false)).toEqual({
+      ticked: ["#% total Elemental Resistance"],
+      rarity: "nonunique",
+    });
+  });
+
+  it("takes a magic item as a crafting base from 3 levels below the highest useful item level", () => {
+    const atLevel = (level: number) =>
+      defaultSearch(
+        parsed(
+          MagicGoldRing.rawText.replace(
+            "Item Level: 82",
+            `Item Level: ${level}`,
+          ),
+        ),
+        true,
+      ).rarity;
+
+    expect([atLevel(79), atLevel(78)]).toEqual(["magic", "nonunique"]);
+  });
+
+  it("leaves a magic item that cannot be crafted on as it is", () => {
+    const corrupted = parsed(`${MagicGoldRing.rawText}--------\nCorrupted\n`);
+
+    expect(corrupted.isCorrupted).toBe(true);
+    expect(tickedExplicits(corrupted, true)).toEqual([]);
+    expect(defaultSearch(corrupted, true).rarity).toBe("nonunique");
+  });
+
+  it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {
+    expect(
+      activeStats(parsed(MagicJewel.rawText), true).map((stat) => stat.statRef),
+    ).not.toContain(MAGIC);
   });
 
   it("leaves the stats of a veiled rare off", () => {

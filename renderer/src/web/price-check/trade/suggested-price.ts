@@ -42,6 +42,8 @@ export interface SuggestedPrice {
 /** A listing that is not instant buyout and costs less than this share of the median is likely price fixing. */
 const PRICE_FIXING_SHARE = 0.4;
 const MIN_SELLERS = 3;
+/** A search that matches more listings than this is broad, and its cheapest are often worse items than the user's. */
+const BROAD_SEARCH = 1000;
 const HOUR = 60 * 60 * 1000;
 /** Shares of the listings' weight, from the cheapest on: the start of the range, the price and the end of the range. */
 const SHARES = { low: 0.1, price: 0.25, high: 0.5 };
@@ -58,10 +60,12 @@ export function inDivines(
 
 /**
  * Returns the price where a quarter of the sellers, by weight, ask as much or less, or null for fewer than three sellers
- * after the cleaning. An older listing weighs more, since no one bought it at its price.
+ * after the cleaning. An older listing weighs more, since no one bought it at its price. `matched` is how many
+ * listings the search found, of which `listings` are the cheapest.
  */
 export function suggestPrice(
   listings: readonly PricedListing[],
+  matched = listings.length,
   now = Date.now(),
 ): SuggestedPrice | null {
   const cheapest = new Map<string, Ask>();
@@ -95,7 +99,7 @@ export function suggestPrice(
     price,
     low,
     high,
-    reliability: reliability(kept.length, high / low),
+    reliability: reliability(kept.length, high / low, matched),
     sellers: kept.length,
     leftOut: sellers.length - kept.length,
   };
@@ -153,8 +157,12 @@ export function suggestedPriceText(
 }
 
 /** The limits come from a simulated market, where the number of sellers counts far more than how close they are. */
-function reliability(sellers: number, spread: number): Reliability {
-  if (sellers >= 15 && spread <= 1.25) return "high";
+function reliability(
+  sellers: number,
+  spread: number,
+  matched: number,
+): Reliability {
+  if (sellers >= 15 && spread <= 1.25 && matched <= BROAD_SEARCH) return "high";
   if (sellers >= 8 && spread <= 3) return "medium";
   return "low";
 }

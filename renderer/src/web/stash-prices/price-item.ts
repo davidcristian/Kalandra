@@ -126,7 +126,7 @@ export async function searchPrice(
     );
   }
 
-  const suggested = suggestPrice(listings);
+  const suggested = suggestPrice(listings, search.total);
   if (!suggested) return { status: "too-few" };
   return {
     status: "priced",

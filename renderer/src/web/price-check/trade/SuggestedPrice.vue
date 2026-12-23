@@ -54,6 +54,11 @@ export default defineComponent({
       type: Array as PropType<readonly PricedListing[]>,
       required: true,
     },
+    /** How many listings the search found. */
+    matched: {
+      type: Number,
+      default: undefined,
+    },
     loading: {
       type: Boolean,
       required: true,
@@ -64,7 +69,7 @@ export default defineComponent({
     const { xchgRate } = usePoeninja();
 
     const text = computed(() => {
-      const suggested = suggestPrice(props.listings);
+      const suggested = suggestPrice(props.listings, props.matched);
       if (!suggested) return null;
       const reliability = RELIABILITY_TEXT[suggested.reliability];
       return {

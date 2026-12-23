@@ -24,6 +24,11 @@ levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental a
 Speed, Spirit and Rarity of Items found. Stats that add little to the price, such as stun threshold, ailment durations
 on you or mana per kill, stay off, so the search finds items that sell for the same reasons as yours.
 
+A magic item with a high item level sells as a base to craft on. For one you can still modify, at item level 79 or more (78 for
+a wand or a staff), it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
+rare items. Turn that filter off to search every rarity. A jewel is always searched among magic jewels, and a tablet or
+a Waystone does not get the filter, since its item level does not matter.
+
 ## What the line shows
 
 For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.
@@ -59,11 +64,14 @@ more than ten sellers from 35 up. Its estimated value is 35, with the range 30 ~
 
 | Reliability | When |
 | --- | --- |
-| **high** | 15 or more sellers, and the top of the range is at most 1.25 times its bottom |
+| **high** | 15 or more sellers, the top of the range is at most 1.25 times its bottom, and the search matched at most 1000 listings |
 | **medium** | 8 or more sellers, and the top of the range is at most 3 times its bottom |
 | **low** | 3 or more sellers otherwise |
 
-These numbers were chosen with a simulated market, where the real value of an item is known. With 20 listings, the estimated
+A search that matches more than 1000 listings is broad: the 20 cheapest are often worse items than yours, however close their
+prices are. Turn on more filters to compare with items like yours.
+
+The numbers of sellers and the ranges were chosen with a simulated market, where the real value of an item is known. With 20 listings, the estimated
 value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly too high.
 
 ## Limits

@@ -28,7 +28,7 @@ import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
-import { enableValuableFilters } from "./value-filters";
+import { enableValuableFilters, magicRarityFilter } from "./value-filters";
 import { notCannonFilter } from "./not-cannon";
 import { manyModifiersFilter } from "./waystone-modifiers";
 
@@ -689,13 +689,9 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
     maxUsefulItemLevel(item.category) - 3 > item.itemLevel
   ) {
     ctx.filters.push({
-      tradeId: ["item.rarity_magic"],
-      text: "Rarity: Magic",
-      statRef: "Rarity: Magic",
+      ...magicRarityFilter(),
       disabled: true,
       hidden: "filters.hide_low_ilvl",
-      tag: FilterTag.Pseudo,
-      sources: [],
     });
   }
 

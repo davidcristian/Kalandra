@@ -1,5 +1,6 @@
 import { stat } from "@/assets/data";
-import { ItemRarity, ParsedItem } from "@/parser";
+import { itemIsModifiable, ItemRarity, ParsedItem } from "@/parser";
+import { maxUsefulItemLevel } from "./common";
 import { FilterTag, StatFilter } from "./interfaces";
 
 const EXPLICIT_TAGS = new Set([
@@ -8,7 +9,7 @@ const EXPLICIT_TAGS = new Set([
   FilterTag.Desecrated,
 ]);
 
-// The stats that set most of a rare item's price, at any tier
+// The stats that set most of the price of a rare item or a magic crafting base, at any tier
 const VALUABLE_STATS = new Set([
   stat("# to Level of all Skills"),
   stat("# to Level of all Attack Skills"),
@@ -52,12 +53,43 @@ const VALUABLE_STATS = new Set([
   stat("#% increased Rarity of Items found"),
 ]);
 
-/** Turns on each shown filter of a rare item's stats that set most of its price. */
+/** Returns true for a magic item whose item level lets it roll nearly every modifier, so buyers craft on it. */
+function isMagicCraftingBase(item: ParsedItem): boolean {
+  const usefulLevel = maxUsefulItemLevel(item.category);
+  return (
+    item.rarity === ItemRarity.Magic &&
+    Boolean(itemIsModifiable(item)) &&
+    // A cap of 1 marks a category whose item level does not matter
+    usefulLevel !== 1 &&
+    (item.itemLevel ?? 0) >= usefulLevel - 3
+  );
+}
+
+/** Returns a filter that limits the search to magic items. */
+export function magicRarityFilter(): StatFilter {
+  return {
+    tradeId: ["item.rarity_magic"],
+    text: "Rarity: Magic",
+    statRef: "Rarity: Magic",
+    disabled: false,
+    tag: FilterTag.Pseudo,
+    sources: [],
+  };
+}
+
+/**
+ * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
+ * searches the magic base among magic items only.
+ */
 export function enableValuableFilters(
   filters: StatFilter[],
   item: ParsedItem,
 ): void {
-  if (item.rarity !== ItemRarity.Rare || item.isVeiled) return;
+  const isMagicBase = isMagicCraftingBase(item);
+  if (item.isVeiled || (item.rarity !== ItemRarity.Rare && !isMagicBase)) {
+    return;
+  }
+  if (isMagicBase) filters.push(magicRarityFilter());
   for (const filter of filters) {
     if (
       !filter.hidden &&

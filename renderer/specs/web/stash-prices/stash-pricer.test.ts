@@ -264,6 +264,17 @@ describe("the stash pricer", () => {
     expect(price.high).toBeCloseTo(31 * EXALTED);
   });
 
+  it("rates a price from a search with thousands of matches as medium reliable at most", async () => {
+    site.offers = offers(Array.from({ length: 20 }, () => 10));
+
+    await show([listing("few", HAMMER)]);
+    site.offersTotal = 10000;
+    await show([listing("few", HAMMER), listing("many", MAUL)], PACE);
+
+    expect(priceOf("few")).toMatchObject({ reliability: "high" });
+    expect(priceOf("many")).toMatchObject({ reliability: "medium" });
+  });
+
   it("searches an item again without the answers that the price check keeps", async () => {
     site.offers = offers([10, 10, 10, 10, 10, 10, 10, 10]);
     const { searchPrice } = await import("@/web/stash-prices/price-item");

@@ -72,6 +72,8 @@ function isAccountSearch(body: unknown): boolean {
 export class FakeTradeSite {
   listings: SavedResult[] = SAVED.map((saved) => structuredClone(saved));
   offers: SavedResult[] = [];
+  /** How many listings an item search reports, when that is more than `offers`. */
+  offersTotal: number | null = null;
   searches: Array<{ url: string; method?: string; body: unknown }> = [];
   fetches: string[][] = [];
   /** The searches the site reports in its 6 hour window after a search. */
@@ -89,16 +91,15 @@ export class FakeTradeSite {
         body: JSON.parse(String(init?.body)),
       });
       if (this.failure) return this.answer(this.failure);
-      const found = isAccountSearch(this.searches.at(-1)?.body)
-        ? this.listings
-        : this.offers;
+      const isAccount = isAccountSearch(this.searches.at(-1)?.body);
+      const found = isAccount ? this.listings : this.offers;
       const ids = found.map((listing) => listing.id);
       return this.answer({
         status: 200,
         body: JSON.stringify({
           id: `query-${this.searches.length}`,
           result: ids.slice(0, 100),
-          total: ids.length,
+          total: (!isAccount && this.offersTotal) || ids.length,
         }),
         headers: headers(
           SEARCH_LIMITS,

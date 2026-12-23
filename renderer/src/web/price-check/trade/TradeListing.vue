@@ -18,6 +18,7 @@
     <suggested-price
       v-if="!item.stackSize"
       :listings="listings"
+      :matched="list?.total"
       :loading="listingsLoading"
     />
 
