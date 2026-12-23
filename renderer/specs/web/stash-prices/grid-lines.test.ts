@@ -4,24 +4,20 @@ import {
   type Grid,
   QUAD_SIDE,
   scaleGrid,
+  stashGrid,
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
 import { drawScaled } from "./fake-capture";
-import { realFullTab, realTab } from "./grid-captures";
-import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
+import { realFullTab, realHdrTab, realTab } from "./grid-captures";
+import { LAYOUTS, type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
 
-const LAYOUTS: TabLayout[] = [
-  { quad: false, folder: true },
-  { quad: false, folder: false },
-  { quad: true, folder: true },
-  { quad: true, folder: false },
-];
-
-const gridOf = ({ quad, folder }: TabLayout): Grid => ({
-  left: 17,
-  top: folder ? 161 : 125.75,
-  cell: quad ? 26.25 : 52.5,
-});
+const gridOf = (layout: TabLayout): Grid =>
+  stashGrid({ width: 1920, height: 1080, dpr: 1 }, layout, {
+    unit: "px",
+    left: 0,
+    top: 0,
+    cell: 0,
+  });
 
 /** Fills a tab from the top left, a column at a time, but for the last `free` cells. */
 function fullTab(side: number, free: number): SyntheticItem[] {
@@ -34,30 +30,31 @@ function fullTab(side: number, free: number): SyntheticItem[] {
 }
 
 function drawn(layout: TabLayout, items: SyntheticItem[], dark = false) {
-  return new SyntheticFrame(700, 800)
+  return new SyntheticFrame(900, 830)
     .gameWorld(dark)
     .stash(gridOf(layout), layout.quad ? QUAD_SIDE : 12, items);
 }
 
 describe("readGridLayout", () => {
-  // Scaling without smoothing drops some lines; the app scales a 2160 pixel high window to 0.61
+  // Scaling without smoothing drops some lines; the app scales a 2160 pixel high window to
+  // 0.61. The controller captures come from 1440 pixels, where it is 0.89: at 0.61 they keep too few lines
   it.each(
     LAYOUTS.flatMap((layout) =>
-      [1, 0.75, 0.61].map((scale) => ({ ...layout, scale })),
+      (layout.controller ? [1, 0.89, 0.75] : [1, 0.75, 0.61]).map((scale) => ({
+        ...layout,
+        scale,
+      })),
     ),
-  )(
-    "tells a real tab from the other three layouts: %o",
-    ({ scale, ...layout }) => {
-      const real = realTab(layout);
-      const image = drawScaled(real.image, { ...real.image, scale });
+  )("tells a real tab from the other layouts: %o", ({ scale, ...layout }) => {
+    const real = realTab(layout);
+    const image = drawScaled(real.image, { ...real.image, scale });
 
-      expect(
-        readGridLayout(image, (other) => scaleGrid(real.gridOf(other), scale)),
-      ).toEqual(layout);
-    },
-  );
+    expect(
+      readGridLayout(image, (other) => scaleGrid(real.gridOf(other), scale)),
+    ).toEqual(layout);
+  });
 
-  it("still reads a real grid that is 2 pixels off, and none that is half a cell off", () => {
+  it("still reads a real grid that is 1 or 2 pixels off, and none that is half a cell off", () => {
     for (const layout of LAYOUTS) {
       const real = realTab(layout);
       const moved = (by: number) => (other: TabLayout) => {
@@ -65,9 +62,21 @@ describe("readGridLayout", () => {
         return { ...grid, left: grid.left + by, top: grid.top + by };
       };
 
-      expect(readGridLayout(real.image, moved(2))).toEqual(layout);
+      // Two pixels is half of the way between the controller layout's two places
+      const off = layout.controller ? 1 : 2;
+      expect(readGridLayout(real.image, moved(off))).toEqual(layout);
       expect(readGridLayout(real.image, moved(7))).toBeNull();
     }
+  });
+
+  it("tells the two places of the controller layout apart with HDR on", () => {
+    const { image, gridOf } = realHdrTab();
+
+    expect(readGridLayout(image, gridOf)).toEqual({
+      quad: true,
+      folder: false,
+      controller: true,
+    });
   });
 
   it("returns null for a real normal tab with the grid half a cell to the side, whose lines look like a quad tab's", () => {
@@ -75,6 +84,9 @@ describe("readGridLayout", () => {
       const real = realTab(layout);
       const aside = (other: TabLayout) => {
         const grid = real.gridOf(other);
+        // The crop is too small to tell the other layout apart, which the whole stash does
+        if (other.controller !== layout.controller)
+          return { ...grid, left: 1000 };
         const cell = other.quad ? grid.cell * 2 : grid.cell;
         return { ...grid, left: grid.left + cell / (layout.quad ? 4 : 2) };
       };
@@ -89,6 +101,7 @@ describe("readGridLayout", () => {
     expect(readGridLayout(image, gridOf)).toEqual({
       quad: false,
       folder: true,
+      controller: false,
     });
   });
 

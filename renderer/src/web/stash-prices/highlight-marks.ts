@@ -2,13 +2,7 @@
 
 import type { ListingPrice } from "./price-item";
 import type { PriceCounts } from "./pricer-state";
-import {
-  FOLDER_ROW,
-  type Grid,
-  GRID_CELL,
-  NORMAL_SIDE,
-  sideOf,
-} from "./stash-grid";
+import { folderCells, type Grid, NORMAL_SIDE, sideOf } from "./stash-grid";
 import type { StashListing } from "./stash-listings";
 
 export type ThresholdCurrency = "chaos" | "exalted" | "div";
@@ -29,8 +23,6 @@ const BAR_HEIGHT = 0.45;
 const BAR_GAP = 0.1;
 /** Where the bar starts, right of the game's chat icon, which ends 11 pixels into the grid at 2560 x 1440. */
 const BAR_INSET = 0.25;
-/** How much lower the grid of a tab in a folder is. */
-const FOLDER_CELLS = FOLDER_ROW / GRID_CELL;
 
 /** `valuable` and `trash` for a priced item, `unpriced` for an item that has no price, `pricing` during its search. */
 export type MarkKind = "valuable" | "trash" | "unpriced" | "pricing";
@@ -71,6 +63,7 @@ export interface HighlightInput {
   open: boolean;
   quad: boolean;
   folder: boolean;
+  controller: boolean;
   grid: Grid;
   listings: readonly StashListing[];
   prices: ReadonlyMap<string, ListingPrice>;
@@ -179,7 +172,8 @@ export function highlightView(input: HighlightInput): HighlightView {
     top:
       grid.top +
       size +
-      (BAR_GAP + (input.folder ? 0 : FOLDER_CELLS)) * normalCell,
+      (BAR_GAP + (input.folder ? 0 : folderCells(input.controller))) *
+        normalCell,
     width: size - BAR_INSET * normalCell,
     height: BAR_HEIGHT * normalCell,
     done,

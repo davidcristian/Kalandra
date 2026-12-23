@@ -67,7 +67,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   [refinement 120](../refinements/tasks/120-stash-grid-alignment.md) would find the grid from the frames.
 - Those are the numbers of a tab in a folder, whose row of tabs moves the grid down by `FOLDER_ROW`, 47 / 1440 of the
   height. Two 2560 x 1440 screenshots, one of each kind, gave it. A tab outside a folder has its top at 125.75 at
-  1920 x 1080. `TabLayout` holds `quad` and `folder`, the two things that place a grid.
+  1920 x 1080.
+- The controller layout has its grid elsewhere, and larger: at 2560 x 1440 the corner is at 311, 229 in a folder and 311, 224
+  outside one, and a cell is 72 pixels wide, from four screenshots. `TabLayout` holds `quad`, `folder` and `controller`, the
+  things that place a grid, and `GRID_PLACES` lists the four places.
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
   listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
   tab, so other tabs need the frame or the setting.
@@ -91,8 +94,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - It reads each side of the 24 x 24 cells at four points, with the brightest pixel within 8% of a cell, and skips a side
   unless the pixels at 15% of a cell on both sides of it are of an item's background or an empty cell, since item art hides
   the line. A side has a line when it is 10 brighter.
-- The place is the folder position where at least 50% of the horizontal lines of a normal tab are there: scaling the
-  frame without smoothing drops some thin lines. The kind is quad when 50% of the lines between them are there and normal
+- The place is the one of `GRID_PLACES` with the most lines of a normal tab in both directions, with at least 50% of the
+  horizontal ones, since scaling the frame without smoothing drops some thin lines, and 15% of the vertical ones: over a
+  controller stash, a wrong place had up to 81% of the horizontal lines and at most 3% of the vertical ones. The kind is quad when 50% of the lines between them are there and normal
   when at most 20% are, in both directions. Fewer than 12 readable sides, as when art covers a full tab, or anything else gives null.
 - In screenshots of all four layouts, empty, the right layout had 63% or more of its lines, also at 0.61 of the size, and
   the horizontal lines at the other folder position none. The 7 full columns of the reference screenshot also give a
@@ -121,15 +125,15 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   cell share keeps another tab with items in the same places from matching. Items the listings do not have, such as
   new ones and ones with a price, count against `cells`: 14 such cells of a normal tab and 57 of a quad tab still match.
 - `readLayouts(image, gridOf, listings, shown)` compares the image with the layout `shown` that `readGridLayout()`
-  returned, or, when it is null, in a folder and outside one, as a quad tab, and also as a normal tab when the listings
-  fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with `quad`, `folder`,
+  returned, or, when it is null, at each of `GRID_PLACES`, as a quad tab, and also as a normal tab when the listings
+  fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with its `TabLayout`,
   `seen` and the `states` of its cells. `bestReading()` returns the one that shows the tab, or else the one with the
   higher `cells`.
 
 ### The state (`stash-detector.ts`, `use-stash-detector.ts`)
 
 - `createStashDetector(sources)` returns `{ state, update, show, hide }`. `state` (`DetectorState`, a `shallowReactive`)
-  holds `open`, `quad`, `folder` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
+  holds `open`, `quad`, `folder`, `controller` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
 - `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()` and
   `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
   than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
@@ -138,7 +142,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   opens the marks where the state is.
 - `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
   off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and
-  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true.
+  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true and `controller` false.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`, and calls `update()` when one of those changes.
 - After `tab`, the screen reader calls `tabOpened()` of the stash reader, for up to 3 checks, and after `other-tab` and
   `no-items` for one, since the listings can be older than the tab.

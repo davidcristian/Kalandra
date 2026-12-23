@@ -1,20 +1,27 @@
 /** Reads which stash grid a frame shows from the lines between its cells: a quad tab has them at half the distance. */
 
 import { type PixelImage, pixelKind } from "./cell-classifier";
-import { type Grid, QUAD_SIDE, type TabLayout } from "./stash-grid";
+import {
+  type Grid,
+  GRID_PLACES,
+  QUAD_SIDE,
+  type TabLayout,
+} from "./stash-grid";
 
 /** Where a line is read along the side of a quad tab's cell, away from the lines that cross it. */
 const ALONG = [0.15, 0.3, 0.7, 0.85];
 /** How far beside a line the cells are read, and how far from its place a line can be, in cells of a quad tab. */
 const BESIDE = 0.15;
 const TOLERANCE = 0.08;
-/** How much brighter than the cells beside it a line is, as every one in screenshots of the four layouts is. */
+/** How much brighter than the cells beside it a line is, as every one in screenshots of the layouts is. */
 const MIN_CONTRAST = 10;
 /** The sides of cells that must be readable for a result. */
 const MIN_SIDES = 12;
 /** The least share of the sides with a line where the grid has one, since scaling a frame drops some, and the most elsewhere. */
 const MIN_LINES = 0.5;
 const MAX_NO_LINES = 0.2;
+/** The least share of the vertical lines: a wrong place can have most horizontal lines, but then none of these. */
+const MIN_ACROSS = 0.15;
 
 type Axis = "across" | "down";
 
@@ -82,7 +89,7 @@ function countLines(
 
 /**
  * Returns the layout of the grid that a frame shows, for any normal or quad tab, empty and full ones too: the
- * game draws the lines over an item's background. Returns null without a grid in the four places, when item art covers
+ * game draws the lines over an item's background. Returns null without a grid in one of its places, when item art covers
  * most sides, or with lines that fit no layout.
  */
 export function readGridLayout(
@@ -93,20 +100,24 @@ export function readGridLayout(
     const { sides, lines } = countLines(image, grid, axis, half);
     return sides < MIN_SIDES ? null : lines / sides;
   };
-  for (const folder of [true, false]) {
-    const grid = gridOf({ quad: true, folder });
-    if ((shareOf(grid, "down", false) ?? 0) < MIN_LINES) continue;
-    // A grid half a cell to the side finds a normal tab's lines between its own in one direction only
-    const between = (["across", "down"] as const)
-      .map((axis) => shareOf(grid, axis, true))
-      .filter((share) => share !== null);
-    if (between.length === 0) return null;
-    if (between.every((share) => share >= MIN_LINES)) {
-      return { quad: true, folder };
-    }
-    return between.every((share) => share <= MAX_NO_LINES)
-      ? { quad: false, folder }
-      : null;
+  // With HDR on, the lines are bright enough to fit both places of the controller layout, so the best fit counts
+  const best = GRID_PLACES.map((place) => {
+    const grid = gridOf({ quad: true, ...place });
+    const down = shareOf(grid, "down", false) ?? 0;
+    const across = shareOf(grid, "across", false) ?? 0;
+    const fits = down >= MIN_LINES && across >= MIN_ACROSS;
+    return { place, grid, share: fits ? down + across : 0 };
+  }).reduce((most, other) => (other.share > most.share ? other : most));
+  if (best.share === 0) return null;
+  // A grid half a cell to the side finds a normal tab's lines between its own in one direction only
+  const between = (["across", "down"] as const)
+    .map((axis) => shareOf(best.grid, axis, true))
+    .filter((share) => share !== null);
+  if (between.length === 0) return null;
+  if (between.every((share) => share >= MIN_LINES)) {
+    return { quad: true, ...best.place };
   }
-  return null;
+  return between.every((share) => share <= MAX_NO_LINES)
+    ? { quad: false, ...best.place }
+    : null;
 }

@@ -9,10 +9,9 @@ import {
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
 
-// Crops of the maintainer's stash grid from 2560 x 1440 screenshots, scaled down to a window height of 1125
+// Crops of the maintainer's stash grid from 2560 x 1440 screenshots, scaled down to a window height of 1125.
 const VIEW = { width: 2000, height: 1125, dpr: 1 };
 const NONE: GridCorrection = { unit: "px", left: 0, top: 0, cell: 0 };
-const CROP_LEFT = 20;
 
 /** Reads an RGB PNG whose lines all have the filter that stores the difference to the line above. */
 function readRgbPng(file: string): PixelImage {
@@ -43,26 +42,41 @@ export function realFullTab(): GridCapture {
   const cell = 105 / 2;
   return {
     image: readRgbPng("full-tab-2160.png"),
-    gridOf: ({ quad, folder }) => ({
-      left: 0,
+    // The crop has no corner of the stash, so the controller layout is never in it
+    gridOf: ({ quad, folder, controller }) => ({
+      left: controller ? 1000 : 0,
       top: folder ? -4 * cell : (-4 - (47 / 1440) * (1080 / 52.5)) * cell,
       cell: quad ? cell / 2 : cell,
     }),
   };
 }
 
-/** Returns the real empty tab with the layout. */
+/** Returns a real quad tab of the controller layout outside a folder at 2560 x 1440 with HDR on, which has brighter lines. */
+export function realHdrTab(): GridCapture {
+  const view = { width: 2560, height: 1440, dpr: 1 };
+  return {
+    image: readRgbPng("controller-quad-no-folder-hdr-1440.png"),
+    gridOf: (layout) => {
+      const grid = stashGrid(view, layout, NONE);
+      return { ...grid, left: grid.left - 300, top: grid.top - 214 };
+    },
+  };
+}
+
+/** Returns a real tab with the layout, empty but for the quad one of the controller layout in a folder. */
 export function realTab(tab: TabLayout): GridCapture {
   const kind = tab.quad ? "quad" : "normal";
   const place = tab.folder ? "folder" : "no-folder";
-  const cropTop = tab.folder ? 171 : 135;
+  const layoutName = tab.controller ? "controller-" : "";
+  const cropLeft = tab.controller ? 230 : 20;
+  const cropTop = tab.controller ? 165 : tab.folder ? 171 : 135;
   return {
-    image: readRgbPng(`${kind}-${place}-1125.png`),
+    image: readRgbPng(`${layoutName}${kind}-${place}-1125.png`),
     gridOf: (layout) => {
       const grid = stashGrid(VIEW, layout, NONE);
       return {
         ...grid,
-        left: grid.left - CROP_LEFT,
+        left: grid.left - cropLeft,
         top: grid.top - cropTop,
       };
     },

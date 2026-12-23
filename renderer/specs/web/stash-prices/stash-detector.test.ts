@@ -12,6 +12,7 @@ import {
 import type { StashListing } from "@/web/stash-prices/stash-listings";
 import { fakeFrame, placed } from "./fake-capture";
 import {
+  LAYOUTS,
   NORMAL_TAB,
   QUAD_TAB,
   type SyntheticItem,
@@ -22,12 +23,6 @@ const NONE: GridCorrection = { unit: "px", left: 0, top: 0, cell: 0 };
 const ITEMS: SyntheticItem[] = [
   { x: 0, y: 0, w: 2, h: 3 },
   { x: 2, y: 0, w: 1, h: 4 },
-];
-const LAYOUTS: TabLayout[] = [
-  NORMAL_TAB,
-  { quad: false, folder: false },
-  QUAD_TAB,
-  { quad: true, folder: false },
 ];
 
 let view: Viewport;
@@ -85,7 +80,7 @@ describe("createStashDetector", () => {
     view = { width: 1280, height: 720, dpr: 1.5 };
     detector.update();
 
-    expect(detector.show(tab({ quad: true, folder: false }))).toBe("tab");
+    expect(detector.show(tab({ ...QUAD_TAB, folder: false }))).toBe("tab");
     expect(detector.state).toMatchObject({ quad: true, folder: false });
   });
 
@@ -136,12 +131,16 @@ describe("createStashDetector", () => {
   });
 
   it("shows the marks without a picture where the last one, the setting or the listings place them", () => {
-    detector.show(tab({ quad: true, folder: false }));
+    detector.show(tab({ quad: true, folder: false, controller: true }));
     detector.hide();
     expect(detector.state.open).toBe(false);
 
     expect(detector.show(null)).toBe("tab");
-    expect(detector.state).toMatchObject({ quad: true, folder: false });
+    expect(detector.state).toMatchObject({
+      quad: true,
+      folder: false,
+      controller: true,
+    });
 
     settings.tabName = "other";
     detector.update();
