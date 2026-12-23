@@ -410,14 +410,14 @@ describe("a gem in ExpeditionPrices.vue", () => {
   });
 });
 
-describe("ExpeditionPricesOption.vue", () => {
+describe("settings-expedition-prices.vue", () => {
   it.each([false, true])(
     "turns the setting from %s to the other value",
     async (on) => {
       setupTests({ widgets: [priceCheckWidgetMock({ expeditionPrices: on })] });
       const { init } = await import("@/web/i18n");
       const { default: option } = await import(
-        "@/web/expedition-prices/ExpeditionPricesOption.vue"
+        "@/web/expedition-prices/settings-expedition-prices.vue"
       );
       const app = createSSRApp(option, { config: AppConfig() });
       let model: Option | undefined;

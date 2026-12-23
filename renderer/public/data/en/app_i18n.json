@@ -403,7 +403,6 @@
     "poe_cfg_file": "PoE config file",
     "restore_clipboard": "Restore clipboard",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
-    "alternative_pricing": "Use alternative Stash / Expedition price checking",
     "debug_hotkeys": "Record all key presses",
     "preferred_trade_site": "Preferred trade site",
     "enable_alphas": "Enable experimental features",
@@ -434,6 +433,7 @@
     "highlight_hint": "Your items will be highlighted even if this setting is off",
     "suggested_price": "Show an estimated value (experimental)",
     "suggested_price_note": "Also searches normal, magic and rare items at once.",
+    "suggested_price_stash": "Stash prices use it, so turning it off also turns them off.",
     "show_seller": "Show seller",
     "fill_rolls": "Fill stat values",
     "fill_roll_exact": "Exact value",
@@ -504,6 +504,7 @@
     "over": "Over:"
   },
   "expedition_prices": {
+    "name": "Expedition prices",
     "enabled": "Price the rewards of Expedition Remnants (Windows)",
     "enabled_note": "Needs the game in English.",
     "each": "{0} each",
@@ -550,10 +551,18 @@
     "button_17": "Touchpad",
     "button_other": "Button {number}"
   },
+  "price_overlay": {
+    "name": "Price overlay",
+    "estimated_value": "Estimated value",
+    "intro": "Shows prices over your stash and at Expedition Remnants. Turn each on in its page.",
+    "none_on": "Both are off: turn on Stash prices or Expedition prices.",
+    "alternative": "Use alternative Stash / Expedition price checking",
+    "alternative_help": "Searches only what you click."
+  },
   "screen_reading": {
     "key": "Read the game window",
     "key_help": "One press reads the game window once. Press it again to hide the prices.",
-    "show_button": "Show a button above the experience bar that does the same",
+    "show_button": "Show a button for it above the experience bar",
     "open": "Show Prices",
     "notes_no_log": "The note needs Allow reading of Client.txt file on the General page.",
     "press_stash": "Open your stash tab and press {key} to show its prices",
@@ -571,13 +580,12 @@
     "name": "Stash prices",
     "intro": "Prices the items without a price in one of your public stash tabs.",
     "enabled": "Price a stash tab in the background",
-    "enabled_note": "Its settings are on the Stash prices page.",
-    "enabled_on": "On. Turn it off under Show an estimated value on the Price check page.",
+    "needs_estimate": "Turn on the estimated value first, on its page.",
     "tab_name": "Stash tab name",
     "interval": "Check the tab at most every",
     "minutes": "minutes, at least 5",
     "budget": "Search budget for 6 hours",
-    "budget_help": "Counts your own price checks too. The trade site allows 600. Set 0 to stop the searches of this tab.",
+    "budget_help": "Counts your own price checks too. The trade site allows 600. Set 0 to stop the automatic searches.",
     "setup": "Set up the tab",
     "quad_tab": "The tab is a quad tab (24 x 24 cells)",
     "quad_tab_help": "The hotkey finds this out by itself on Windows.",
@@ -595,8 +603,8 @@
     "only_newest": "Only the newest {read} of your {total} listings without a price are read.",
     "price_other_tabs": "To read them all, set a price on the items in your other public tabs, or make those tabs private.",
     "check_now": "Check now",
-    "status_off": "Off. Turn it on under Show an estimated value on the Price check page.",
-    "status_picture": "Off, since the alternative price checking on the Debug page prices the items you click.",
+    "status_off": "Off. Turn it on on the Stash prices page of the settings.",
+    "status_picture": "Off, since the alternative price checking prices the items you click.",
     "status_no_account": "Set your account name on the Price check page of the settings.",
     "status_no_league": "Waiting for the league list.",
     "status_price_check_open": "Paused while the price check is open.",
@@ -648,7 +656,7 @@
     "interval_help": "Checks when you enter a hideout, with Allow reading of Client.txt file on the General page.",
     "marks_shown": "The marks show. Press {key} to hide them.",
     "marks_hidden": "Open the tab in the game and press {key} to show the marks.",
-    "marks_no_key": "Set a hotkey on the Stash prices page to show the marks."
+    "marks_no_key": "Set the hotkey on the Price overlay page to show the marks."
   },
   "library": {
     "name": "Library",

@@ -17,8 +17,7 @@ many trade searches it may still use. It is off until you turn it on, and it nee
    without a price.
 3. Press the overlay key (`Shift + Space` by default), click the cog icon to open the Settings window, and enter your
    **Account name** with its number, such as `Name#1234`, on the **Price check** page.
-4. On the same page, under **Show an estimated value (experimental)**, check **Price a stash tab in the background**
-   and click **Save**. The **Stash prices** page holds its other settings.
+4. On the **Stash prices** page, check **Price a stash tab in the background** and click **Save**.
 
 Kalandra checks the tab once it has loaded the league list from the trade site, and then when you enter a hideout, at
 most once per **Check the tab at most every** time. It sees that you enter one only with **Allow reading of Client.txt
@@ -52,11 +51,11 @@ the background** is on. The widget shows:
   [estimated value](/suggested-price) writes it, and its reliability, or **price file** for a price from there.
 - **Check now**: checks at once. The budget and the pauses below still apply.
 
-Its **edit** button opens the **Stash prices** page of the Settings window.
+Its **edit** button opens the **Stash prices** and **Price overlay** pages of the Settings window.
 
 | Line | What it means |
 | --- | --- |
-| Off. Turn it on under Show an estimated value on the Price check page. | **Price a stash tab in the background** is off. |
+| Off. Turn it on on the Stash prices page of the settings. | **Price a stash tab in the background** is off. |
 | Set your account name on the Price check page of the settings. | The **Account name** on the Price check page is empty. |
 | Waiting for the league list. | Kalandra has not loaded the league list from the trade site yet. It tries again every 30 seconds. |
 | Paused while the price check is open. | It tries again every 30 seconds, and checks once the price check window is closed. |
@@ -70,7 +69,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 
 ## Show the marks
 
-Open the tab in the game and press the hotkey **Read the game window**, `F6` by default. The marks show over the
+Open the tab in the game and press the hotkey **Read the game window** of the Price overlay page, `F6` by default. The marks show over the
 items. Press it again to hide them, or click the cross right of the bar. The price tags above the experience bar do
 the same as the hotkey. They also go when you press `Esc`, turn the mouse wheel with `Ctrl` to change the tab, or
 enter another area. Kalandra cannot see that you close the stash or open another tab in another way, so press the
@@ -149,8 +148,8 @@ and when the price file has none, no item is trash. Holding `Alt` hides the mark
 
 ### Price items one by one
 
-On Windows, with **Use alternative Stash / Expedition price checking** on, on the [Debug](/settings#debug) page, Kalandra
-searches nothing by itself. It works in any normal or quad tab, public or not:
+On Windows, with **Use alternative Stash / Expedition price checking** on, on the [Price overlay](/settings#price-overlay) page,
+Kalandra searches nothing by itself. It works in any normal or quad tab, public or not:
 
 1. Open a tab, move the mouse away from the items and press the hotkey. Kalandra finds the items in the one picture it takes.
 2. Click **Pricing Mode**, right of the bar under the grid. Each item gets a box, and the game no longer gets your clicks.
@@ -230,18 +229,15 @@ the others.
 
 ## Settings
 
-**Price a stash tab in the background**, under **Show an estimated value (experimental)** on the **Price check** page,
-turns stash prices on and adds the widget's button to the main button bar. It is off by default, and unchecking the
-estimated value turns it off too. The **Stash prices** page of the Settings window, which the menu lists after
-**Price check**, says whether it is on and holds the other settings:
+**Price a stash tab in the background**, on the **Stash prices** page, turns stash prices on and adds the widget's button to
+the main button bar. It is off by default and needs the estimated value: turning that off turns it off too. The hotkey and
+the **Search budget** are on the [Price overlay](/settings#price-overlay) page. The **Stash prices** page also has:
 
 | Setting | Default | What it changes |
 | --- | --- | --- |
 | **Stash tab name** | `kalandra` | The name of the tab to read, as the game shows it. |
 | **The tab is a quad tab** | Off | Uses the 24 x 24 cells of a quad tab. On Windows the hotkey finds that out by itself, so check it on Linux and macOS, with **Find the grid of the tab** off, or when the grid over a quad tab has the large cells of a normal one. |
 | **Check the tab at most every** | 10 minutes | The least time between two checks when you enter a hideout, at least 5 minutes. |
-| **Search budget for 6 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
-| **Read the game window** | `F6` | [Shows and hides the marks](#show-the-marks). The [Expedition prices](/expedition-prices) use the same key. |
 | **Do not show the note when I enter my hideout** | Off | Leaves out the note that names the hotkey. |
 | **Find the grid of the tab in the game window (Windows)** | On | Lets the hotkey look at the game window to find the tab and its grid. |
 | **Grid correction** | 0 pixels | Moves the grid: its left edge, its top edge and the width of a cell, in pixels of the game window or in percent of its height. |

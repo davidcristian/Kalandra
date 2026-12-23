@@ -46,8 +46,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   Remnant, from the entry into a logbook to `Esc`. `OverlayWindow.vue` counts it in `render-state`.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote`, `hideRemnantNote`
   (false) and `showButton` (true, the `< 57` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
-  else F6, or none when the config uses F6 for something else. `ScreenReadingSettings.vue` shows them on the pages of both
-  features.
+  else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the
+  page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
+  the settings of each feature.
 
 ### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `main/src/windowing/`)
 

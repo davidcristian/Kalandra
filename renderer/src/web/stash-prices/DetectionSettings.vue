@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="text-lg mb-1">{{ t(":detection") }}</div>
-    <screen-reading-settings :config="config" feature="stash" />
+    <screen-note-option :config="config" feature="stash" />
     <ui-checkbox class="mb-1" v-model="captureEnabled">{{
       t(":capture_enabled")
     }}</ui-checkbox>
@@ -37,7 +37,7 @@ import { computed, defineComponent, PropType } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import type { Config } from "../Config";
-import ScreenReadingSettings from "../screen-reading/ScreenReadingSettings.vue";
+import ScreenNoteOption from "../screen-reading/ScreenNoteOption.vue";
 import { configModelValue } from "../settings/utils";
 import type { GridCorrection } from "./stash-grid";
 import { clampCorrection, type StashPricesWidget } from "./widget";
@@ -45,7 +45,7 @@ import { clampCorrection, type StashPricesWidget } from "./widget";
 type CorrectionKey = Exclude<keyof GridCorrection, "unit">;
 
 export default defineComponent({
-  components: { ScreenReadingSettings, UiCheckbox },
+  components: { ScreenNoteOption, UiCheckbox },
   props: {
     config: {
       type: Object as PropType<Config>,

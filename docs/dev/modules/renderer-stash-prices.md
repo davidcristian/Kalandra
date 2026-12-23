@@ -170,18 +170,16 @@ are the only code that sends trade requests without a key press, under the rules
 
 ### The settings page
 
-`StashPricesOption.vue` is the switch under **Show an estimated value** on the Price check page, since the pricer
-prices with the estimated value. Its **Price a stash tab in the background** checkbox calls `setStashPricesEnabled()`
-in `widget.ts`, which sets `enabled` and removes `menu::skip` with `enableWidget()`, or adds it and hides the widget
-with `disableWidget()`. While the estimated value is off, the checkbox is disabled and its setter keeps `enabled`
-false. The page's estimated value checkbox uses `suggestedPriceModel()` from `widget.ts`, which turns stash prices off
-when it turns off. Stash prices needs no runtime check of the estimated value, because only these two checkboxes change
-either setting.
-
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
-`settings/menu.ts`), after Price check in the whole window's menu and alone for the widget's edit button. Its first
-line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, **Check the tab at most every**
-goes through `clampInterval()` and **Search budget for 6 hours** through `clampBudget()` when the field loses focus.
+`settings/menu.ts`), under Price overlay in the whole window's menu. `StashPricesOption.vue` is its switch. **Price a stash
+tab in the background** calls `setStashPricesEnabled()` in `widget.ts`, which sets `enabled` and removes `menu::skip` with
+`enableWidget()`, or adds it and hides the widget with `disableWidget()`. While the estimated value is off, the checkbox is
+disabled and its setter keeps `enabled` false, since the pricer prices with it. `settings-estimated-value.vue` uses
+`suggestedPriceModel()` from `widget.ts`, which turns stash prices off when it turns off, so no runtime check is needed.
+
+**Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, and **Check the tab at most every**
+goes through `clampInterval()` when the field loses focus. **Search budget for 6 hours**, through `clampBudget()`, is on the
+Price overlay page (`screen-reading/settings-price-overlay.vue`), since the Expedition gems use it too.
 The page lists the steps that set up the tab and warns when the account name on the Price check page is empty.
 Settings edits a copy of the config, so the reader sees a change on Save.
 Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](stash-detection.md)) and

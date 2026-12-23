@@ -14,7 +14,6 @@ import {
 
 type Page = ComponentPublicInstance & {
   intervalMinutes: number | string;
-  searchBudget: number | string;
   quadTab: boolean;
 };
 
@@ -66,7 +65,7 @@ async function renderPage(config: Config) {
   const app = createSSRApp(SettingsStashPrices, { config }).use(plugin);
   app.mixin({
     created(this: ComponentPublicInstance) {
-      if ("searchBudget" in this) page = this as Page;
+      if ("intervalMinutes" in this) page = this as Page;
       if ("gridLeft" in this) detection = this as Detection;
       if ("toggles" in this) highlights = this as Highlights;
     },
@@ -81,38 +80,26 @@ async function renderPage(config: Config) {
 }
 
 describe("the Stash prices settings page", () => {
-  it("says whether stash prices is on and where the switch is", async () => {
-    const config = configWith("Seller05#0005");
+  it("has the switch of the stash prices, which needs the estimated value", async () => {
+    const { html } = await renderPage(configWith("Seller05#0005"));
 
-    const off = await renderPage(config);
-    expect(off.html).toContain(
-      "Off. Turn it on under Show an estimated value on the Price check page.",
-    );
-
-    stashPricesOf(config).enabled = true;
-    const on = await renderPage(config);
-    expect(on.html).toContain(
-      "On. Turn it off under Show an estimated value on the Price check page.",
-    );
+    expect(html).toContain("Price a stash tab in the background");
+    expect(html).toContain("Turn on the estimated value first, on its page.");
   });
 
-  it("keeps the interval at 5 minutes or more and the budget between 0 and 600", async () => {
+  it("keeps the interval at 5 minutes or more", async () => {
     const config = configWith("Seller05#0005");
     const { page } = await renderPage(config);
 
     page.intervalMinutes = 2;
-    page.searchBudget = 700;
     expect(stashPricesOf(config)).toMatchObject({
       intervalMinutes: 5,
-      searchBudget: 600,
     });
 
     // An emptied number field gives an empty text
     page.intervalMinutes = "";
-    page.searchBudget = -3;
     expect(stashPricesOf(config)).toMatchObject({
       intervalMinutes: 10,
-      searchBudget: 0,
     });
   });
 

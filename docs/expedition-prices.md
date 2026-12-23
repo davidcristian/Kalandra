@@ -10,8 +10,8 @@ It works on Windows, with the game and the app **Language** in English, with mou
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
-the rewards of Expedition Remnants (Windows)**, above **Show an estimated value (experimental)**. Click **Save**.
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Expedition prices** page check
+**Price the rewards of Expedition Remnants (Windows)**. Click **Save**.
 
 Open a Remnant in the game and press the hotkey **Read the game window**, `F6` by default. The prices show right of the
 panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you
@@ -20,7 +20,7 @@ scrolled, press the hotkey again for the new rows. Pressing it over the same row
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
 
 **Without the keyboard**, click the price tags in the middle above the experience bar, which do the same as the hotkey. Uncheck
-**Show a button above the experience bar that does the same** to leave them out.
+**Show a button for it above the experience bar** on the **Price overlay** page to leave them out.
 
 **In an Expedition logbook**, a note at the right edge names the hotkey until you press `Esc` or leave the logbook. Check
 **Do not show the note in an Expedition logbook** to leave it out. It needs **Allow reading of Client.txt file** on the
@@ -56,7 +56,7 @@ them, from the top. The other rows have their prices at once and do not wait for
   gems of level 20 and up, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
 - **`search budget reached`**: the searches of the last 6 hours reached your **Search budget** on the
-  [Stash prices](/stash-prices#how-it-uses-the-trade-site) page of the settings. It counts here also with stash prices
+  [Price overlay](/settings#price-overlay) page of the settings. It counts here also with stash prices
   off, and a budget of 0 turns the gem searches off.
 
 A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
@@ -65,8 +65,8 @@ always leave a few searches free for you.
 
 ### Search the gems one by one
 
-With **Use alternative Stash / Expedition price checking** on, on the [Debug](/settings#debug) page, the hotkey starts no
-search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward the **Search budget**.
+With **Use alternative Stash / Expedition price checking** on, on the [Price overlay](/settings#price-overlay) page, the hotkey
+starts no search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward the **Search budget**.
 
 ## What Kalandra captures
 

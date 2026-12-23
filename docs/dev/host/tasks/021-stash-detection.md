@@ -25,12 +25,12 @@ lines; a constant that is off becomes one with the measured numbers.
 
 ## Steps
 
-1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Price check page, check
-   **Price a stash tab in the background** under **Show an estimated value** and Save. Pass: the tags icon appears; it
+1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Stash prices page, check
+   **Price a stash tab in the background** and Save. Pass: the tags icon appears; it
    shows the widget at the top left under the bar; the widget hides when the game gets the focus and shows again with
-   the overlay key. The Stash prices page says it is on and shows its three sections, Show the marks, Marks over
+   the overlay key. The Stash prices page shows its three sections, Show the marks, Marks over
    the stash and Set up the tab, without text cut off. Uncheck the estimated value and Save: the tags icon goes, the
-   switch is grayed out, and the Stash prices page says it is off.
+   switch is grayed out, and the Stash prices page says to turn the estimated value on first.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
    a stack of 20 or more of one currency, a gem, an uncut gem, a waystone and an Expedition Logbook. Restart Kalandra.
    Pass: within a minute of the league list loading, the widget says `The tab is read.`, `Items in the tab:` counts the

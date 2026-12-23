@@ -56,7 +56,7 @@ async function renderOption(config: Config) {
   return { html, option: present(option) };
 }
 
-describe("the stash prices switch under the estimated value", () => {
+describe("the stash prices switch", () => {
   it("adds the widget's button to the main button bar while stash prices is on", async () => {
     const config = configWith(true);
     const { html, option } = await renderOption(config);

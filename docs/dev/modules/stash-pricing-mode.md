@@ -2,7 +2,7 @@
 
 **Purpose.** With `Config.alternativePricing` on, no trade search for an item of the stash or for a gem of the
 [Expedition prices](expedition-prices.md) starts without a click or a key press of its own. The setting is off by default, on the
-Debug page (`settings/debug.vue`), and the `< 56` step adds it. It is there for users who want to choose what is searched,
+Price overlay page (`settings-price-overlay.vue`), and the `< 56` step adds it. It is there for users who want to choose what is searched,
 and for a change of the rules of Grinding Gear Games ([ADR-0012](../adr/ADR-0012-background-trade-searches.md), decision 8).
 
 The items come from the hotkey's one picture and their text from the game, so the tab needs no name, no account and no
