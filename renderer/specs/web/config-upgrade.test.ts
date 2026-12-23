@@ -630,27 +630,25 @@ describe("upgradeConfig", () => {
     });
   });
 
-  it("adds the capture, the hotkey and the grid correction to the stash prices widget of a version 45 config", () => {
+  it("adds the capture and the grid correction to the stash prices widget of a version 45 config", () => {
     const expected = asSaved(actual.defaultConfig());
     const config = asSaved(expected);
     config.configVersion = 45;
-    for (const key of ["captureEnabled", "toggleKey", "gridCorrection"]) {
+    for (const key of ["captureEnabled", "gridCorrection"]) {
       Reflect.deleteProperty(stashPricesOf(config), key);
     }
 
     expect(upgrade(config)).toEqual(expected);
     expect(stashPricesOf(expected)).toMatchObject({
       captureEnabled: true,
-      toggleKey: null,
       gridCorrection: { unit: "px", left: 0, top: 0, cell: 0 },
     });
   });
 
-  it("keeps the capture, the hotkey and the grid correction a version 45 config has", () => {
+  it("keeps the capture and the grid correction a version 45 config has", () => {
     const expected = asSaved(actual.defaultConfig());
     Object.assign(stashPricesOf(expected), {
       captureEnabled: false,
-      toggleKey: "Alt + S",
       gridCorrection: { unit: "%", left: 0.5, top: -1, cell: 0.1 },
     });
     const config = asSaved(expected);
@@ -713,6 +711,50 @@ describe("upgradeConfig", () => {
 
     expect(upgrade(config)).toEqual(expected);
   });
+
+  it.each<[string, (config: Config) => void, string | null]>([
+    ["F6 without a key", () => {}, "F6"],
+    [
+      "the key of the stash marks",
+      (config) => {
+        Object.assign(stashPricesOf(config), { toggleKey: "Alt + S" });
+      },
+      "Alt + S",
+    ],
+    [
+      "no key when a command has F6",
+      (config) => {
+        config.commands[0].hotkey = "F6";
+      },
+      null,
+    ],
+    [
+      "F6 beside a key that only contains it",
+      (config) => {
+        config.commands[0].hotkey = "Ctrl + F6";
+      },
+      "F6",
+    ],
+  ])(
+    "gives a version 50 config the hotkey that reads the screen: %s",
+    (_, change, key) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 50;
+      Reflect.deleteProperty(config, "screenReading");
+      Object.assign(stashPricesOf(config), { toggleKey: null });
+      change(config);
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.screenReading).toEqual({
+        key,
+        searchKey: null,
+        hideStashNote: false,
+        hideRemnantNote: false,
+      });
+      expect(stashPricesOf(upgraded)).not.toHaveProperty("toggleKey");
+    },
+  );
 
   it("keeps the stash prices widget of a version 44 config and adds no second one", () => {
     const expected = asSaved(actual.defaultConfig());

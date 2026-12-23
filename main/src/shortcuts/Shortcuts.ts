@@ -24,6 +24,8 @@ export type ShortcutSettings = Pick<
 >;
 
 export class Shortcuts {
+  /** Called with the target of each `trigger-event` hotkey; false leaves that press out. */
+  onTrigger: (target: string) => boolean = () => true;
   private actions: ShortcutAction[] = [];
   private unregistered: UnregisteredHotkey[] = [];
   private taken: string[] = [];
@@ -141,6 +143,7 @@ export class Shortcuts {
             const { text, send } = entry.action;
             void typeInChat(text, send, this.clipboard);
           } else if (entry.action.type === "trigger-event") {
+            if (!this.onTrigger(entry.action.target)) return;
             this.server.sendEventTo("broadcast", {
               name: "MAIN->CLIENT::widget-action",
               payload: { target: entry.action.target },

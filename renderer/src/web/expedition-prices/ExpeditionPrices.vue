@@ -1,66 +1,79 @@
 <template>
   <div :class="$style.layer">
-    <div
-      v-for="row of placed"
-      :key="row.top"
-      :class="[$style.price, { [$style.best]: row.best }]"
-      :style="row.style"
-    >
-      <template v-if="row.price === null">
-        <i
-          v-if="row.search === 'searching'"
-          class="fas fa-spinner fa-spin mr-2 text-blue-300"
-        />
-        <span class="text-gray-400">{{
-          t(NO_PRICE[row.search ?? "none"])
-        }}</span>
-      </template>
-      <template v-else>{{
-        row.each ? t(":each", [row.price]) : row.price
-      }}</template>
-    </div>
+    <template v-for="(row, index) of placed" :key="row.top">
+      <button
+        v-if="row.button"
+        :class="[$style.price, $style.button]"
+        :style="row.style"
+        @click="searchRow(index)"
+      >
+        {{ t(NO_PRICE[row.search ?? "none"]) }}
+      </button>
+      <div
+        v-else
+        :class="[$style.price, { [$style.best]: row.best }]"
+        :style="row.style"
+      >
+        <template v-if="row.price === null">
+          <i
+            v-if="row.search === 'searching'"
+            class="fas fa-spinner fa-spin mr-2 text-blue-300"
+          />
+          <span class="text-gray-400">{{
+            t(NO_PRICE[row.search ?? "none"])
+          }}</span>
+        </template>
+        <template v-else>{{
+          row.each ? t(":each", [row.price]) : row.price
+        }}</template>
+      </div>
+    </template>
   </div>
 </template>
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import { useExpeditionPrices } from "./use-expedition-prices";
-
-// The panel's frame right of the rows, as a share of a row's width
-const FRAME_WIDTH = 0.105;
-const FONT_SHARE = 0.48;
-const MAX_FONT_ROW = 0.09;
+import { buttonRect, pricePlace } from "./price-place";
+import { hasButton, useExpeditionPrices } from "./use-expedition-prices";
 
 // What a row without a price shows
 const NO_PRICE = {
   "none": ":no_price",
+  "offer": ":search",
+  "failed": ":search_again",
   "queued": ":queued",
   "searching": ":searching",
   "too-few": ":too_few",
   "budget-reached": ":budget_reached",
 };
 
-/** The prices beside the rows of the open Runeshape Combinations panel. */
+/** The prices beside the rows of the Runeshape Combinations panel, and the buttons that search a gem. */
 export default defineComponent({
   setup() {
     const { t } = useI18nNs("expedition_prices");
-    const { rows } = useExpeditionPrices();
+    const { rows, searchRow } = useExpeditionPrices();
 
     return {
       t,
       NO_PRICE,
+      searchRow,
       placed: computed(() =>
-        rows.value.map((row) => ({
-          ...row,
-          style: {
-            left: `${row.left + row.width * (1 + FRAME_WIDTH)}px`,
-            top: `${row.top}px`,
-            height: `${row.height}px`,
-            // A wrapped row is twice as high, and its price as large as the others
-            fontSize: `${Math.min(row.height, row.width * MAX_FONT_ROW) * FONT_SHARE}px`,
-          },
-        })),
+        rows.value.map((row) => {
+          const { left, top, height, fontSize } = pricePlace(row);
+          const button = hasButton(row);
+          return {
+            ...row,
+            button,
+            style: {
+              left: `${left}px`,
+              top: `${top}px`,
+              height: `${height}px`,
+              fontSize: `${fontSize}px`,
+              width: button ? `${buttonRect(row).width}px` : undefined,
+            },
+          };
+        }),
       ),
     };
   },
@@ -76,6 +89,16 @@ export default defineComponent({
 .price {
   @apply absolute flex items-center px-2 whitespace-nowrap leading-none;
   @apply rounded border border-gray-600 bg-black/75 text-yellow-300;
+}
+
+.button {
+  @apply justify-center rounded border border-blue-300 bg-gray-900;
+  @apply text-blue-200;
+  pointer-events: auto;
+}
+
+.button:hover {
+  @apply bg-gray-700;
 }
 
 .best {

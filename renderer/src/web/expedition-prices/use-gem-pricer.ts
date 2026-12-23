@@ -10,14 +10,19 @@ import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import type { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { requireWidget } from "@/web/settings/utils";
 import { searchPrice } from "@/web/stash-prices/price-item";
+import { readerReserve } from "@/web/stash-prices/pricer-state";
+import { clampBudget } from "@/web/stash-prices/reader-settings";
 import {
-  type PricerStatus,
-  searchPause,
-} from "@/web/stash-prices/pricer-state";
-import { holdForFetch, RETRY_MS } from "@/web/stash-prices/stash-requests";
+  hasQueue,
+  holdForFetch,
+  longSearchCount,
+  RETRY_MS,
+  waitTime,
+} from "@/web/stash-prices/stash-requests";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import { createGemPricer } from "./gem-pricer";
+import { SEARCH_ON_CLICK } from "./search-mode";
 
 /** The requests that the gems leave free in each of the site's longer windows, for the user's own price checks. */
 export const LEFT_FREE = 5;
@@ -31,19 +36,30 @@ function hasSpare(limiters: Iterable<RateLimiter>): boolean {
 
 const priceCheckShown = () => priceCheckConfig().wmWants === "show";
 
-/** Returns the app's one pricer of the Expedition gems, which searches within the rules of the stash prices. */
+/** Returns the app's one pricer of the Expedition gems, which lets the user's price checks and the stash reader go first. */
 export const useGemPricer = createGlobalState(() => {
   const leagues = useLeagues();
   const reader = useStashReader();
 
-  function pause(): PricerStatus | null {
-    const reason = searchPause(
-      requireWidget<StashPricesWidget>("stash-prices", AppConfig()),
-      priceCheckShown(),
-      reader.state.status === "checking",
+  /** Returns whether the 6 hour count reached the budget less the searches of the stash reader, as for the stash prices. */
+  function isOverBudget(): boolean {
+    const settings = requireWidget<StashPricesWidget>(
+      "stash-prices",
+      AppConfig(),
     );
-    if (reason) return reason;
-    return hasSpare(RATE_LIMIT_RULES.SEARCH) && hasSpare(RATE_LIMIT_RULES.FETCH)
+    return (
+      (longSearchCount() ?? 0) >=
+      clampBudget(settings.searchBudget) - readerReserve(settings)
+    );
+  }
+
+  function pause(): string | null {
+    if (priceCheckShown()) return "price-check-open";
+    if (reader.state.status === "checking") return "reading";
+    const limits = [RATE_LIMIT_RULES.SEARCH, RATE_LIMIT_RULES.FETCH];
+    if (limits.some(hasQueue)) return "busy";
+    if (!SEARCH_ON_CLICK && isOverBudget()) return "budget-reached";
+    return limits.every((limit) => waitTime(limit) === 0 && hasSpare(limit))
       ? null
       : "rate-limited";
   }

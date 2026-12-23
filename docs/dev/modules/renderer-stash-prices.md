@@ -3,7 +3,7 @@
 **Purpose.** The stash prices feature reads one public premium stash tab of the user's account from the official
 trade site while Kalandra runs: the user drops items without a price into that tab, the reader keeps a list of them
 with their place in the tab, the pricer prices each of them as the price check would, and a layer over the game marks
-them while the stash shows the tab ([stash-detection.md](stash-detection.md) finds that). The reader and the pricer
+them when the user presses a hotkey ([stash-detection.md](stash-detection.md) finds the tab). The reader and the pricer
 are the only code that sends trade requests without a key press, under the rules of
 [ADR-0012](../adr/ADR-0012-background-trade-searches.md). The trade site, the proxy and the rate limiters are in
 [renderer-price-check.md](renderer-price-check.md#trade-queries-trade).
@@ -12,7 +12,7 @@ are the only code that sends trade requests without a key press, under the rules
 
 ### The reader (`stash-reader.ts`)
 
-- `createStashReader(sources)` returns `{ state, refresh, expectChange, checkNow, stop }`. `sources` gives what the reader reads
+- `createStashReader(sources)` returns `{ state, refresh, enterHideout, tabOpened, checkNow, stop }`. `sources` gives what the reader reads
   each time it needs it: `settings()` (`ReaderSettings`: `enabled`, `tabName`, `intervalMinutes`, `searchBudget`),
   `accountName()`, `leagueId()` and `priceCheckShown()`.
 - `state` is a `shallowReactive` `ReaderState`: `status`, `error` (the message of the last failed check),
@@ -31,9 +31,9 @@ are the only code that sends trade requests without a key press, under the rules
   listing's place again, at most 10 requests, and a listing keeps its last place until its request returns. A fetch
   result without a readable id, size or stash place is logged with `console.warn` and left out of the tab.
 - `refresh()` applies changed settings: off stops the reader, a changed tab name, account or league empties
-  `listings`, stops a running check and checks at once with nothing fetched, and otherwise the next check is at the
-  last one plus the interval. `expectChange(now)` starts the quick checks of ADR-0012, decision 3. `checkNow()` checks
-  at once unless one runs. `stop()` clears the timer, ends the running check and forgets every listing.
+  `listings`, stops a running check and checks at once with nothing fetched, and so does the first call. `enterHideout()`
+  checks when the last check is older than the interval. `tabOpened(checks)` starts the quick checks of ADR-0012,
+  decision 3. `checkNow()` checks at once unless one runs. `stop()` clears the timer, ends the running check and forgets every listing.
 - `reader-settings.ts`: `clampInterval()` (at least 5 minutes, 10 for a value that is not a number) and
   `clampBudget()` (0 to 600, 400 for a value that is not a number), with the defaults as constants.
 - `stash-requests.ts`: `sendSearch()` and `sendFetch()` wait on `RATE_LIMIT_RULES.SEARCH` and `.FETCH` with
@@ -108,7 +108,7 @@ are the only code that sends trade requests without a key press, under the rules
 
 - `StashPricesWidget` ([widget.ts](../../../renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
   `tabName` (`kalandra`), `quadTab` (false, added by the `< 50` step), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
-  [stash detection](stash-detection.md): `captureEnabled`, `toggleKey` and `gridCorrection`, and of the marks:
+  [stash detection](stash-detection.md): `captureEnabled` and `gridCorrection`, and of the marks:
   `highlightValuable` and `highlightTrash` (true), `trashThreshold` (1 `chaos`) and `alignmentView` (false), which the
   `< 47` step adds. `stashPricesDefault()` is the widget's `initInstance()`: title `{icon=fa-tags}`, flags
   `invisible-on-blur` and `menu::skip`, at the top left under the main button bar. The `< 45` step adds it to a saved
@@ -123,8 +123,8 @@ are the only code that sends trade requests without a key press, under the rules
   league changes. The panel, in the `Widget.vue` frame, shows the tab name, the number of listings in the tab, the
   times of the last and the next check, the 6 hour search count of the budget (`?` before the site sent that
   window), "Only the newest N of your M listings without a price are read." and how to read them all when the
-  search returned fewer ids than `total`, the text of the status (`stash_prices.status_*` in `app_i18n.json`), the line on whether the stash
-  shows the tab ([stash-detection.md](stash-detection.md)), the pricing block, and **Check now**, which calls
+  search returned fewer ids than `total`, the text of the status (`stash_prices.status_*` in `app_i18n.json`), the line that names the
+  hotkey ([stash-detection.md](stash-detection.md)), the pricing block, and **Check now**, which calls
   `checkNow()`.
 - `PricingPanel.vue`, the pricing block, shows only while the tab has listings: `progressText()` in `pricing-text.ts`
   ("Priced N of M." with the seconds to the next search when `nextSearchAt` is set), the counts of too few listings,
@@ -180,7 +180,7 @@ either setting.
 
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
 `settings/menu.ts`), after Price check in the whole window's menu and alone for the widget's edit button. Its first
-line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, **Check the tab every**
+line says whether stash prices is on and where the switch is. **Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, **Check the tab at most every**
 goes through `clampInterval()` and **Search budget for 6 hours** through `clampBudget()` when the field loses focus.
 The page lists the steps that set up the tab and warns when the account name on the Price check page is empty.
 Settings edits a copy of the config, so the reader sees a change on Save.
@@ -195,14 +195,14 @@ Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](sta
 2. The price check shown: `price-check-open`. A request in a SEARCH limiter's queue: `busy`. These four retry after 30
    seconds (`RETRY_MS`).
 3. `longSearchCount()` at or above `clampBudget(searchBudget)`, an unknown count being 0: `budget-reached`, and
-   the next check after the interval. A budget of 0 sends no search at all.
+   the next check in a hideout. A budget of 0 sends no search at all.
 4. `RateLimiter.estimateTime(1, SEARCH)` above 0, as during a restriction after a 429: `rate-limited`, retry after
    30 seconds. The reader never waits in a limiter's queue.
 5. The search, then the fetches. Before each fetch, the price check shown or a FETCH queue holds the check for 30
    seconds, and a full FETCH limiter for its wait. A hold that would end after the interval ends the check with
    its reason and a retry after 30 seconds, and the next check searches again.
 6. A trade error, a 429 included, or a request that fails ends the check with `error`, keeps the listings read so
-   far and checks again after the interval. Each new error message goes once to main's log with `logToMain()`.
+   far and checks again in the first hideout after the interval. Each new error message goes once to main's log with `logToMain()`.
 
 ## Invariants
 
@@ -223,7 +223,7 @@ Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](sta
 timers and `FakeTradeSite` in `fake-trade-site.ts`, which serves searches and fetches from the 21 saved listings of
 `specs/docs/fetchResponses.json` with the rate limit headers the site sent on 2026-10-28. It checks the search body, the
 fetches of every id at each check, the tab filter, a gone and a returning listing, an item moved into the tab and one
-moved within it, an unreadable fetch result, the newest 100 of 150 listings, the interval and its minimum, the budget,
+moved within it, an unreadable fetch result, the newest 100 of 150 listings, the hideouts, the interval and its minimum, the budget,
 the pauses for the price check and the limiter queue, a restriction during the fetches, the trade errors and their log
 lines, and the settings changes.
 `stash-prices-widget.test.ts` runs `useStashReader()` on the test config with the fake site, and renders the panel in

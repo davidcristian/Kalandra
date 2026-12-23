@@ -135,6 +135,28 @@ describe("Shortcuts", () => {
   });
 });
 
+describe("a trigger-event hotkey", () => {
+  it("reaches the page unless onTrigger leaves the press out", async () => {
+    await registerOnFocus([trigger("F5")]);
+    const triggered: string[] = [];
+    let isAllowed = true;
+    shortcuts.onTrigger = (target) => {
+      triggered.push(target);
+      return isAllowed;
+    };
+    const actions = () =>
+      server.sent.filter(({ name }) => name === "MAIN->CLIENT::widget-action");
+
+    pressHotkey("F5");
+    expect(actions()).toHaveLength(1);
+    isAllowed = false;
+    pressHotkey("F5");
+
+    expect(actions()).toHaveLength(1);
+    expect(triggered).toEqual(["F5", "F5"]);
+  });
+});
+
 describe("updateActions", () => {
   it("leaves out and logs each hotkey the game uses", async () => {
     await registerOnFocus([

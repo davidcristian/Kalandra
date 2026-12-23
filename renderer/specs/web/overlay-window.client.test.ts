@@ -357,7 +357,8 @@ describe("OverlayWindow.vue", () => {
   it("keeps the window shown over the game while a panel has prices, and hides them with the rest of the overlay", async () => {
     const rows = shallowRef<unknown[]>([]);
     vi.doMock("@/web/expedition-prices/use-expedition-prices", () => ({
-      useExpeditionPrices: () => ({ rows }),
+      hasButton: () => false,
+      useExpeditionPrices: () => ({ rows, hide: () => {} }),
     }));
     const body = await mountOverlay(testWidgets([]));
     expect(renderStates()).toEqual([false]);
@@ -371,6 +372,29 @@ describe("OverlayWindow.vue", () => {
     expect(renderStates()).toEqual([false, true, false]);
     expect(hasLayer(body)).toBe(false);
     vi.doUnmock("@/web/expedition-prices/use-expedition-prices");
+  });
+
+  it("shows the note of the hideout for a few seconds, also while the game is active", async () => {
+    const body = await mountOverlay(testWidgets([], { enabled: true }));
+    actual.AppConfig().readClientLog = true;
+    (await import("@/web/background/TradeData")).connectTradeLists();
+    await (await import("@/assets/data")).init("en");
+    await receive("MAIN->CLIENT::game-log", {
+      lines: [
+        '2026/12/23 10:16:46 99623750 2caa05ff [DEBUG Client 18016] Generating level 65 area "HideoutDreadnought" with seed 1',
+      ],
+    });
+    await nextTick();
+    const notes = () =>
+      descendants(body).filter((node) =>
+        String(node.props.class).startsWith("_note_"),
+      );
+    expect(notes()).toHaveLength(1);
+    expect(renderStates()).toEqual([false, true]);
+
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(notes()).toHaveLength(0);
+    expect(renderStates()).toEqual([false, true, false]);
   });
 
   it("saves the config with its changes when the window loses focus", async () => {

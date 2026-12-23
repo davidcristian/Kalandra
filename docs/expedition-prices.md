@@ -2,21 +2,29 @@
 title: Expedition prices
 ---
 
-When you click an Expedition stone, the game opens the **Runeshape Combinations** panel: a list of rewards, each with
-the runes it takes. With Expedition prices on, Kalandra shows a price beside each reward while that panel is open,
-without a key press. It is off until you turn it on.
+When you click an Expedition Remnant, the game opens the **Runeshape Combinations** panel: a list of rewards, each with
+the runes it takes. With Expedition prices on, press a hotkey while that panel is open and Kalandra shows a price beside
+each reward. It is off until you turn it on.
 
 It works on Windows, with the game and the app **Language** in English, with mouse and keyboard or a controller.
 
 ## Turn it on
 
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
-the rewards of Expedition stones (Windows)**, above **Show a suggested price (experimental)**. Click **Save**.
+the rewards of Expedition Remnants (Windows)**, above **Show a suggested price (experimental)**. Click **Save**.
 
-Open a stone in the game. Less than a second later the prices show right of the panel. They go when you close
-the panel or scroll it, and the new rows are priced once the list stands still.
+Open a Remnant in the game and press **Hotkey that reads the game window**, `F6` by default. The prices show right of the
+panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you
+scrolled, press the hotkey again for the new rows. Pressing it over the same rows hides the prices.
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
+
+**In an Expedition logbook**, a note at the right edge names the hotkey until you press `Esc` or leave the logbook. Check
+**Do not show the note in an Expedition logbook** to leave it out. It needs **Allow reading of Client.txt file** on the
+General page. The log does not name an Expedition in another map, so there the hotkey works without a note.
+
+**With a controller**, assign the hotkey to a button, for example with Steam Input. Kalandra does not see that you scroll
+with a controller, so press the hotkey again.
 
 ## What it shows
 
@@ -37,46 +45,48 @@ nothing shows there.
 
 ## Skill and support gems
 
-The price file has no price for most gems, so Kalandra searches the trade site for them while the panel is open. The
-other rows get their prices at once and do not wait for the gems.
+The price file has no price for most gems, so the key press that reads the panel also starts a trade search for each of
+them, from the top. The other rows have their prices at once and do not wait for the gems.
 
 - **A spinner with `searching`**: this gem's search runs now. **`waiting`**: it is searched after the ones above it.
 - The price is the [suggested price](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
   gems of level 20 and up, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no price to suggest.
 - **`search budget reached`**: the searches of the last 6 hours reached your **Search budget** on the
-  [Stash prices](/stash-prices#how-it-uses-the-trade-site) page of the settings. It counts here also with stash prices off, and a
-  budget of 0 turns the gem searches off.
+  [Stash prices](/stash-prices#how-it-uses-the-trade-site) page of the settings. It counts here also with stash prices
+  off, and a budget of 0 turns the gem searches off.
 
-A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Your own price checks go first:
-no gem is searched while the price check is open, and the gems always leave a few searches free for you.
+A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
+searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
+always leave a few searches free for you.
 
 ## What Kalandra captures
 
-While the setting is on and the game window is active, Kalandra captures the game window and looks for the rows of the
-panel 5 times a second. When it finds them, it cuts out the names of the rewards and lets the text recognition built
-into Windows read them on your PC. That runs in a Windows PowerShell process, which uses about 100 MB of memory
-while the setting is on.
+The [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen
+per key press, so Kalandra never looks at the game by itself. For each press it takes one picture of the game window,
+ends the capture at once, looks for the rows of the panel, cuts out the names of the rewards and lets the text
+recognition built into Windows read them on your PC. That runs in a Windows PowerShell process, which uses about 100 MB
+of memory while the setting is on.
 
 - It captures the game window alone, not your screen, other windows or its own overlay.
-- The captures stay in memory. No picture is stored, logged or sent to another computer.
+- The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
 - It never presses a key and never clicks for this.
-- When **Allow reading of Client.txt file** is on, on the General page, the capture stops in towns and hideouts, which
-  have no Expedition. Otherwise, and until the log names your area after Kalandra starts, it runs in every area.
-- It shows nothing when none of the text it reads names an item, since other parts of the game can look like the panel.
+- Holding the hotkey counts as one press, and so does a second press within a second.
+- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-marks). Kalandra knows the area only
+  with **Allow reading of Client.txt file** on, and otherwise looks for the panel first and then for your stash tab.
 
-**A yellow border around the game:** Windows can draw one around a window while a program captures it, here the whole
-time you are in a map. To hide it, allow desktop apps to turn off the border in Windows Settings, Privacy & security,
-Screenshot borders, and restart Kalandra. With the setting off there is no capture and no border, unless
-[Stash prices](/stash-prices) captures the stash.
+Windows can draw a yellow border around the game for a moment while Kalandra takes the picture.
 
 ## When no prices show
 
-- Settings, [Debug](/settings#debug) shows a line that starts with `Expedition prices stopped for 30 seconds:` and the
-  reason. Kalandra tries again after that time.
+A note at the right edge says when the hotkey found no rewards or could not read the game window. The
+[Debug](/settings#debug) page has the reason of a failure too.
+
+- No note and no price: the setting is off, the app **Language** is not English, or the hotkey is empty or taken by another
+  program, which the settings mark in red.
 - `Windows has no language with text recognition installed`: add English in Windows Settings, Time & language,
   Language & region, with its optional text recognition feature.
-- `Found no window named`: **PoE window title** on the General page is not the title of the game window,
+- `Permission denied`, with `Found no window named` on the Debug page: **PoE window title** on the General page is not the title of the game window,
   `Path of Exile 2` by default. When the game runs as administrator, start Kalandra as administrator too.
 - At 1280 x 720 the text is small, and many names are not read. From 1920 x 1080 up, Kalandra read all but a few of
   the rewards in the captures it was tested with.

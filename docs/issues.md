@@ -53,7 +53,7 @@ latest at the next price check. When the window is still in the wrong place, res
   or `Cannot move the overlay` names the place the overlay had and the place of the game window.
 
 When the marks of [Stash prices](/stash-prices) are off and the price check window is not, set the
-[grid correction](/stash-prices#how-kalandra-sees-the-open-tab): Kalandra places the grid from 16:9 screenshots.
+[grid correction](/stash-prices#show-the-marks): Kalandra places the grid from 16:9 screenshots.
 
 ### A price check sends an old whisper to chat again
 

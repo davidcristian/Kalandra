@@ -86,6 +86,13 @@ describe("the stash tab reader", () => {
     await done;
   }
 
+  /** Enters a hideout after `ms`, and runs the check that it starts. */
+  async function nextHideout(ms = INTERVAL) {
+    await vi.advanceTimersByTimeAsync(ms);
+    reader.enterHideout();
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
   it("searches the account's listings without a price, newest first", async () => {
     await checkNow();
 
@@ -140,11 +147,11 @@ describe("the stash tab reader", () => {
       total: 21,
       read: 21,
       lastCheckAt: Date.now(),
-      nextCheckAt: Date.now() + INTERVAL,
+      nextCheckAt: null,
     });
   });
 
-  it("checks again after the interval and fetches every id again, so a moved item's place follows", async () => {
+  it("checks again in the first hideout after the interval and fetches every id again, so a moved item's place follows", async () => {
     await checkNow();
     site.listings.unshift(
       copyOf(SAVED[0], "new-in-tab", TAB),
@@ -154,9 +161,10 @@ describe("the stash tab reader", () => {
     if (moved) moved.listing.stash = { name: TAB, x: 4, y: 7 };
     site.fetches = [];
 
-    await vi.advanceTimersByTimeAsync(INTERVAL - 1);
+    await nextHideout(INTERVAL - 1);
+    await vi.advanceTimersByTimeAsync(INTERVAL);
     expect(site.searches).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(1);
+    await nextHideout(0);
 
     expect(site.searches).toHaveLength(2);
     expect(site.fetches.map((fetch) => fetch.length)).toEqual([10, 10, 3]);
@@ -164,9 +172,9 @@ describe("the stash tab reader", () => {
     expect(reader.state.listings[3]).toMatchObject({ x: 4, y: 7 });
   });
 
-  it("checks a minute after a change of the tab, and then at the interval once a check found it", async () => {
+  it("checks each minute after the user opened the tab, until a check finds a change", async () => {
     await checkNow();
-    reader.expectChange(false);
+    reader.tabOpened();
     await vi.advanceTimersByTimeAsync(QUICK_MS - 1);
     expect(site.searches).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
@@ -175,26 +183,35 @@ describe("the stash tab reader", () => {
     site.listings.unshift(copyOf(SAVED[0], "new-in-tab", TAB));
     await vi.advanceTimersByTimeAsync(QUICK_MS);
     expect(site.searches).toHaveLength(3);
-    expect(reader.state.nextCheckAt).toBe(Date.now() + INTERVAL);
+    expect(reader.state.nextCheckAt).toBeNull();
   });
 
   it("stops after 3 quick checks that find no change", async () => {
     await checkNow();
-    reader.expectChange(false);
+    reader.tabOpened();
     await vi.advanceTimersByTimeAsync(3 * QUICK_MS);
 
     expect(site.searches).toHaveLength(4);
-    expect(reader.state.nextCheckAt).toBe(Date.now() + INTERVAL);
+    expect(reader.state.nextCheckAt).toBeNull();
+  });
+
+  it("checks once when it is asked for one check", async () => {
+    await checkNow();
+    await vi.advanceTimersByTimeAsync(QUICK_MS);
+    reader.tabOpened(1);
+    await vi.advanceTimersByTimeAsync(5 * QUICK_MS);
+
+    expect(site.searches).toHaveLength(2);
   });
 
   it("checks at once for the hotkey, but never twice in a minute", async () => {
     await checkNow();
     await vi.advanceTimersByTimeAsync(2 * QUICK_MS);
-    reader.expectChange(true);
+    reader.tabOpened();
     await vi.advanceTimersByTimeAsync(0);
     expect(site.searches).toHaveLength(2);
 
-    for (let press = 0; press < 5; press++) reader.expectChange(true);
+    for (let press = 0; press < 5; press++) reader.tabOpened();
     await vi.advanceTimersByTimeAsync(QUICK_MS - 1);
     expect(site.searches).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1);
@@ -204,7 +221,7 @@ describe("the stash tab reader", () => {
   it("sends no quick check while off, over the budget or after an error", async () => {
     site.searchesIn6Hours = 400;
     await checkNow();
-    reader.expectChange(true);
+    reader.tabOpened();
     await vi.advanceTimersByTimeAsync(QUICK_MS);
     expect(site.searches).toHaveLength(1);
 
@@ -212,14 +229,14 @@ describe("the stash tab reader", () => {
     site.failure = { status: 500, body: "" };
     await checkNow();
     expect(reader.state.status).toBe("error");
-    reader.expectChange(true);
+    reader.tabOpened();
     await vi.advanceTimersByTimeAsync(QUICK_MS);
     expect(site.searches).toHaveLength(2);
 
     app.settings.enabled = false;
     reader.refresh();
-    reader.expectChange(true);
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    reader.tabOpened();
+    await nextHideout();
     expect(site.searches).toHaveLength(2);
   });
 
@@ -227,9 +244,9 @@ describe("the stash tab reader", () => {
     app.settings.intervalMinutes = 1;
     await checkNow();
 
-    await vi.advanceTimersByTimeAsync(5 * 60_000 - 1);
+    await nextHideout(5 * 60_000 - 1);
     expect(site.searches).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(1);
+    await nextHideout(1);
     expect(site.searches).toHaveLength(2);
   });
 
@@ -238,12 +255,12 @@ describe("the stash tab reader", () => {
     const index = site.listings.findIndex((saved) => saved.id === IN_TAB[1]);
     const [sold] = site.listings.splice(index, 1);
 
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(ids(reader.state.listings)).toEqual([IN_TAB[0], IN_TAB[2]]);
 
     site.listings.unshift(sold);
     site.fetches = [];
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(site.fetches.flat()[0]).toBe(sold.id);
     expect(ids(reader.state.listings)).toEqual([sold.id, IN_TAB[0], IN_TAB[2]]);
   });
@@ -256,7 +273,7 @@ describe("the stash tab reader", () => {
     if (moved) moved.listing.stash = { name: TAB, x: 3, y: 3 };
     site.fetches = [];
 
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
 
     expect(site.fetches.flat()).toHaveLength(SAVED.length);
     expect(ids(reader.state.listings)).toEqual(
@@ -302,7 +319,7 @@ describe("the stash tab reader", () => {
     expect(reader.state.status).toBe("waiting");
   });
 
-  it("sends no search while the 6 hour search count is at the budget, and checks again after the interval", async () => {
+  it("sends no search while the 6 hour search count is at the budget, and checks again in the next hideout", async () => {
     site.searchesIn6Hours = 400;
     await checkNow();
     expect(site.searches).toHaveLength(1);
@@ -310,10 +327,10 @@ describe("the stash tab reader", () => {
     await checkNow();
     expect(site.searches).toHaveLength(1);
     expect(reader.state.status).toBe("budget-reached");
-    expect(reader.state.nextCheckAt).toBe(Date.now() + INTERVAL);
+    expect(reader.state.nextCheckAt).toBeNull();
 
     app.settings.searchBudget = 401;
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(site.searches).toHaveLength(2);
   });
 
@@ -442,7 +459,7 @@ describe("the stash tab reader", () => {
       status: "error",
       error: "Rate limit exceeded",
       lastCheckAt: Date.now(),
-      nextCheckAt: Date.now() + INTERVAL,
+      nextCheckAt: null,
     });
     expect(mainLog).toEqual([
       "warn [stash-prices] The stash tab check failed: Rate limit exceeded",
@@ -458,16 +475,16 @@ describe("the stash tab reader", () => {
     site.failure = { status: 503, body: "<html></html>" };
 
     await checkNow();
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(site.searches).toHaveLength(2);
     expect(mainLog).toHaveLength(1);
 
     site.failure = null;
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(reader.state.status).toBe("waiting");
     site.failure = { status: 503, body: "<html></html>" };
     site.listings.unshift(copyOf(SAVED[0], "new", TAB));
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     expect(mainLog).toHaveLength(2);
     expect(reader.state.error).toMatch(/status 503/);
   });
@@ -520,15 +537,15 @@ describe("the stash tab reader", () => {
     });
   });
 
-  it("checks at once when turned on, and keeps the next check of an unchanged tab", async () => {
+  it("checks at once when turned on, and sends nothing more for an unchanged tab", async () => {
     reader.refresh();
     await vi.advanceTimersByTimeAsync(0);
     expect(site.searches).toHaveLength(1);
 
     reader.refresh();
-    await vi.advanceTimersByTimeAsync(INTERVAL - 1);
+    await vi.advanceTimersByTimeAsync(3 * INTERVAL);
     expect(site.searches).toHaveLength(1);
-    expect(reader.state.nextCheckAt).toBe(Date.now() + 1);
+    expect(reader.state.nextCheckAt).toBeNull();
   });
 
   it("reads the new tab at once after the tab name changes, even during a check", async () => {
@@ -541,7 +558,7 @@ describe("the stash tab reader", () => {
     site.listings.unshift(copyOf(SAVED[0], "new", TAB));
 
     // A timer of 0 ms set while the fake clock runs timers waits 1 ms
-    await vi.advanceTimersByTimeAsync(INTERVAL);
+    await nextHideout();
     await vi.advanceTimersByTimeAsync(1);
 
     expect(site.searches).toHaveLength(3);

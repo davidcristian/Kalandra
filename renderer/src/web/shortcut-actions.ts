@@ -5,10 +5,15 @@ import type { StashSearchWidget } from "./stash-search/widget";
 import { entrySearchText } from "./stash-search/presets";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { LibraryWidget } from "./library/widget";
-import { type StashPricesWidget, TOGGLE_TARGET } from "./stash-prices/widget";
+import { READ_SCREEN_TARGET, SEARCH_REWARDS_TARGET } from "@ipc/screen-reading";
+import { SEARCH_ON_CLICK } from "./expedition-prices/search-mode";
+import type { StashPricesWidget } from "./stash-prices/widget";
 import { offersCraftOfExile } from "./item-check/craft-of-exile";
 
-function widgetOfType<T extends widget.Widget>(config: Config, type: string) {
+function widgetOfType<T extends widget.Widget | undefined>(
+  config: Config,
+  type: string,
+) {
   return config.widgets.find((w) => w.wmType === type) as T;
 }
 
@@ -82,6 +87,25 @@ export function shortcutActions(config: Config): ShortcutAction[] {
       action: { type: "copy-item", target: "log-item" },
     });
   }
+  const stashPrices = widgetOfType<StashPricesWidget | undefined>(
+    config,
+    "stash-prices",
+  );
+  const { key, searchKey } = config.screenReading;
+  if (key && (priceCheck.expeditionPrices || stashPrices?.enabled)) {
+    actions.push({
+      shortcut: key,
+      keepModKeys: true,
+      action: { type: "trigger-event", target: READ_SCREEN_TARGET },
+    });
+  }
+  if (SEARCH_ON_CLICK && searchKey && priceCheck.expeditionPrices) {
+    actions.push({
+      shortcut: searchKey,
+      keepModKeys: true,
+      action: { type: "trigger-event", target: SEARCH_REWARDS_TARGET },
+    });
+  }
   for (const command of config.commands) {
     if (command.hotkey) {
       actions.push({
@@ -106,15 +130,6 @@ export function shortcutActions(config: Config): ShortcutAction[] {
             action: { type: "stash-search", text: entrySearchText(entry) },
           });
         }
-      }
-    } else if (widget.wmType === "stash-prices") {
-      const stashPrices = widget as StashPricesWidget;
-      if (stashPrices.enabled && stashPrices.toggleKey) {
-        actions.push({
-          shortcut: stashPrices.toggleKey,
-          keepModKeys: true,
-          action: { type: "trigger-event", target: TOGGLE_TARGET },
-        });
       }
     } else if (widget.wmType === "timer") {
       const stopwatch = widget as widget.StopwatchWidget;

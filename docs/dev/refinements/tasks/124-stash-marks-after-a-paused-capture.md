@@ -1,9 +1,9 @@
 # The stash marks stay for a moment after the stash closes when the capture was paused
 
-**Status:** open
+**Status:** done 2026-12-23
 **Area:** renderer
 **Origin:** [renderer/src/web/stash-prices/stash-detector.ts](../../../../renderer/src/web/stash-prices/stash-detector.ts)
-**Verified:** 2026-10-28
+**Verified:** 2026-12-23
 
 While the game window is not active, the capture is `paused`, and `update()` in `stash-detector.ts`
 keeps `open`, so the marks stay while the user works in the overlay. When the game gets the focus
@@ -18,3 +18,5 @@ first frame shows the tab again, with a test in `stash-detector.test.ts`.
 ## History
 
 - 2026-10-28: Left for later by the stash marks, which keep the last state of a paused capture.
+- 2026-12-23: Gone with the capture that ran all the time. A hotkey now reads the game window once and shows the marks, and
+  a key, the wheel or another area hides them, so no capture pauses.

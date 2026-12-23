@@ -11,7 +11,7 @@ import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { countPrices, type PricerState } from "@/web/stash-prices/pricer-state";
 import { readListing } from "@/web/stash-prices/stash-listings";
-import type { DetectorState } from "@/web/stash-prices/detector-state";
+import type { DetectorState } from "@/web/stash-prices/stash-detector";
 import type { ReaderState } from "@/web/stash-prices/stash-reader";
 import type * as UseStashReader from "@/web/stash-prices/use-stash-reader";
 import {
@@ -172,7 +172,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 6 hours: \? of 400 \| Reading the tab\. \| Stash tab not seen\. Capture off: the trade site lists no item in the tab yet\. .+?\. \| Check now/,
+      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 6 hours: \? of 400 \| Reading the tab\. \| Open the tab in the game and press F6 to show the marks\. \| Check now/,
     );
   });
 
@@ -283,62 +283,12 @@ describe("the stash prices widget", () => {
     expect(text).toContain(shown);
   });
 
-  it.each([
-    [
-      { open: true, capture: "running", match: { items: 0.956, cells: 0.981 } },
-      "Stash tab seen. Capture: 96% of the item cells and 98% of all cells match.",
-    ],
-    [
-      { capture: "running", match: null },
-      "Stash tab not seen. Capture starts.",
-    ],
-    [
-      { capture: "failed", error: "Permission denied" },
-      "Stash tab not seen. Capture off: Permission denied. It tries again in 30 seconds.",
-    ],
-    [
-      { open: true, source: "hotkey", capture: "not-windows" },
-      "Stash tab shown with the hotkey. Capture off: it works only on Windows, so use the hotkey.",
-    ],
-    [
-      { source: "hotkey", capture: "paused" },
-      "Stash tab hidden with the hotkey. Capture paused while the game window is not active.",
-    ],
-    [
-      { open: true, capture: "paused", match: { items: 0.97, cells: 1 } },
-      "Stash tab seen. Capture paused while the game window is not active. The last capture: 97% of the item cells and 100% of all cells matched.",
-    ],
-    [
-      { capture: "setting-off" },
-      "Capture off: turned off in the settings, so use the hotkey.",
-    ],
-    [
-      { capture: "browser" },
-      "Capture off: the page is not in the overlay window.",
-    ],
-  ] as const)("says whether it sees the tab: %o", async (detection, shown) => {
-    const match =
-      "match" in detection && detection.match
-        ? {
-            ...detection.match,
-            itemCells: 9,
-            quad: false,
-            folder: true,
-            seen: true,
-          }
-        : null;
-
-    const text = await panelText(
-      {},
-      { status: "waiting" },
-      {},
-      {
-        ...detection,
-        match,
-      },
-    );
-
-    expect(text).toContain(shown);
+  it("says which key shows or hides the marks", async () => {
+    const line = async (open: boolean) =>
+      await panelText({}, { status: "waiting" }, {}, { open });
+    expect(await line(false)).toContain("press F6 to show the marks");
+    vi.resetModules();
+    expect(await line(true)).toContain("The marks show. Press F6 to hide them");
   });
 
   it("names the grid in pixels of the game window when the pointer is on the line", async () => {

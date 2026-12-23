@@ -28,6 +28,7 @@
         />
         <span class="ml-2">{{ t(":minutes") }}</span>
       </div>
+      <div class="italic text-gray-500">{{ t(":interval_help") }}</div>
     </div>
     <div class="mb-4">
       <div class="mb-1">{{ t(":budget") }}</div>
@@ -39,7 +40,7 @@
       <div class="italic text-gray-500">{{ t(":budget_help") }}</div>
     </div>
     <div class="mb-4 border-b min-w-full" />
-    <detection-settings :widget="widget" />
+    <detection-settings :config="config" :widget="widget" />
     <div class="mb-4 border-b min-w-full" />
     <highlight-settings :widget="widget" />
     <div class="mb-4 border-b min-w-full" />

@@ -24,6 +24,13 @@ vi.mock("@/web/background/Leagues", async () => {
   return { useLeagues: () => ({ selectedId, selected }) };
 });
 
+const mode = vi.hoisted(() => ({ onClick: false }));
+vi.mock("@/web/expedition-prices/search-mode", () => ({
+  get SEARCH_ON_CLICK() {
+    return mode.onClick;
+  },
+}));
+
 const reader = vi.hoisted(() => ({ state: { status: "off" } }));
 vi.mock("@/web/stash-prices/use-stash-reader", () => ({
   useStashReader: () => reader,
@@ -81,6 +88,7 @@ beforeEach(async () => {
   (await import("@/web/background/TradeData")).connectTradeLists();
   await (await import("@/assets/data")).init("en");
   reader.state.status = "off";
+  mode.onClick = false;
   site = new FakeTradeSite();
   site.offers = [10, 12, 14].map((amount, i) => {
     const offer = copyOf(SAVED[0], `offer-${i}`, "Shop");
@@ -98,7 +106,7 @@ afterEach(() => {
 describe("useGemPricer", () => {
   it("searches the gem with its level, and prices it from the cheapest listings", async () => {
     const pricer = await start();
-    pricer.want([NOVA]);
+    pricer.ask(NOVA);
     await vi.advanceTimersByTimeAsync(HELD_MS);
 
     expect(site.searches).toHaveLength(1);
@@ -114,7 +122,7 @@ describe("useGemPricer", () => {
 
   it("searches any level of a gem whose row names none", async () => {
     const pricer = await start();
-    pricer.want([{ name: "Frostflame Nova", level: undefined }]);
+    pricer.ask({ name: "Frostflame Nova", level: undefined });
     await vi.advanceTimersByTimeAsync(HELD_MS);
 
     expect(site.searches).toHaveLength(1);
@@ -123,7 +131,7 @@ describe("useGemPricer", () => {
 
   it("searches nothing that the game data does not know", async () => {
     const pricer = await start();
-    pricer.want([{ name: "No Such Gem", level: 20 }]);
+    pricer.ask({ name: "No Such Gem", level: 20 });
     await vi.advanceTimersByTimeAsync(HELD_MS);
 
     expect(site.searches).toEqual([]);
@@ -148,12 +156,22 @@ describe("useGemPricer", () => {
   ])("waits while %s", async (_, hold, release) => {
     const pricer = await start();
     hold();
-    pricer.want([NOVA]);
+    pricer.ask(NOVA);
     await vi.advanceTimersByTimeAsync(5 * HELD_MS);
     expect(site.searches).toEqual([]);
 
     release();
     await vi.advanceTimersByTimeAsync(HELD_MS);
+    expect(site.searches).toHaveLength(1);
+  });
+
+  it("with buttons, searches with a search budget of 0, which holds only the searches nobody clicked for", async () => {
+    mode.onClick = true;
+    stash.searchBudget = 0;
+    const pricer = await start();
+    pricer.ask(NOVA);
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+
     expect(site.searches).toHaveLength(1);
   });
 
@@ -164,7 +182,7 @@ describe("useGemPricer", () => {
     const minute = new RateLimiter(15, 60);
     minute.addHits(10);
     RATE_LIMIT_RULES.SEARCH.add(minute);
-    pricer.want([NOVA]);
+    pricer.ask(NOVA);
     await vi.advanceTimersByTimeAsync(5 * HELD_MS);
     expect(site.searches).toEqual([]);
 

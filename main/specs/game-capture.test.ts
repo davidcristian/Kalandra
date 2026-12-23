@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type CaptureRequest,
   GameCapture,
   isSameFrame,
   type WindowLister,
   type PageFrame,
+  PRESS_MS,
+  REPEAT_MS,
   type WindowSource,
 } from "../src/windowing/GameCapture";
 
@@ -14,7 +16,12 @@ function onPlatform(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
 }
 
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   onPlatform(PLATFORM);
 });
 
@@ -67,8 +74,17 @@ function createCapture(pageFrame: PageFrame | null = OVERLAY_PAGE) {
   return { desktop, logger, capture };
 }
 
-/** Sends a request and returns the window that the handler passes to its callback. */
+/** Presses the hotkey, sends a request and returns the window that the handler passes to its callback. */
 async function ask(
+  capture: GameCapture,
+  request = overlayRequest(),
+): Promise<WindowSource | null> {
+  vi.advanceTimersByTime(REPEAT_MS);
+  capture.allowOnce();
+  return await send(capture, request);
+}
+
+async function send(
   capture: GameCapture,
   request = overlayRequest(),
 ): Promise<WindowSource | null> {
@@ -211,6 +227,50 @@ describe("GameCapture", () => {
       ]);
     },
   );
+});
+
+describe("allowOnce", () => {
+  const DENIED = "warn [GameCapture] Denied a capture: no key press allows it";
+
+  it("grants one capture for a press, and none without one", async () => {
+    onPlatform("win32");
+    const { logger, capture } = createCapture();
+    expect(await send(capture)).toBeNull();
+    expect(logger.lines).toEqual([DENIED]);
+
+    expect(capture.allowOnce()).toBe(true);
+    expect(await send(capture)).toEqual(GAME);
+    expect(await send(capture)).toBeNull();
+    expect(logger.lines.at(-1)).toBe(DENIED);
+  });
+
+  it("grants nothing a while after the press", async () => {
+    onPlatform("win32");
+    const { capture } = createCapture();
+    capture.allowOnce();
+    vi.advanceTimersByTime(PRESS_MS + 1);
+
+    expect(await send(capture)).toBeNull();
+  });
+
+  it("counts a key held down as one press", async () => {
+    onPlatform("win32");
+    const { capture } = createCapture();
+    expect(capture.allowOnce()).toBe(true);
+    expect(await send(capture)).toEqual(GAME);
+
+    // Windows repeats a held key after up to a second, and then up to 30 times a second
+    vi.advanceTimersByTime(1000);
+    for (let i = 0; i < 100; i++) {
+      expect(capture.allowOnce()).toBe(false);
+      vi.advanceTimersByTime(33);
+    }
+    expect(await send(capture)).toBeNull();
+
+    vi.advanceTimersByTime(REPEAT_MS);
+    expect(capture.allowOnce()).toBe(true);
+    expect(await send(capture)).toEqual(GAME);
+  });
 });
 
 describe("isSameFrame", () => {

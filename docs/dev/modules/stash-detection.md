@@ -1,32 +1,60 @@
-# Stash detection: finding the open stash tab in the game
+# Screen reading and stash detection: one picture of the game per key press
 
-**Purpose.** The stash prices feature ([renderer-stash-prices.md](renderer-stash-prices.md)) marks the items of one
-stash tab while the user has that tab open in the game. On Windows the overlay page finds that out from a capture of
-the game window, which only main can grant ([ADR-0004](../adr/ADR-0004-process-boundary.md)), under the rules of
-[ADR-0013](../adr/ADR-0013-game-capture.md). The [Expedition prices](expedition-prices.md) use the same capture. This document covers the capture handler in main, and the grid, the
-cells, the match and the capture loop in the renderer. Code that marks the items over the stash reads `open`, `quad`,
-`grid` and `source` from `useStashDetector().state`.
+**Purpose.** A hotkey reads the game window once, under the rules of [ADR-0013](../adr/ADR-0013-game-capture.md), and shows
+the prices of the open Runeshape Combinations panel ([expedition-prices.md](expedition-prices.md)) or the marks over the
+stash tab of the stash prices ([renderer-stash-prices.md](renderer-stash-prices.md)). This document covers the capture in
+main, the hotkey, the input that closes what it showed, the notes, and how the page finds the stash tab in the picture.
 
 ## Public contract
 
-### The capture handler (`main/src/windowing/GameCapture.ts`)
+### The capture (`main/src/windowing/GameCapture.ts`)
 
 - `GameCapture.handleRequest(request, answer)` handles each `navigator.mediaDevices.getDisplayMedia()` request of
-  the default session. `main.ts` passes it to `session.defaultSession.setDisplayMediaRequestHandler()` after it
-  creates the overlay window.
+  the default session. `main.ts` passes it to `session.defaultSession.setDisplayMediaRequestHandler()`.
+- `allowOnce()` allows one capture in the next 5 seconds (`PRESS_MS`). It returns false, and allows none, within 1.1
+  seconds (`REPEAT_MS`) after its last call, which is a key held down. `main.ts` calls it through `Shortcuts.onTrigger`
+  for the target `read-screen`, and a false result keeps the press from the page.
 - It grants the game window only when all of these hold: `process.platform` is `win32`; the last `update()`
   turned it on; the request comes from the main frame of the overlay window's page (`isSameFrame()` with
-  `OverlayWindow.pageFrame`, by process and routing number), so a web view or a browser tab gets nothing; and the
-  request asks for video alone. The game window is the window that `desktopCapturer.getSources()` lists with the
-  name of the `windowTitle` setting, the title `electron-overlay-window` attaches to. It lists the windows with a
-  thumbnail size of 0, which captures none of them.
+  `OverlayWindow.pageFrame`), so a web view or a browser tab gets nothing; it asks for video alone; and a press allows
+  it. The game window is the one that `desktopCapturer.getSources()` lists with the name of the `windowTitle` setting. It
+  lists the windows with a thumbnail size of 0, which captures none of them.
 - Every other request gets `null`, which rejects the page's `getDisplayMedia()` promise.
 - It writes each result to the log once, and again only after a different result: `warn [GameCapture] Denied a
   capture: <reason>`, `warn [GameCapture] Found no window named "<title>"`, `error [GameCapture] Cannot list the
   windows: <message>` or `info [GameCapture] Captures the window "<title>"`.
-- `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of `CLIENT->MAIN::update-host-config`
-  through `passHostConfig()` ([ipc.md](ipc.md)). The renderer sets `stashCapture` when the stash prices widget's
-  `enabled` and `captureEnabled` are both on.
+- `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
+  `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
+
+### The hotkey in the page (`renderer/src/web/screen-reading/`)
+
+- `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds for the first frame, copies it and stops
+  every track, also after a failure. `readGameWindow()` is that with the page's video element and `OffscreenCanvas`, and
+  returns a `GameFrame`: its `size`, and `read(area)`, which draws the top left part at `scale` without smoothing.
+- `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
+  in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
+  the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known
+  it tries both. It reads nothing when no feature can use the frame. `search-rewards` searches every gem.
+- It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
+  `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
+- `note` is the text that `ScreenNote.vue` draws at the right edge: the key for the stash for 8 seconds (`NOTE_MS`) after
+  the player enters a hideout, what a press did not find or why it failed, also for 8 seconds, and else the key at a
+  Remnant, from the entry into a logbook to `Esc`. `OverlayWindow.vue` counts it in `render-state`.
+- `settings.ts`: `Config.screenReading` holds `key` (F6), `searchKey` (null), `hideStashNote` and `hideRemnantNote`
+  (false). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
+  else F6, or none when the config uses F6 for something else. `ScreenReadingSettings.vue` shows them on the pages of both
+  features.
+
+### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `main/src/windowing/`)
+
+- `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels), `closeOnClick` and
+  `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
+  `close-reading` with `by` `escape` or `mouse`, and `reading-button` for a left click on a button.
+- `buttons` is empty while `SEARCH_ON_CLICK` is off ([expedition-prices.md](expedition-prices.md)).
+- The overlay lets every click through while the game is active. So `ButtonShield` covers each button with a transparent
+  window that cannot take the focus (`focusable: false`): the click does not reach the game, and the game stays active.
+  On 2026-12-23 `WindowFromPoint()` returned such a window, and it answered `WM_MOUSEACTIVATE` with
+  `MA_NOACTIVATEANDEAT`. Windows makes it at least 38 pixels high, so it can cover a little more than its button.
 
 ### The grid (`renderer/src/web/stash-prices/stash-grid.ts`)
 
@@ -69,7 +97,7 @@ cells, the match and the capture loop in the renderer. Code that marks the items
 - In screenshots of all four layouts, empty, the right layout had 63% or more of its lines, also at 0.61 of the size, and
   the horizontal lines at the other folder position none. The 7 full columns of the reference screenshot also give a
   normal tab. A grid more than about 2 pixels off at a window height of 1125 gives
-  null, so the user then needs the grid correction, and `quadTab` for a quad tab.
+  null, so the user then needs the grid correction.
 
 ### The cells and the match (`cell-classifier.ts`, `tab-match.ts`)
 
@@ -90,126 +118,63 @@ cells, the match and the capture loop in the renderer. Code that marks the items
   `filled`) and `cells` (the share of all cells that is `filled` under a listing and `empty` elsewhere).
 - `showsTab(match)` holds for at least one item cell and at least 90% (`MIN_AGREEMENT`) of `items` and of `cells`, or
   99% of `cells` (`MIN_FEW_AGREEMENT`) with fewer than 3 item cells, since other tabs can be nearly as empty. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
-  cell share keeps another tab with items in the same places from matching. Items the listings do not have yet, such as
-  new items before the next check of the tab, count against `cells`: 14 such cells of a normal tab and 57 of a quad tab still
-  match. So a quad tab with many more items than the newest 100 is not seen by its listings, and the hotkey teaches it
-  ([refinement 130](../refinements/tasks/130-full-quad-tab-not-seen-by-listings.md)).
+  cell share keeps another tab with items in the same places from matching. Items the listings do not have, such as
+  new ones and ones with a price, count against `cells`: 14 such cells of a normal tab and 57 of a quad tab still match.
 - `readLayouts(image, gridOf, listings, shown)` compares the image with the layout `shown` that `readGridLayout()`
   returned, or, when it is null, in a folder and outside one, as a quad tab, and also as a normal tab when the listings
   fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with `quad`, `folder`,
   `seen` and the `states` of its cells. `bestReading()` returns the one that shows the tab, or else the one with the
   higher `cells`.
 
-### The memory of the tab (`tab-memory.ts`)
+### The state (`stash-detector.ts`, `use-stash-detector.ts`)
 
-- The listings are as old as the last check, so they stop matching once the user moves items. `createTabMemory()`
-  keeps the cell states of the last frame that showed the tab, in memory only. `match(readings, open)` returns the
-  reading that the listings match, else the one that those states match. For the saved states, 90% of all cells must
-  be the same, and 90% of the item cells, or 50% (`MIN_KEPT_ITEMS`) while the tab is open, since one frame can miss a
-  large item. Each match saves the frame, so the memory follows the items that the user moves.
-  It keeps the last 4 frames, and compares with the oldest too, since the last ones can show the stash half closed.
-- `learn()` lets the next 20 frames (`FRAMES_TO_LEARN`) save a tab that the listings do not match, when 90% of its cells
-  are readable and one holds an item. `active()` says that a frame can show the tab without listings. `forget()` drops the saved states. The detector calls `learn()` when the
-  hotkey opens the tab, and `forget()` when the hotkey hides it, when the first listing comes or the
-  last one goes, when the tab name changes, and on `stop()`. An open tab is learned again once its first listing comes.
-
-### The capture in the page (`frame-source.ts`, `stash-detector.ts`, `detector-state.ts`, `use-stash-detector.ts`)
-
-- `openGameCapture(env, frameRate)` calls `getDisplayMedia()` for video alone at that frame rate, plays the
-  stream in a video element that is never in the page, and returns a `FrameSource`: `size()` (null before the first
-  frame), `read(area)`, which draws the top left `width` by `height` pixels of the newest frame at `scale` without
-  smoothing on one canvas per size, 3 at most, and returns its `ImageData`, `ended()` (every video track ended, as when the game
-  window closes) and `close()`, which stops every track. A video that does not play stops the stream and rejects.
-  `openCapture()` in `shared-capture.ts` opens it for the app, at 10 frames per second (`FRAME_RATE`). Stash detection
-  and the Expedition prices get the same capture, which closes 2 seconds (`LINGER_MS`) after the last of them closed
-  it. `browserCapture()` there is the page's `CaptureEnvironment`: `navigator.mediaDevices`, a
-  `<video>` element and an `OffscreenCanvas` with `willReadFrequently`.
-- `createStashDetector(sources)` returns `{ state, update, toggle, stop }`. `state` (`DetectorState`, a
-  `shallowReactive`) holds `open`, `source` (`capture` or `hotkey`), `quad`, `folder`, `grid` (in CSS pixels of the overlay,
-  from `stashGrid()`), `capture` (a `CaptureStatus`), `error` and `match` (the last frame's `TabMatch`).
-- `update()` runs the capture only while a frame can change the result. Its `capture` is otherwise, in this order: `off`
-  (the stash prices widget is off), `browser` (the page is not in Electron, `Host.isElectron`), `not-windows` (the
-  user agent has no `Windows`), `setting-off` (`captureEnabled` is off), `no-items` (there are no listings, the
-  memory is not `active()` and the alignment view is off), `no-stash` (`Client.txt` is read and the last area it names is no town or hideout, `isTownOrHideout()` in
-  `client-log.ts`) or `paused` (the game window is not active). Each of these closes the capture. `off` closes the tab; the
-  others but `paused` close a tab that the capture opened, and `paused` keeps it.
-- While it may run, it asks once (`starting`), and then reads a frame every 100 ms (`FRAME_MS`, `running`): it maps
-  the overlay into the frame with `frameMapping()`, reads `sampleArea()` and runs `readLayouts()` and the memory's `match()`. The
-  tab opens after 2 frames in a row show it and closes after 2 miss it (`FRAMES_TO_CHANGE`). A request that fails or
-  a frame that cannot be read is `failed` with its message; a capture that ends is `failed` with `the capture ended`.
-  It sends each new message once to main's log as `Stash detection cannot capture the game window: <message>`, and
-  asks again after 30 seconds (`RETRY_MS`). A capture that main grants after the detector stopped wanting it is
-  closed at once.
-- A tab that the hotkey opened and a frame shows changes to `source` `capture` at once, so the capture closes it. A
-  failed capture closes a tab that the capture opened, and an area without a stash closes any tab as the player enters
-  it.
-- `quad` and `folder` are as the last frame that showed a grid had them, also a grid of another tab, for the alignment
-  view and the hotkey. While the capture has the tab open, only a frame that shows the tab changes them. Listings that
-  need a quad tab also set `quad`, and it stays when the item past the 12th column goes. Before both, and after the tab
-  name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true.
-- `toggle()` opens or closes the tab with `source` `hotkey`, and does nothing while the widget is off.
-- `tabChanged()` runs when the capture sees the tab close and the memory's `changed(listings)` finds a new difference
-  from the listings. The app then calls the reader's `expectChange(false)`, and `expectChange(true)` when the hotkey
-  opens the tab.
-- `useStashDetector()` is the app's one detector, a `createGlobalState`. It reads the widget's `enabled`,
-  `captureEnabled` and `gridCorrection`, the reader's listings, the game's focus from `Host.focus` and the window's
-  size and `devicePixelRatio`, and calls `update()` when one of them changes. `Host.focus` is the last
-  `MAIN->OVERLAY::focus-change`, which main also sends to a page when it connects, so the capture of a reloaded page
-  does not wait for the focus to move. It calls `toggle()` on `MAIN->CLIENT::widget-action` with the target
-  `stash-prices-toggle` (`TOGGLE_TARGET` in `widget.ts`). `OverlayWindow.vue` creates it through
-  `useStashHighlights()`.
-- `DetectionLine.vue` is the panel's line under the status: `Stash tab seen.`, `Stash tab not seen.`, or `shown`
-  or `hidden with the hotkey`, then what the capture does, such as `Capture: 96% of the item cells and 98% of all
-  cells match.` or `Capture off: <reason>.` The panel shows only while the overlay is active, when the capture is
-  `paused`, so the line then names the last capture's shares. Its tooltip gives the grid in pixels of the game window.
+- `createStashDetector(sources)` returns `{ state, update, show, hide }`. `state` (`DetectorState`, a `shallowReactive`)
+  holds `open`, `quad`, `folder` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
+- `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()` and
+  `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
+  than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
+  difference. Otherwise it returns `other-tab`, `no-items` before there is a listing, or `no-grid`, and opens nothing. A
+  grid that the frame shows places `quad` and `folder` also then, for the alignment view. Without a frame, `show(null)`
+  opens the marks where the state is.
+- `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
+  off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and
+  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true.
+- `useStashDetector()` is the app's one detector, a `createGlobalState`, and calls `update()` when one of those changes.
+- After `tab`, the screen reader calls `tabOpened()` of the stash reader, for up to 3 checks, and after `other-tab` and
+  `no-items` for one, since the listings can be older than the tab.
+- `DetectionLine.vue` is the panel's line under the status, which names the key that shows or hides the marks. Its tooltip
+  gives the grid in pixels of the game window.
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
-- `quadTab` (false) is **The tab is a quad tab** on the page's reading settings, which the `< 50` step adds.
-- `StashPricesWidget` has `captureEnabled` (true), `toggleKey` (null) and `gridCorrection` (`unit` `px`, `left`,
-  `top` and `cell` 0). The `< 46` step adds them to a saved config ([config.md](config.md)).
-- `shortcutActions()` adds `toggleKey` as a `trigger-event` with the target `stash-prices-toggle` and `keepModKeys`,
-  so a held `Ctrl` stays down, while the widget is on ([ipc.md](ipc.md)).
-- `DetectionSettings.vue`, under the reading settings of the Stash prices page, has the capture checkbox, the hotkey
-  and the grid correction: a unit (pixels of the game window or percent of the window height) and the left, top and
-  cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0. Under
-  them, **Grid alignment view** sets `alignmentView`, which draws every cell of the grid over the game while the
-  widget is on, also before the tab is seen ([renderer-stash-prices.md](renderer-stash-prices.md)).
+- `StashPricesWidget` has `captureEnabled` (true, **Find the grid of the tab in the game window**), `quadTab` (false) and
+  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46` and `< 50` steps add
+  ([config.md](config.md)).
+- `DetectionSettings.vue` has the hotkey and its note, the capture checkbox and the grid correction: a unit and the left,
+  top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
+  Under them, **Grid alignment view** sets `alignmentView`, which draws every cell of the grid over the game.
 
 ## Invariants
 
-- Main grants a capture and never reads a frame: the frames go to the page that asked, and main stores nothing.
-- The page keeps one frame at a time in memory and reads a few pixels of it. No frame is stored, logged or sent; only
-  the match leaves the detector.
-- A capture that main granted runs until the page stops it. Turning the feature off denies the next request only.
-- Window capture shows the game window's own content, so the overlay window over it is not in the frames.
+- **No reading without a key press, and one per press.** Main denies a request that no press allows.
+- Main grants a capture and never reads a frame. The page keeps the picture while the press is handled, and stores, logs and
+  sends none of it but the image of the reward names.
+- Window capture shows the game window's own content, so the overlay window over it is not in the picture.
 
-**Dependencies.** Electron's `session`, `desktopCapturer` and `WebFrameMain` (types only in `GameCapture.ts`), and
-`Logger`. The grid reads the listings' places from the reader ([renderer-stash-prices.md](renderer-stash-prices.md)).
+**Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi`, the client log,
+and the listings of the reader ([renderer-stash-prices.md](renderer-stash-prices.md)).
 
-**Tests.** `main/specs/game-capture.test.ts` sends requests through a fake desktop on each platform, with the
-feature off and on, from the overlay page, a web view, another frame and a frame that is gone, for audio and without
-video, with no window of the title and with a list that fails, and reads the log lines.
-`overlay-window.test.ts` checks `OverlayWindow.pageFrame` with and without the overlay window, and
-`host-config.test.ts` checks that `stashCapture` and `windowTitle` reach `GameCapture.update()`.
-`renderer/specs/web/stash-prices/stash-grid.test.ts` checks the grid at several window sizes, both tab kinds, each
-correction unit, a frame of a borderless, a windowed and a scaled game, and the reference screenshot's cells.
-`cell-classifier.test.ts` reads the colors of a tab and the corner samples of all 144 cells of the reference
-screenshot (`reference-cells.ts`), and classifies drawn tabs. `SyntheticFrame` in `synthetic-stash.ts` draws them from
-the reference colors: navy and red items with art in their middle, clover in the empty cells, grid lines, noise on
-every pixel, over a scene of random colors. `tab-match.test.ts` matches a drawn tab, the same tab with 10 and 20 new
-items, a scene, a dark scene, an empty tab, another tab, a grid off by half a cell, quad tabs, tabs in a folder and outside one, and too few items.
-`frame-source.test.ts` opens the capture with a fake stream, video and canvas, and `shared-capture.test.ts` shares one. `stash-detector.test.ts` drives the
-detector with fake timers and `FakeScreen` in `fake-capture.ts`, which shows drawn frames and scales them as a canvas
-does: each reason the capture does not run, 2 frames to open and to close, a windowed game, a quad tab, a frame of
-twice the size, failures, retries and their log lines, an ended capture, a late grant, the hotkey and the layout it
-gives a quad tab. `stash-detector-hotkey.test.ts` moves items after the last check, opens tabs that the listings do not
-match with the hotkey, and closes the stash after each. `stash-detector-layout.test.ts` checks the grid of a quad and a
-normal tab: the alignment view on an empty tab without listings, the setting, the hotkey without a capture, items in the top left
-quarter, moves between the two kinds, and the tab that the hotkey teaches.
-`grid-lines.test.ts` reads crops of a real tab of each of the four layouts (`grid-captures.ts`) at three scales, and drawn tabs from empty to full, and the full columns of the
-reference screenshot. `stash-detector-layout.test.ts` also teaches a full and an almost full quad tab with 100 listings.
-`use-stash-detector.test.ts` runs the app's detector with a fake page, the hotkey, the settings and a focus that main
-sent before the detector started, and `stash-prices-widget.test.ts` renders the line. `stash-prices-settings.test.ts`
-sets the detection settings, `shortcut-actions.test.ts` reads the hotkey, and `config-upgrade.test.ts` checks the
-`< 46` step.
+**Tests.** In `main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
+a press, late, twice, with a key held down, from other frames, for audio, and with no window of the title.
+`reading-input.test.ts` sends mouse and key events through the fake hook, also at 150% display scale, and
+`button-shield.test.ts` reads the windows that cover the buttons. `shortcuts.test.ts` checks `onTrigger`.
+
+In `renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
+`screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash, another tab and neither in
+each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
+`stash-detector.test.ts` shows drawn tabs of each layout, another tab, unread items, a grid correction and a scaled
+display. `tab-match.test.ts` matches drawn tabs with new items, scenes and grids that are off. `cell-classifier.test.ts`
+reads the corner samples of all 144 cells of the reference screenshot (`reference-cells.ts`), `grid-lines.test.ts` crops
+of a real tab of each layout (`grid-captures.ts`), and `stash-grid.test.ts` checks the grid at several window sizes.
+`synthetic-stash.ts` draws tabs from the reference colors with noise on every pixel. `config-upgrade.test.ts` checks the
+`< 46` and `< 51` steps.

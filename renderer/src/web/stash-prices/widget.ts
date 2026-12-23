@@ -27,10 +27,8 @@ export interface StashPricesWidget extends Widget {
   quadTab: boolean;
   intervalMinutes: number;
   searchBudget: number;
-  /** Whether Windows captures the game window to see the open tab. */
+  /** Whether the hotkey also reads the game window on Windows, to see where the tab's grid is. */
   captureEnabled: boolean;
-  /** The hotkey that marks the tab open or closed by hand. */
-  toggleKey: string | null;
   gridCorrection: GridCorrection;
   /** Whether an item at or above the trash threshold gets a highlight with its price over the open tab. */
   highlightValuable: boolean;
@@ -40,9 +38,6 @@ export interface StashPricesWidget extends Widget {
   /** Whether the overlay draws every cell of the grid, to show where Kalandra places it. */
   alignmentView: boolean;
 }
-
-/** The target of the `trigger-event` hotkey that marks the tab open or closed. */
-export const TOGGLE_TARGET = "stash-prices-toggle";
 
 /** The largest grid correction, in pixels or in percent. */
 export const CORRECTION_LIMIT = 1000;
@@ -63,7 +58,6 @@ export function stashPricesDefault(): StashPricesWidget {
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
     searchBudget: DEFAULT_SEARCH_BUDGET,
     captureEnabled: true,
-    toggleKey: null,
     gridCorrection: { unit: "px", left: 0, top: 0, cell: 0 },
     highlightValuable: true,
     highlightTrash: true,

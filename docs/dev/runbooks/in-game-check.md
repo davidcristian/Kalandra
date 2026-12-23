@@ -225,24 +225,23 @@ General, sets another path), and uses Alt when the file does not set it
 
 ## 8. Stash prices
 
-- **Setting:** **Account name** and **Price a stash tab in the background** on the Price check page. On the Stash prices
-  page, **Find the open tab in the game window (Windows)** and a key in **Hotkey that marks the tab open or closed**.
-  Save. A public premium stash tab named `kalandra` holds items without a price
-  ([stash-prices.md](../../stash-prices.md)).
-- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): reading the tab,
-  pricing, the capture, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, the
-  grid alignment view and a paused capture. Read the widget with the overlay key: it shows only while the overlay is
-  active, and its `Stash tab` line then names the last capture's percentages.
+- **Setting:** **Account name** and **Price a stash tab in the background** on the Price check page, and **Allow reading of
+  Client.txt file** on the General page. On the Stash prices page, a key in **Hotkey that reads the game window**, and
+  **Find the grid of the tab in the game window (Windows)**. Save. A public premium stash tab named `kalandra` holds items
+  without a price ([stash-prices.md](../../stash-prices.md)).
+- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, reading the tab,
+  pricing, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, and the grid
+  alignment view. Read the widget with the overlay key: it shows only while the overlay is active.
 - **Logs:** `info [GameCapture] Captures the window "<title>"` once, or the `warn [GameCapture] Denied a capture` line and
-  `warn [renderer] Stash detection cannot capture the game window: <message>`. A failed check of the tab or pricing
-  search writes `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
+  `warn [renderer] Cannot read the game window: <message>`. A failed check of the tab or pricing search writes
+  `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
   `warn [renderer] [stash-prices] Pricing a listing failed: <message>`, once for each new message.
 
 ## 9. Expedition prices
 
-- **Setting:** **Price the rewards of Expedition stones (Windows)** on the Price check page. Save.
+- **Setting:** **Price the rewards of Expedition Remnants (Windows)** on the Price check page. Save.
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
-- **Logs:** `warn [renderer] Expedition prices stopped for 30 seconds: <message>`, and `error [TextReader]` lines.
+- **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines.
 
 ## After the check
 
