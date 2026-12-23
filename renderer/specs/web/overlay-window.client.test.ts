@@ -146,7 +146,8 @@ class FakeWindow extends EventTarget {
   devicePixelRatio = 1;
 }
 
-describe("OverlayWindow.vue", () => {
+// The first test compiles the whole overlay, which took over 5 seconds on a busy computer
+describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
   let actual: ConfigModule;
   let mainEvents: EventTarget;
   let sent: IpcEvent[];
