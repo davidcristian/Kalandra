@@ -136,7 +136,9 @@ describe("the cursor", () => {
 
   it("goes away when the player moves the mouse", async () => {
     page.add("first", [0, 0]);
+    expect(page.hidesMouse).toBe(false);
     await press(DOWN);
+    expect(page.hidesMouse).toBe(true);
     page.dispatchEvent(new Event("mousemove"));
     expect(page.cursor).toBe("first");
 
@@ -145,7 +147,7 @@ describe("the cursor", () => {
     expect(page.cursor).toBe("first");
 
     page.moveMouse(6);
-    expect(page.cursor).toBeUndefined();
+    expect([page.cursor, page.hidesMouse]).toEqual([undefined, false]);
   });
 });
 
@@ -326,7 +328,7 @@ describe("the buttons of the prices", () => {
     page.moveMouse(41);
     endCopy();
     await vi.advanceTimersByTimeAsync(100);
-    expect(page.cursor).toBe("item");
+    expect([page.cursor, page.hidesMouse]).toEqual(["item", true]);
     page.isFocused = true;
     await vi.advanceTimersByTimeAsync(50);
     expect(page.cursor).toBe("item");

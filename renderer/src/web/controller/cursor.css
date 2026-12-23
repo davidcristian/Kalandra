@@ -7,3 +7,9 @@
 [data-controller-edit] {
   outline-style: dashed !important;
 }
+
+/* Windows draws its arrow over the overlay, also on the item that main moved the mouse to for a copy */
+[data-controller-in-use],
+[data-controller-in-use] * {
+  cursor: none !important;
+}

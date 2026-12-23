@@ -10,6 +10,8 @@ const STOPS =
   "button:not([data-controller-click]), input, select, textarea, a[href], [role=button], .cursor-pointer, [data-controller-stop]";
 /** Marks the element for the styles. An attribute, since Vue writes the class of an element again when it changes. */
 const CURSOR = "data-controller-cursor";
+/** Marks the page while the cursor shows, which hides that of the mouse. */
+const IN_USE = "data-controller-in-use";
 
 let current: Element | null = null;
 /** Where the cursor was last, which is where it starts again when its element is gone. */
@@ -130,7 +132,11 @@ function setCursor(next: Element | null): void {
   current?.removeAttribute(CURSOR);
   current = next;
   leave(withParents(next));
-  if (!next) return;
+  if (!next) {
+    document.documentElement.removeAttribute(IN_USE);
+    return;
+  }
+  document.documentElement.setAttribute(IN_USE, "");
   next.setAttribute(CURSOR, "");
   next.scrollIntoView({ block: "nearest" });
   place = next.getBoundingClientRect();
