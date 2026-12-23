@@ -6,7 +6,8 @@ cycle requests poe.ninja's league list and every category of each league, then w
 files through the proxy in `main/`, which forwards the app's requests to a fixed list of hosts. The app sends no
 request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 ([its API page](https://poe.ninja/docs/api)). The decision is
-[ADR-0006](../adr/ADR-0006-own-price-service.md). Running, testing and configuring the service:
+[ADR-0006](../adr/ADR-0006-own-price-service.md), and keeping a history of the files is
+[ADR-0015](../adr/ADR-0015-price-history.md). Running, testing and configuring the service:
 [priceService/README.md](../../../priceService/README.md). Deploying it and fixing a failed deploy:
 [price-service-deploy.md](../runbooks/price-service-deploy.md).
 
@@ -14,6 +15,7 @@ request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 | --- | --- |
 | `price_service/__main__.py` | `read_settings` reads the environment, then `main` calls `run_schedule` with `--once` or without it |
 | `price_service/files.py` | `write_atomic`: writes a file so that a reader or a power loss never leaves half of it |
+| `price_service/history.py` | `PriceHistory`: a compressed copy of each price file, while the disk has space |
 | `price_service/ninja.py` | `NinjaClient`: the requests to poe.ninja, one at a time, with ETags, a fallback copy and a stop on a 429 |
 | `price_service/service.py` | `run_schedule`: one cycle per interval, or one cycle with `--once`; `run_cycle` and `build_league`: one file per league and `index.json` |
 | `price_service/transform.py` | turns poe.ninja's responses into the price file, in the key order the app searches |
@@ -41,6 +43,20 @@ never gets half a file, and `nginx.conf` returns 404 for any name that starts wi
 file to disk with `os.fsync` before the rename and the directory after it, so a power loss cannot leave the file
 empty or cut short. Windows cannot open a directory, so there the directory is not synced. A failed write removes
 the temporary file. A league that fails in a cycle keeps the file of its last good cycle.
+
+### The history
+
+After it writes a league's file, `run_cycle` stores a gzip copy of the same bytes in `PRICE_HISTORY_DIR` as
+`<league>/<UTC time>.json.gz`, such as `runesofaldur/2026-12-23T14-05Z.json.gz` (`PriceHistory.keep` in `history.py`).
+The folder has the name of the league's file without `.json`. A league that fails in a cycle gets no copy.
+`write_atomic` writes the copy too.
+
+- An `OSError` while it stores a copy is logged as `WARNING no history copy of <file>: <error>`, and the cycle continues.
+- With less than 1 GB free (`MIN_FREE_BYTES`), it stores no copy and logs
+  `WARNING no history copy of <file>: <n> MB free, needs 1024`.
+- Nothing deletes a copy, and nginx does not serve the folder. Nothing reads the history yet.
+- Every copy has the price file format below. A change to that format is written here with its date, since the older
+  copies keep the older form.
 
 ### The price file format
 
@@ -118,6 +134,7 @@ above, a `url` in lowercase words joined by `-`, and that no two entries have th
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PRICE_OUTPUT_DIR` | `/srv/prices` | where the files are written; created when missing |
+| `PRICE_HISTORY_DIR` | none | where the copies of the files are kept; created when missing; no history when unset or empty |
 | `PRICE_NAMESPACE_MAP` | `/app/namespaceMap.json` | the categories to fetch |
 | `PRICE_INTERVAL_MINUTES` | `60` | time between the starts of two cycles, above 0; a cycle longer than this starts the next at once |
 | `PRICE_REQUEST_DELAY_SECONDS` | `1` | pause after every request, a failed one included; 0 or more |
@@ -127,7 +144,8 @@ above, a `url` in lowercase words joined by `-`, and that no two entries have th
 An interval or a delay that is not a finite number in its range stops the service at start, before its first
 request, with a `SettingsError` that names the variable.
 
-The Dockerfile sets `PRICE_OUTPUT_DIR` and `PRICE_NAMESPACE_MAP` to these defaults. Each request times out after 30
+The Dockerfile sets `PRICE_OUTPUT_DIR` and `PRICE_NAMESPACE_MAP` to these defaults and `PRICE_HISTORY_DIR` to
+`/srv/history`, where `compose.yaml` mounts the `history` volume. Each request times out after 30
 seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## How it treats poe.ninja
@@ -201,7 +219,7 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## Tests
 
-`python -m unittest discover -s tests -v` in `priceService/`, 67 tests on 26 Oct 2026. The `price-service` job in
+`python -m unittest discover -s tests -v` in `priceService/`, 77 tests on 23 Dec 2026. The `price-service` job in
 `.github/workflows/test.yml` runs it under coverage.py ([architecture.md](../architecture.md#ci)) and fails below the
 floor in `priceService/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
 every rule but those `priceService/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in

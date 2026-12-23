@@ -53,8 +53,8 @@ config and the game data move through them, the CI workflows, and where each par
   serves the price files. The app never calls poe.ninja's API and only links to its pages
   ([ADR-0006](adr/ADR-0006-own-price-service.md)).
 - **priceService** (`priceService/`) is a Python service, standard library only, that runs on a server outside the
-  app. Once an hour it builds one price file per league from poe.ninja's API and serves the files at
-  `kalandra.ashoal.com/prices/`. See [modules/price-service.md](modules/price-service.md) and
+  app. Once an hour it builds one price file per league from poe.ninja's API, serves the files at
+  `kalandra.ashoal.com/prices/` and keeps a copy of each. See [modules/price-service.md](modules/price-service.md) and
   [runbooks/price-service-deploy.md](runbooks/price-service-deploy.md).
 - **dataParser** (`dataParser/`) is a Python tool the maintainer runs when a game patch changes item text or stats.
   It builds `stats.ndjson`, `items.ndjson` and `client_strings.js` for each language. Its output is committed under

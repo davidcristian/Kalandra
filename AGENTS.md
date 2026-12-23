@@ -23,8 +23,8 @@ app in three parts, plus a data tool and a docs site:
 - `dataParser/`: a Python tool that builds the per-language game data in `renderer/public/data/<lang>/` from game
   and trade exports, and the only source of that data ([dataParser/README.md](dataParser/README.md)). Exiled
   Exchange 2 developed it in a private repo, so the data committed here can be newer than this copy of the tool.
-- `priceService/`: a Python service, standard library only, that builds the hourly price files from poe.ninja and
-  serves them at `kalandra.ashoal.com` through a Cloudflare Tunnel ([priceService/README.md](priceService/README.md)).
+- `priceService/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
+  and serves them ([README](priceService/README.md)). It keeps each one ([ADR-0015](docs/dev/adr/ADR-0015-price-history.md)).
 - `docs/`: the VitePress user docs, published to GitHub Pages when `docs/` outside `docs/dev/` changes on `master`,
   or by hand from the Actions tab. `docs/dev/` holds the developer docs, read on GitHub.
 

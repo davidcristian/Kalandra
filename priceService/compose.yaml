@@ -8,8 +8,10 @@ services:
     restart: unless-stopped
     environment:
       PRICE_CONTACT: ${PRICE_CONTACT:-}
+      PRICE_HISTORY_DIR: /srv/history
     volumes:
       - prices:/srv/prices
+      - history:/srv/history
     healthcheck:
       test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/srv/prices/index.json') > 7500)"]
       interval: 5m
@@ -36,3 +38,5 @@ services:
 
 volumes:
   prices:
+  # The only copy of the past price files. `docker compose down -v` deletes it
+  history:
