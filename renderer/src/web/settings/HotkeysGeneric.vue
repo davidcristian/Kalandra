@@ -1,4 +1,5 @@
 <template>
+  <BindingLabels />
   <template v-for="itemOrGroup of hotkeys">
     <div v-if="'items' in itemOrGroup" class="flex flex-col gap-1">
       <div>{{ t(itemOrGroup.translationKey) }}</div>
@@ -13,6 +14,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
+import BindingLabels from "../controller/BindingLabels.vue";
 import SettingsHotkey, {
   HotkeySchema as SingleHotkey,
 } from "../settings/SettingsHotkey.vue";

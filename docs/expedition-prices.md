@@ -23,10 +23,8 @@ scrolled, press the hotkey again for the new rows. Pressing it over the same row
 **Do not show the note in an Expedition logbook** to leave it out. It needs **Allow reading of Client.txt file** on the
 General page. The log does not name an Expedition in another map, so there the hotkey works without a note.
 
-**With a controller**, click **Controller button that does the same** on the **Stash prices** or **Price check** page of
-the settings and press a button, or a few together, such as both sticks. The game also reacts to what you press, so choose
-something you do not use there. The hotkey still works beside it. Kalandra reads the controller only to see those buttons:
-it does not see that you scroll with one, so press the button again for the new rows.
+**With a controller**, set a [controller button](/settings#controller-buttons) for the hotkey. Kalandra does not see that you
+scroll with a controller, so press the button again for the new rows.
 
 ## What it shows
 

@@ -17,7 +17,6 @@ import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { screenReadingDefault } from "@/web/screen-reading/settings";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import { stashGrid } from "@/web/stash-prices/stash-grid";
-import { connectControllers } from "./fake-controller";
 import {
   stashPricesDefault,
   type StashPricesWidget,
@@ -511,73 +510,6 @@ describe("the area from before the start", () => {
   });
 });
 
-describe("the controller buttons", () => {
-  const withButtons = (setup: Setup = {}): Setup => ({
-    ...setup,
-    config: {
-      screenReading: reactive({
-        ...screenReadingDefault(),
-        controllerButtons: [10, 11],
-      }),
-    },
-  });
-  const presses = () =>
-    sent.filter(({ name }) => name === "OVERLAY->MAIN::controller-press")
-      .length;
-
-  it("tell main of each press, and read nothing before main sends it back", async () => {
-    await start(withButtons());
-    const hold = connectControllers(1);
-    await vi.advanceTimersByTimeAsync(100);
-    hold([10]);
-    await vi.advanceTimersByTimeAsync(100);
-    expect(presses()).toBe(0);
-
-    hold([10, 11]);
-    await vi.advanceTimersByTimeAsync(5000);
-    expect(presses()).toBe(1);
-    expect(game.readings).toBe(0);
-
-    hold([]);
-    await vi.advanceTimersByTimeAsync(100);
-    hold([10, 11]);
-    await vi.advanceTimersByTimeAsync(100);
-    expect(presses()).toBe(2);
-  });
-
-  it.each<[string, Setup]>([
-    ["no buttons are set", {}],
-    [
-      "both features are off",
-      withButtons({ rewards: false, stash: { enabled: false } }),
-    ],
-  ])("are not read when %s", async (_, setup) => {
-    await start(setup);
-    const hold = connectControllers(1);
-    await vi.advanceTimersByTimeAsync(100);
-    hold([10, 11]);
-    await vi.advanceTimersByTimeAsync(100);
-
-    expect(presses()).toBe(0);
-  });
-
-  it("follow the setting", async () => {
-    await start(withButtons());
-    const hold = connectControllers(1);
-    const { AppConfig } = await import("@/web/Config");
-    AppConfig().screenReading.controllerButtons = [3];
-    await nextTick();
-    await vi.advanceTimersByTimeAsync(100);
-    hold([10, 11]);
-    await vi.advanceTimersByTimeAsync(100);
-    expect(presses()).toBe(0);
-
-    hold([3]);
-    await vi.advanceTimersByTimeAsync(100);
-    expect(presses()).toBe(1);
-  });
-});
-
 describe("entering an area", () => {
   it("closes what the last area showed", async () => {
     const { rows, marks } = await start();
@@ -615,7 +547,12 @@ describe("entering an area", () => {
     ["ExpeditionLogBook_Reef", reading({ key: null }), undefined],
     [
       "HideoutShrine",
-      reading({ key: null, controllerButtons: [10] }),
+      {
+        config: {
+          screenReading: { ...screenReadingDefault(), key: null },
+          controller: { enabled: true, bindings: { "read-screen": [10] } },
+        },
+      },
       "press_stash",
     ],
     ["HideoutShrine", { config: { readClientLog: false } }, undefined],

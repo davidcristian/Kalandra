@@ -1,8 +1,15 @@
 <template>
   <div class="flex flex-col gap-4 p-2 max-w-md">
-    <div class="flex mb-4">
-      <label class="flex-1">{{ t(":log_item_key") }}</label>
-      <hotkey-input v-model="logItemKey" class="w-48" />
+    <div class="flex flex-wrap mb-4">
+      <label class="flex-1" :class="{ 'basis-full': hasController }">{{
+        t(":log_item_key")
+      }}</label>
+      <div>
+        <binding-labels />
+        <binding-input v-model="logItemButtons.value">
+          <hotkey-input v-model="logItemKey" />
+        </binding-input>
+      </div>
     </div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":output_folder") }}</div>
@@ -26,11 +33,15 @@ import {
 } from "../settings/utils.js";
 import { LibraryWidget } from "./widget.js";
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import BindingInput from "../controller/BindingInput.vue";
+import BindingLabels from "../controller/BindingLabels.vue";
+import { bindingModel } from "../controller/bindings";
+import { useControllerFields } from "../controller/controller-fields";
 import ProfileSettings from "./ProfileSettings.vue";
 
 export default defineComponent({
   name: "library.name",
-  components: { HotkeyInput, ProfileSettings },
+  components: { HotkeyInput, BindingInput, BindingLabels, ProfileSettings },
   props: configProp(),
   setup(props) {
     const configLibraryWidget = computed(() =>
@@ -41,6 +52,8 @@ export default defineComponent({
 
     return {
       t,
+      hasController: useControllerFields(),
+      logItemButtons: bindingModel(() => props.config.controller, "log-item"),
       logItemKey: configModelValue(
         () => configLibraryWidget.value,
         "logItemKey",

@@ -223,6 +223,7 @@ describe("the overlay's place on Windows", () => {
           action: { type: "copy-item", target: "price-check" },
         },
       ],
+      controllerActions: [],
       stashScroll: false,
       logKeys: false,
       restoreClipboard: false,

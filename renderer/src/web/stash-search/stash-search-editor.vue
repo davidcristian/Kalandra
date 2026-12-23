@@ -1,10 +1,11 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="p-2" :class="hasController ? 'max-w-xl' : 'max-w-md'">
     <input
       class="bg-gray-900 rounded px-1 w-48 mb-2"
       :placeholder="t('widget.title')"
       v-model="title"
     />
+    <binding-labels class="pr-6" />
     <dnd-container
       tag="div"
       class="flex flex-col gap-y-2"
@@ -45,7 +46,10 @@
             :placeholder="t('stash_search.friendly_name')"
             class="bg-gray-900 px-1 col-start-2 leading-6 rounded"
           />
-          <hotkey-input v-model="entry.hotkey" />
+          <hotkey-input v-if="!hasController" v-model="entry.hotkey" />
+          <binding-input v-else v-model="entry.buttons">
+            <hotkey-input v-model="entry.hotkey" />
+          </binding-input>
         </div>
       </template>
     </dnd-container>
@@ -60,6 +64,9 @@ import { defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import DndContainer from "vuedraggable";
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import BindingInput from "../controller/BindingInput.vue";
+import BindingLabels from "../controller/BindingLabels.vue";
+import { useControllerFields } from "../controller/controller-fields";
 import { configProp, configModelValue } from "../settings/utils.js";
 import type { StashSearchWidget } from "./widget.js";
 import {
@@ -70,13 +77,14 @@ import {
 
 export default defineComponent({
   name: "stash_search.name",
-  components: { DndContainer, HotkeyInput },
+  components: { DndContainer, HotkeyInput, BindingInput, BindingLabels },
   props: configProp<StashSearchWidget>(),
   setup(props) {
     const { t } = useI18n();
 
     return {
       t,
+      hasController: useControllerFields(),
       title: configModelValue(() => props.configWidget, "wmTitle"),
       entries: configModelValue(() => props.configWidget, "entries"),
       entrySearchText,

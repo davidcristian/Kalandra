@@ -40,12 +40,6 @@ interface IpcReadingButton {
   payload: { button: number };
 }
 
-/** The controller buttons that read the game window were pressed. The page sees them, since no hotkey can have them. */
-interface IpcControllerPress {
-  name: "OVERLAY->MAIN::controller-press";
-  payload: undefined;
-}
-
 /** The line of `Client.txt` that names the area the player was in when main opened the log. */
 interface IpcLastArea {
   name: "MAIN->CLIENT::last-area";
@@ -55,6 +49,5 @@ interface IpcLastArea {
 export type IpcScreenReading =
   | IpcLastArea
   | IpcReadingShown
-  | IpcControllerPress
   | IpcCloseReading
   | IpcReadingButton;

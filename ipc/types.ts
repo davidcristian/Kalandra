@@ -1,5 +1,6 @@
 export interface HostConfig {
   shortcuts: ShortcutAction[];
+  controllerActions: Array<import("./hotkeys").ControllerAction>;
   restoreClipboard: boolean;
   clientLog: string | null;
   gameConfig: string | null;
@@ -90,7 +91,7 @@ export type IpcEvent =
   | IpcUserAction
   | IpcWriteToFile
   | import("./library").IpcLibrarySession
-  | import("./hotkeys").IpcUnregisteredHotkeys
+  | import("./hotkeys").IpcHotkeys
   | import("./text-reading").IpcReadText
   | import("./text-reading").IpcTextRead
   | import("./screen-reading").IpcScreenReading

@@ -73,6 +73,7 @@ import ExpeditionPrices from "@/web/expedition-prices/ExpeditionPrices.vue";
 import { useExpeditionPrices } from "@/web/expedition-prices/use-expedition-prices";
 import ScreenNote from "@/web/screen-reading/ScreenNote.vue";
 import { useScreenReader } from "@/web/screen-reading/use-screen-reader";
+import { startControllerActions } from "@/web/controller/controller-actions";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
 import { usePoeninja } from "@/web/background/Prices";
@@ -153,6 +154,8 @@ export default defineComponent({
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });
+
+    startControllerActions();
 
     Host.onEvent("MAIN->CLIENT::game-log", (e) => {
       handleLines(e.lines);

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ControllerAction } from "../../ipc/hotkeys";
 import type { ShortcutAction } from "../../ipc/types";
 import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
@@ -36,6 +37,7 @@ let server: FakeServer;
 let logger: Logger;
 let game: GameWindow;
 let shortcuts: Shortcuts;
+let overlay: OverlayWindow;
 
 beforeEach(async () => {
   server = new FakeServer();
@@ -43,7 +45,7 @@ beforeEach(async () => {
   game = new GameWindow();
   // The overlay window object then creates no BrowserWindow
   process.argv.push("--no-overlay");
-  const overlay = new OverlayWindow(server, logger, game);
+  overlay = new OverlayWindow(server, logger, game);
   process.argv.pop();
   const gameConfig = new GameConfig(logger);
   shortcuts = new Shortcuts(logger, overlay, game, gameConfig, server);
@@ -66,6 +68,7 @@ function settings(
 ): ShortcutSettings {
   return {
     shortcuts: actions,
+    controllerActions: [],
     stashScroll,
     logKeys: false,
     restoreClipboard: false,
@@ -317,6 +320,80 @@ describe("a hotkey press", () => {
     pressHotkey("Ctrl+F5");
 
     expect(hook.pressed).toEqual(["F5 up"]);
+  });
+});
+
+describe("controller buttons", () => {
+  const READ: ControllerAction = {
+    buttons: [4, 5],
+    action: { type: "trigger-event", target: "read-screen" },
+  };
+  const OVERLAY: ControllerAction = {
+    buttons: [6],
+    action: { type: "toggle-overlay" },
+  };
+  let toggled: number;
+
+  function use(...controllerActions: ControllerAction[]) {
+    shortcuts.updateActions({ ...settings([]), controllerActions });
+  }
+
+  /** Presses the buttons, and returns the targets that reached the page since the last call. */
+  async function press(...buttons: number[]) {
+    await server.emit("OVERLAY->MAIN::controller-press", { buttons });
+    return server.sent
+      .splice(0)
+      .flatMap((event) =>
+        event.name === "MAIN->CLIENT::widget-action"
+          ? [event.payload.target]
+          : [],
+      );
+  }
+
+  beforeEach(async () => {
+    toggled = 0;
+    overlay.toggleActiveState = () => {
+      toggled += 1;
+    };
+    await setGameActive(true);
+  });
+
+  it("run their action, and other buttons none", async () => {
+    use(READ, OVERLAY);
+
+    expect(await press(4, 5)).toEqual(["read-screen"]);
+    expect(await press(4)).toEqual([]);
+    expect(toggled).toBe(0);
+    await press(6);
+    expect(toggled).toBe(1);
+    expect(hook.pressed).toEqual([]);
+  });
+
+  it("run nothing when onTrigger leaves the press out", async () => {
+    use(READ);
+    shortcuts.onTrigger = () => false;
+
+    expect(await press(4, 5)).toEqual([]);
+  });
+
+  it("run nothing when two actions have them", async () => {
+    use(READ, { ...OVERLAY, buttons: READ.buttons });
+
+    expect(await press(4, 5)).toEqual([]);
+    expect(toggled).toBe(0);
+  });
+
+  it("run nothing while the game is not active, but for the overlay's over the overlay", async () => {
+    use(READ, OVERLAY);
+    await setGameActive(false);
+    expect(await press(4, 5)).toEqual([]);
+    await press(6);
+    expect(toggled).toBe(0);
+
+    overlay.isInteractable = true;
+    expect(await press(4, 5)).toEqual([]);
+    await press(6);
+    expect(toggled).toBe(1);
   });
 });
 

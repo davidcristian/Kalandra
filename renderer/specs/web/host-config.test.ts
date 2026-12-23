@@ -73,6 +73,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       shortcuts: expect.arrayContaining([
         { shortcut: "Alt + Space", action: { type: "toggle-overlay" } },
       ]),
+      controllerActions: [],
       restoreClipboard: true,
       clientLog: "D:\\PoE2\\logs\\Client.txt",
       gameConfig: "D:\\Documents\\poe2_production_Config.ini",
