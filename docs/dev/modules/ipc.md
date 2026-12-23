@@ -83,7 +83,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `type` | Fields | What main does | Built from |
 | --- | --- | --- | --- |
 | `copy-item` | `target`, `focusOverlay?` | presses the copy keys and sends `item-text` with `target` | the price check (`price-check`), the item check widget (`item-check`, `open-wiki`, `open-craft-of-exile`, `open-poedb`, `search-similar`, `search-same-priced`), the library (`log-item`) |
-| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while stash prices or the Expedition prices are on |
+| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while the stash, Ritual or Expedition prices are on |
 | `stash-search` | `text` | types `text` into the stash search | the stash search widget's entries, when its hotkeys are on |
 | `toggle-overlay` | none | moves the focus between the overlay and the game | `overlayKey` |
 | `paste-in-chat` | `text`, `send` | types a chat command | each entry in `commands` with a hotkey |

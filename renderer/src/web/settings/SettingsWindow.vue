@@ -132,6 +132,7 @@ import SettingsLibrary from "../library/settings-library.vue";
 import SettingsPriceOverlay from "../screen-reading/settings-price-overlay.vue";
 import SettingsEstimatedValue from "../price-check/settings-estimated-value.vue";
 import SettingsExpeditionPrices from "../expedition-prices/settings-expedition-prices.vue";
+import SettingsRitualPrices from "../stash-prices/settings-ritual-prices.vue";
 import SettingsStashPrices from "../stash-prices/settings-stash-prices.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 import { settingsDraft } from "./draft";
@@ -156,6 +157,7 @@ const PAGES: Record<SettingsPage, Component> = {
   "estimated-value": SettingsEstimatedValue,
   "stash-prices": SettingsStashPrices,
   "expedition-prices": SettingsExpeditionPrices,
+  "ritual-prices": SettingsRitualPrices,
 };
 
 function shuffle<T>(array: T[]): T[] {
@@ -372,7 +374,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   right: 0;
   margin: 0 auto;
   max-width: 50rem;
-  max-height: 38rem;
+  max-height: 40.5rem;
   overflow: hidden;
   @apply bg-gray-800;
   @apply rounded-b;
@@ -418,7 +420,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 .below {
   @apply gap-4;
   position: absolute;
-  top: 40rem;
+  top: 42.5rem;
   left: 0;
   right: 0;
   margin: 0 auto;
@@ -455,7 +457,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   display: flex;
   position: absolute;
   top: auto;
-  bottom: max(0px, calc((100% - 38rem) / 2 - 10rem));
+  bottom: max(0px, calc((100% - 40.5rem) / 2 - 10rem));
   align-items: flex-end;
   width: 100%;
   justify-content: center;

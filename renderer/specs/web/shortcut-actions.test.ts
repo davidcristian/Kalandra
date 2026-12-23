@@ -153,6 +153,7 @@ describe("the hotkeys the renderer sends to main", () => {
     { stash: true, rewards: false, targets: ["read-screen"] },
     { stash: false, rewards: true, targets: ["read-screen"] },
     { stash: true, rewards: true, targets: ["read-screen"] },
+    { stash: false, rewards: false, ritual: true, targets: ["read-screen"] },
     {
       stash: false,
       rewards: true,
@@ -162,9 +163,10 @@ describe("the hotkeys the renderer sends to main", () => {
     { stash: true, rewards: false, onClick: true, targets: ["read-screen"] },
   ])(
     "adds the keys that read the screen for the features that are on: %o",
-    ({ stash, rewards, targets, onClick = false }) => {
+    ({ stash, rewards, targets, onClick = false, ritual = false }) => {
       const config = hotkeyConfig();
       config.alternativePricing = onClick;
+      config.ritualPrices = ritual;
       Object.assign(config.screenReading, { key: "F7" });
       config.widgets.push(widgetEntry(10, "stash-prices", { enabled: stash }));
       Object.assign(

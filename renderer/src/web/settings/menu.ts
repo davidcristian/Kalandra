@@ -16,7 +16,8 @@ export type SettingsPage =
   | "library"
   | "price-overlay"
   | "stash-prices"
-  | "expedition-prices";
+  | "expedition-prices"
+  | "ritual-prices";
 
 const PRICE_CHECK: SettingsPage[] = ["price-check", "estimated-value"];
 
@@ -25,6 +26,7 @@ const PRICE_OVERLAY: SettingsPage[] = [
   "price-overlay",
   "stash-prices",
   "expedition-prices",
+  "ritual-prices",
 ];
 
 const SUB_PAGES = [...PRICE_CHECK.slice(1), ...PRICE_OVERLAY.slice(1)];

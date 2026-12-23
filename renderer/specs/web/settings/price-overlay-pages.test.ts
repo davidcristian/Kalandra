@@ -11,6 +11,7 @@ import { AppConfig } from "@/web/Config";
 import { init } from "@/web/i18n";
 import EstimatedValue from "@/web/price-check/settings-estimated-value.vue";
 import PriceOverlay from "@/web/screen-reading/settings-price-overlay.vue";
+import RitualPrices from "@/web/stash-prices/settings-ritual-prices.vue";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
 
 type Shared = ComponentPublicInstance & {
@@ -78,6 +79,18 @@ describe("the Price overlay page", () => {
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 600 });
     model.searchBudget = -3;
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 0 });
+  });
+});
+
+describe("the Ritual prices page", () => {
+  it("turns them on, whether or not the other prices are", async () => {
+    const { html, model } = await render<
+      ComponentPublicInstance & { enabled: boolean }
+    >(RitualPrices, "enabled");
+    expect(html).toContain("Enable Ritual prices (Windows)");
+
+    model.enabled = true;
+    expect(AppConfig().ritualPrices).toBe(true);
   });
 });
 

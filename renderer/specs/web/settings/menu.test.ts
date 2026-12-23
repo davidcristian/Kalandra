@@ -7,7 +7,7 @@ describe("the pages the Settings window menu lists", () => {
       ["hotkeys", "chat"],
       ["general"],
       ["price-check", "estimated-value"],
-      ["price-overlay", "stash-prices", "expedition-prices"],
+      ["price-overlay", "stash-prices", "expedition-prices", "ritual-prices"],
       ["maps", "item-check"],
       ["leveling"],
       ["help", "debug", "about"],
@@ -43,6 +43,7 @@ describe("the pages the Settings window menu lists", () => {
       "estimated-value",
       "stash-prices",
       "expedition-prices",
+      "ritual-prices",
     ]);
     expect(subPages("price-check")).toEqual(["estimated-value"]);
     expect(subPages("stash-prices")).toEqual([]);
