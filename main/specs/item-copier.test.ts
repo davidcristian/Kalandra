@@ -10,10 +10,11 @@ vi.mock("electron", () => ({
 let server: FakeServer;
 let steps: string[];
 let isGameActive: boolean;
+let canMove: boolean;
 let copy: () => Promise<string | null>;
 
-const ask = async (id: string) => {
-  await server.emit("OVERLAY->MAIN::copy-item", { id });
+const ask = async (id: string, at: typeof cursor | null = null) => {
+  await server.emit("OVERLAY->MAIN::copy-item", { id, at });
 };
 const wait = async (ms: number) => {
   await vi.advanceTimersByTimeAsync(ms);
@@ -24,6 +25,7 @@ beforeEach(() => {
   server = new FakeServer();
   steps = [];
   isGameActive = true;
+  canMove = true;
   Object.assign(cursor, { x: 10, y: 20 });
   copy = async () => {
     steps.push("copy");
@@ -40,6 +42,14 @@ beforeEach(() => {
       assertOverlayActive: () => steps.push("overlay"),
     },
     async () => await copy(),
+    {
+      prepare: () => steps.push("prepare"),
+      move: async ({ x, y }) => {
+        steps.push(`move ${x},${y}`);
+        if (canMove) Object.assign(cursor, { x, y });
+        return canMove;
+      },
+    },
   );
 });
 
@@ -84,6 +94,40 @@ describe("ItemCopier", () => {
     await ask("a");
     await wait(HOVER_MS);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("puts the mouse on the item that a controller selected, once the game has the focus and before it follows the mouse", async () => {
+    await ask("a", { x: 300, y: 400 });
+    await wait(HOVER_MS);
+
+    expect(steps).toEqual([
+      "game",
+      "move 296,396",
+      "move 300,400",
+      "copy",
+      "overlay",
+    ]);
+    expect(server.sent[0].payload).toEqual({
+      id: "a",
+      text: "an item",
+      area: { left: 300, top: 400, right: 300, bottom: 400 },
+    });
+  });
+
+  it("copies nothing when it cannot put the mouse on the item", async () => {
+    canMove = false;
+    await ask("a", { x: 300, y: 400 });
+    await wait(HOVER_MS);
+
+    expect(steps).toEqual(["game", "move 296,396", "overlay"]);
+    expect(server.sent[0].payload).toMatchObject({ text: null });
+  });
+
+  it("prepares to move the mouse only for a controller", async () => {
+    await server.emit("OVERLAY->MAIN::focus-overlay", { byController: false });
+    expect(steps).toEqual([]);
+    await server.emit("OVERLAY->MAIN::focus-overlay", { byController: true });
+    expect(steps).toEqual(["prepare"]);
   });
 
   it("copies one item after another", async () => {

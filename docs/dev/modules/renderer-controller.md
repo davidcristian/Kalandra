@@ -31,6 +31,8 @@ overlay with the controller. This document covers `renderer/src/web/controller/`
   `data-controller-stop`: give one of these to an element that a click changes. `mouseenter` is sent after a click and not at a
   step, so a menu does not open on the way past it.
 - `nearest.ts`: `nearestIn()` picks the next element from the boxes. `field-edit.ts` changes a number or a choice.
+- `prices-use.ts`: while `pricesUse` is set, the controller uses only the prices ([stash-pricing-mode.md](stash-pricing-mode.md)). A press on a
+  stop clicks the button with `data-controller-click` in it, if there is one.
 - `BindingInput.vue` puts the controller field beside the hotkey field in its slot, and `BindingLabels.vue` the labels above
   both, while `enabled` is true in the edited copy of the settings. `ControllerInput.vue` is the field.
 - `binding-text.ts`: `buttonsText()` names buttons, and `readKeyText()` the key and buttons that read the game window.
@@ -42,7 +44,7 @@ for buttons that two actions share, and none while the game is not active, excep
 
 - One press runs one action, once. Holding the buttons is one press.
 - Without a binding, no action is started, and with the setting off the page reads no controller.
-- The navigation sends events only to Kalandra's own page, and no input to the game.
+- The navigation sends events only to Kalandra's own page. The one input to the game is the copy of an item in the pricing mode.
 
 **Dependencies.** The browser's Gamepad API, which needs a visible page and not the focus: a window without the focus kept its
 16 ms timer in Electron 44 on 2026-12-23. `settings/draft.ts` and `settings/hotkey-conflicts.ts` for the fields.

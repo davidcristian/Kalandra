@@ -45,16 +45,19 @@ interface IpcReadingButton {
   payload: { id: string };
 }
 
-/** Gives the overlay the focus, so the clicks of the pricing mode do not reach the game. */
+/** Gives the overlay the focus, so the clicks of the pricing mode, or the buttons of a controller, do not reach the game. */
 interface IpcFocusOverlay {
   name: "OVERLAY->MAIN::focus-overlay";
-  payload: undefined;
+  payload: { byController: boolean };
 }
 
-/** Asks main to copy the item under the cursor in the game, for a click of the user on it in the overlay. */
+/**
+ * Asks main to copy the item under the mouse in the game, for a click of the user on it in the overlay. For a press of a
+ * controller, main first puts the mouse at `at`, in CSS pixels of the screen.
+ */
 interface IpcCopyItem {
   name: "OVERLAY->MAIN::copy-item";
-  payload: { id: string };
+  payload: { id: string; at: { x: number; y: number } | null };
 }
 
 /** The area that the cursor was in during a copy, in CSS pixels of the screen. */

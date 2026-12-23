@@ -31,6 +31,7 @@ import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import { canCapture } from "./can-capture";
 import { openButton } from "./open-button";
+import { useControllerPrices } from "./use-controller-prices";
 import { useViewport } from "./viewport";
 import { readGameWindow } from "./game-frame";
 
@@ -64,6 +65,7 @@ export const useScreenReader = createGlobalState(() => {
   const highlights = useStashHighlights();
   const pricingMode = usePricingMode();
   const viewport = useViewport();
+  const askedByController = useControllerPrices();
   // The key for the stash, or what a key press did not find: these go by themselves
   const shortNote = shallowRef<ScreenNote | null>(null);
   // The note that names the key at a Remnant stays until Escape
@@ -157,8 +159,9 @@ export const useScreenReader = createGlobalState(() => {
     };
   }
 
-  async function press() {
+  async function press(byController = false) {
     if (reading.value) return;
+    askedByController(false);
     if (detector.state.open) {
       detector.hide();
       return;
@@ -167,6 +170,7 @@ export const useScreenReader = createGlobalState(() => {
     shortNote.value = null;
     try {
       const missing = await read();
+      askedByController(byController);
       if (missing) showNote(missing);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -223,8 +227,8 @@ export const useScreenReader = createGlobalState(() => {
       : null;
   });
 
-  Host.onEvent("MAIN->CLIENT::widget-action", ({ target }) => {
-    if (target === READ_SCREEN_TARGET) void press(); // press() handles its own failure
+  Host.onEvent("MAIN->CLIENT::widget-action", ({ target, byController }) => {
+    if (target === READ_SCREEN_TARGET) void press(byController); // press() handles its own failure
   });
   Host.onEvent("MAIN->CLIENT::last-area", ({ line }) => {
     handleLastArea(line);

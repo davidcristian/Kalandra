@@ -173,9 +173,7 @@ type IpcLogEntry = Event<
 
 type IpcWidgetAction = Event<
   "MAIN->CLIENT::widget-action",
-  {
-    target: string;
-  }
+  { target: string; byController?: boolean }
 >;
 
 type IpcItemText = Event<

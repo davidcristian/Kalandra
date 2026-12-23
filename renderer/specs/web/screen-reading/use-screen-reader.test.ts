@@ -177,9 +177,12 @@ async function receive<N extends IpcEvent["name"]>(
   await vi.advanceTimersByTimeAsync(0);
 }
 
-async function press(image: PixelImage) {
+async function press(image: PixelImage, byController = false) {
   game.image = image;
-  await receive("MAIN->CLIENT::widget-action", { target: "read-screen" });
+  await receive("MAIN->CLIENT::widget-action", {
+    target: "read-screen",
+    byController,
+  });
 }
 
 const areaLine = (area: string) =>
@@ -483,7 +486,7 @@ describe("what main knows of the reading", () => {
     usePricingMode().press("item-0-0");
     expect(sent).toContainEqual({
       name: "OVERLAY->MAIN::copy-item",
-      payload: { id: "item-0-0" },
+      payload: { id: "item-0-0", at: null },
     });
     expect(states()).toEqual([["item-0-0", "searching"]]);
     await receive("MAIN->OVERLAY::item-copied", {
@@ -697,5 +700,151 @@ describe("entering an area", () => {
     await vi.advanceTimersByTimeAsync(1);
 
     expect(note.value).toBeNull();
+  });
+});
+
+describe("the prices that a controller asks for", () => {
+  const focusEvents = () =>
+    sent
+      .splice(0)
+      .map(({ name }) => name)
+      .filter((name) => name.includes("focus"));
+  const [TO_OVERLAY, TO_GAME] = [
+    "OVERLAY->MAIN::focus-overlay",
+    "OVERLAY->MAIN::focus-game",
+  ];
+
+  async function use() {
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    return { pricesUse, mode: usePricingMode() };
+  }
+
+  async function showStash(byController = true) {
+    mode.onClick = true;
+    reader.state.listings = [];
+    const started = await start();
+    await enter("HideoutShrine");
+    await press(STASH, byController);
+    return { ...started, ...(await use()) };
+  }
+
+  it("take the controller to the two buttons, then to the items, and one step back each time", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    expect(mode.isOn.value).toBe(false);
+
+    mode.press("pricing-mode");
+    await nextTick();
+    expect(mode.isOn.value).toBe(true);
+    pricesUse.value?.back();
+    await nextTick();
+    expect([mode.isOn.value, marks.open]).toEqual([false, true]);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+
+    pricesUse.value?.back();
+    await nextTick();
+    expect([marks.open, pricesUse.value]).toEqual([false, null]);
+    expect(focusEvents()).toEqual([TO_GAME]);
+  });
+
+  it("close at once from the pricing mode, with the cross or the button of the hotkey", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    mode.press("pricing-mode");
+    pricesUse.value?.close();
+    await nextTick();
+    expect([marks.open, mode.isOn.value, pricesUse.value]).toEqual([
+      false,
+      false,
+      null,
+    ]);
+    expect(focusEvents()).toContain(TO_GAME);
+  });
+
+  it("let the controller go when the user returns to the game, but not for a copy", async () => {
+    const { marks, pricesUse, mode } = await showStash();
+    mode.press("pricing-mode");
+    mode.press("item-0-0");
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    expect(pricesUse.value).not.toBeNull();
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: null,
+      area: { left: 0, top: 0, right: 0, bottom: 0 },
+    });
+
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    expect([pricesUse.value, marks.open]).toEqual([null, true]);
+  });
+
+  it("send the mouse to the middle of the item that the controller selected, and only then", async () => {
+    const cursor = await import("@/web/controller/cursor");
+    const { mode, marks } = await showStash();
+    mode.press("pricing-mode");
+    sent = [];
+    const selected = vi.spyOn(cursor, "cursorElement");
+    selected.mockReturnValue(Object.create(null));
+    mode.press("item-0-0");
+    const { left, top, cell } = marks.grid;
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: {
+        id: "item-0-0",
+        at: {
+          x: Math.round(window.screenX + left + cell),
+          y: Math.round(window.screenY + top + 1.5 * cell),
+        },
+      },
+    });
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ["with a key", async () => await showStash(false)],
+    [
+      "in the usual price checks",
+      async () => {
+        await start();
+        await enter("HideoutShrine");
+        await press(STASH, true);
+      },
+    ],
+  ])("leave the focus with the game %s", async (_, show) => {
+    await show();
+    expect(focusEvents()).toEqual([]);
+    expect((await use()).pricesUse.value).toBeNull();
+  });
+
+  it("work for a Ritual", async () => {
+    await start({ config: { ritualPrices: true } });
+    await enter("MapWharf");
+    await press(RITUAL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+  });
+
+  it("let the controller search the gems of an Expedition, and keep the prices when it goes back", async () => {
+    mode.onClick = true;
+    const { rows } = await start();
+    await enter("MapWharf");
+    await press(PANEL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    const { pricesUse } = await use();
+    pricesUse.value?.back();
+    expect(focusEvents()).toEqual([TO_GAME]);
+    expect([rows.value.length, pricesUse.value]).toEqual([5, null]);
+
+    await press(PANEL, true);
+    await press(PANEL, true);
+    expect(focusEvents()).toEqual([TO_OVERLAY]);
+    pricesUse.value?.close();
+    await nextTick();
+    expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
   });
 });

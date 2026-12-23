@@ -1,11 +1,16 @@
 <template>
-  <component
-    :is="box.isClickable ? 'button' : 'div'"
+  <div
     v-for="box of placed"
     :key="box.id"
-    :class="[$style.box, $style[box.state]]"
+    :class="[
+      $style.box,
+      $style[box.state],
+      { [$style.clickable]: box.isClickable },
+    ]"
     :style="rectStyle(box)"
+    :role="box.isClickable ? 'button' : undefined"
     :aria-label="box.label"
+    data-controller-stop
     @click="box.isClickable && $emit('press', box.id)"
   >
     <span v-if="ICONS[box.state]" :class="$style.icon">
@@ -16,11 +21,12 @@
       v-if="box.isDone"
       :class="[$style.again, { [$style.onHover]: box.isSmall }]"
       :aria-label="t(':price_again')"
+      data-controller-click
       @click="$emit('reprice', box.id)"
     >
       <i class="fas fa-redo" />
     </button>
-  </component>
+  </div>
 </template>
 
 <script lang="ts">
@@ -97,11 +103,11 @@ export default defineComponent({
   @apply border-dashed border-gray-400/80;
 }
 
-button.box {
+.clickable {
   cursor: pointer;
 }
 
-button.box:hover {
+.clickable:hover {
   @apply border-2 border-blue-300 bg-blue-400/20;
 }
 

@@ -524,7 +524,8 @@ describe("the highlights over the stash", () => {
       ]);
       const html = await layerHtml();
       expect(html).toContain("Exit Pricing");
-      expect(html.match(/<button/g)).toHaveLength(7);
+      expect(html.match(/<button/g)).toHaveLength(5);
+      expect(html.match(/role="button"/g)).toHaveLength(2);
       expect(view.value.shield).toEqual({
         left: GRID.left,
         top: GRID.top,

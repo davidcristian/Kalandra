@@ -71,6 +71,10 @@ down and up on it, and only then `allowOnce()` allows one picture, with the same
 manual key press and not a click, so this reads them as one deliberate input of the user for one reading. `showButton`
 turns it off. Reason: a player with one hand on the mouse can then use the prices.
 
+**11. With a controller, a press on an item puts the mouse on it and copies it.** The user moves the overlay's own cursor to the
+item, and one press gives one move of the mouse and one copy. Reason: the game copies what is under the mouse, and finding the
+selection of the game would need more pictures. `Cursor.Position` of .NET moves the mouse, and nothing listens to it.
+
 ## Consequences
 
 - The user pages say what is captured, when, and that nothing is kept.

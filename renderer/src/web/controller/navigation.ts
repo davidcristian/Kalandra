@@ -7,10 +7,12 @@ import { settingsDraft } from "@/web/settings/draft";
 import { connectedPads, isRecording, POLL_MS } from "./buttons";
 import {
   clearCursor,
+  clickTarget,
   closePopup,
   cursorElement,
   hover,
   moveCursor,
+  restartCursor,
   scrollAtCursor,
   sendMouse,
 } from "./cursor";
@@ -18,6 +20,7 @@ import "./cursor.css";
 import { asField, changeField, type Field, isTextField } from "./field-edit";
 import { BUTTON, navigationReader } from "./navigation-input";
 import type { Direction } from "./nearest";
+import { getsFocusBack, isSentMouse, pricesUse } from "./prices-use";
 
 /** How far a stick that is all the way down scrolls in one reading of 16 ms, in pixels. */
 const SCROLL_SPEED = 16;
@@ -44,6 +47,7 @@ export function startNavigation(): void {
 function navigate(): () => void {
   let read = navigationReader();
   let wasUsed = false;
+  let usedPrices: typeof pricesUse.value = null;
   // The number or choice that the directions change at the moment
   let editing: Field | null = null;
   // The element that got a press of the mouse button and waits for its release
@@ -104,7 +108,7 @@ function navigate(): () => void {
       (element as HTMLElement).focus();
       editing?.setAttribute("data-controller-edit", "");
     } else {
-      (element as HTMLElement).click();
+      clickTarget(element).click();
       // After the click, since a press of the mouse closes a menu that opens under the mouse
       if (element === cursorElement()) hover(element);
     }
@@ -116,6 +120,10 @@ function navigate(): () => void {
       return;
     }
     if (closePopup()) return;
+    if (pricesUse.value) {
+      pricesUse.value.back();
+      return;
+    }
     clearCursor();
     Host.sendEvent({ name: "OVERLAY->MAIN::focus-game", payload: undefined });
   }
@@ -130,11 +138,18 @@ function navigate(): () => void {
 
   const timer = setInterval(() => {
     if (!document.hasFocus() || isRecording()) {
+      if (getsFocusBack()) return;
       if (wasUsed) reset();
       wasUsed = false;
       return;
     }
     wasUsed = true;
+    if (usedPrices !== pricesUse.value) {
+      usedPrices = pricesUse.value;
+      if (usedPrices) restartCursor();
+    } else if (usedPrices) {
+      cursorElement();
+    }
     const input = read(connectedPads());
     if (input.step) step(input.step);
     if (input.scroll !== 0) scrollAtCursor(input.scroll * SCROLL_SPEED);
@@ -150,7 +165,8 @@ function navigate(): () => void {
     // The cursor sends moves of its own, and a browser can send one for a mouse that did not move
     if (!event.isTrusted) return;
     const at = `${event.screenX},${event.screenY}`;
-    if (mouseAt !== null && mouseAt !== at) clearCursor();
+    const isMoved = mouseAt !== null && mouseAt !== at;
+    if (isMoved && !isSentMouse(event.screenX, event.screenY)) clearCursor();
     mouseAt = at;
   };
   document.addEventListener("mousemove", useMouse);

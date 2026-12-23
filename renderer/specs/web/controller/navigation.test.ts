@@ -235,6 +235,111 @@ describe("the buttons", () => {
   });
 });
 
+describe("the buttons of the prices", () => {
+  const LAYER = "data-controller-prices";
+  let used: string[];
+
+  async function usePrices() {
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    used = [];
+    pricesUse.value = {
+      back: () => used.push("back"),
+      close: () => used.push("close"),
+    };
+    await vi.advanceTimersByTimeAsync(50);
+    return pricesUse;
+  }
+
+  function addLayer() {
+    const layer = page.add("layer", [0, 0, 0, 0], { tagName: "DIV" });
+    layer.setAttribute(LAYER);
+    return layer;
+  }
+
+  it("are the only ones that the cursor reaches, from the first one on, until the use ends", async () => {
+    page.add("menu", [0, 60]);
+    const layer = addLayer();
+    page.add("mode", [100, 0], { parentElement: layer });
+    page.add("close", [200, 0], { parentElement: layer });
+    await press(CLICK);
+    const use = await usePrices();
+    expect(page.cursor).toBe("mode");
+
+    await press(RIGHT);
+    expect(page.cursor).toBe("close");
+    await press(LEFT);
+    await press(DOWN);
+    await press(LEFT);
+    expect(page.cursor).toBe("mode");
+
+    use.value = null;
+    await press(LEFT);
+    expect(page.cursor).toBe("menu");
+  });
+
+  it("take the back button in place of the game", async () => {
+    page.add("mode", [100, 0], { parentElement: addLayer() });
+    await usePrices();
+    await press(BACK);
+    expect([used, sent]).toEqual([["back"], []]);
+  });
+
+  it("give the cursor to the nearest one when the one under it is gone", async () => {
+    const layer = addLayer();
+    page.add("far", [300, 0], { parentElement: layer });
+    const item = page.add("item", [0, 40], { parentElement: layer });
+    page.add("near", [0, 0], { parentElement: layer });
+    await usePrices();
+    await press(DOWN);
+    await press(LEFT);
+    while (page.cursor !== "item") await press(DOWN);
+
+    page.remove(item);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(page.cursor).toBe("near");
+  });
+
+  it("get the click of the item around them", async () => {
+    const item = page.add("item", [0, 0], {
+      tagName: "DIV",
+      parentElement: addLayer(),
+    });
+    item.setAttribute("data-controller-stop");
+    const again = page.add("again", [30, 5, 20, 10], { parentElement: item });
+    again.setAttribute("data-controller-click");
+    await usePrices();
+    expect(page.cursor).toBe("item");
+
+    await press(CLICK);
+    expect(page.events).toContain("click again");
+  });
+
+  it("keep the cursor while the game has the focus for a copy, and when main moves the mouse", async () => {
+    const { startCopy, endCopy } = await import("@/web/controller/prices-use");
+    page.add("item", [0, 0], { parentElement: addLayer() });
+    await usePrices();
+    page.moveMouse(900);
+    await press(DOWN);
+    startCopy({ x: 40, y: 0 });
+    page.isFocused = false;
+    await vi.advanceTimersByTimeAsync(200);
+    page.moveMouse(41);
+    endCopy();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(page.cursor).toBe("item");
+    page.isFocused = true;
+    await vi.advanceTimersByTimeAsync(50);
+    expect(page.cursor).toBe("item");
+
+    page.moveMouse(60);
+    expect(page.cursor).toBeUndefined();
+    await press(DOWN);
+    page.isFocused = false;
+    await vi.advanceTimersByTimeAsync(400);
+    expect(page.cursor).toBeUndefined();
+  });
+});
+
 describe("when the controller is not for the page", () => {
   it("works from the tick in the open Settings window, before Save", async () => {
     page.add("save", [0, 0]);

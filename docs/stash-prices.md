@@ -54,6 +54,11 @@ items you click. It works in any normal or quad tab, public or not, on Windows.
 Click the round arrow on an item to price it again. After you move items, press the hotkey twice. Click **Exit
 Pricing** or press `Esc` to stop.
 
+**With a controller**, press your button for the hotkey. The controller then uses only the two buttons: go to **Pricing Mode** or the
+cross with the D-pad or left stick, and press **Cross / A**. In the pricing mode, go to an item and press **Cross / A**:
+Kalandra moves the mouse onto the item, copies it and shows its price. On an item with a price, it checks the price again. **Circle / B** goes back
+to the two buttons, and from there it hides the prices, as your button for the hotkey does.
+
 These searches do not count toward **Max trade searches per 6 hours**.
 
 ## The widget
