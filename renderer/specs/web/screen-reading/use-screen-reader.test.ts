@@ -491,9 +491,12 @@ describe("the button above the experience bar", () => {
       closeOnClick: false,
       closeOnWheel: "never",
     });
-    // In the middle of the window, on a screen where the overlay starts at 100, 50
+    // Between the counters of a Ritual in a 2000 x 1124 screenshot: the tribute ends 62 pixels right of the middle, and
+    // the next one starts at 293. The overlay starts at 100, 50 on the screen
     const [{ x, width }] = lastShown()?.buttons ?? [];
-    expect(x + width / 2).toBeCloseTo(100 + VIEW.width / 2);
+    const fromMiddle = (x - 100 - VIEW.width / 2) / VIEW.height;
+    expect(fromMiddle).toBeGreaterThan(62 / 1124);
+    expect(fromMiddle + width / VIEW.height).toBeLessThan(293 / 1124);
 
     game.image = STASH;
     await click();
