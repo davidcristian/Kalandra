@@ -26,22 +26,14 @@ import {
   RELIABILITY_TEXT,
   suggestedPriceText,
 } from "@/web/price-check/trade/suggested-price";
-import { readerReserve } from "./pricer-state";
 import { listingNames, pricingStatusText, progressText } from "./pricing-text";
 import { useStashPricer } from "./use-stash-pricer";
 import { useStashReader } from "./use-stash-reader";
-import type { StashPricesWidget } from "./widget";
 
 const SHOWN = 8;
 
 export default defineComponent({
-  props: {
-    config: {
-      type: Object as () => StashPricesWidget,
-      required: true,
-    },
-  },
-  setup(props) {
+  setup() {
     const { t } = useI18nNs("stash_prices");
     const { state } = useStashPricer();
     const reader = useStashReader();
@@ -63,12 +55,7 @@ export default defineComponent({
         return t(":not_priced", { tooFew, cannotRead, failed });
       }),
       statusText: computed(() =>
-        pricingStatusText(
-          state,
-          names.value,
-          readerReserve(props.config),
-          (key, values) => t(key, values),
-        ),
+        pricingStatusText(state, names.value, (key, values) => t(key, values)),
       ),
       statusClass: computed(() => ({
         "text-red-400": state.status === "error",

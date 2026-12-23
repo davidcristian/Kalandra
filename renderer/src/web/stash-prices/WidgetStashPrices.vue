@@ -20,7 +20,7 @@
       <div v-if="noItems" class="text-orange-400">{{ noItems }}</div>
       <div :class="statusClass" class="mt-1">{{ statusText }}</div>
       <detection-line />
-      <pricing-panel :config="config" />
+      <pricing-panel />
       <button
         class="btn mt-2"
         :disabled="state.status === 'checking'"

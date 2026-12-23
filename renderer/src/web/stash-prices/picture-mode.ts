@@ -1,14 +1,13 @@
-import { AppConfig } from "@/web/Config";
+import { AppConfig, type Config } from "@/web/Config";
 import { canCapture } from "@/web/screen-reading/can-capture";
 import { requireWidget } from "@/web/settings/utils";
 import type { StashPricesWidget } from "./widget";
 
 /** Returns whether the stash prices take the items from the hotkey's picture, and price each one the user clicks. */
-export function usesPicture(): boolean {
+export function usesPicture(config: Config = AppConfig()): boolean {
   return (
-    AppConfig().alternativePricing &&
-    requireWidget<StashPricesWidget>("stash-prices", AppConfig())
-      .captureEnabled &&
+    config.alternativePricing &&
+    requireWidget<StashPricesWidget>("stash-prices", config).captureEnabled &&
     canCapture()
   );
 }

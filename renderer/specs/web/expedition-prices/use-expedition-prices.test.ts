@@ -429,7 +429,7 @@ describe("settings-expedition-prices.vue", () => {
 
       const html = await renderToString(app);
 
-      expect(html).toContain("Price the rewards of Expedition Remnants");
+      expect(html).toContain("Enable Expedition prices");
       expect(model?.enabled).toBe(on);
       if (model) model.enabled = !on;
       expect(AppConfig().widgets[0]).toMatchObject({ expeditionPrices: !on });

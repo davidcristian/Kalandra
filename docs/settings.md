@@ -119,20 +119,19 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 
 ## Price overlay
 
-Prices over your stash and at Expedition Remnants. This page has the settings that both share, and the three pages under
-it have the rest.
+The settings that the stash prices and the Expedition prices share. **Open Price check** opens the page where you select your
+league and enter your account name.
 
 | Label | Default | What it changes |
 | --- | --- | --- |
-| **Read the game window** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-marks) and the [Expedition prices](/expedition-prices). |
-| **Show a button for it above the experience bar** | On | Shows an icon in the game that does the same with a click. |
-| **Use alternative Stash / Expedition price checking** | Off | When on, Kalandra starts no trade search for an item in the stash tab or for a gem of a Remnant by itself: you click each one. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
-| **Search budget for 6 hours** | 400 | The automatic searches run only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600. The pricing stops a little earlier, to leave the searches for the checks of the stash tab. 0 stops them all. |
+| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) and the [Expedition prices](/expedition-prices). |
+| **Show button above the XP bar** | On | Does the same as the hotkey with a click. |
+| **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
+| **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. 0 turns the automatic searches off. |
 
 - **Estimated value** turns the [estimated value](/suggested-price) of the price check on or off.
-- **Stash prices** turns the [stash prices](/stash-prices#settings) on, and sets which tab they read, how often, how
-  Kalandra finds the grid of the tab and which items it marks.
-- **Expedition prices** turns the [Expedition prices](/expedition-prices) on.
+- **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
+- **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off.
 
 ## Map check
 

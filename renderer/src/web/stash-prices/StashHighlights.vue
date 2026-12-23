@@ -62,7 +62,6 @@ import { requireWidget } from "@/web/settings/utils";
 import { type Rect, rectStyle } from "./highlight-marks";
 import PricingBoxes from "./PricingBoxes.vue";
 import { CLOSE_BUTTON, MODE_BUTTON } from "./pricing-mode";
-import { readerReserve } from "./pricer-state";
 import {
   emptyTabText,
   holdText,
@@ -141,7 +140,7 @@ export default defineComponent({
             holdText(paused.value, translate),
           ]
             .filter(Boolean)
-            .join(" ");
+            .join(" · ");
         }
         const progress = progressText(
           pricer.state,
@@ -167,10 +166,9 @@ export default defineComponent({
         const status = pricingStatusText(
           pricer.state,
           listingNames(reader.state.listings),
-          readerReserve(widget),
           (key, values) => t(key, values),
         );
-        return status ? `${progress} ${status}` : progress;
+        return status ? `${progress} · ${status}` : progress;
       }),
     };
   },

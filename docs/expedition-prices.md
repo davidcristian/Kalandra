@@ -11,20 +11,20 @@ It works on Windows, with the game and the app **Language** in English, with mou
 ## Turn it on
 
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Expedition prices** page check
-**Price the rewards of Expedition Remnants (Windows)**. Click **Save**.
+**Enable Expedition prices (Windows)**. Click **Save**.
 
-Open a Remnant in the game and press the hotkey **Read the game window**, `F6` by default. The prices show right of the
+Open a Remnant in the game and press the hotkey **Show / hide prices**, `F6` by default. The prices show right of the
 panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you
 scrolled, press the hotkey again for the new rows. Pressing it over the same rows hides the prices.
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
 
-**Without the keyboard**, click the price tags in the middle above the experience bar, which do the same as the hotkey. Uncheck
-**Show a button for it above the experience bar** on the **Price overlay** page to leave them out.
+**Without the keyboard**, click the price tags above the XP bar. To remove them, uncheck **Show button above
+the XP bar** on the **Price overlay** page.
 
-**In an Expedition logbook**, a note at the right edge names the hotkey until you press `Esc` or leave the logbook. Check
-**Do not show the note in an Expedition logbook** to leave it out. It needs **Allow reading of Client.txt file** on the
-General page. The log does not name an Expedition in another map, so there the hotkey works without a note.
+**In an Expedition logbook**, a message shows the hotkey until you press `Esc` or leave the logbook. Uncheck
+**Remind me of the hotkey in logbooks** to turn it off. It needs **Allow reading of Client.txt file** on the
+General page. The log does not name an Expedition in another map, so there the hotkey works without a message.
 
 **With a controller**, set a [controller button](/settings#controller-buttons) for the hotkey. Kalandra does not see that you
 scroll with a controller, so press the button again for the new rows.
@@ -55,9 +55,8 @@ them, from the top. The other rows have their prices at once and do not wait for
 - The price is the [estimated value](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
   gems of level 20 and up, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
-- **`search budget reached`**: the searches of the last 6 hours reached your **Search budget** on the
-  [Price overlay](/settings#price-overlay) page of the settings. It counts here also with stash prices
-  off, and a budget of 0 turns the gem searches off.
+- **`search limit reached`**: the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
+  [Price overlay](/settings#price-overlay) page. Set it to 0 to turn the gem searches off.
 
 A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
 searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
@@ -66,7 +65,8 @@ always leave a few searches free for you.
 ### Search the gems one by one
 
 With **Use alternative Stash / Expedition price checking** on, on the [Price overlay](/settings#price-overlay) page, the hotkey
-starts no search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward the **Search budget**.
+starts no search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward
+**Max trade searches per 6 hours**.
 
 ## What Kalandra captures
 
@@ -80,17 +80,17 @@ of memory while the setting is on.
 - The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
 - It never presses a key and never clicks for this.
 - Holding the hotkey counts as one press, and so does a second press within a second.
-- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-marks). Kalandra knows the area only
+- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-prices). Kalandra knows the area only
   with **Allow reading of Client.txt file** on, and otherwise looks for the panel first and then for your stash tab.
 
 Windows can draw a yellow border around the game for a moment while Kalandra takes the picture.
 
 ## When no prices show
 
-A note at the right edge says when the hotkey found no rewards or could not read the game window. The
+A message at the right edge says when the hotkey found no rewards or could not read the game window. The
 [Debug](/settings#debug) page has the reason of a failure too.
 
-- No note and no price: the setting is off, the app **Language** is not English, or the hotkey is empty or taken by another
+- No message and no price: the setting is off, the app **Language** is not English, or the hotkey is empty or taken by another
   program, which the settings mark in red.
 - `Windows has no language with text recognition installed`: add English in Windows Settings, Time & language,
   Language & region, with its optional text recognition feature.

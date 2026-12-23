@@ -3,7 +3,7 @@
     <ui-checkbox class="mb-1" v-model="suggestedPrice">{{
       t(":suggested_price")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
+    <div class="italic text-gray-500">
       {{ t(":suggested_price_note") }}
     </div>
     <div class="italic text-gray-500">{{ t(":suggested_price_stash") }}</div>

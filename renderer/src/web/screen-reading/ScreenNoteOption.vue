@@ -1,10 +1,10 @@
 <template>
   <div>
-    <ui-checkbox class="mb-4" v-model="hideNote">{{
-      t(feature === "stash" ? ":hide_stash_note" : ":hide_remnant_note")
+    <ui-checkbox class="mb-4" v-model="showNote">{{
+      t(feature === "stash" ? ":stash_reminder" : ":remnant_reminder")
     }}</ui-checkbox>
     <div
-      v-if="!hideNote && !config.readClientLog"
+      v-if="showNote && !config.readClientLog"
       class="italic text-orange-400 mb-4"
     >
       {{ t(":notes_no_log") }}
@@ -13,11 +13,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType } from "vue";
+import { computed, defineComponent, PropType } from "vue";
 import type { Config } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import { configModelValue } from "../settings/utils";
 
 /** The switch of the note that names the hotkey, beside the other settings of the feature it is for. */
 export default defineComponent({
@@ -34,13 +33,17 @@ export default defineComponent({
   },
   setup(props) {
     const { t } = useI18nNs("screen_reading");
+    const hidden =
+      props.feature === "stash" ? "hideStashNote" : "hideRemnantNote";
 
     return {
       t,
-      hideNote: configModelValue(
-        () => props.config.screenReading,
-        props.feature === "stash" ? "hideStashNote" : "hideRemnantNote",
-      ),
+      showNote: computed({
+        get: () => !props.config.screenReading[hidden],
+        set: (value: boolean) => {
+          props.config.screenReading[hidden] = !value;
+        },
+      }),
     };
   },
 });

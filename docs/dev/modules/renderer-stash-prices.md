@@ -122,12 +122,12 @@ are the only code that sends trade requests without a key press, under the rules
   `refresh()` at once and whenever `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, the account name or the
   league changes. The panel, in the `Widget.vue` frame, shows the tab name, the number of listings in the tab, the
   times of the last and the next check, the 6 hour search count of the budget (`?` before the site sent that
-  window), "Only the newest N of your M listings without a price are read." and how to read them all when the
+  window), "Only your newest N of M unpriced items are loaded." and how to load the rest when the
   search returned fewer ids than `total`, the text of the status (`stash_prices.status_*` in `app_i18n.json`), the line that names the
-  hotkey ([stash-detection.md](stash-detection.md)), the pricing block, and **Check now**, which calls
+  hotkey ([stash-detection.md](stash-detection.md)), the pricing block, and **Refresh**, which calls
   `checkNow()`.
 - `PricingPanel.vue`, the pricing block, shows only while the tab has listings: `progressText()` in `pricing-text.ts`
-  ("Priced N of M." with the seconds to the next search when `nextSearchAt` is set), the counts of too few listings,
+  ("N of M priced" with the seconds to the next search when `nextSearchAt` is set), the counts of too few listings,
   unreadable and failed, the text of a pricer status that waits or fails (`pricingStatusText()`), and the 8 most
   valuable priced listings: the name, the price as `suggestedPriceText()` writes the estimated value line, and its
   reliability with the colors of `RELIABILITY_TEXT` in `suggested-price.ts`, or "estimate" for the price file.
@@ -171,20 +171,21 @@ are the only code that sends trade requests without a key press, under the rules
 ### The settings page
 
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
-`settings/menu.ts`), under Price overlay in the whole window's menu. `StashPricesOption.vue` is its switch. **Price a stash
-tab in the background** calls `setStashPricesEnabled()` in `widget.ts`, which sets `enabled` and removes `menu::skip` with
+`settings/menu.ts`), under Price overlay in the whole window's menu. `StashPricesOption.vue` is its switch. **Enable stash
+prices** calls `setStashPricesEnabled()` in `widget.ts`, which sets `enabled` and removes `menu::skip` with
 `enableWidget()`, or adds it and hides the widget with `disableWidget()`. While the estimated value is off, the checkbox is
 disabled and its setter keeps `enabled` false, since the pricer prices with it. `settings-estimated-value.vue` uses
 `suggestedPriceModel()` from `widget.ts`, which turns stash prices off when it turns off, so no runtime check is needed.
 
-**Stash tab name** is trimmed, **The tab is a quad tab** sets `quadTab`, and **Check the tab at most every**
-goes through `clampInterval()` when the field loses focus. **Search budget for 6 hours**, through `clampBudget()`, is on the
+**Stash tab name** is trimmed, **Quad tab** sets `quadTab`, and **Refresh at most every**
+goes through `clampInterval()` when the field loses focus. **Max trade searches per 6 hours**, through `clampBudget()`, is on the
 Price overlay page (`screen-reading/settings-price-overlay.vue`), since the Expedition gems use it too.
-The page lists the steps that set up the tab and warns when the account name on the Price check page is empty.
+The page warns when the account name on the Price check page is empty, and hides the settings of the listings while
+`usesPicture()` holds. The Price overlay page has a button that emits `open-page`, which `SettingsWindow.vue` handles.
 Settings edits a copy of the config, so the reader sees a change on Save.
 Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](stash-detection.md)) and
 `HighlightSettings.vue`: **Highlight**, two adjacent buttons with `aria-pressed` that flip `highlightValuable` and
-`highlightTrash`, yellow or red while on and gray while off, and **Trash threshold**, an amount through
+`highlightTrash`, yellow or red while on and gray while off, and **Trash is worth less than**, an amount through
 `clampThresholdAmount()` and a select of Chaos, Exalted and Divine Orb, named from the game data (`ITEM_BY_REF`).
 
 ### The order of a check
@@ -229,7 +230,7 @@ English for each status. It also checks that `useStashPricer()` follows the read
 renders the pricing block: the progress, the next search, the most valuable first, and the text of each pricer status.
 `stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the estimated value
 is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings
-page and checks its on and off line, the limits of the number fields, the account name warning, the two highlight
+page and checks its switch, the settings it hides, the limits of the number fields, the account name warning, the two highlight
 buttons, the threshold's currencies, the quad tab setting and the alignment view.
 `stash-listings.test.ts` checks `readSearch()`, `readListing()`, `longSearchCount()` and the setting limits. `item-text.test.ts` writes and parses the 23 saved listings of `specs/docs/fetchResponses.json` and
 `fetchResponses2.json`: the exact text of a magic helmet and of a crossbow with every modifier kind, the tiers, ranges

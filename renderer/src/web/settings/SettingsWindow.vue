@@ -80,6 +80,7 @@
               :is="selectedComponent"
               :config="configClone"
               :configWidget="configWidget"
+              @open-page="openPage"
             />
           </div>
           <div
@@ -319,6 +320,11 @@ export default defineComponent({
       },
       quit,
       hideReferral,
+      /** Opens a page of the whole menu, since the menu of one widget may not list it. */
+      openPage(page: SettingsPage) {
+        selectedWmId.value = null;
+        selectedComponent.value = PAGES[page];
+      },
       menuItems,
       selectedComponent,
       configClone,

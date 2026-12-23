@@ -1,31 +1,27 @@
 <template>
   <div class="p-2" :class="hasController ? 'w-[33rem]' : 'max-w-md'">
-    <div class="mb-6">{{ t("price_overlay.intro") }}</div>
-    <div v-if="!isUsed" class="text-orange-400 mb-6">
-      {{ t("price_overlay.none_on") }}
+    <div class="mb-4 flex items-center gap-x-4 rounded bg-gray-900 p-2">
+      <div class="flex-1">{{ t("price_overlay.league_account") }}</div>
+      <button class="btn shrink-0" @click="$emit('open-page', 'price-check')">
+        {{ t("price_overlay.open_price_check") }}
+      </button>
     </div>
-    <div class="flex items-center mb-1">
+    <div class="flex items-center mb-4" :class="{ 'mt-6': hasController }">
       <label class="flex-1">{{ t("screen_reading.key") }}</label>
       <div class="relative">
-        <!-- Beside the line above, which leaves this place free -->
+        <!-- In the space that the margin above leaves -->
         <binding-labels class="absolute bottom-full right-0 pb-1" />
         <binding-input v-model="keyButtons">
           <hotkey-input v-model="key" />
         </binding-input>
       </div>
     </div>
-    <div class="italic text-gray-500 mb-4">
-      {{ t("screen_reading.key_help") }}
-    </div>
     <ui-checkbox class="mb-4" v-model="showButton">{{
       t("screen_reading.show_button")
     }}</ui-checkbox>
-    <ui-checkbox class="mb-1" v-model="alternativePricing">{{
+    <ui-checkbox class="mb-4" v-model="alternativePricing">{{
       t("price_overlay.alternative")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
-      {{ t("price_overlay.alternative_help") }}
-    </div>
     <div class="mb-1">{{ t("stash_prices.budget") }}</div>
     <input
       v-model.lazy.number="searchBudget"
@@ -39,7 +35,6 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
-import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { clampBudget } from "@/web/stash-prices/reader-settings";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
@@ -48,6 +43,7 @@ import BindingLabels from "../controller/BindingLabels.vue";
 import { bindingModel } from "../controller/bindings";
 import { useControllerFields } from "../controller/controller-fields";
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
 
 /** The settings that the stash and the Expedition prices share. */
@@ -55,6 +51,7 @@ export default defineComponent({
   name: "price_overlay.name",
   components: { UiCheckbox, HotkeyInput, BindingInput, BindingLabels },
   props: configProp(),
+  emits: { "open-page": (page: SettingsPage) => typeof page === "string" },
   setup(props) {
     const { t } = useI18n();
     const stashPrices = computed(() =>
@@ -64,11 +61,6 @@ export default defineComponent({
     return {
       t,
       hasController: useControllerFields(),
-      isUsed: computed(
-        () =>
-          requireWidget<PriceCheckWidget>("price-check", props.config)
-            .expeditionPrices || stashPrices.value.enabled,
-      ),
       key: configModelValue(() => props.config.screenReading, "key"),
       keyButtons: configModelValue(
         () => bindingModel(() => props.config.controller, "read-screen"),

@@ -1,53 +1,46 @@
 <template>
   <div class="max-w-md p-2">
-    <div class="mb-4">{{ t(":intro") }}</div>
     <stash-prices-option :config="config" />
-    <div class="mb-4">
-      <div class="mb-1">{{ t(":tab_name") }}</div>
-      <input
-        v-model.trim="tabName"
-        class="rounded bg-gray-900 px-1 block w-full font-poe"
-      />
-    </div>
-    <ui-checkbox class="mb-1" v-model="quadTab">{{
-      t(":quad_tab")
-    }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">{{ t(":quad_tab_help") }}</div>
-    <div class="mb-4">
-      <div class="mb-1">{{ t(":interval") }}</div>
-      <div class="flex items-center">
+    <template v-if="!onlyClicked">
+      <div class="mb-4">
+        <div class="mb-1">{{ t(":tab_name") }}</div>
         <input
-          v-model.lazy.number="intervalMinutes"
-          type="number"
-          class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
+          v-model.trim="tabName"
+          class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
         />
-        <span class="ml-2">{{ t(":minutes") }}</span>
+        <div class="italic text-gray-500">{{ t(":tab_help") }}</div>
+        <div v-if="!hasAccountName" class="text-orange-400">
+          {{ t(":no_account") }}
+        </div>
       </div>
-      <div class="italic text-gray-500">{{ t(":interval_help") }}</div>
-    </div>
-    <div class="mb-4 border-b min-w-full" />
-    <detection-settings :config="config" :widget="widget" />
-    <div class="mb-4 border-b min-w-full" />
+      <div class="mb-4">
+        <div class="flex items-center">
+          <label class="flex-1">{{ t(":interval") }}</label>
+          <input
+            v-model.lazy.number="intervalMinutes"
+            type="number"
+            class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
+          />
+          <span class="ml-2">{{ t(":minutes") }}</span>
+        </div>
+        <div v-if="!config.readClientLog" class="italic text-orange-400">
+          {{ t(":interval_no_log") }}
+        </div>
+      </div>
+    </template>
     <highlight-settings :widget="widget" />
-    <div class="mb-4 border-b min-w-full" />
-    <div class="text-lg mb-1">{{ t(":setup") }}</div>
-    <ol class="list-decimal pl-5 mb-4">
-      <li>{{ t(":setup_tab", { name: tabName }) }}</li>
-      <li>{{ t(":setup_items") }}</li>
-      <li>{{ t(":setup_account") }}</li>
-    </ol>
-    <div v-if="!hasAccountName" class="text-orange-400">
-      {{ t(":no_account") }}
-    </div>
+    <screen-note-option :config="config" feature="stash" />
+    <detection-settings :widget="widget" />
   </div>
 </template>
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import DetectionSettings from "./DetectionSettings.vue";
 import HighlightSettings from "./HighlightSettings.vue";
+import { usesPicture } from "./picture-mode";
+import ScreenNoteOption from "../screen-reading/ScreenNoteOption.vue";
 import StashPricesOption from "./StashPricesOption.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
 import { clampInterval } from "./reader-settings";
@@ -56,7 +49,7 @@ import type { StashPricesWidget } from "./widget";
 export default defineComponent({
   name: "stash_prices.name",
   components: {
-    UiCheckbox,
+    ScreenNoteOption,
     DetectionSettings,
     HighlightSettings,
     StashPricesOption,
@@ -72,13 +65,14 @@ export default defineComponent({
       t,
       widget,
       tabName: configModelValue(() => widget.value, "tabName"),
-      quadTab: configModelValue(() => widget.value, "quadTab"),
       intervalMinutes: computed({
         get: () => widget.value.intervalMinutes,
         set: (value: number) => {
           widget.value.intervalMinutes = clampInterval(value);
         },
       }),
+      // These need no tab of the trade site
+      onlyClicked: computed(() => usesPicture(props.config)),
       hasAccountName: computed(() => props.config.accountName.trim() !== ""),
     };
   },

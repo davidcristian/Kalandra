@@ -85,7 +85,6 @@ export function holdText(reason: string | null, t: Translate): string | null {
 export function pricingStatusText(
   state: Pick<PricerState, "status" | "error" | "pricing">,
   names: ReadonlyMap<string, string>,
-  reserve: number,
   t: Translate,
 ): string | null {
   const key = STATUS_TEXT[state.status];
@@ -93,6 +92,5 @@ export function pricingStatusText(
   return t(key, {
     error: state.error ?? "",
     name: names.get(state.pricing ?? "") ?? "",
-    reserve,
   });
 }

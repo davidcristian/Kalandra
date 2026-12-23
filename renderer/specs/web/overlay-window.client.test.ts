@@ -376,7 +376,10 @@ describe("OverlayWindow.vue", () => {
 
   it("shows the note of the hideout for a few seconds, also while the game is active", async () => {
     const body = await mountOverlay(testWidgets([], { enabled: true }));
-    actual.AppConfig().screenReading.showButton = false;
+    Object.assign(actual.AppConfig().screenReading, {
+      showButton: false,
+      hideStashNote: false,
+    });
     await nextTick();
     const before = renderStates().length;
     actual.AppConfig().readClientLog = true;

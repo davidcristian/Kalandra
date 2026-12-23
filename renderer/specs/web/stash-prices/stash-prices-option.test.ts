@@ -61,7 +61,7 @@ describe("the stash prices switch", () => {
     const config = configWith(true);
     const { html, option } = await renderOption(config);
 
-    expect(html).toContain("Price a stash tab in the background");
+    expect(html).toContain("Enable stash prices");
     expect(html).not.toContain("disabled");
     option.enabled = true;
     expect(stashPricesOf(config)).toMatchObject({

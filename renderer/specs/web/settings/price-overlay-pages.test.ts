@@ -56,19 +56,12 @@ async function render<T>(
 }
 
 describe("the Price overlay page", () => {
-  it.each([
-    { expeditionPrices: false, enabled: false, isOff: true },
-    { expeditionPrices: true, enabled: false, isOff: false },
-    { expeditionPrices: false, enabled: true, isOff: false },
-  ])("says when no feature is on: %o", async ({ isOff, ...features }) => {
-    const { html } = await render<Shared>(
-      PriceOverlay,
-      "searchBudget",
-      features,
-    );
+  it("asks for the league and the account name above its settings", async () => {
+    const { html } = await render<Shared>(PriceOverlay, "searchBudget");
 
-    expect(html.includes("Both are off")).toBe(isOff);
-    expect(html).toContain("Read the game window");
+    expect(html).toMatch(
+      /Select your league and enter your account name[\s\S]*Open Price check[\s\S]*Show \/ hide prices/,
+    );
   });
 
   it("changes the settings that both features share, and keeps the budget between 0 and 600", async () => {
@@ -95,7 +88,7 @@ describe("the Estimated value page", () => {
       "suggestedPrice",
       { enabled: true },
     );
-    expect(html).toContain("turning it off also turns them off");
+    expect(html).toContain("Required for stash prices.");
 
     model.suggestedPrice = false;
     expect(AppConfig().widgets).toMatchObject([

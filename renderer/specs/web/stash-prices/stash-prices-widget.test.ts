@@ -192,7 +192,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Stash tab: kalandra \| Items in the tab: 0 \| Last check: never \| Next check: .+ \| Searches in the last 6 hours: \? of 400 \| Reading the tab\. \| Open the tab in the game and press F6 to show the marks\. \| Check now/,
+      /^Tab: kalandra \| Items: 0 \| Last refresh: never \| Next refresh: .+ \| Searches in 6 hours: \? \/ 400 \| Refreshing\.\.\. \| Press F6 in your stash to show prices \| Refresh/,
     );
   });
 
@@ -200,7 +200,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({ tabName: "Q1" }, { status: "waiting" });
 
     expect(text).toMatch(
-      /The trade site lists no item without a price in the tab Q1 in the .+ league\. .+ \| The tab is read\./,
+      /No unpriced items in Q1 \(.+\)\. The tab must be public.+ \| Up to date/,
     );
   });
 
@@ -210,21 +210,21 @@ describe("the stash prices widget", () => {
       { status: "error", error: "Rate limit exceeded", total: 150, read: 100 },
     );
 
-    expect(text).toContain("of 600");
+    expect(text).toContain("/ 600");
     expect(text).toContain(
-      "Only the newest 100 of your 150 listings without a price are read. To read them all, set a price on the items in your other public tabs, or make those tabs private.",
+      "Only your newest 100 of 150 unpriced items are loaded. To load the rest, make your other tabs private.",
     );
-    expect(text).toContain("The trade site failed: Rate limit exceeded");
+    expect(text).toContain("Trade site error: Rate limit exceeded");
   });
 
   it.each([
     ["no-account", "Set your account name on the Price check page"],
-    ["no-league", "Waiting for the league list."],
-    ["price-check-open", "Paused while the price check is open."],
-    ["busy", "Paused while your own price checks wait"],
-    ["budget-reached", "reached the budget."],
-    ["rate-limited", "Paused by the trade site's rate limit."],
-    ["checking", "Reading the tab."],
+    ["no-league", "Loading leagues..."],
+    ["price-check-open", "Paused during price check"],
+    ["busy", "Waiting for your price check"],
+    ["budget-reached", "Search limit reached"],
+    ["rate-limited", "Rate limited by the trade site"],
+    ["checking", "Refreshing..."],
   ] as const)("shows why it waits: %s", async (status, shown) => {
     expect(await panelText({}, { status })).toContain(shown);
   });
@@ -274,19 +274,19 @@ describe("the stash prices widget", () => {
 
     // Without a core currency from a price file, the estimated value text writes Divine Orbs
     expect(text).toContain(
-      "Priced 4 of 5, next search in 12 s. | Not priced: 1 with too few listings, 1 unreadable, 0 failed. | Most valuable: | Phoenix Brand | ~ 2 div | high reliability | Collector's Corsair Cap of Curvation | ~ 0 . 5 div | price file",
+      "4 of 5 priced, next in 12s | 1 with too few listings, 1 unreadable, 0 failed | Most valuable: | Phoenix Brand | ~ 2 div | high reliability | Collector's Corsair Cap of Curvation | ~ 0 . 5 div | market price",
     );
   });
 
   it.each([
-    ["budget-reached", {}, "less the 36 kept for the checks of the tab."],
-    ["pricing", { pricing: "listing-1" }, "Pricing Phoenix Brand."],
+    ["budget-reached", {}, "Search limit reached"],
+    ["pricing", { pricing: "listing-1" }, "Pricing Phoenix Brand..."],
     [
       "error",
       { error: "Rate limit exceeded" },
       "Pricing failed: Rate limit exceeded",
     ],
-    ["no-prices", {}, "Pricing waits for the price file of the league."],
+    ["no-prices", {}, "Loading prices..."],
   ] as const)("shows why pricing waits: %s", async (status, more, shown) => {
     const { listings, map } = priced([
       { status: "queued" },
@@ -299,16 +299,18 @@ describe("the stash prices widget", () => {
       { status, prices: map, counts: countPrices(map), ...more },
     );
 
-    expect(text).toContain("Priced 0 of 2.");
+    expect(text).toContain("0 of 2 priced");
     expect(text).toContain(shown);
   });
 
-  it("says which key shows or hides the marks", async () => {
+  it("says which key shows or hides the prices", async () => {
     const line = async (open: boolean) =>
       await panelText({}, { status: "waiting" }, {}, { open });
-    expect(await line(false)).toContain("press F6 to show the marks");
+    expect(await line(false)).toContain(
+      "Press F6 in your stash to show prices",
+    );
     vi.resetModules();
-    expect(await line(true)).toContain("The marks show. Press F6 to hide them");
+    expect(await line(true)).toContain("Press F6 to hide prices");
   });
 
   it("names the grid in pixels of the game window when the pointer is on the line", async () => {
@@ -319,8 +321,6 @@ describe("the stash prices widget", () => {
       { grid: { left: 17, top: 126.5, cell: 52.5 } },
     );
 
-    expect(html).toContain(
-      'title="The grid starts at 17, 126.5 with cells of 52.5 pixels of the game window."',
-    );
+    expect(html).toContain('title="Grid: 17, 126.5, cell 52.5 px"');
   });
 });
