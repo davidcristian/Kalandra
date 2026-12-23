@@ -16,13 +16,15 @@ export type SettingsPage =
   | "price-overlay"
   | "estimated-value"
   | "stash-prices"
-  | "expedition-prices";
+  | "expedition-prices"
+  | "ritual-prices";
 
 /** The pages under Price overlay, whose page has what they share. */
 const SUB_PAGES: readonly SettingsPage[] = [
   "estimated-value",
   "stash-prices",
   "expedition-prices",
+  "ritual-prices",
 ];
 
 /** Returns whether the menu lists a page of the group under Price overlay. */

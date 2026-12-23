@@ -3,10 +3,9 @@ import { shallowRef, watch } from "vue";
 import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
 import { itemRect } from "./highlight-marks";
-import { usesPicture } from "./picture-mode";
 import { CLOSE_BUTTON, itemId, MODE_BUTTON } from "./pricing-mode";
 import { usePicturePricer } from "./use-picture-pricer";
-import { useStashDetector } from "./use-stash-detector";
+import { picksItems, useStashDetector } from "./use-stash-detector";
 
 /**
  * Returns the app's pricing mode, in which a click on an item prices it. The overlay has the focus meanwhile, so the
@@ -48,7 +47,7 @@ export const usePricingMode = createGlobalState(() => {
       if (isOn.value) {
         leave();
         focusGame();
-      } else if (usesPicture()) {
+      } else if (picksItems()) {
         poeninja.queuePricesFetch();
         isOn.value = true;
         Host.sendEvent({
@@ -90,7 +89,7 @@ export const usePricingMode = createGlobalState(() => {
     if (!overlay && !isCopying()) leave();
   });
   watch(
-    () => detector.state.open && usesPicture(),
+    () => detector.state.open && picksItems(),
     (available) => {
       if (!available) leave();
     },

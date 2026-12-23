@@ -97,6 +97,7 @@ export const useScreenReader = createGlobalState(() => {
     const here = place();
     return {
       wantsRewards: rewardsOn() && here !== "stash",
+      wantsRitual: AppConfig().ritualPrices && canCapture() && here !== "stash",
       wantsStash: stash().enabled && here !== "expedition",
     };
   }
@@ -116,14 +117,21 @@ export const useScreenReader = createGlobalState(() => {
 
   /** Shows what one picture of the game window holds, and returns the note for one that holds nothing. */
   async function read(): Promise<ScreenNote | null> {
-    const { wantsRewards, wantsStash } = wanted();
-    if (!wantsRewards && !wantsStash) return null;
+    const { wantsRewards, wantsRitual, wantsStash } = wanted();
+    if (!wantsRewards && !wantsRitual && !wantsStash) return null;
     const seesStash = wantsStash && stash().captureEnabled && canCapture();
     const hadRewards = expedition.rows.value.length > 0;
-    const frame = wantsRewards || seesStash ? await readGameWindow() : null;
+    const usesFrame = wantsRewards || wantsRitual || seesStash;
+    const frame = usesFrame ? await readGameWindow() : null;
     if (frame && wantsRewards && (await expedition.read(frame))) return null;
+    if (frame && wantsRitual && detector.showRitual(frame)) return null;
     if (!wantsStash) {
-      return hadRewards ? null : { text: "screen_reading.no_panel" };
+      if (hadRewards) return null;
+      return {
+        text: wantsRitual
+          ? "screen_reading.nothing_found"
+          : "screen_reading.no_panel",
+      };
     }
     const seen = detector.show(seesStash ? frame : null);
     if (seen === "tab") {
@@ -133,9 +141,10 @@ export const useScreenReader = createGlobalState(() => {
     if (seen === "no-grid") {
       if (hadRewards) return null;
       return {
-        text: wantsRewards
-          ? "screen_reading.nothing_found"
-          : "screen_reading.no_tab",
+        text:
+          wantsRewards || wantsRitual
+            ? "screen_reading.nothing_found"
+            : "screen_reading.no_tab",
       };
     }
     // The items can have changed since the last check
@@ -175,8 +184,7 @@ export const useScreenReader = createGlobalState(() => {
   );
 
   const button = computed<ReadingButton | null>(() => {
-    const { wantsRewards, wantsStash } = wanted();
-    const hasWork = wantsRewards || wantsStash;
+    const hasWork = Object.values(wanted()).some(Boolean);
     const isShowing = detector.state.open || expedition.rows.value.length > 0;
     return AppConfig().screenReading.showButton &&
       hasWork &&

@@ -8,7 +8,7 @@ its widgets. Click **Save** at the bottom of the window to apply your changes an
 ([where it is](/download#where-kalandra-keeps-your-settings)), or **Cancel** to close the window without them.
 
 The menu on the left lists the pages in this order: Hotkeys, Chat, General, Price check, Price overlay with Estimated
-value, Stash prices and Expedition prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
+value, Stash prices, Expedition prices and Ritual prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
 
 A bar under the window scrolls the names of Awakened PoE Trade's patrons, as thanks to the project that Kalandra is
 built on. Move the mouse over the bar to see all the names at once.
@@ -119,12 +119,12 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 
 ## Price overlay
 
-The settings that the stash prices and the Expedition prices share. **Open Price check** opens the page where you select your
+The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
 league and enter your account name.
 
 | Label | Default | What it changes |
 | --- | --- | --- |
-| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) and the [Expedition prices](/expedition-prices). |
+| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
 | **Show button above the XP bar** | On | Does the same as the hotkey with a click. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
 | **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. 0 turns the automatic searches off. |
@@ -132,6 +132,7 @@ league and enter your account name.
 - **Estimated value** turns the [estimated value](/suggested-price) of the price check on or off.
 - **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
 - **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off.
+- **Ritual prices** turns the [Ritual prices](/ritual-prices) on or off.
 
 ## Map check
 

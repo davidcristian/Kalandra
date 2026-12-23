@@ -7,8 +7,9 @@ import {
   thresholdInDivine,
 } from "@/web/stash-prices/highlight-marks";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
+import { RITUAL_SIZE } from "@/web/stash-prices/ritual-grid";
 import { countPrices } from "@/web/stash-prices/pricer-state";
-import { stashGrid } from "@/web/stash-prices/stash-grid";
+import { stashGrid, tabSize } from "@/web/stash-prices/stash-grid";
 import { placed } from "./fake-capture";
 
 // Divine Orbs per unit in the price file fixture of priceService/tests
@@ -44,7 +45,7 @@ function input(
   );
   return {
     open: true,
-    quad: false,
+    size: tabSize(false),
     folder: true,
     controller: false,
     grid: GRID,
@@ -187,10 +188,22 @@ describe("the view over the stash", () => {
     });
   });
 
+  it("puts the bar under the 10 rows of a Ritual, and draws only their cells", () => {
+    const { bar, cells } = highlightView(
+      input([], { size: RITUAL_SIZE, alignmentView: true }),
+    );
+
+    expect(bar?.top).toBeCloseTo(GRID.top + 10.1 * GRID.cell);
+    expect(cells).toMatchObject({ width: 630, height: 525 });
+  });
+
   it("places the marks and the bar of a quad tab on its half size cells", () => {
     const quadGrid = { left: 17, top: 126.5, cell: 26.25 };
     const view = highlightView(
-      input([[23, 22, 1, 2, priced(1)]], { quad: true, grid: quadGrid }),
+      input([[23, 22, 1, 2, priced(1)]], {
+        size: tabSize(true),
+        grid: quadGrid,
+      }),
     );
 
     expect(view.marks[0]).toMatchObject({
@@ -217,7 +230,9 @@ describe("the view over the stash", () => {
       const none = { unit: "px" as const, left: 0, top: 0, cell: 0 };
       const [inFolder, outside] = [true, false].map((folder) => {
         const grid = stashGrid(view, { quad, folder, controller }, none);
-        return highlightView(input([], { quad, folder, controller, grid })).bar;
+        return highlightView(
+          input([], { size: tabSize(quad), folder, controller, grid }),
+        ).bar;
       });
 
       expect(outside?.top).toBeCloseTo(inFolder?.top ?? 0);
@@ -281,19 +296,19 @@ describe("the view over the stash", () => {
   });
 
   it.each([
-    [false, GRID, 12, 630],
-    [true, { left: 17, top: 126.5, cell: 26.25 }, 24, 630],
+    [false, GRID, 630],
+    [true, { left: 17, top: 126.5, cell: 26.25 }, 630],
   ])(
     "draws the cells of the grid alignment view, with the tab open or closed (quad: %s)",
-    (quad, grid, side, size) => {
+    (quad, grid, size) => {
       const cells = { left: 17, top: 126.5, width: size, height: size };
-      const shown = { ...cells, side, cell: grid.cell };
+      const shown = { ...cells, cell: grid.cell };
 
       for (const open of [true, false]) {
         const view = highlightView(
           input([[0, 0, 1, 1, priced(2)]], {
             open,
-            quad,
+            size: tabSize(quad),
             grid,
             alignmentView: true,
           }),

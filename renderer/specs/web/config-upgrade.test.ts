@@ -847,6 +847,14 @@ describe("upgradeConfig", () => {
     expect(upgrade(config).alternativePricing).toBe(false);
   });
 
+  it("leaves the Ritual prices off in a version 58 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 58;
+    Reflect.deleteProperty(config, "ritualPrices");
+
+    expect(upgrade(config).ritualPrices).toBe(false);
+  });
+
   it("shows the referral code to a version 52 config", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 52;

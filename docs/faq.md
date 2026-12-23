@@ -42,7 +42,7 @@ the other files in it, and what Kalandra does with a `config.json` it cannot rea
 Grinding Gear Games, the developer of Path of Exile 2, does not approve community tools. Kalandra does not read or
 change the game's memory and does not change the game's files. It reads the item text that the game copies to the
 clipboard. With **Allow reading of Client.txt file** on, it also reads the game's log file. With
-[Stash prices](/stash-prices) or [Expedition prices](/expedition-prices) on, on Windows, it takes one picture of the game
+[Stash prices](/stash-prices), [Expedition prices](/expedition-prices) or [Ritual prices](/ritual-prices) on, on Windows, it takes one picture of the game
 window each time you press their hotkey, and keeps none. The
 [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen per
 key press.

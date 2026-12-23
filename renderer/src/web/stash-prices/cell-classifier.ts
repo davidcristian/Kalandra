@@ -24,11 +24,16 @@ const HOVERED_OTHER = 20;
 const EMPTY_BRIGHTNESS = 40;
 const EMPTY_SPREAD = 10;
 
+/** Returns whether a pixel has the red background of an item that the character cannot use. */
+export function isUnusable(red: number, green: number, blue: number): boolean {
+  return red - Math.max(green, blue) >= UNUSABLE_HUE;
+}
+
 /** Returns whether a pixel looks like an item's background, an empty cell, or anything else. */
 export function pixelKind(red: number, green: number, blue: number): PixelKind {
   if (
     blue - Math.max(red, green) >= ITEM_HUE ||
-    red - Math.max(green, blue) >= UNUSABLE_HUE ||
+    isUnusable(red, green, blue) ||
     (Math.max(red, blue) <= HOVERED_OTHER &&
       green - Math.max(red, blue) >= HOVERED_HUE)
   ) {
@@ -63,16 +68,17 @@ export function kindAt(image: PixelImage, x: number, y: number): PixelKind {
   return pixelKind(image.data[at], image.data[at + 1], image.data[at + 2]);
 }
 
-/** Returns the state of each cell of a grid with `side` cells on a side, row by row. */
+/** Returns the state of each cell of a grid with `side` cells in a row, row by row. */
 export function classifyCells(
   image: PixelImage,
   grid: Grid,
   side: number,
+  rows = side,
+  near = CORNER_INSET,
 ): CellState[] {
-  const near = CORNER_INSET;
-  const far = 1 - CORNER_INSET;
+  const far = 1 - near;
   const states: CellState[] = [];
-  for (let row = 0; row < side; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let column = 0; column < side; column++) {
       const x = (fraction: number) =>
         grid.left + (column + fraction) * grid.cell;

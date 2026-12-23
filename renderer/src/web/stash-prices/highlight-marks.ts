@@ -2,7 +2,12 @@
 
 import type { ListingPrice } from "./price-item";
 import type { PriceCounts } from "./pricer-state";
-import { folderCells, type Grid, NORMAL_SIDE, sideOf } from "./stash-grid";
+import {
+  folderCells,
+  type Grid,
+  type GridSize,
+  NORMAL_SIDE,
+} from "./stash-grid";
 import type { StashListing } from "./stash-listings";
 
 export type ThresholdCurrency = "chaos" | "exalted" | "div";
@@ -53,15 +58,14 @@ export interface ProgressBar extends Rect {
   share: number;
 }
 
-/** The area of the tab's grid, with the number and the size of its cells on a side. */
+/** The area of the tab's grid, with the size of its cells. */
 export interface GridCells extends Rect {
-  side: number;
   cell: number;
 }
 
 export interface HighlightInput {
   open: boolean;
-  quad: boolean;
+  size: GridSize;
   folder: boolean;
   controller: boolean;
   grid: Grid;
@@ -150,15 +154,14 @@ export function itemRect(
 /** Returns what the layer over the stash draws: the marks and the progress bar while the tab is open, and the cells. */
 export function highlightView(input: HighlightInput): HighlightView {
   const { grid } = input;
-  const side = sideOf(input.quad);
-  const size = side * grid.cell;
+  const width = input.size.columns * grid.cell;
+  const height = input.size.rows * grid.cell;
   const cells = input.alignmentView
     ? {
         left: grid.left,
         top: grid.top,
-        width: size,
-        height: size,
-        side,
+        width,
+        height,
         cell: grid.cell,
       }
     : null;
@@ -174,17 +177,17 @@ export function highlightView(input: HighlightInput): HighlightView {
         : null;
     return [{ id: listing.id, kind, ...itemRect(listing, grid), price: value }];
   });
-  const normalCell = size / NORMAL_SIDE;
+  const normalCell = width / NORMAL_SIDE;
   const { done, listings: total } = input.counts;
   const bar = {
     left: grid.left + BAR_INSET * normalCell,
     // At the same place for both kinds of tab: under the grid of one in a folder
     top:
       grid.top +
-      size +
+      height +
       (BAR_GAP + (input.folder ? 0 : folderCells(input.controller))) *
         normalCell,
-    width: size - BAR_INSET * normalCell,
+    width: width - BAR_INSET * normalCell,
     height: BAR_HEIGHT * normalCell,
     done,
     total,

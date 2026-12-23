@@ -4,7 +4,6 @@ import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
 import { requireWidget } from "@/web/settings/utils";
 import { highlightView, itemRect, thresholdInDivine } from "./highlight-marks";
-import { usesPicture } from "./picture-mode";
 import {
   CLOSE_BUTTON,
   itemId,
@@ -13,10 +12,9 @@ import {
   readingButton,
   splitBar,
 } from "./pricing-mode";
-import { sideOf } from "./stash-grid";
 import { usePicturePricer } from "./use-picture-pricer";
 import { usePricingMode } from "./use-pricing-mode";
-import { useStashDetector } from "./use-stash-detector";
+import { picksItems, useStashDetector } from "./use-stash-detector";
 import { useStashPricer } from "./use-stash-pricer";
 import { useStashReader } from "./use-stash-reader";
 import type { StashPricesWidget } from "./widget";
@@ -50,9 +48,10 @@ export const useStashHighlights = createGlobalState(() => {
     );
   });
 
+  const showsGrid = computed(() => widget().enabled && widget().alignmentView);
   const common = computed(() => ({
     open: detector.state.open,
-    quad: detector.state.quad,
+    size: detector.state.size,
     folder: detector.state.folder,
     controller: detector.state.controller,
     grid: detector.state.grid,
@@ -61,12 +60,12 @@ export const useStashHighlights = createGlobalState(() => {
       valuable: widget().highlightValuable,
       trash: widget().highlightTrash,
     },
-    alignmentView: widget().alignmentView,
+    alignmentView: showsGrid.value,
   }));
 
   /** The marks of the listings, or with the pricing mode those of the items in the picture. */
   const marked = computed(() => {
-    if (!usesPicture()) {
+    if (!picksItems()) {
       return highlightView({
         ...common.value,
         listings: reader.state.listings,
@@ -87,9 +86,8 @@ export const useStashHighlights = createGlobalState(() => {
 
   const view = computed(() => {
     const { marks, bar, cells } = marked.value;
-    const parts = bar && splitBar(bar, usesPicture());
-    const { items, grid, quad } = detector.state;
-    const side = sideOf(quad);
+    const parts = bar && splitBar(bar, picksItems());
+    const { items, grid, size } = detector.state;
     const isPricing = parts !== null && pricingMode.isOn.value;
     return {
       marks: isPricing ? [] : marks,
@@ -107,7 +105,7 @@ export const useStashHighlights = createGlobalState(() => {
       closeButton: parts?.close ?? null,
       // The whole tab, whose clicks do nothing beside the items
       shield: isPricing
-        ? itemRect({ x: 0, y: 0, w: side, h: side }, grid)
+        ? itemRect({ x: 0, y: 0, w: size.columns, h: size.rows }, grid)
         : null,
     };
   });
@@ -120,9 +118,7 @@ export const useStashHighlights = createGlobalState(() => {
     ];
   });
 
-  const shown = computed(
-    () => widget().enabled && (detector.state.open || widget().alignmentView),
-  );
+  const shown = computed(() => detector.state.open || showsGrid.value);
 
   return { threshold, view, buttons, shown };
 });

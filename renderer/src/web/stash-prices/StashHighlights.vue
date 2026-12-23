@@ -70,10 +70,10 @@ import {
   progressText,
   READER_TEXT,
 } from "./pricing-text";
-import { usesPicture } from "./picture-mode";
 import { usePicturePricer } from "./use-picture-pricer";
 import { usePricingMode } from "./use-pricing-mode";
-import { useStashDetector } from "./use-stash-detector";
+import { NORMAL_SIDE } from "./stash-grid";
+import { picksItems, useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
 import { useStashPricer } from "./use-stash-pricer";
 import { useStashReader } from "./use-stash-reader";
@@ -112,8 +112,8 @@ export default defineComponent({
       rectStyle,
       barBox,
       fontSize: computed(() => {
-        const { grid, quad } = detector.state;
-        const normalCell = quad ? grid.cell * 2 : grid.cell;
+        const { grid, size } = detector.state;
+        const normalCell = (grid.cell * size.columns) / NORMAL_SIDE;
         return Math.max(MIN_FONT_PX, Math.round(normalCell * FONT_CELLS));
       }),
       marks: computed(() =>
@@ -129,7 +129,7 @@ export default defineComponent({
       barText: computed(() => {
         const translate = (key: string, values: Record<string, unknown>) =>
           t(key, values);
-        if (usesPicture()) {
+        if (picksItems()) {
           const { counts, paused } = picturePricer;
           return [
             progressText(

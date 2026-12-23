@@ -16,6 +16,7 @@ import type { Config } from "@/web/Config";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { screenReadingDefault } from "@/web/screen-reading/settings";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
+import { RITUAL_PLACES, ritualGrid } from "@/web/stash-prices/ritual-grid";
 import { stashGrid } from "@/web/stash-prices/stash-grid";
 import {
   stashPricesDefault,
@@ -108,6 +109,10 @@ const STASH = new SyntheticFrame(VIEW.width, VIEW.height)
     12,
     [{ x: 0, y: 0, w: 2, h: 3 }],
   );
+
+const RITUAL = new SyntheticFrame(VIEW.width, VIEW.height)
+  .gameWorld()
+  .stash(ritualGrid(VIEW, RITUAL_PLACES[0]), 12, [{ x: 0, y: 0, w: 2, h: 3 }]);
 
 let sent: IpcEvent[];
 let events: EventTarget;
@@ -269,6 +274,25 @@ describe("the hotkey that reads the game window", () => {
       expect(game.readings).toBe(1);
     },
   );
+
+  it("finds the items of a Ritual in a map, with only the Ritual prices on", async () => {
+    const { marks, note } = await start({
+      rewards: false,
+      stash: { enabled: false },
+    });
+    await enter("MapWharf");
+    await press(RITUAL);
+    expect(game.readings).toBe(0);
+
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await press(NOTHING);
+    expect(note.value?.text).toBe("screen_reading.nothing_found");
+    await press(RITUAL);
+    expect(marks.open).toBe(true);
+    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(reader.calls).toEqual([]);
+  });
 
   it.each([
     ["HideoutShrine", "screen_reading.no_tab"],

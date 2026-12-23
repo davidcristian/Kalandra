@@ -7,7 +7,13 @@ describe("the pages the Settings window menu lists", () => {
       ["hotkeys", "chat"],
       ["general"],
       ["price-check"],
-      ["price-overlay", "estimated-value", "stash-prices", "expedition-prices"],
+      [
+        "price-overlay",
+        "estimated-value",
+        "stash-prices",
+        "expedition-prices",
+        "ritual-prices",
+      ],
       ["maps", "item-check"],
       ["leveling"],
       ["help", "debug", "about"],
@@ -34,7 +40,7 @@ describe("the pages the Settings window menu lists", () => {
     ]);
   });
 
-  it("puts three pages under Price overlay, and none under the first page of a widget", () => {
+  it("puts four pages under Price overlay, and none under the first page of a widget", () => {
     const subPages = (type?: string) =>
       menuPages(type).flatMap((group) =>
         group.filter((page) => isSubPage(page, group)),
@@ -43,6 +49,7 @@ describe("the pages the Settings window menu lists", () => {
       "estimated-value",
       "stash-prices",
       "expedition-prices",
+      "ritual-prices",
     ]);
     expect(subPages("stash-prices")).toEqual([]);
   });

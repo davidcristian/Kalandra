@@ -516,6 +516,10 @@
     "search_again": "Click to Retry",
     "budget_reached": "search limit reached"
   },
+  "ritual_prices": {
+    "name": "Ritual prices",
+    "enabled": "Enable Ritual prices (Windows)"
+  },
   "referral": {
     "steps": "Support the author of Kalandra, if you have not used a referral code yet: enter {code} in the game under Esc, Refer a Friend, or open {link}",
     "details": "Check that the address is pathofexile2.com before you log in. You get the Descry Helmet Attachment for free once a character made after December 11 reaches level 10.",
@@ -566,7 +570,7 @@
     "press_stash": "Press {key} to show stash prices",
     "no_tab": "No stash tab found. Open one and press {key}.",
     "no_panel": "No Expedition rewards found. Open a Remnant and press {key}.",
-    "nothing_found": "No stash tab or Expedition rewards found.",
+    "nothing_found": "Nothing to price found.",
     "failed": "Could not read the screen: {error}",
     "press_remnant": "Press {key} at a Remnant to show prices, Esc to dismiss",
     "other_tab": "This is not {tab}, or its items changed. Try again in a minute.",

@@ -8,6 +8,7 @@ import {
   stashGrid,
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
+import { ritualGrid, type RitualPlace } from "@/web/stash-prices/ritual-grid";
 
 // Crops of the maintainer's stash grid from 2560 x 1440 screenshots, scaled down to a window height of 1125.
 const VIEW = { width: 2000, height: 1125, dpr: 1 };
@@ -82,6 +83,25 @@ export function realTab(tab: TabLayout): GridCapture {
     image: readRgbPng(`${layoutName}${kind}-${place}-1125.png`),
     gridOf: (layout) => {
       const grid = stashGrid(VIEW, layout, NONE);
+      return {
+        ...grid,
+        left: grid.left - cropLeft,
+        top: grid.top - cropTop,
+      };
+    },
+  };
+}
+
+/** Returns the left part of the Favours window of a Ritual in a 2000 x 1124 screenshot, and the grid of a place in it. */
+export function realRitual(controller: boolean): {
+  image: PixelImage;
+  gridOf: (place: RitualPlace) => Grid;
+} {
+  const [cropLeft, cropTop] = controller ? [225, 314] : [312, 270];
+  return {
+    image: readRgbPng(`${controller ? "controller-" : ""}ritual-1124.png`),
+    gridOf: (place) => {
+      const grid = ritualGrid({ width: 2000, height: 1124, dpr: 1 }, place);
       return {
         ...grid,
         left: grid.left - cropLeft,

@@ -1,16 +1,24 @@
 import { shallowReactive } from "vue";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
-import { readGridLayout } from "./grid-lines";
+import { readGridLayout, readGridPlace } from "./grid-lines";
+import {
+  RITUAL_PLACES,
+  RITUAL_SIZE,
+  ritualGrid,
+  type RitualPlace,
+} from "./ritual-grid";
 import {
   frameMapping,
   type Grid,
   type GridCorrection,
   gridInFrame,
+  type GridSize,
   needsQuad,
   sampleArea,
   scaleGrid,
   stashGrid,
   type TabLayout,
+  tabSize,
   type Viewport,
 } from "./stash-grid";
 import { findItems, type ItemPlace } from "./picture-items";
@@ -31,8 +39,12 @@ export interface DetectorState {
   folder: boolean;
   /** Whether the game shows its controller layout, as the last frame with a grid shows it; false before one did. */
   controller: boolean;
-  /** The tab's grid in CSS pixels of the overlay. */
+  /** The grid of the tab, or of the Favours window of a Ritual, in CSS pixels of the overlay. */
   grid: Grid;
+  /** Whether the grid is that of a Ritual. Its items come from the picture, also when those of a tab do not. */
+  ritual: boolean;
+  /** The number of its cells. */
+  size: GridSize;
   /** The items that the last picture showed, while the picture gives them. */
   items: readonly ItemPlace[];
 }
@@ -56,6 +68,8 @@ export interface DetectorSources {
   viewport: () => Viewport;
   /** Whether the items come from the picture, so that any tab counts and the listings do not. */
   usesPicture: () => boolean;
+  /** Whether the user wants the prices of a Ritual. */
+  ritualOn: () => boolean;
 }
 
 /** Creates the state of the marks over the stash, which the hotkey shows and hides, and places them on the tab's grid. */
@@ -66,8 +80,12 @@ export function createStashDetector(sources: DetectorSources) {
     folder: true,
     controller: false,
     grid: { left: 0, top: 0, cell: 0 },
+    ritual: false,
+    size: tabSize(false),
     items: [],
   });
+  // Where the last picture showed the window of a Ritual, or null when it showed none
+  let ritual: RitualPlace | null = null;
   let lastQuad: boolean | null = null;
   let tabName = "";
   let quadTab = false;
@@ -77,6 +95,36 @@ export function createStashDetector(sources: DetectorSources) {
     state.folder = folder;
     state.controller = controller;
     update();
+  }
+
+  function placeRitual(found: RitualPlace | null) {
+    ritual = found;
+    state.ritual = found !== null;
+    update();
+  }
+
+  /** Shows the items of a Ritual when the frame has its window, and returns whether it has. */
+  function showRitual(frame: GameFrame): boolean {
+    const view = sources.viewport();
+    const mapping = frameMapping(frame.size, view);
+    const inFrame = (place: RitualPlace) =>
+      gridInFrame(ritualGrid(view, place), mapping);
+    const { left, top, cell } = inFrame(RITUAL_PLACES[0]);
+    const lowest = inFrame(RITUAL_PLACES[1]);
+    const area = sampleArea(frame.size, {
+      left: Math.max(left, inFrame(RITUAL_PLACES[2]).left),
+      top: Math.max(top, lowest.top),
+      cell,
+    });
+    const gridOf = (place: RitualPlace) =>
+      scaleGrid(inFrame(place), area.scale);
+    const image = frame.read(area);
+    const found = readGridPlace(image, RITUAL_PLACES, gridOf, RITUAL_SIZE);
+    if (found === null) return false;
+    state.items = findItems(image, gridOf(found), RITUAL_SIZE, true);
+    placeRitual(found);
+    state.open = true;
+    return true;
   }
 
   /** Compares the stash grid in a frame with the listings, and places the grid there. */
@@ -99,7 +147,7 @@ export function createStashDetector(sources: DetectorSources) {
     if (sources.usesPicture()) {
       if (!shown) return "no-grid";
       place(shown);
-      state.items = findItems(image, gridOf(shown), shown.quad);
+      state.items = findItems(image, gridOf(shown), tabSize(shown.quad));
       return "tab";
     }
     if (countItemCells(listings) === 0) {
@@ -125,13 +173,17 @@ export function createStashDetector(sources: DetectorSources) {
     ({ tabName, quadTab } = settings);
     // A quad tab stays one after the user takes out the items that show it
     if (needsQuad(sources.listings())) lastQuad = true;
-    if (!settings.enabled) state.open = false;
+    if (!(ritual ? sources.ritualOn() : settings.enabled)) state.open = false;
     state.quad = lastQuad ?? quadTab;
-    state.grid = stashGrid(sources.viewport(), state, settings.gridCorrection);
+    state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
+    state.grid = ritual
+      ? ritualGrid(sources.viewport(), ritual)
+      : stashGrid(sources.viewport(), state, settings.gridCorrection);
   }
 
   /** Shows the marks when the frame shows the tab, or where the last one was without a frame, and returns what it saw. */
   function show(frame: GameFrame | null): TabSeen {
+    placeRitual(null);
     const seen = frame ? look(frame) : "tab";
     if (seen === "tab") {
       state.open = true;
@@ -142,7 +194,8 @@ export function createStashDetector(sources: DetectorSources) {
 
   function hide() {
     state.open = false;
+    if (ritual) placeRitual(null);
   }
 
-  return { state, update, show, hide };
+  return { state, update, show, showRitual, hide };
 }
