@@ -79,6 +79,9 @@ The page hears from main that a controller asked for the prices (`byController`)
 - The back button leaves the pricing mode, then hides the prices. With an Expedition it returns to the game.
 - The cursor stays while the game has the focus for a copy (`getsFocusBack()`), and for the mouse that main moves (`isSentMouse()`).
 
+`OverlayFocus` in main takes the focus for the overlay, here and for the overlay key. Windows can refuse it to a program without input of
+its own, as after a press of a controller, so it first sends the release of `F24`, and tries again up to four times while the game keeps the focus.
+
 `CursorMover` writes the place to `MOVE_SCRIPT` in PowerShell, which sets `Cursor.Position` of .NET and ends after 5 minutes without a
 use. PowerShell does not scale, so `unscaled()` gives its pixels. A press that cannot move the mouse copies nothing, since the
 game could copy the item that it has selected itself.
