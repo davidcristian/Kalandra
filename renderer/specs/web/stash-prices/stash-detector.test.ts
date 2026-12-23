@@ -29,6 +29,7 @@ let view: Viewport;
 let settings: DetectorSettings;
 let listings: StashListing[];
 let hasUnread: boolean;
+let usesPicture: boolean;
 let detector: ReturnType<typeof createStashDetector>;
 
 /** Returns a picture of the game at the size of `view`, with a tab of the layout open. */
@@ -56,16 +57,37 @@ beforeEach(() => {
   };
   listings = ITEMS.map(placed);
   hasUnread = false;
+  usesPicture = false;
   detector = createStashDetector({
     settings: () => settings,
     listings: () => listings,
     hasUnread: () => hasUnread,
     viewport: () => view,
+    usesPicture: () => usesPicture,
   });
   detector.update();
 });
 
 describe("createStashDetector", () => {
+  it("takes the items of any tab from the picture, without the listings", () => {
+    usesPicture = true;
+    listings = [];
+    expect(detector.show(tab(LAYOUTS[0]))).toBe("tab");
+
+    expect(detector.state).toMatchObject({ open: true, ...LAYOUTS[0] });
+    const byPlace = (items: typeof ITEMS) =>
+      items.map(({ x, y, w, h }) => `${x},${y} ${w}x${h}`).sort();
+    expect(byPlace([...detector.state.items])).toEqual(byPlace(ITEMS));
+  });
+
+  it("shows no marks for a picture without a stash grid, whose items it does not know", () => {
+    usesPicture = true;
+    const { width, height } = view;
+    const world = new SyntheticFrame(width, height).gameWorld();
+    expect(detector.show(fakeFrame(world))).toBe("no-grid");
+    expect(detector.state).toMatchObject({ open: false, items: [] });
+  });
+
   it.each(LAYOUTS)(
     "places the marks on the grid that the picture shows: %o",
     (layout) => {

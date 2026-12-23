@@ -1,3 +1,4 @@
+import { AppConfig } from "@/web/Config";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +8,7 @@ import {
   FakeTradeSite,
   SAVED,
 } from "@specs/web/stash-prices/fake-trade-site";
-import { HELD_MS } from "@/web/expedition-prices/gem-pricer";
+import { HELD_MS } from "@/web/stash-prices/search-queue";
 import {
   stashPricesDefault,
   type StashPricesWidget,
@@ -23,13 +24,6 @@ vi.mock("@/web/background/Leagues", async () => {
   }));
   return { useLeagues: () => ({ selectedId, selected }) };
 });
-
-const mode = vi.hoisted(() => ({ onClick: false }));
-vi.mock("@/web/expedition-prices/search-mode", () => ({
-  get SEARCH_ON_CLICK() {
-    return mode.onClick;
-  },
-}));
 
 const reader = vi.hoisted(() => ({ state: { status: "off" } }));
 vi.mock("@/web/stash-prices/use-stash-reader", () => ({
@@ -88,7 +82,6 @@ beforeEach(async () => {
   (await import("@/web/background/TradeData")).connectTradeLists();
   await (await import("@/assets/data")).init("en");
   reader.state.status = "off";
-  mode.onClick = false;
   site = new FakeTradeSite();
   site.offers = [10, 12, 14].map((amount, i) => {
     const offer = copyOf(SAVED[0], `offer-${i}`, "Shop");
@@ -166,7 +159,7 @@ describe("useGemPricer", () => {
   });
 
   it("with buttons, searches with a search budget of 0, which holds only the searches nobody clicked for", async () => {
-    mode.onClick = true;
+    AppConfig().alternativePricing = true;
     stash.searchBudget = 0;
     const pricer = await start();
     pricer.ask(NOVA);

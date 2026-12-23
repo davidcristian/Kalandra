@@ -160,7 +160,7 @@ are the only code that sends trade requests without a key press, under the rules
   change `wmWants` on each open and close of the tab, which the next `saveConfig()` writes to `config.json`, and a saved
   `show` would draw the marks at the next start. Calling `useStashHighlights()` there creates the reader, pricer and
   detector before the widget mounts.
-- `StashHighlights.vue` covers the overlay with `pointer-events: none`, so it never takes a click. It draws the
+- `StashHighlights.vue` covers the overlay with `pointer-events: none`, so only the buttons of the [pricing mode](stash-pricing-mode.md) take a click. It draws the
   alignment view as one box with a line every `cell`, and each mark on its cells: `valuable` with a yellow border
   and its price as `suggestedPriceText()` writes it, `trash` with a red fill and the `fa-trash` icon, `unpriced`
   with a dashed gray border and `pricing` with a light blue one. The progress bar under the grid is filled by the

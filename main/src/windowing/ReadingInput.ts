@@ -56,6 +56,7 @@ function contains(area: Rectangle, { x, y }: { x: number; y: number }) {
  */
 export class ReadingInput {
   private shown: ShownReading | null = null;
+  private pressed: string | null = null;
 
   constructor(
     private readonly server: Pick<
@@ -64,6 +65,8 @@ export class ReadingInput {
     >,
     private readonly game: Game,
     private readonly shield: ClickShield,
+    /** Returns whether the page gets this click on a button. */
+    private readonly allows: (id: string) => boolean = () => true,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::reading-shown", (shown) => {
       this.follow(shown);
@@ -79,10 +82,12 @@ export class ReadingInput {
     this.coverButtons();
     if (shown === null) {
       uIOhook.removeListener("mousedown", this.handleMouseDown);
+      uIOhook.removeListener("mouseup", this.handleMouseUp);
       uIOhook.removeListener("wheel", this.handleWheel);
       uIOhook.removeListener("keydown", this.handleKeyDown);
     } else if (isNew) {
       uIOhook.addListener("mousedown", this.handleMouseDown);
+      uIOhook.addListener("mouseup", this.handleMouseUp);
       uIOhook.addListener("wheel", this.handleWheel);
       uIOhook.addListener("keydown", this.handleKeyDown);
     }
@@ -100,18 +105,31 @@ export class ReadingInput {
     });
   }
 
+  private buttonAt(e: UiohookMouseEvent): string | null {
+    if (e.button !== LEFT_BUTTON) return null;
+    const button = this.shown?.buttons.find((rect) =>
+      contains(inHookPixels(rect), e),
+    );
+    return button?.id ?? null;
+  }
+
   private readonly handleMouseDown = (e: UiohookMouseEvent) => {
     if (!this.shown || !this.game.isActive) return;
-    const { buttons, closeOnClick } = this.shown;
-    const button = buttons.findIndex((rect) => contains(inHookPixels(rect), e));
-    if (button !== -1 && e.button === LEFT_BUTTON) {
-      this.server.sendEventTo("broadcast", {
-        name: "MAIN->OVERLAY::reading-button",
-        payload: { button },
-      });
-    } else if (closeOnClick) {
-      this.close("mouse");
-    }
+    this.pressed = this.buttonAt(e);
+    if (this.pressed === null && this.shown.closeOnClick) this.close("mouse");
+  };
+
+  // The game must not see the button go up either, so the click counts from there
+  private readonly handleMouseUp = (e: UiohookMouseEvent) => {
+    const id = this.pressed;
+    if (e.button !== LEFT_BUTTON) return;
+    this.pressed = null;
+    if (id === null || !this.game.isActive || this.buttonAt(e) !== id) return;
+    if (!this.allows(id)) return;
+    this.server.sendEventTo("broadcast", {
+      name: "MAIN->OVERLAY::reading-button",
+      payload: { id },
+    });
   };
 
   private readonly handleWheel = (e: UiohookWheelEvent) => {

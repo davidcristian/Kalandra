@@ -3,7 +3,12 @@ import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, nextTick, reactive } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { present } from "@specs/present";
+import {
+  makeConfigReactive,
+  priceCheckWidgetMock,
+  setupTests,
+} from "@specs/vitest.setup";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { countPrices, type PricerState } from "@/web/stash-prices/pricer-state";
 import type { DetectorState } from "@/web/stash-prices/stash-detector";
@@ -29,6 +34,39 @@ vi.mock("@/web/background/Leagues", async () => {
   }));
   const load = async () => {};
   return { useLeagues: () => ({ selectedId, selected, load }) };
+});
+
+const mode = { onClick: false };
+/** The prices of the clicked items, which the pricing mode reads and starts. */
+const clicked = vi.hoisted(() => ({
+  prices: new Map<string, unknown>(),
+  calls: [] as string[],
+}));
+vi.mock("@/web/stash-prices/use-picture-pricer", async () => {
+  const { computed } = await import("vue");
+  const { countPrices } = await import("@/web/stash-prices/pricer-state");
+  const prices = computed(
+    () => clicked.prices as ReadonlyMap<string, ListingPrice>,
+  );
+  return {
+    usePicturePricer: () => ({
+      prices,
+      counts: computed(() => ({ ...countPrices(prices.value), listings: 9 })),
+      paused: computed(() => "busy"),
+      startCopy: (id: string) => {
+        clicked.calls.push(`copy ${id}`);
+        return id !== "item-6-0";
+      },
+      // The item without a search needs another copy
+      reprice: (id: string) => {
+        clicked.calls.push(`again ${id}`);
+        return id === "item-7-0";
+      },
+      copied: (id: string, text: string | null) =>
+        clicked.calls.push(`${id} is ${text ?? "nothing"}`),
+      dropQueue: () => clicked.calls.push("drop"),
+    }),
+  };
 });
 
 const GRID = { left: 17, top: 126.5, cell: 52.5 };
@@ -83,6 +121,7 @@ describe("the highlights over the stash", () => {
     // The reader, the pricer, the detector and the price file are shared state of their modules
     vi.resetModules();
     file = null;
+    mode.onClick = false;
     vi.stubGlobal("document", { documentElement: { lang: "" } });
     vi.stubGlobal("window", {
       innerWidth: 1920,
@@ -121,6 +160,7 @@ describe("the highlights over the stash", () => {
     pricing: Partial<PricerState> = {},
   ) {
     setupTests({
+      alternativePricing: mode.onClick,
       widgets: [
         priceCheckWidgetMock(),
         // Reactive, as the app's config is, so that a test can change a setting
@@ -132,6 +172,7 @@ describe("the highlights over the stash", () => {
         }),
       ],
     });
+    makeConfigReactive();
     const highlights = useStashHighlights();
     const { useStashReader } = await import(
       "@/web/stash-prices/use-stash-reader"
@@ -316,7 +357,7 @@ describe("the highlights over the stash", () => {
     expect(html).toContain("width:75.0%");
     // The bar starts at its height under the grid and grows with a wait reason that wraps
     expect(html).toContain(
-      "left:30.125px;top:761.75px;width:616.875px;height:auto;min-height:23.625px;",
+      "left:30.125px;top:761.75px;width:583.8px;height:auto;min-height:23.625px;",
     );
     expect(html).not.toContain("background-size");
   });
@@ -335,6 +376,309 @@ describe("the highlights over the stash", () => {
     expect(await layerHtml()).toContain("Priced 0 of 2, next search in 12 s.");
     vi.advanceTimersByTime(4_500);
     expect(await layerHtml()).toContain("Priced 0 of 2, next search in 8 s.");
+  });
+
+  describe("the pricing mode", () => {
+    const ITEMS = [
+      { x: 0, y: 0, w: 1, h: 1 },
+      { x: 1, y: 0, w: 1, h: 1 },
+      { x: 2, y: 0, w: 1, h: 1 },
+      { x: 3, y: 0, w: 2, h: 3 },
+      { x: 5, y: 0, w: 1, h: 1 },
+      { x: 6, y: 0, w: 1, h: 1 },
+      { x: 7, y: 0, w: 1, h: 1 },
+    ];
+
+    /** Sets up the marks after a picture of a tab with the items, whose listings the trade site also has. */
+    async function setupPicture({
+      settings = {},
+      items = ITEMS,
+      detection = {},
+    }: {
+      settings?: Partial<StashPricesWidget>;
+      items?: typeof ITEMS;
+      detection?: Partial<DetectorState>;
+    } = {}) {
+      clicked.calls = [];
+      clicked.prices = new Map<string, ListingPrice>([
+        ["item-1-0", { status: "queued" }],
+        ["item-2-0", { status: "pricing" }],
+        ["item-3-0", { status: "failed", message: "no answer" }],
+        ["item-5-0", { status: "too-few" }],
+        ["item-6-0", priced(4)],
+        ["item-7-0", priced(0.0001)],
+      ]);
+      const { Host } = await import("@/web/background/IPC");
+      Object.defineProperty(Host, "isElectron", {
+        value: true,
+        configurable: true,
+      });
+      return await setup(settings, [[9, 9, 1, 1, priced(7)]], {
+        items,
+        ...detection,
+      });
+    }
+
+    async function press(id: string) {
+      const { usePricingMode } = await import(
+        "@/web/stash-prices/use-pricing-mode"
+      );
+      usePricingMode().press(id);
+      await nextTick();
+    }
+
+    beforeEach(() => {
+      mode.onClick = true;
+    });
+
+    it.each<[string, () => Partial<StashPricesWidget>]>([
+      [
+        "the setting is off",
+        () => {
+          mode.onClick = false;
+          return {};
+        },
+      ],
+      ["the hotkey takes no picture", () => ({ captureEnabled: false })],
+      [
+        "the app is not on Windows",
+        () => {
+          vi.stubGlobal("navigator", { userAgent: "X11; Linux Electron" });
+          return {};
+        },
+      ],
+    ])("is not there while %s", async (_, change) => {
+      const { buttons, view } = await setupPicture({ settings: change() });
+      await press("pricing-mode");
+
+      expect(buttons.value.map(({ id }) => id)).toEqual(["hide-marks"]);
+      expect(view.value.boxes).toEqual([]);
+      expect(view.value.marks.map(({ id }) => id)).toEqual(["item-9-9"]);
+      expect(await layerHtml()).not.toContain("Pricing Mode");
+    });
+
+    it("has its button at the right end of the bar, and marks the clicked items until it is on", async () => {
+      const { buttons, view } = await setupPicture();
+
+      expect(buttons.value.map(({ id }) => id)).toEqual([
+        "pricing-mode",
+        "hide-marks",
+      ]);
+      const [button, close] = buttons.value;
+      const bar = present(view.value.bar);
+      expect(button.x).toBeGreaterThan(bar.left + bar.width);
+      expect(close.x).toBeGreaterThan(button.x + button.width);
+      expect(close.x + close.width).toBeCloseTo(GRID.left + 12 * GRID.cell);
+      expect(view.value.marks.map(({ id }) => id)).toContain("item-6-0");
+      expect(view.value.marks.map(({ id }) => id)).not.toContain("item-9-9");
+      const html = await layerHtml();
+      expect(html).toContain("Pricing Mode");
+      expect(html).toContain(
+        "Priced 3 of 9. Pricing paused while your own price checks wait",
+      );
+      expect(html).not.toContain("fa-scale-balanced");
+    });
+
+    it("boxes every item of the picture, with a button on those that a click prices", async () => {
+      const { buttons, view } = await setupPicture();
+      await loadPrices(priceFile());
+      await press("pricing-mode");
+
+      expect(view.value.marks).toEqual([]);
+      expect(view.value.boxes.map(({ id, state }) => [id, state])).toEqual([
+        ["item-0-0", "offer"],
+        ["item-1-0", "waiting"],
+        ["item-2-0", "searching"],
+        ["item-3-0", "failed"],
+        ["item-5-0", "none"],
+        ["item-6-0", "valuable"],
+        ["item-7-0", "trash"],
+      ]);
+      expect(
+        view.value.boxes.filter((box) => box.isClickable).map(({ id }) => id),
+      ).toEqual(["item-0-0", "item-3-0"]);
+      expect(
+        view.value.boxes.filter((box) => box.isDone).map(({ id }) => id),
+      ).toEqual(["item-5-0", "item-6-0", "item-7-0"]);
+      // Main takes no click on an item, since the overlay has the focus
+      expect(buttons.value.map(({ id }) => id)).toEqual([
+        "pricing-mode",
+        "hide-marks",
+      ]);
+      const html = await layerHtml();
+      expect(html).toContain("Exit Pricing");
+      expect(html.match(/<button/g)).toHaveLength(7);
+      expect(view.value.shield).toEqual({
+        left: GRID.left,
+        top: GRID.top,
+        width: 12 * GRID.cell,
+        height: 12 * GRID.cell,
+      });
+      for (const icon of [
+        "scale-balanced",
+        "hourglass-half",
+        "spinner",
+        "redo",
+      ])
+        expect(html).toContain(`fa-${icon}`);
+      expect(html).toMatch(/>4 div</);
+
+      await press("pricing-mode");
+      expect(view.value.boxes).toEqual([]);
+      expect(view.value.marks).not.toEqual([]);
+      expect(clicked.calls).toEqual(["drop"]);
+    });
+
+    /** Starts the mode, and returns what main is asked for and a way to send the page a message of main. */
+    async function startMode() {
+      const { Host } = await import("@/web/background/IPC");
+      const listeners: Array<(state: object) => void> = [];
+      vi.mocked(Host.onEvent).mockImplementation((name, listener) => {
+        if (name === "MAIN->OVERLAY::focus-change") {
+          listeners.push(listener as (state: object) => void);
+        }
+        return new AbortController();
+      });
+      const asked: string[] = [];
+      vi.mocked(Host.sendEvent).mockImplementation((event) => {
+        if (event.name.startsWith("OVERLAY->MAIN::")) asked.push(event.name);
+      });
+      const highlights = await setupPicture();
+      await press("pricing-mode");
+      const focus = async (overlay: boolean) => {
+        for (const listener of listeners) listener({ overlay, game: !overlay });
+        await nextTick();
+      };
+      const { usePricingMode } = await import(
+        "@/web/stash-prices/use-pricing-mode"
+      );
+      return { ...highlights, asked, focus, mode: usePricingMode() };
+    }
+
+    it("gives the overlay the focus, so that the game gets no click, and gives it back at its end", async () => {
+      const { asked } = await startMode();
+      expect(asked).toEqual(["OVERLAY->MAIN::focus-overlay"]);
+
+      await press("pricing-mode");
+      expect(asked.at(-1)).toBe("OVERLAY->MAIN::focus-game");
+    });
+
+    it("prices an item again, with another copy only when the pricer needs one", async () => {
+      const { asked, mode } = await startMode();
+      mode.reprice("item-6-0");
+      mode.reprice("item-8-8");
+      expect(asked).toEqual(["OVERLAY->MAIN::focus-overlay"]);
+      mode.reprice("item-7-0");
+      expect(asked.at(-1)).toBe("OVERLAY->MAIN::copy-item");
+      expect(clicked.calls).toEqual(["again item-6-0", "again item-7-0"]);
+
+      await press("pricing-mode");
+      mode.reprice("item-7-0");
+      expect(clicked.calls).toHaveLength(3);
+    });
+
+    it("hides the marks with its last button, and gives the game the focus back only when the overlay took it", async () => {
+      const { asked, view } = await startMode();
+      await press("hide-marks");
+      expect(view.value.bar).toBeNull();
+      expect(asked.at(-1)).toBe("OVERLAY->MAIN::focus-game");
+
+      const { useStashDetector } = await import(
+        "@/web/stash-prices/use-stash-detector"
+      );
+      useStashDetector().state.open = true;
+      asked.length = 0;
+      await press("hide-marks");
+      expect(view.value.bar).toBeNull();
+      expect(asked).toEqual([]);
+    });
+
+    it("ends when the user goes back to the game, but not when the game copies an item", async () => {
+      const { focus, mode, view } = await startMode();
+      await focus(true);
+      await press("item-0-0");
+      expect(mode.isCopying()).toBe(true);
+      await focus(false);
+      await focus(true);
+      mode.copied({ id: "item-0-0", text: null, x: 0, y: 0 });
+      expect(mode.isCopying()).toBe(false);
+      expect(view.value.boxes).not.toEqual([]);
+
+      await focus(false);
+      expect(view.value.boxes).toEqual([]);
+    });
+
+    it("asks main for one copy per click on an item without a price, only while it is on", async () => {
+      await setupPicture();
+      const { Host } = await import("@/web/background/IPC");
+      const copies = () =>
+        vi
+          .mocked(Host.sendEvent)
+          .mock.calls.flatMap(([event]) =>
+            event.name === "OVERLAY->MAIN::copy-item" ? [event.payload.id] : [],
+          );
+      vi.mocked(Host.sendEvent).mockClear();
+      await press("item-0-0");
+      expect(copies()).toEqual([]);
+
+      await press("pricing-mode");
+      await press("item-0-0");
+      await press("item-6-0");
+      await press("item-8-8");
+      expect(copies()).toEqual(["item-0-0"]);
+    });
+
+    it("prices the copied text only when the cursor was still on the item", async () => {
+      await setupPicture();
+      Object.assign(window, { screenX: 100, screenY: 50 });
+      const { usePricingMode } = await import(
+        "@/web/stash-prices/use-pricing-mode"
+      );
+      const { copied } = usePricingMode();
+      const x = 100 + GRID.left + 3.5 * GRID.cell;
+      const y = 50 + GRID.top + 2.5 * GRID.cell;
+      const id = "item-3-0";
+      copied({ id, text: "a bow", x, y });
+      copied({ id, text: "a ring", x: x + 2 * GRID.cell, y });
+      copied({ id, text: "a belt", x, y: y + GRID.cell });
+      copied({ id: "item-8-8", text: "gone", x, y });
+
+      expect(clicked.calls).toEqual([
+        "item-3-0 is a bow",
+        "item-3-0 is nothing",
+        "item-3-0 is nothing",
+      ]);
+    });
+
+    it("ends when the user turns the alternative price checking off", async () => {
+      const { view, buttons } = await setupPicture();
+      await press("pricing-mode");
+
+      const { AppConfig } = await import("@/web/Config");
+      AppConfig().alternativePricing = false;
+      await nextTick();
+      expect(buttons.value.map(({ id }) => id)).toEqual(["hide-marks"]);
+      expect(clicked.calls).toEqual(["drop"]);
+
+      AppConfig().alternativePricing = true;
+      await nextTick();
+      expect(view.value.boxes).toEqual([]);
+    });
+
+    it("ends when the marks hide", async () => {
+      const { view } = await setupPicture();
+      await press("pricing-mode");
+      const { useStashDetector } = await import(
+        "@/web/stash-prices/use-stash-detector"
+      );
+      const { state } = useStashDetector();
+      state.open = false;
+      await nextTick();
+      state.open = true;
+
+      expect(view.value.modeButton).not.toBeNull();
+      expect(view.value.boxes).toEqual([]);
+    });
   });
 
   it("draws the cells of a quad tab with the grid alignment view and no mark while the tab is closed", async () => {

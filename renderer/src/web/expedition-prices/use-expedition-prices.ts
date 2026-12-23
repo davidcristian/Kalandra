@@ -1,5 +1,6 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
+import { AppConfig } from "@/web/Config";
 import { type DbQuery, usePoeninja } from "@/web/background/Prices";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
 import { useViewport } from "@/web/screen-reading/viewport";
@@ -13,7 +14,6 @@ import {
   rewardValue,
 } from "./reward-price";
 import { type PanelReward, readRewards } from "./reward-reader";
-import { SEARCH_ON_CLICK } from "./search-mode";
 import { useGemPricer } from "./use-gem-pricer";
 
 /** How far a trade search of a gem is that has no price; `offer` is a button that starts it. */
@@ -83,7 +83,7 @@ export const useExpeditionPrices = createGlobalState(() => {
         ? "budget-reached"
         : "queued";
     }
-    if (SEARCH_ON_CLICK) return status ?? "offer";
+    if (AppConfig().alternativePricing) return status ?? "offer";
     return status === "failed" ? null : "queued";
   }
 
@@ -155,14 +155,20 @@ export const useExpeditionPrices = createGlobalState(() => {
     });
   }
 
-  if (!SEARCH_ON_CLICK) {
-    // Only the price file tells which gems need a search
-    watch([rewards, () => poeninja.loadedAt.value] as const, ([, loaded]) => {
-      if (loaded) searchAll();
-    });
-  }
+  watch(
+    () =>
+      [
+        rewards.value,
+        poeninja.loadedAt.value,
+        AppConfig().alternativePricing,
+      ] as const,
+    ([, loaded, onClick]) => {
+      // Only the price file tells which gems need a search
+      if (loaded && !onClick) searchAll();
+    },
+  );
 
-  return { rows, read, hide, searchRow, searchAll };
+  return { rows, read, hide, searchRow };
 });
 
 /** Returns whether a row shows a button that searches it. */

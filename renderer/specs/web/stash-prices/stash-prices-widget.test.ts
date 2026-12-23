@@ -108,6 +108,26 @@ describe("the stash prices widget", () => {
     expect(state).toMatchObject({ status: "off", counts: { listings: 0 } });
   });
 
+  it("sends nothing while the picture of the alternative price checking gives the items", async () => {
+    setup({ enabled: true });
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().alternativePricing = true;
+    vi.stubGlobal("navigator", { userAgent: "Windows NT 10.0 Electron" });
+    const { Host } = await import("@/web/background/IPC");
+    Object.defineProperty(Host, "isElectron", {
+      value: true,
+      configurable: true,
+    });
+
+    await useStashReader().checkNow();
+    expect(site.searches).toEqual([]);
+    expect(useStashReader().state.status).toBe("off");
+
+    AppConfig().alternativePricing = false;
+    await useStashReader().checkNow();
+    expect(site.searches).toHaveLength(1);
+  });
+
   it("sends nothing while the price check widget is shown", async () => {
     setup({ enabled: true }, { wmWants: "show" });
 

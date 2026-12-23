@@ -4,7 +4,7 @@
       v-if="view.cells"
       :class="$style.cells"
       :style="{
-        ...box(view.cells),
+        ...rectStyle(view.cells),
         backgroundSize: `${view.cells.cell}px ${view.cells.cell}px`,
       }"
     />
@@ -12,11 +12,35 @@
       v-for="mark of marks"
       :key="mark.id"
       :class="[$style.mark, $style[mark.kind]]"
-      :style="box(mark)"
+      :style="rectStyle(mark)"
     >
       <i v-if="mark.kind === 'trash'" class="fas fa-trash" />
       <span v-else-if="mark.price" :class="$style.price">{{ mark.price }}</span>
     </div>
+    <div
+      v-if="view.shield"
+      :class="$style.shield"
+      :style="rectStyle(view.shield)"
+    />
+    <pricing-boxes :boxes="view.boxes" @press="press" @reprice="reprice" />
+    <button
+      v-if="view.modeButton"
+      :class="[$style.mode, { [$style.on]: isPricing }]"
+      :style="rectStyle(view.modeButton)"
+      :aria-pressed="isPricing"
+      @click="press(MODE_BUTTON)"
+    >
+      {{ t(isPricing ? ":pricing_mode_exit" : ":pricing_mode") }}
+    </button>
+    <button
+      v-if="view.closeButton"
+      :class="[$style.mode, $style.close]"
+      :style="rectStyle(view.closeButton)"
+      :aria-label="t(':close_marks')"
+      @click="press(CLOSE_BUTTON)"
+    >
+      <i class="fas fa-times" />
+    </button>
     <div v-if="view.bar" :class="$style.bar" :style="barBox(view.bar)">
       <div
         :class="$style.fill"
@@ -35,15 +59,21 @@ import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { requireWidget } from "@/web/settings/utils";
-import type { Rect } from "./highlight-marks";
+import { type Rect, rectStyle } from "./highlight-marks";
+import PricingBoxes from "./PricingBoxes.vue";
+import { CLOSE_BUTTON, MODE_BUTTON } from "./pricing-mode";
 import { readerReserve } from "./pricer-state";
 import {
   emptyTabText,
+  holdText,
   listingNames,
   pricingStatusText,
   progressText,
   READER_TEXT,
 } from "./pricing-text";
+import { usesPicture } from "./picture-mode";
+import { usePicturePricer } from "./use-picture-pricer";
+import { usePricingMode } from "./use-pricing-mode";
 import { useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
 import { useStashPricer } from "./use-stash-pricer";
@@ -54,24 +84,18 @@ import type { StashPricesWidget } from "./widget";
 const FONT_CELLS = 0.28;
 const MIN_FONT_PX = 10;
 
-function box(rect: Rect) {
-  return {
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
-    width: `${rect.width}px`,
-    height: `${rect.height}px`,
-  };
-}
-
 // A long wait reason wraps, so the bar grows down from its height
 function barBox(rect: Rect) {
-  return { ...box(rect), height: "auto", minHeight: `${rect.height}px` };
+  return { ...rectStyle(rect), height: "auto", minHeight: `${rect.height}px` };
 }
 
 export default defineComponent({
+  components: { PricingBoxes },
   setup() {
     const { t } = useI18nNs("stash_prices");
     const { view } = useStashHighlights();
+    const { isOn, press, reprice } = usePricingMode();
+    const picturePricer = usePicturePricer();
     const detector = useStashDetector();
     const pricer = useStashPricer();
     const reader = useStashReader();
@@ -79,8 +103,14 @@ export default defineComponent({
     const now = useNow({ interval: 1000 });
 
     return {
+      t,
       view,
-      box,
+      isPricing: isOn,
+      press,
+      reprice,
+      MODE_BUTTON,
+      CLOSE_BUTTON,
+      rectStyle,
       barBox,
       fontSize: computed(() => {
         const { grid, quad } = detector.state;
@@ -98,6 +128,21 @@ export default defineComponent({
         })),
       ),
       barText: computed(() => {
+        const translate = (key: string, values: Record<string, unknown>) =>
+          t(key, values);
+        if (usesPicture()) {
+          const { counts, paused } = picturePricer;
+          return [
+            progressText(
+              { counts: counts.value, nextSearchAt: null },
+              0,
+              translate,
+            ),
+            holdText(paused.value, translate),
+          ]
+            .filter(Boolean)
+            .join(" ");
+        }
         const progress = progressText(
           pricer.state,
           now.value.getTime(),
@@ -174,6 +219,31 @@ export default defineComponent({
 .bar {
   @apply absolute flex items-center rounded overflow-hidden bg-gray-900/90;
   @apply border border-gray-600;
+}
+
+/* A click beside an item would close the overlay as one on its background */
+.shield {
+  @apply absolute;
+  pointer-events: auto;
+}
+
+.mode {
+  @apply absolute rounded whitespace-nowrap leading-none;
+  @apply border border-blue-300 bg-gray-900 text-blue-200;
+  font-size: 0.85em;
+  pointer-events: auto;
+}
+
+.mode:hover {
+  @apply bg-gray-700;
+}
+
+.close:hover {
+  @apply border-red-400 text-red-300;
+}
+
+.on {
+  @apply bg-blue-900;
 }
 
 .fill {

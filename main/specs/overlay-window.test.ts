@@ -438,6 +438,10 @@ describe("OverlayWindow", () => {
     await server.emit("OVERLAY->MAIN::focus-game", undefined);
 
     expect(desktop.focus).toEqual(["overlay", "game", "overlay", "game"]);
+
+    await server.emit("OVERLAY->MAIN::focus-overlay", undefined);
+    expect(desktop.focus.at(-1)).toBe("overlay");
+    expect(overlay.isInteractable).toBe(true);
   });
 
   it("handles the overlay key and Escape in the window and in a web view, on the next tick", async () => {

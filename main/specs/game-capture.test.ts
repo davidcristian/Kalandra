@@ -244,6 +244,18 @@ describe("allowOnce", () => {
     expect(logger.lines.at(-1)).toBe(DENIED);
   });
 
+  it("grants one capture for a click on the button that reads the window, and none for one on another", async () => {
+    onPlatform("win32");
+    const { capture } = createCapture();
+    expect(capture.allowClick("hide-marks")).toBe(true);
+    expect(await send(capture)).toBeNull();
+
+    expect(capture.allowClick("open-prices")).toBe(true);
+    expect(capture.allowClick("open-prices")).toBe(false);
+    expect(await send(capture)).toEqual(GAME);
+    expect(await send(capture)).toBeNull();
+  });
+
   it("grants nothing a while after the press", async () => {
     onPlatform("win32");
     const { capture } = createCapture();

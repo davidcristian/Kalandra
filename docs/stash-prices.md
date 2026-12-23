@@ -71,9 +71,10 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 ## Show the marks
 
 Open the tab in the game and press the hotkey **Read the game window**, `F6` by default. The marks show over the
-items. Press it again to hide them. They also go when you press `Esc`, turn the mouse wheel with `Ctrl` to change the
-tab, or enter another area. Kalandra cannot see that you close the stash or open another tab in another way, so press
-the hotkey then.
+items. Press it again to hide them, or click the cross right of the bar. The price tags above the experience bar do
+the same as the hotkey. They also go when you press `Esc`, turn the mouse wheel with `Ctrl` to change the tab, or
+enter another area. Kalandra cannot see that you close the stash or open another tab in another way, so press the
+hotkey then.
 
 **With a controller**, set a [controller button](/settings#controller-buttons) for the hotkey. Kalandra finds the grid of the
 controller layout by itself on Windows. It cannot see that you change the tab with a controller, so press the button
@@ -144,9 +145,21 @@ From the press of the hotkey, Kalandra draws over the tab:
 off to leave out its marks. The other marks stay. The **Trash threshold** is 1 Chaos Orb by default, and can be an
 amount of Chaos Orbs, Exalted Orbs or Divine Orbs. It is compared with the value of the whole stack, not of one item: a
 stack of 20 Chaos Orbs is worth 20 Chaos Orbs. Kalandra converts it with the price of that currency in the price file,
-and when the price file has none, no item is trash.
+and when the price file has none, no item is trash. Holding `Alt` hides the marks with the rest of the overlay.
 
-Holding `Alt` hides the marks with the rest of the overlay. They never take a click.
+### Price items one by one
+
+On Windows, with **Use alternative Stash / Expedition price checking** on, on the [Debug](/settings#debug) page, Kalandra
+searches nothing by itself. It works in any normal or quad tab, public or not:
+
+1. Open a tab, move the mouse away from the items and press the hotkey. Kalandra finds the items in the one picture it takes.
+2. Click **Pricing Mode**, right of the bar under the grid. Each item gets a box, and the game no longer gets your clicks.
+3. Click anywhere on an item and keep the mouse there for a moment. Kalandra copies it and shows its price,
+   which does not count toward the **Search budget**.
+
+The round arrow on a priced item searches it again. An hourglass waits for the items before it, and a
+round arrow tries a failed one again. A thin item can get several boxes: any works. After you move items, press the
+hotkey twice. **Exit Pricing** or `Esc` ends the mode.
 
 ## How it uses the trade site
 

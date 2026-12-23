@@ -1,6 +1,9 @@
 <template>
   <div class="layout-column">
-    <div class="p-2 shadow">
+    <div class="p-2 shadow flex flex-col gap-y-2">
+      <ui-checkbox v-model="alternativePricing">{{
+        t("settings.alternative_pricing")
+      }}</ui-checkbox>
       <ui-checkbox v-model="logKeys">{{
         t("settings.debug_hotkeys")
       }}</ui-checkbox>
@@ -26,6 +29,10 @@ export default defineComponent({
     return {
       t,
       logs: Host.logs,
+      alternativePricing: configModelValue(
+        () => props.config,
+        "alternativePricing",
+      ),
       logKeys: configModelValue(() => props.config, "logKeys"),
     };
   },

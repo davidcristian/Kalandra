@@ -11,14 +11,9 @@
       </div>
     </div>
     <div class="italic text-gray-500 mb-4">{{ t(":key_help") }}</div>
-    <template v-if="SEARCH_ON_CLICK && feature === 'expedition'">
-      <div class="flex items-center mb-4">
-        <label class="flex-1">{{ t(":search_key") }}</label>
-        <binding-input v-model="searchButtons">
-          <hotkey-input v-model="searchKey" />
-        </binding-input>
-      </div>
-    </template>
+    <ui-checkbox class="mb-4" v-model="showButton">{{
+      t(":show_button")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-4" v-model="hideNote">{{
       t(feature === "stash" ? ":hide_stash_note" : ":hide_remnant_note")
     }}</ui-checkbox>
@@ -34,7 +29,6 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import type { Config } from "@/web/Config";
-import { SEARCH_ON_CLICK } from "@/web/expedition-prices/search-mode";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import HotkeyInput from "../settings/HotkeyInput.vue";
@@ -68,14 +62,12 @@ export default defineComponent({
 
     return {
       t,
-      SEARCH_ON_CLICK,
       key: configModelValue(() => props.config.screenReading, "key"),
       hasController: useControllerFields(),
       keyButtons: buttonsOf("read-screen"),
-      searchButtons: buttonsOf("search-rewards"),
-      searchKey: configModelValue(
+      showButton: configModelValue(
         () => props.config.screenReading,
-        "searchKey",
+        "showButton",
       ),
       hideNote: configModelValue(
         () => props.config.screenReading,

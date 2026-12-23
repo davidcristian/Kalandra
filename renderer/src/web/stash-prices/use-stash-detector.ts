@@ -4,6 +4,7 @@ import { AppConfig } from "@/web/Config";
 import { useViewport } from "@/web/screen-reading/viewport";
 import { requireWidget } from "@/web/settings/utils";
 import { createStashDetector } from "./stash-detector";
+import { usesPicture } from "./picture-mode";
 import { useStashReader } from "./use-stash-reader";
 import type { StashPricesWidget } from "./widget";
 
@@ -18,6 +19,7 @@ export const useStashDetector = createGlobalState(() => {
     listings: () => reader.state.listings,
     hasUnread: () => (reader.state.total ?? 0) > reader.state.read,
     viewport: () => viewport.value,
+    usesPicture,
   });
   watch(
     () => [

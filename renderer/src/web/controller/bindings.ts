@@ -14,8 +14,7 @@ export type BindingSlot =
   | "search-similar"
   | "search-same-priced"
   | "log-item"
-  | "read-screen"
-  | "search-rewards";
+  | "read-screen";
 
 export interface ControllerConfig {
   /** Whether the buttons work, and their fields show in the settings. */

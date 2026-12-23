@@ -67,8 +67,13 @@ search for each gem that the price file does not price (`createGemPricer()` in
 search at a time, at most every 3 seconds instead of 15, under decisions 4, 5 and 6, and only when more than 5 requests
 are free in each window of more than 10 requests. A trade error stops the gems for a minute. A price is kept for an hour,
 since the same gems return in many panels, and no waiting gem is searched once the prices are hidden. Reason: the limits
-of 2026-12-22 allow 5 searches in 10 seconds and 15 in a minute, so a price check always finds a free one. A button for
-each gem is in the code and off (`SEARCH_ON_CLICK` in `search-mode.ts`), for a change of the game's rules.
+of 2026-12-22 allow 5 searches in 10 seconds and 15 in a minute, so a price check always finds a free one.
+
+**8. A user can start each of these searches with a click instead.** With `alternativePricing` on, the reader and the pricer
+of the tab are off on Windows, and a click on an item in the hotkey's picture copies it once and searches it. The Expedition
+gems wait for their button. Those searches follow decisions 5 and 6, at most one every 3 seconds,
+and not the budget, since the user asks for each one. Reason: the rules of Grinding Gear Games can change, and a user may
+want to choose what is searched.
 
 ## Consequences
 

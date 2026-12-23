@@ -41,7 +41,8 @@ export default defineComponent({
 .note {
   @apply absolute right-4 flex items-center px-4 py-2 rounded;
   @apply border border-gray-600 bg-gray-900/90 text-gray-100;
-  top: 35%;
+  top: 50%;
+  transform: translateY(-50%);
   max-width: 24rem;
   pointer-events: none;
 }

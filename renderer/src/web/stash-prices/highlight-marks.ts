@@ -65,7 +65,7 @@ export interface HighlightInput {
   folder: boolean;
   controller: boolean;
   grid: Grid;
-  listings: readonly StashListing[];
+  listings: ReadonlyArray<Pick<StashListing, "id" | "x" | "y" | "w" | "h">>;
   prices: ReadonlyMap<string, ListingPrice>;
   counts: PriceCounts;
   /** The trash threshold in Divine Orbs, or null when the price file has no price for its currency. */
@@ -122,6 +122,16 @@ export function markKind(
     default:
       return null;
   }
+}
+
+/** Returns the CSS that places a rectangle over the game. */
+export function rectStyle(rect: Rect) {
+  return {
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+  };
 }
 
 /** Returns where a listing's item is over the game: its cells in the tab's grid. */

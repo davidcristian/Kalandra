@@ -31,13 +31,7 @@ const game = vi.hoisted(() => ({
   readings: 0,
   failure: null as Error | null,
 }));
-const mode = vi.hoisted(() => ({ onClick: false }));
-vi.mock("@/web/expedition-prices/search-mode", () => ({
-  get SEARCH_ON_CLICK() {
-    return mode.onClick;
-  },
-}));
-
+const mode = { onClick: false };
 const trade = vi.hoisted(() => ({ searched: [] as string[] }));
 
 vi.mock("@/web/screen-reading/game-frame", () => ({
@@ -130,6 +124,7 @@ async function start({ stash, rewards = true, config, userAgent }: Setup = {}) {
   vi.stubGlobal("navigator", { userAgent: userAgent ?? WINDOWS });
   setupTests({
     readClientLog: true,
+    alternativePricing: mode.onClick,
     widgets: [
       reactive(priceCheckWidgetMock({ expeditionPrices: rewards })),
       reactive({ ...stashPricesDefault(), wmId: 3, enabled: true, ...stash }),
@@ -177,9 +172,9 @@ async function receive<N extends IpcEvent["name"]>(
   await vi.advanceTimersByTimeAsync(0);
 }
 
-async function press(image: PixelImage, target = "read-screen") {
+async function press(image: PixelImage) {
   game.image = image;
-  await receive("MAIN->CLIENT::widget-action", { target });
+  await receive("MAIN->CLIENT::widget-action", { target: "read-screen" });
 }
 
 const areaLine = (area: string) =>
@@ -411,11 +406,11 @@ describe("what main knows of the reading", () => {
     expect(shown?.buttons[0].y).toBeCloseTo(nova.top + 50);
     expect(shown?.buttons[0].x).toBeGreaterThan(100 + nova.left + nova.width);
 
-    await receive("MAIN->OVERLAY::reading-button", { button: 1 });
+    await receive("MAIN->OVERLAY::reading-button", { id: "row-2" });
     expect(trade.searched).toEqual(["Repulsion"]);
     expect(lastShown()?.buttons).toHaveLength(1);
 
-    await receive("MAIN->OVERLAY::reading-button", { button: 7 });
+    await receive("MAIN->OVERLAY::reading-button", { id: "row-7" });
     expect(trade.searched).toHaveLength(1);
   });
 
@@ -429,8 +424,8 @@ describe("what main knows of the reading", () => {
 
     await enter("HideoutShrine");
     await press(STASH);
-    expect(lastShown()).toEqual({
-      buttons: [],
+    expect(lastShown()).toMatchObject({
+      buttons: [{ id: "hide-marks" }],
       closeOnClick: false,
       closeOnWheel: "ctrl",
     });
@@ -438,16 +433,105 @@ describe("what main knows of the reading", () => {
     expect(marks.open).toBe(false);
   });
 
-  it("searches every gem with the other hotkey, which reads nothing", async () => {
+  it("copies the clicked item of any tab in the pricing mode, and offers it again when the cursor left it", async () => {
     mode.onClick = true;
+    reader.state.listings = [];
     await start();
-    await enter("MapWharf");
-    await press(PANEL);
-    await press(PANEL, "search-rewards");
+    await enter("HideoutShrine");
+    await press(STASH);
+    expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
+      "pricing-mode",
+      "hide-marks",
+    ]);
+    expect(reader.calls).not.toContain("opened 3");
 
-    expect(trade.searched).toEqual(["Frostflame Nova"]);
-    expect(lastShown()?.buttons).toEqual([]);
+    const { useStashHighlights } = await import(
+      "@/web/stash-prices/use-stash-highlights"
+    );
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { view } = useStashHighlights();
+    const states = () => view.value.boxes.map(({ id, state }) => [id, state]);
+    await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
+    expect(states()).toEqual([["item-0-0", "offer"]]);
+
+    usePricingMode().press("item-0-0");
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: { id: "item-0-0" },
+    });
+    expect(states()).toEqual([["item-0-0", "searching"]]);
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: "Item Class: Rings",
+      x: 0,
+      y: 0,
+    });
+    expect(states()).toEqual([["item-0-0", "failed"]]);
+
+    await receive("MAIN->OVERLAY::close-reading", { by: "escape" });
+    await press(STASH);
+    expect(states()).toEqual([]);
+  });
+});
+
+describe("the button above the experience bar", () => {
+  const withButton = { screenReading: screenReadingDefault() };
+  const click = async () => {
+    await receive("MAIN->OVERLAY::reading-button", { id: "open-prices" });
+  };
+
+  it("reads the window once per click, and is gone while the marks show", async () => {
+    const { marks, button } = await start({ config: withButton });
+    await enter("HideoutShrine");
+    expect(button.value).not.toBeNull();
+    expect(lastShown()).toMatchObject({
+      buttons: [{ id: "open-prices" }],
+      closeOnClick: false,
+      closeOnWheel: "never",
+    });
+    // In the middle of the window, on a screen where the overlay starts at 100, 50
+    const [{ x, width }] = lastShown()?.buttons ?? [];
+    expect(x + width / 2).toBeCloseTo(100 + VIEW.width / 2);
+
+    game.image = STASH;
+    await click();
     expect(game.readings).toBe(1);
+    expect(marks.open).toBe(true);
+    expect(button.value).toBeNull();
+
+    await receive("MAIN->OVERLAY::reading-button", { id: "hide-marks" });
+    expect(marks.open).toBe(false);
+    expect(button.value).not.toBeNull();
+    expect(game.readings).toBe(1);
+  });
+
+  it.each<[string, Setup, string, boolean]>([
+    ["a hideout with stash prices", { rewards: false }, "HideoutShrine", true],
+    ["a map without Expedition prices", { rewards: false }, "MapWharf", false],
+    ["a map", { stash: { enabled: false } }, "MapWharf", true],
+    [
+      "a hideout without stash prices",
+      { stash: { enabled: false } },
+      "HideoutShrine",
+      false,
+    ],
+    [
+      "a hideout with its setting off",
+      {
+        config: {
+          screenReading: { ...screenReadingDefault(), showButton: false },
+        },
+      },
+      "HideoutShrine",
+      false,
+    ],
+  ])("in %s", async (_, setup, area, isShown) => {
+    const { button } = await start({ config: withButton, ...setup });
+    await enter(area);
+
+    expect(button.value !== null).toBe(isShown);
   });
 });
 

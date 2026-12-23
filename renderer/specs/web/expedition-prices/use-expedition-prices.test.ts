@@ -3,13 +3,15 @@ import { type ComponentPublicInstance, createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { fakeFrame } from "@specs/web/stash-prices/fake-capture";
 import {
+  makeConfigReactive,
   priceCheckWidgetMock,
   setupFetchMock,
   setupTests,
 } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
 import type { DbQuery } from "@/web/background/Prices";
-import { createGemPricer, PACE_MS } from "@/web/expedition-prices/gem-pricer";
+import { createGemPricer } from "@/web/expedition-prices/gem-pricer";
+import { PACE_MS } from "@/web/stash-prices/search-queue";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import { gameWindow, recognize, shortRows } from "./captures";
@@ -50,13 +52,7 @@ vi.mock("@/web/expedition-prices/read-text", () => ({
   }),
 }));
 
-const mode = vi.hoisted(() => ({ onClick: false }));
-vi.mock("@/web/expedition-prices/search-mode", () => ({
-  get SEARCH_ON_CLICK() {
-    return mode.onClick;
-  },
-}));
-
+const mode = { onClick: false };
 const trade = vi.hoisted(() => ({
   searched: [] as string[],
   budgetReached: false,
@@ -109,8 +105,10 @@ const page = { lines: LINES };
 /** Returns the app's prices, in a window of the captures' size. */
 async function start() {
   setupTests({
+    alternativePricing: mode.onClick,
     widgets: [priceCheckWidgetMock({ expeditionPrices: true })],
   });
+  makeConfigReactive();
   const { connectTradeLists } = await import("@/web/background/TradeData");
   connectTradeLists();
   const { init } = await import("@/assets/data");
@@ -300,6 +298,18 @@ describe("useExpeditionPrices", () => {
     expect(trade.searched).toEqual(["Repulsion any"]);
   });
 
+  it("with buttons, searches the gems itself when the setting goes off", async () => {
+    mode.onClick = true;
+    page.lines = GEM_LINES;
+    const { show } = await start();
+    await show(openPanel());
+    expect(trade.searched).toEqual([]);
+
+    AppConfig().alternativePricing = false;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(trade.searched).toEqual(["Frostflame Nova 20"]);
+  });
+
   it("with buttons, searches no row that needs no search", async () => {
     mode.onClick = true;
     page.lines = GEM_LINES;
@@ -314,9 +324,9 @@ describe("useExpeditionPrices", () => {
   it("with buttons, searches every gem without a price from the top, and offers one again after an error", async () => {
     mode.onClick = true;
     page.lines = GEM_LINES;
-    const { rows, show, searchAll } = await start();
+    const { rows, show, searchRow } = await start();
     await show(openPanel());
-    searchAll();
+    for (const row of [0, 1]) searchRow(row);
     await vi.advanceTimersByTimeAsync(0);
     const searches = () => rows.value.slice(0, 2).map(({ search }) => search);
     expect(searches()).toEqual(["searching", "queued"]);
@@ -334,9 +344,9 @@ describe("useExpeditionPrices", () => {
   it("with buttons, searches no waiting gem after the prices are hidden", async () => {
     mode.onClick = true;
     page.lines = GEM_LINES;
-    const { show, hide, searchAll } = await start();
+    const { show, hide, searchRow } = await start();
     await show(openPanel());
-    searchAll();
+    for (const row of [0, 1]) searchRow(row);
     hide();
     trade.answer("priced");
     await vi.advanceTimersByTimeAsync(5 * PACE_MS);
@@ -378,7 +388,7 @@ describe("a gem in ExpeditionPrices.vue", () => {
   it("shows a button, then a spinner beside the gem that is searched and which gems wait", async () => {
     mode.onClick = true;
     page.lines = GEM_LINES;
-    const { show, searchAll } = await start();
+    const { show, searchRow } = await start();
     await show(openPanel());
     const { init } = await import("@/web/i18n");
     const { default: layer } = await import(
@@ -389,7 +399,7 @@ describe("a gem in ExpeditionPrices.vue", () => {
       await renderToString(createSSRApp(layer).use(await init("en")));
 
     expect((await render()).match(/<button/g)).toHaveLength(2);
-    searchAll();
+    for (const row of [0, 1]) searchRow(row);
     await vi.advanceTimersByTimeAsync(0);
     const html = await render();
 

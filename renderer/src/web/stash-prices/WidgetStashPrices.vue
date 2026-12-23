@@ -43,6 +43,7 @@ import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { usesPicture } from "./picture-mode";
 import { emptyTabText, READER_TEXT } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
 import { longSearchCount } from "./stash-requests";
@@ -79,6 +80,7 @@ export default defineComponent({
         props.config.tabName,
         props.config.intervalMinutes,
         props.config.searchBudget,
+        usesPicture(),
         AppConfig().accountName,
         leagues.selectedId.value,
       ],
@@ -111,7 +113,9 @@ export default defineComponent({
         ),
       ),
       statusText: computed(() =>
-        t(READER_TEXT[state.status], { error: state.error ?? "" }),
+        usesPicture()
+          ? t(":status_picture")
+          : t(READER_TEXT[state.status], { error: state.error ?? "" }),
       ),
       statusClass: computed(() => ({
         "text-red-400": state.status === "error",

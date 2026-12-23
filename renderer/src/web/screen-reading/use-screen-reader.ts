@@ -1,9 +1,9 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import {
+  OPEN_BUTTON,
   READ_SCREEN_TARGET,
-  type ScreenRect,
-  SEARCH_REWARDS_TARGET,
+  type ReadingButton,
   type ShownReading,
 } from "@ipc/screen-reading";
 import { AppConfig } from "@/web/Config";
@@ -24,8 +24,14 @@ import {
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { requireWidget } from "@/web/settings/utils";
 import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
+import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
+import { usesPicture } from "@/web/stash-prices/picture-mode";
+import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
+import { canCapture } from "./can-capture";
+import { openButton } from "./open-button";
+import { useViewport } from "./viewport";
 import { readGameWindow } from "./game-frame";
 
 /** How long a note shows. The game took up to 2 seconds to load a hideout after its line in the log. */
@@ -55,6 +61,9 @@ export const useScreenReader = createGlobalState(() => {
   const reader = useStashReader();
   const detector = useStashDetector();
   const expedition = useExpeditionPrices();
+  const highlights = useStashHighlights();
+  const pricingMode = usePricingMode();
+  const viewport = useViewport();
   // The key for the stash, or what a key press did not find: these go by themselves
   const shortNote = shallowRef<ScreenNote | null>(null);
   // The note that names the key at a Remnant stays until Escape
@@ -65,10 +74,8 @@ export const useScreenReader = createGlobalState(() => {
       (remnantNote.value ? { text: "screen_reading.press_remnant" } : null),
   );
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
-  let reading = false;
+  const reading = shallowRef(false);
 
-  const canCapture = () =>
-    Host.isElectron && navigator.userAgent.includes("Windows");
   const stash = () =>
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
   const rewardsOn = () =>
@@ -83,6 +90,15 @@ export const useScreenReader = createGlobalState(() => {
     const current = knownArea();
     if (current === null) return null;
     return isTownOrHideout(current) ? "stash" : "expedition";
+  }
+
+  /** Returns which features can show something where the player is. */
+  function wanted() {
+    const here = place();
+    return {
+      wantsRewards: rewardsOn() && here !== "stash",
+      wantsStash: stash().enabled && here !== "expedition",
+    };
   }
 
   function showNote(next: ScreenNote) {
@@ -100,9 +116,7 @@ export const useScreenReader = createGlobalState(() => {
 
   /** Shows what one picture of the game window holds, and returns the note for one that holds nothing. */
   async function read(): Promise<ScreenNote | null> {
-    const here = place();
-    const wantsRewards = rewardsOn() && here !== "stash";
-    const wantsStash = stash().enabled && here !== "expedition";
+    const { wantsRewards, wantsStash } = wanted();
     if (!wantsRewards && !wantsStash) return null;
     const seesStash = wantsStash && stash().captureEnabled && canCapture();
     const hadRewards = expedition.rows.value.length > 0;
@@ -113,7 +127,7 @@ export const useScreenReader = createGlobalState(() => {
     }
     const seen = detector.show(seesStash ? frame : null);
     if (seen === "tab") {
-      reader.tabOpened();
+      if (!usesPicture()) reader.tabOpened();
       return null;
     }
     if (seen === "no-grid") {
@@ -135,12 +149,12 @@ export const useScreenReader = createGlobalState(() => {
   }
 
   async function press() {
-    if (reading) return;
+    if (reading.value) return;
     if (detector.state.open) {
       detector.hide();
       return;
     }
-    reading = true;
+    reading.value = true;
     shortNote.value = null;
     try {
       const missing = await read();
@@ -150,41 +164,59 @@ export const useScreenReader = createGlobalState(() => {
       logToMain("warn", `Cannot read the game window: ${message}`);
       showNote({ text: "screen_reading.failed", error: message });
     } finally {
-      reading = false;
+      reading.value = false;
     }
   }
 
   const buttonRows = computed(() =>
     expedition.rows.value.flatMap((row, index) =>
-      hasButton(row) ? [{ row, index }] : [],
+      hasButton(row) ? [{ row, index, id: `row-${index}` }] : [],
     ),
   );
 
+  const button = computed<ReadingButton | null>(() => {
+    const { wantsRewards, wantsStash } = wanted();
+    const hasWork = wantsRewards || wantsStash;
+    const isShowing = detector.state.open || expedition.rows.value.length > 0;
+    return AppConfig().screenReading.showButton &&
+      hasWork &&
+      !isShowing &&
+      !reading.value
+      ? openButton(viewport.value)
+      : null;
+  });
+
   const shown = computed<ShownReading | null>(() => {
     // The place of the overlay on the screen, which the page's events do not give
-    const onScreen = (rect: ScreenRect) => ({
+    const onScreen = (rect: ReadingButton) => ({
       ...rect,
       x: rect.x + window.screenX,
       y: rect.y + window.screenY,
     });
     if (expedition.rows.value.length > 0) {
       return {
-        buttons: buttonRows.value.map(({ row }) => onScreen(buttonRect(row))),
+        buttons: buttonRows.value.map(({ row, id }) =>
+          onScreen({ id, ...buttonRect(row) }),
+        ),
         closeOnClick: true,
         closeOnWheel: "any",
       };
     }
     if (detector.state.open) {
-      return { buttons: [], closeOnClick: false, closeOnWheel: "ctrl" };
+      return {
+        buttons: highlights.buttons.value.map(onScreen),
+        closeOnClick: false,
+        closeOnWheel: "ctrl",
+      };
     }
-    return remnantNote.value
-      ? { buttons: [], closeOnClick: false, closeOnWheel: "never" }
+    const buttons = button.value ? [onScreen(button.value)] : [];
+    return remnantNote.value || buttons.length > 0
+      ? { buttons, closeOnClick: false, closeOnWheel: "never" }
       : null;
   });
 
   Host.onEvent("MAIN->CLIENT::widget-action", ({ target }) => {
     if (target === READ_SCREEN_TARGET) void press(); // press() handles its own failure
-    if (target === SEARCH_REWARDS_TARGET) expedition.searchAll();
   });
   Host.onEvent("MAIN->CLIENT::last-area", ({ line }) => {
     handleLastArea(line);
@@ -193,9 +225,18 @@ export const useScreenReader = createGlobalState(() => {
     close();
     if (by === "escape") remnantNote.value = false;
   });
-  Host.onEvent("MAIN->OVERLAY::reading-button", ({ button }) => {
-    const clicked = buttonRows.value.at(button);
+  Host.onEvent("MAIN->OVERLAY::reading-button", ({ id }) => {
+    if (id === OPEN_BUTTON) {
+      void press(); // press() handles its own failure
+      return;
+    }
+    const clicked = buttonRows.value.find((button) => button.id === id);
     if (clicked) expedition.searchRow(clicked.index);
+    else pricingMode.press(id);
+  });
+
+  Host.onEvent("MAIN->OVERLAY::item-copied", (copy) => {
+    pricingMode.copied(copy);
   });
 
   watch(shown, (payload) => {
@@ -226,5 +267,5 @@ export const useScreenReader = createGlobalState(() => {
     }
   });
 
-  return { note };
+  return { note, button };
 });
