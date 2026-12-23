@@ -10,12 +10,12 @@ versions.
 
 ## Turn it off
 
-The estimated value is on by default. To turn it off, uncheck **Show an estimated value (experimental)** near the top
-of Settings, **Price check** page, and click **Save**. While it is on, the price check also searches the trade site at
+The estimated value is on by default. To turn it off, uncheck **Show estimated value (experimental)** in
+Settings, **Estimated value** page, and click **Save**. While it is on, the price check also searches the trade site at
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
-under **Perform an auto search, when pressing** on the same page still turn that search off.
+under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
-Under it, **Price a stash tab in the background** turns on [stash prices](/stash-prices), which prices the items of a
+**Enable stash prices**, on the **Stash prices** page, turns on [stash prices](/stash-prices), which prices the items of a
 public stash tab of yours with the estimated value. It is off by default, and unchecking the estimated value turns it
 off too.
 

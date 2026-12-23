@@ -18,7 +18,7 @@ type FirstScreenReading = Omit<ScreenReadingConfig, "showButton"> & {
 export function screenReadingDefault(): ScreenReadingConfig {
   return {
     key: "F6",
-    hideStashNote: false,
+    hideStashNote: true,
     hideRemnantNote: false,
     showButton: true,
   };

@@ -15,10 +15,10 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 
 - [Estimated value](/suggested-price): a price check estimates the value, a range and how reliable they are for any
   item, rares included, from the listings it already got. On by default.
-- [Stash prices](/stash-prices): put your loot into one public stash tab, and Kalandra prices every item in it in the
-  background and marks each one over the stash with its price, or as trash, when you open the tab in the game.
+- [Stash prices](/stash-prices): put your loot into one public stash tab, and Kalandra prices every item in it while
+  you play. Press a hotkey to see the prices over the items.
 
-![A stash tab in the game, with a yellow price frame on each valuable item and a red trash mark on the rest](/reference-images/StashPricesMarks.png){:.rounded}
+![A stash tab in the game, with a yellow price frame on each valuable item and a red trash icon on the rest](/reference-images/StashPricesMarks.png){:.rounded}
 
 ## Start here
 
@@ -57,8 +57,8 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 - [Widgets](/widgets): the main button bar of the overlay, and how to move, edit, hide and delete widgets.
 - [Stash search](/stash-search): saved search texts that Kalandra types into the game's search box.
 - [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition Remnant.
-- [Stash prices](/stash-prices): reads a public stash tab of yours in the background, prices its items without a
-  price, and marks them over the stash in the game when you press a hotkey.
+- [Stash prices](/stash-prices): prices the items in a public stash tab of yours, and shows the prices over them when you
+  press a hotkey.
 - [XP tracker](/xp-tracker): a widget that shows your level, your experience multiplier in the current area and how
   far you are from the level penalty.
 - [Extra widgets](/extra-widgets): the Image strip, Stopwatch, Notepad and Item search widgets.

@@ -51,16 +51,6 @@
         />
       </div>
     </div>
-    <expedition-prices-option :config="config" />
-    <div class="mb-2">
-      <ui-checkbox class="mb-1" v-model="suggestedPrice">{{
-        t(":suggested_price")
-      }}</ui-checkbox>
-      <div class="mb-4 italic text-gray-500">
-        {{ t(":suggested_price_note") }}
-      </div>
-      <stash-prices-option :config="config" />
-    </div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":show_seller") }}</div>
       <div class="mb-1 flex">
@@ -252,9 +242,6 @@ import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
-import ExpeditionPricesOption from "../expedition-prices/ExpeditionPricesOption.vue";
-import StashPricesOption from "../stash-prices/StashPricesOption.vue";
-import { suggestedPriceModel } from "../stash-prices/widget";
 
 export default defineComponent({
   name: "price_check.name",
@@ -264,8 +251,6 @@ export default defineComponent({
     UiToggle,
     UiErrorBox,
     UiItemImg,
-    ExpeditionPricesOption,
-    StashPricesOption,
   },
   props: configProp(),
   setup(props) {
@@ -293,7 +278,6 @@ export default defineComponent({
       }),
       accountName: configModelValue(() => props.config, "accountName"),
       showSeller: configModelValue(() => configWidget.value, "showSeller"),
-      suggestedPrice: suggestedPriceModel(() => props.config),
       activateStockFilter: configModelValue(
         () => configWidget.value,
         "activateStockFilter",

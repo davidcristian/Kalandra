@@ -1,11 +1,12 @@
 <template>
   <div>
-    <div class="text-lg mb-1">{{ t(":detection") }}</div>
-    <screen-reading-settings :config="config" feature="stash" />
-    <ui-checkbox class="mb-1" v-model="captureEnabled">{{
+    <ui-checkbox class="mb-4" v-model="captureEnabled">{{
       t(":capture_enabled")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">{{ t(":capture_help") }}</div>
+    <!-- The detection finds this out -->
+    <ui-checkbox v-if="!isDetected" class="mb-4" v-model="quadTab">{{
+      t(":quad_tab")
+    }}</ui-checkbox>
     <div class="flex items-center mb-1">
       <label class="flex-1">{{ t(":grid") }}</label>
       <select v-model="gridUnit" class="p-1 rounded bg-gray-700">
@@ -13,7 +14,7 @@
         <option value="%">{{ t(":grid_unit_percent") }}</option>
       </select>
     </div>
-    <div class="flex gap-x-4 mb-1">
+    <div class="flex gap-x-4 mb-4">
       <label v-for="field of fields" :key="field.key" class="flex items-center">
         <span class="mr-1">{{ t(field.label) }}</span>
         <input
@@ -24,11 +25,9 @@
         />
       </label>
     </div>
-    <div class="italic text-gray-500 mb-4">{{ t(":grid_help") }}</div>
-    <ui-checkbox class="mb-1" v-model="alignmentView">{{
+    <ui-checkbox v-model="alignmentView">{{
       t(":alignment_view")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">{{ t(":alignment_help") }}</div>
   </div>
 </template>
 
@@ -36,8 +35,7 @@
 import { computed, defineComponent, PropType } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import type { Config } from "../Config";
-import ScreenReadingSettings from "../screen-reading/ScreenReadingSettings.vue";
+import { canCapture } from "../screen-reading/can-capture";
 import { configModelValue } from "../settings/utils";
 import type { GridCorrection } from "./stash-grid";
 import { clampCorrection, type StashPricesWidget } from "./widget";
@@ -45,12 +43,8 @@ import { clampCorrection, type StashPricesWidget } from "./widget";
 type CorrectionKey = Exclude<keyof GridCorrection, "unit">;
 
 export default defineComponent({
-  components: { ScreenReadingSettings, UiCheckbox },
+  components: { UiCheckbox },
   props: {
-    config: {
-      type: Object as PropType<Config>,
-      required: true,
-    },
     widget: {
       type: Object as PropType<StashPricesWidget>,
       required: true,
@@ -72,6 +66,8 @@ export default defineComponent({
     return {
       t,
       captureEnabled: configModelValue(() => props.widget, "captureEnabled"),
+      quadTab: configModelValue(() => props.widget, "quadTab"),
+      isDetected: computed(() => props.widget.captureEnabled && canCapture()),
       gridUnit: configModelValue(() => props.widget.gridCorrection, "unit"),
       alignmentView: configModelValue(() => props.widget, "alignmentView"),
       gridLeft,

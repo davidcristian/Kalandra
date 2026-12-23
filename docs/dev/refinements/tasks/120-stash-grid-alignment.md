@@ -7,7 +7,7 @@
 
 `GRID_LEFT`, `GRID_TOP` and `GRID_CELL` in `stash-grid.ts` place the grid of a normal tab from
 screenshots at 16:9. A user at another aspect ratio or UI scale, or with a grid a few pixels off,
-sets the **Grid correction** by hand with the **Grid alignment view**. A grid off by half a cell
+sets the **Adjust position** by hand with the **Show grid**. A grid off by half a cell
 matches no picture (`tab-match.test.ts`), so the hotkey shows no marks until the user corrects it.
 
 Done looks like: first the numbers that [host task 021](../../host/tasks/021-stash-detection.md)
