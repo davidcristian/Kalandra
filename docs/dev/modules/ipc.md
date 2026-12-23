@@ -32,7 +32,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `CLIENT->MAIN::log-entry` | `level`: `error`, `warn` or `info`; `message` | `logToMain()` in `log-to-main.ts`, called when a load fails in `Prices.ts`, `Leagues.ts` or `TradeData.ts`, for the first `Client.txt` line that fails in `client-log.ts`, for a saved config from a newer version in `newer-config.ts`, and once a run for each rate limit rule or `Retry-After` header that `trade/common.ts` cannot read | `logRendererEntries()` in `renderer-log.ts`, which writes the line through `Logger` |
 | `CLIENT->MAIN::write-data` | `action`: `log-item` with `text`; `session` with `start: true`, `name` and `header`, or `start: false`; `client-log-event` with `data` | `WidgetLibrary.vue` (through `library/session.ts`), `SingleItemSession.vue`, `client-log.ts` | `FileWriter` |
 | `MAIN->CLIENT::item-text` | `target`, `clipboard`, `item?`, `position`, `focusOverlay` | `Shortcuts` (`copy-item`), to the last active client | `PriceCheckWindow.vue`, `WidgetItemCheck.vue`, `hotkeyable-actions.ts`, `SingleItemSession.vue` |
-| `MAIN->CLIENT::widget-action` | `target` | `Shortcuts` (`trigger-event`) | `WidgetTimer.vue`, `useStashDetector()` |
+| `MAIN->CLIENT::widget-action` | `target` | `Shortcuts` (`trigger-event`) | `WidgetTimer.vue`, `useScreenReader()` |
 | `MAIN->CLIENT::config-changed` | `contents` | `ConfigStore` | `initConfig()` in `Config.ts`, `OverlayWindow.vue` |
 | `MAIN->CLIENT::log-entry` | `message` | `Logger.write()`; `server.ts` sends the history, the last 1000 entries, to a new client | `Host` (`Host.logs`, the last 1000 lines, cleared when the socket opens) |
 | `MAIN->CLIENT::updater-state` | `UpdateInfo` | `AppUpdater`; `server.ts` sends the current state to a new client | `Host` (`Host.updateInfo`) |
@@ -40,11 +40,14 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->CLIENT::library-session` | `sessionName`, `result`: `started`, `invalid-name` or `failed` | `FileWriter`, after each `session` start | `library/session.ts` |
 | `MAIN->CLIENT::unregistered-hotkeys` | `hotkeys`, each a `shortcut` and a `reason`: `unknown-key`, `game-key` or `taken` | `Shortcuts`, after each `update-host-config`, which every page sends when it loads, and when the keys another program holds change | `Host` (`Host.unregisteredHotkeys`) |
 | `MAIN->OVERLAY::overlay-attached` | none | `OverlayWindow` | `LoadingAnimation.vue` |
-| `MAIN->OVERLAY::focus-change` | `game`, `overlay` | `OverlayWindow`; `server.ts` sends the current focus (`OverlayWindow.focus`) to a new client | `OverlayWindow.vue`, `Host` (`Host.focus`, which `useStashDetector()` reads) |
+| `MAIN->OVERLAY::focus-change` | `game`, `overlay` | `OverlayWindow`; `server.ts` sends the current focus (`OverlayWindow.focus`) to a new client | `OverlayWindow.vue`, `Host` (`Host.focus`) |
 | `MAIN->OVERLAY::visibility` | `isVisible` | `OverlayVisibility` | `OverlayWindow.vue` |
 | `MAIN->OVERLAY::hide-exclusive-widget` | none | `WidgetAreaTracker` | `PriceCheckWindow.vue` |
 | `MAIN->OVERLAY::text-read` | `id`, `result`: the `lines` of an image or an `error` | `TextReader` | `readText()` in `expedition-prices/read-text.ts` |
 | `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
+| `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
+| `MAIN->OVERLAY::close-reading` | `by`: `escape` or `mouse` | `ReadingInput` | `useScreenReader()` |
+| `MAIN->OVERLAY::reading-button` | `button`, its place in `buttons` | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
 | `OVERLAY->MAIN::render-state` | `shouldShow` | `OverlayWindow.vue` | `OverlayWindow` |
 | `OVERLAY->MAIN::track-area` | `holdKey`, `closeThreshold`, `from`, `area`, `dpr` | `PriceCheckWindow.vue` | `WidgetAreaTracker` |
@@ -74,7 +77,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `type` | Fields | What main does | Built from |
 | --- | --- | --- | --- |
 | `copy-item` | `target`, `focusOverlay?` | presses the copy keys and sends `item-text` with `target` | the price check (`price-check`), the item check widget (`item-check`, `open-wiki`, `open-craft-of-exile`, `open-poedb`, `search-similar`, `search-same-priced`), the library (`log-item`) |
-| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `stash-prices-toggle` for the stash prices widget's `toggleKey` while it is on |
+| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while stash prices or the Expedition prices are on, `search-rewards` for `screenReading.searchKey` only with `SEARCH_ON_CLICK` |
 | `stash-search` | `text` | types `text` into the stash search | the stash search widget's entries, when its hotkeys are on |
 | `toggle-overlay` | none | moves the focus between the overlay and the game | `overlayKey` |
 | `paste-in-chat` | `text`, `send` | types a chat command | each entry in `commands` with a hotkey |

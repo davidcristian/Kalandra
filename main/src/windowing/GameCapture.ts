@@ -42,11 +42,21 @@ export function isSameFrame(
   );
 }
 
-/** Handles the page's requests to capture the game window, and grants one on Windows while a setting that captures is on. */
+/** How long after a key press the page can ask for its capture. */
+export const PRESS_MS = 5000;
+/** Below this time after the last event, another one is the key held down: Windows repeats it after at most a second. */
+export const REPEAT_MS = 1100;
+
+/**
+ * Handles the page's requests to capture the game window, and grants one for each press of the hotkey, on Windows and
+ * while a setting that captures is on. The game's rules allow one reading of the screen per key press.
+ */
 export class GameCapture {
   private enabled = false;
   private windowTitle = "";
   private lastLine: string | null = null;
+  private pressedAt = -Infinity;
+  private isGranted = true;
 
   constructor(
     private readonly logger: Pick<Logger, "write">,
@@ -59,6 +69,16 @@ export class GameCapture {
     this.windowTitle = windowTitle;
   }
 
+  /** Allows one capture for a press of the hotkey, and returns false for the repeats of a key held down. */
+  allowOnce(): boolean {
+    const now = performance.now();
+    const isRepeat = now - this.pressedAt < REPEAT_MS;
+    this.pressedAt = now;
+    if (isRepeat) return false;
+    this.isGranted = false;
+    return true;
+  }
+
   handleRequest = (request: CaptureRequest, answer: CaptureAnswer): void => {
     const reason = this.denialReason(request);
     if (reason) {
@@ -66,6 +86,7 @@ export class GameCapture {
       answer(null);
       return;
     }
+    this.isGranted = true;
     const title = this.windowTitle;
     // A thumbnail size of 0 lists the windows without capturing each of them
     this.windows
@@ -98,10 +119,13 @@ export class GameCapture {
     if (request.audioRequested || !request.videoRequested) {
       return "the request must ask for video alone";
     }
+    if (this.isGranted || performance.now() - this.pressedAt > PRESS_MS) {
+      return "no key press allows it";
+    }
     return null;
   }
 
-  // Each focus change of the game starts a new capture, so a line repeats only after another one
+  // Each key press starts a new capture, so a line repeats only after another one
   private log(line: string): void {
     if (line === this.lastLine) return;
     this.lastLine = line;

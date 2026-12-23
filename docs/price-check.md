@@ -227,7 +227,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | --- | --- | --- |
 | **League**, **Refresh** and **or Private League** | a league from the list | The league to search and estimate. **Refresh** loads the list again. For a private league, enter its name: see [Private leagues](/private-leagues). |
 | **Account name** | empty | Your account name, so your own listings show **You**. |
-| **Price the rewards of Expedition stones (Windows)** | off | Turns on the [Expedition prices](/expedition-prices). |
+| **Price the rewards of Expedition Remnants (Windows)** | off | Turns on the [Expedition prices](/expedition-prices) and shows their hotkeys. |
 | **Show a suggested price (experimental)** | on | Shows the [suggested price](/suggested-price) line over the listings, searches at once for a normal, magic or rare item and ticks the valuable stats of a rare. Under it, **Price a stash tab in the background**, off by default, turns on [stash prices](/stash-prices), and unchecking the suggested price turns it off. |
 | **Show seller** | **No** | Adds a **Seller** column with the **Account name** or the **Last character name**. |
 | **Fill stat values** | 10% | How far from the item's value the minimum (or maximum) starts, from 0 to 50. **Exact value** sets 0. An exact search takes at most 2% ([Filters](#filters)). |

@@ -1,6 +1,5 @@
 import { shallowReactive } from "vue";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
-import type { PricerStatus } from "@/web/stash-prices/pricer-state";
 
 /** A gem of the open panel that the price file does not price. */
 export interface GemReward {
@@ -28,22 +27,23 @@ export const FAILED_MS = 60_000;
 export interface GemSources {
   leagueId: () => string | undefined;
   /** Returns why no search may go out now, or null. */
-  pause: () => PricerStatus | null;
+  pause: () => string | null;
   /** Searches one gem; a text says why the search was held on its way. */
   search: (gem: GemReward, league: string) => Promise<ListingPrice | string>;
   /** Writes a line to main's log. */
   log: (message: string) => void;
 }
 
-/** Creates the pricer of the panel's gems, which searches them one after another and keeps their prices for an hour. */
+/** Creates the pricer of the panel's gems, which searches those that the user asks for, one after another, and keeps their prices for an hour. */
 export function createGemPricer(sources: GemSources) {
   const state = shallowReactive({
     prices: new Map<string, GemPrice>() as ReadonlyMap<string, GemPrice>,
-    /** Whether the user's search budget holds the searches. */
-    budgetReached: false,
+    /** The gems that wait for their search or are searched, the next one first. */
+    queue: [] as readonly GemReward[],
+    /** Why the next search waits, or null. */
+    paused: null as string | null,
   });
   const expires = new Map<string, number>();
-  let wanted: readonly GemReward[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running = false;
   let nextSearchAt = 0;
@@ -60,10 +60,19 @@ export function createGemPricer(sources: GemSources) {
     state.prices = prices;
   }
 
-  const isDue = (gem: GemReward) => {
-    const key = keyOf(gem);
-    return !state.prices.has(key) || Date.now() >= (expires.get(key) ?? 0);
+  const isFresh = (key: string) => Date.now() < (expires.get(key) ?? 0);
+
+  const isPriced = (key: string) => {
+    const price = state.prices.get(key);
+    return price !== undefined && price.status !== "failed" && isFresh(key);
   };
+
+  const isQueued = (gem: GemReward) =>
+    state.queue.some((queued) => keyOf(queued) === keyOf(gem));
+
+  function leaveQueue(gem: GemReward) {
+    state.queue = state.queue.filter((queued) => keyOf(queued) !== keyOf(gem));
+  }
 
   function schedule(delayMs: number) {
     clearTimeout(timer);
@@ -74,16 +83,15 @@ export function createGemPricer(sources: GemSources) {
 
   async function run(): Promise<void> {
     if (running) return;
-    const gem = wanted.find(isDue);
+    const gem = state.queue.at(0);
     const league = sources.leagueId();
     if (!gem || !league) return;
     if (Date.now() < nextSearchAt) {
       schedule(nextSearchAt - Date.now());
       return;
     }
-    const reason = sources.pause();
-    state.budgetReached = reason === "budget-reached";
-    if (reason) {
+    state.paused = sources.pause();
+    if (state.paused !== null) {
       schedule(HELD_MS);
       return;
     }
@@ -94,9 +102,16 @@ export function createGemPricer(sources: GemSources) {
     try {
       const result = await sources.search(gem, league);
       if (typeof result === "string") setPrice(key, null);
-      else if (result.status === "priced") {
-        setPrice(key, { status: "priced", value: result.value }, FRESH_MS);
-      } else setPrice(key, { status: "too-few" }, FRESH_MS);
+      else {
+        leaveQueue(gem);
+        setPrice(
+          key,
+          result.status === "priced"
+            ? { status: "priced", value: result.value }
+            : { status: "too-few" },
+          FRESH_MS,
+        );
+      }
       lastLogged = null;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -104,7 +119,8 @@ export function createGemPricer(sources: GemSources) {
         lastLogged = message;
         sources.log(`Pricing an Expedition gem failed: ${message}`);
       }
-      setPrice(key, { status: "failed" }, FAILED_MS);
+      leaveQueue(gem);
+      setPrice(key, { status: "failed" });
       nextSearchAt = Date.now() + FAILED_MS;
     } finally {
       running = false;
@@ -114,14 +130,25 @@ export function createGemPricer(sources: GemSources) {
 
   return {
     state,
-    /** Searches these gems, the first one first, and none that an earlier call asked for and this one does not. */
-    want(gems: readonly GemReward[]) {
-      wanted = gems;
-      clearTimeout(timer);
+    /** Searches a gem after those that wait, unless it waits too or has a price that is not an hour old. */
+    ask(gem: GemReward) {
+      const key = keyOf(gem);
+      if (isQueued(gem) || isPriced(key)) return;
+      setPrice(key, null);
+      state.queue = [...state.queue, gem];
       void run(); // run() handles its own failure
     },
-    /** Returns the price of a gem, or undefined while it waits for its search. */
-    priceOf: (gem: GemReward): GemPrice | undefined =>
-      state.prices.get(keyOf(gem)),
+    /** Drops the gems that wait for their search. */
+    dropQueue() {
+      clearTimeout(timer);
+      state.queue = [];
+    },
+    isQueued,
+    /** Returns the result of a gem's last search, or undefined without one. */
+    priceOf(gem: GemReward): GemPrice | undefined {
+      const key = keyOf(gem);
+      const price = state.prices.get(key);
+      return price?.status === "searching" || isFresh(key) ? price : undefined;
+    },
   };
 }

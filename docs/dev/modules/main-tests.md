@@ -86,7 +86,8 @@ replaces it with `vi.mock("electron", ...)`.
   price check hotkey, and checks that a correctly placed overlay stays. It also minimizes the game window, limits the
   overlay's size and moves the overlay away after each correction, and counts the corrections and the log lines.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
-  each platform, and reads the window it grants and the log lines ([stash-detection.md](stash-detection.md)).
+  each platform, and reads the window it grants and the log lines. `reading-input.test.ts` and `button-shield.test.ts` test
+  the input over what it showed ([stash-detection.md](stash-detection.md)).
 - `text-reader.test.ts` sends images to `TextReader` with a fake PowerShell that writes, fails or times out
   ([expedition-prices.md](expedition-prices.md)).
 - `widget-area.test.ts` sends `OVERLAY->MAIN::track-area` through the fake server and mouse events through the fake

@@ -60,7 +60,7 @@ export interface ReaderState {
 
 type RunEnd = "done" | "stopped" | PauseReason;
 
-/** Creates the reader that searches the account's listings without a price every interval and keeps those in the tab. */
+/** Creates the reader that searches the account's listings without a price when the user enters a hideout or asks for it, and keeps those in the tab. */
 export function createStashReader(sources: ReaderSources) {
   const state = shallowReactive<ReaderState>({
     status: "off",
@@ -197,7 +197,8 @@ export function createStashReader(sources: ReaderSources) {
     const reason = reasonToWait(settings);
     if (reason) {
       state.status = reason;
-      schedule(reason === "budget-reached" ? intervalMs(settings) : RETRY_MS);
+      // The searches of the budget come back over hours, so the next hideout tries again
+      if (reason !== "budget-reached") schedule(RETRY_MS);
       return;
     }
 
@@ -215,7 +216,7 @@ export function createStashReader(sources: ReaderSources) {
         state.lastCheckAt = Date.now();
         loggedError = null;
         if (places() !== before) quickChecks = 0;
-        schedule(quickChecks > 0 ? QUICK_MS : intervalMs(settings));
+        if (quickChecks > 0) schedule(QUICK_MS);
       } else {
         state.status = end;
         schedule(RETRY_MS);
@@ -223,7 +224,6 @@ export function createStashReader(sources: ReaderSources) {
     } catch (error) {
       if (id !== runId) return;
       fail(error);
-      schedule(intervalMs(settings));
     } finally {
       if (id === runId) running = false;
     }
@@ -265,21 +265,26 @@ export function createStashReader(sources: ReaderSources) {
       running = false;
     }
     if (changed) forget();
-    const due =
-      state.lastCheckAt === null || changed
-        ? Date.now()
-        : state.lastCheckAt + intervalMs(settings);
-    schedule(Math.max(0, Math.min(due, state.nextCheckAt ?? due) - Date.now()));
+    if (state.lastCheckAt === null || changed) schedule(0);
   }
 
-  /** Checks soon after the user changed the tab, or at once when `now`, until a check finds a change, 3 times at most. */
-  function expectChange(now: boolean) {
-    // After an error the interval is the wait that the trade site's limits need
-    if (state.status === "error") return;
-    quickChecks = QUICK_CHECKS;
+  /** Returns whether the last check is older than the interval, which is also the wait after an error. */
+  const isDue = () =>
+    Date.now() >= (state.lastCheckAt ?? 0) + intervalMs(sources.settings());
+
+  /** Checks when the user enters a hideout, at most once per interval. */
+  function enterHideout() {
+    if (!sources.settings().enabled || running || !isDue()) return;
+    schedule(0);
+  }
+
+  /** Checks after the user opened the tab, until a check finds a change, at most `checks` times and a minute apart. */
+  function tabOpened(checks = QUICK_CHECKS) {
+    if (state.status === "error" && !isDue()) return;
+    quickChecks = checks;
     if (running) return;
     const last = state.lastCheckAt ?? Number.NEGATIVE_INFINITY;
-    const due = Math.max(Date.now() + (now ? 0 : QUICK_MS), last + QUICK_MS);
+    const due = Math.max(Date.now(), last + QUICK_MS);
     schedule(Math.min(due, state.nextCheckAt ?? due) - Date.now());
   }
 
@@ -288,7 +293,7 @@ export function createStashReader(sources: ReaderSources) {
     return check();
   }
 
-  return { state, refresh, expectChange, checkNow, stop };
+  return { state, refresh, enterHideout, tabOpened, checkNow, stop };
 }
 
 export type StashReader = ReturnType<typeof createStashReader>;

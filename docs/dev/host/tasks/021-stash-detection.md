@@ -3,13 +3,12 @@
 **Status:** never attempted
 **Needs:** Path of Exile 2 on Windows, a premium stash tab, items to put in it, and a trade account with listings
 **Origin:** [docs/stash-prices.md](../../../stash-prices.md)
-**Verified:** 2026-10-28
+**Verified:** 2026-12-23
 
 **Claims.** The user page says that with stash prices on, Kalandra reads the listings without a
-price in one public tab from the trade site, prices each one, and on Windows captures the game window 10 times a
-second while the game is active to see when the stash shows the tab, keeping no capture; that the hotkey marks the tab open or
-closed everywhere; and that while the tab is open the overlay draws a mark on each item and a progress bar, takes no
-click and keeps the overlay window shown. The reader, the pricer and the detector are tested with saved trade
+price in one public tab from the trade site and prices each one; that on Windows a press of the hotkey takes one picture
+of the game window and shows the marks only over that tab; that elsewhere the hotkey shows them over any tab; and that
+the overlay then draws a mark on each item and a progress bar, takes no click and keeps the overlay window shown. The reader, the pricer and the detector are tested with saved trade
 responses, a fake trade site and drawn frames ([renderer-stash-prices.md](../../modules/renderer-stash-prices.md),
 [stash-detection.md](../../modules/stash-detection.md)), and a fake game window was captured in Electron 44
 ([ADR-0013](../../adr/ADR-0013-game-capture.md)). The game, the live trade site with a real account, and the panels'
@@ -20,8 +19,8 @@ window height (`stash-grid.ts`), was measured on one screenshot at that size, an
 **Do.** The steps below, at 1920 x 1080 and at one other resolution, in Windowed Fullscreen and in Windowed mode, with
 a normal tab and, if one is at hand, a quad tab. [Section 8 of the runbook](../../runbooks/in-game-check.md#8-stash-prices)
 has the setup and the log lines. **Pass.** Each step's result holds. **Record.** In the History: the build, the game
-patch, the resolutions, the grid the tooltip names and the one a screenshot shows, the percentages on the open tab,
-Kalandra's CPU use, and how long a moved item took to appear. A step that fails becomes a refinement with its log
+patch, the resolutions, the grid the tooltip names and the one a screenshot shows, and how long a moved item took to
+appear. A step that fails becomes a refinement with its log
 lines; a constant that is off becomes one with the measured numbers.
 
 ## Steps
@@ -29,7 +28,7 @@ lines; a constant that is off becomes one with the measured numbers.
 1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Price check page, check
    **Price a stash tab in the background** under **Show a suggested price** and Save. Pass: the tags icon appears; it
    shows the widget at the top left under the bar; the widget hides when the game gets the focus and shows again with
-   the overlay key. The Stash prices page says it is on and shows its three sections, Find the open tab, Marks over
+   the overlay key. The Stash prices page says it is on and shows its three sections, Show the marks, Marks over
    the stash and Set up the tab, without text cut off. Uncheck the suggested price and Save: the tags icon goes, the
    switch is grayed out, and the Stash prices page says it is off.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
@@ -44,25 +43,17 @@ lines; a constant that is off becomes one with the measured numbers.
    in the stash: the price check's suggested price or estimate matches the widget's within what the listings changed
    in between. In the developer tools' Network tab, save the `/api/trade2/fetch/` response of the gem and of the
    currency stack for [refinement 119](../../refinements/tasks/119-stash-prices-gem-and-currency-fixtures.md).
-4. **The capture.** Settings, Debug shows `info [GameCapture] Captures the window "Path of Exile 2"` once. Open the
-   stash on the tab, then another tab, then close the stash. Pass: the marks appear within half a second after the tab
-   opens and go within half a second after it closes or another tab shows. With the overlay key, the widget's line says
-   `Stash tab seen.` or `not seen`, and with the tab open both percentages are 90 or more. Do it in Windowed mode too,
-   and once with both programs run as administrator. Also check the tab with an item highlighted by the stash search,
-   an item under the cursor, an item the character cannot use, another brightness setting, and HDR on a screen that
-   has it: still seen. The percentages stay the same with the marks drawn, since the capture shows the game window
-   without the overlay. Record Kalandra's CPU use in Task Manager with the stash open, closed, and with stash prices
-   off.
-   With **Allow reading of Client.txt file** on, enter a map: the line says `Capture off: this area has no stash.` and
-   any yellow border around the game goes; back in the hideout the capture runs. Record whether the border shows.
-   Then move the tab out of its folder, or into one, and open it: the marks lie on the items in both places.
-5. **The hotkey.** Set **Hotkey that marks the tab open or closed** and Save. Press it in the game: the marks show
-   and the line says `Stash tab shown with the hotkey.`; press it again: they go. Hold Ctrl and press it: it works,
-   and Ctrl stays held in the game. With **Find the open tab in the game window (Windows)** off, only the hotkey
-   shows and hides the marks.
-   Then, with the capture on, take items out of the open tab and put others in: the marks stay. Close the stash: they
-   go within half a second. Restart Kalandra, change more than 14 cells of a normal tab before the next check, open the
-   tab and press the hotkey: the marks show, go when the stash closes, and come back without the hotkey.
+4. **The hotkey.** Enter the hideout: a note at the right edge names the key and goes after about 8 seconds. Open the
+   stash on the tab and press the key: the marks show within half a second. Press it again: they go. Do it in Windowed
+   mode too, with the tab in a folder and outside one, with an item highlighted by the stash search, an item under the
+   cursor, an item the character cannot use, another brightness setting, and HDR on a screen that has it. Show the marks and
+   press `Esc`, turn the wheel with Ctrl, and enter a map: they go each time. Hold the key: the marks show once. Record
+   whether Windows draws a border for a moment.
+5. **Another tab.** Press the key with another tab open, with no stash open, and with a currency tab open: no marks, and
+   the note says why. Take half of the items out of the tab and press the key at once: the note says that this does not
+   look like the tab. Press it again after two minutes: the marks show. Check **Do not show the note when I enter my
+   hideout**: the note stays away. With **Find the grid of the tab in the game window (Windows)** off, the key shows the
+   marks over any tab.
 6. **The marks and the bar.** With the tab open and some items priced, take a screenshot. Pass: each mark lies on its
    item's cells within 3 pixels; a yellow frame with a price on each valuable item, a red fill with a trash icon on
    each trash item, a dashed gray frame on the unreadable ones, and a thin blue one on the item a search prices.
@@ -79,13 +70,10 @@ lines; a constant that is off becomes one with the measured numbers.
    closed, and with the tab open they lie on the cell borders within 3 pixels, as does the widget line's tooltip
    against the screenshot. If not, set the **Grid correction** until they do, and record both and the resolution.
    Name a tab that does not exist in **Stash tab name**, so there are no listings, and open in turn a normal and a quad
-   tab, each in a folder and outside one, empty and with items: the lines change to the cells of each within half a
-   second. Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn the capture off, check
-   **The tab is a quad tab** and Save: 24 x 24 cells show.
-   Then open a quad tab with more than 160 items and press the hotkey: the marks show, go when the stash closes, and come
-   back without the hotkey. Record whether they also show over another full quad tab.
-10. **A paused capture.** With the tab open, press the overlay key, press it again and close the stash at once.
-    Record how long the marks stay after the game gets the focus back.
+   tab, each in a folder and outside one, empty and with items, and press the key each time: the lines change to its cells.
+   Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn **Find the grid of the tab** off,
+   check **The tab is a quad tab** and Save: 24 x 24 cells show.
+   Then press the key over a quad tab with more than 160 items, of an account with more than 100 listings: the marks show.
 
 ## History
 
@@ -100,3 +88,5 @@ lines; a constant that is off becomes one with the measured numbers.
 - 2026-12-22: Step 5 now checks that the capture closes a tab the hotkey opened, and that moved items keep it open.
 - 2026-12-22: Step 9 now checks that the view follows the kind and place of the tab, which a frame's grid lines show,
   after a user with a quad tab saw the grid of a normal one. Crops of screenshots of all four layouts passed in the tests.
+- 2026-12-23: Rewritten for the hotkey that reads the game window once per press. The maintainer used it in the hideout and
+  confirmed that the marks show only over the right tab. The steps are not run one by one.

@@ -16,6 +16,9 @@ import { logRendererEntries } from "./renderer-log";
 import { passHostConfig } from "./host-config";
 import { GameCapture } from "./windowing/GameCapture";
 import { TextReader } from "./windowing/TextReader";
+import { ButtonShield } from "./windowing/ButtonShield";
+import { ReadingInput } from "./windowing/ReadingInput";
+import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { GameConfig } from "./host-files/GameConfig";
@@ -111,6 +114,10 @@ void startWhenReady(
       session.defaultSession.setDisplayMediaRequestHandler(
         gameCapture.handleRequest,
       );
+      shortcuts.onTrigger = (target) =>
+        target !== READ_SCREEN_TARGET || gameCapture.allowOnce();
+      // eslint-disable-next-line no-new -- the instance listens to the page's messages from its constructor
+      new ReadingInput(eventPipe, poeWindow, new ButtonShield(logger));
       passHostConfig(eventPipe, {
         overlay,
         shortcuts,

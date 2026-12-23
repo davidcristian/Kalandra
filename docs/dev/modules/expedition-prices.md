@@ -1,29 +1,30 @@
 # Expedition prices: pricing the rewards of the Runeshape Combinations panel
 
-**Purpose.** While an Expedition stone's Runeshape Combinations panel is open in the game, the overlay shows a price
-beside each reward ([user page](../../expedition-prices.md)). The page captures the game window, finds the panel and
-prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition-capture.md)).
+**Purpose.** When the user presses the hotkey over the Runeshape Combinations panel of an Expedition Remnant, the overlay
+shows a price beside each reward ([user page](../../expedition-prices.md)). The page finds the panel in one picture of the
+game window ([stash-detection.md](stash-detection.md)) and prices the names, and main reads the text
+([ADR-0014](../adr/ADR-0014-expedition-capture.md)).
 
 ## Public contract
 
 - `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on.
-  `ExpeditionPricesOption.vue` is its checkbox on the Price check page. `HostConfig.expeditionPrices` lets main grant
-  the capture (`GameCapture`, [stash-detection.md](stash-detection.md)) and read text (`TextReader`).
-- `useExpeditionPrices()` returns `rows`: the place of each whole row in CSS pixels of the overlay, its `price` (null
-  without one), `each` when the price is for one item, and `best`. It is empty while no panel is open.
-  `OverlayWindow.vue` draws `ExpeditionPrices.vue` while `rows` has entries, and counts it in `render-state`.
+  `ExpeditionPricesOption.vue` is its checkbox on the Price check page, with the hotkeys under it. `HostConfig.expeditionPrices`
+  lets main grant the picture (`GameCapture`) and read text (`TextReader`).
+- `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()`, `searchRow(row)` and `searchAll()`. `rows` has the place of
+  each whole row in CSS pixels of the overlay, its `price` (null without one), `each` when the price is for one item,
+  `search` and `best`. `OverlayWindow.vue` draws `ExpeditionPrices.vue` while it has entries, and counts it in `render-state`.
+- `read(frame)` returns whether the frame shows the panel: one row names an item of the game data. It shows its prices, or hides
+  them when the frame shows no panel or the list that they already show.
 - `OVERLAY->MAIN::read-text` sends `id` and `image`, a PNG in base64. `MAIN->OVERLAY::text-read` answers with the `id`
   and a `TextReading`: `lines`, each with `text`, `top` and `bottom` in pixels of the image, or `error`.
 
 ## The page (`renderer/src/web/expedition-prices/`)
 
-- `use-expedition-prices.ts` captures while the setting is on, in the overlay window on Windows, with the app language
-  English and the game active, and not in a town or hideout while `Client.txt` is read.
-- `reward-watcher.ts` reads a frame every 100 ms (`FRAME_MS`) while it sees the panel and every 200 ms otherwise
-  (`IDLE_FRAMES`), scaled to a window of 720 lines and without a windowed game's title bar, which can be brighter than the paper. When 2 frames in a row
-  show the same rows with their text in the same places, it reads the text once at full size. Other rows in 2
-  frames in a row (`FRAMES_TO_CHANGE`) remove the prices, and 3 frames without the panel close it. A failure stops the capture for 30 seconds
-  (`RETRY_MS`) and is logged once per message.
+- `reward-reader.ts`: `readRewards(frame, viewport, readText)` finds the rows in the frame scaled to a window of 720 lines and
+  without a windowed game's title bar, which can be brighter than the paper. It cuts the names out of the same frame at
+  full size and reads them once. An error of the text recognition is thrown, and the hotkey's handler shows and logs it.
+- `price-place.ts` gives the place of each price and button. A button has a fixed width of 9 times its font size, since main
+  needs its place to take the click.
 - `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
   height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
   of bright spans with those heights and small gaps, and keeps the place with the sharpest edges. It does so for each
@@ -39,10 +40,16 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
   an unread level or another level give none.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
-- `gem-pricer.ts`: `want(gems)` searches the panel's gems without a file price from the top, one every 3 seconds
-  (`PACE_MS`), and keeps each price for an hour. An empty list stops it after the running search.
-- `use-gem-pricer.ts` connects it to `searchPrice()` and `searchPause()` of the
-  [stash prices](renderer-stash-prices.md), and leaves 5 requests of each longer window free (`LEFT_FREE`).
+- `gem-pricer.ts`: `ask(gem)` adds a gem to the queue, whose gems are searched one after another, every 3 seconds at most
+  (`PACE_MS`). Each price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()`
+  stops it after the running search.
+- `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md). It waits while the
+  price check is shown, the stash reader checks or the search budget less the reader's searches is reached, and leaves 5
+  requests of each longer window free (`LEFT_FREE`).
+- `search-mode.ts`: `SEARCH_ON_CLICK` is false, so a reading asks for every gem of the panel, and `search` of a row is
+  `queued`, `searching`, `budget-reached`, `too-few` or null. With it on, a row is `offer` or `failed` until the user
+  clicks its button in `ExpeditionPrices.vue`, or presses `screenReading.searchKey`, the budget does not count, and
+  `ReadingInput` and `ButtonShield` in main take the click ([stash-detection.md](stash-detection.md)). The tests run both.
 
 ## Main (`main/src/windowing/`)
 
@@ -56,17 +63,16 @@ prices the names, and main reads the text ([ADR-0014](../adr/ADR-0014-expedition
 
 - No frame and no image is stored or logged, and only the white image with the names leaves the page.
 - A price is never guessed: an unsure name, level or number is shown as such.
-- It sends no input to the game, and a trade request only for a gem of the open panel, by the rules of
-  [ADR-0012](../adr/ADR-0012-background-trade-searches.md). No other row waits for one.
+- It sends no input to the game, and a trade request only for a gem of the panel that the user read
+  ([ADR-0012](../adr/ADR-0012-background-trade-searches.md), decision 7).
 
-**Dependencies.** `openCapture()` and `frameMapping()` of
-[stash detection](stash-detection.md), `usePoeninja()`, the client log, and Windows PowerShell 5.1.
+**Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),
+`usePoeninja()`, and Windows PowerShell 5.1.
 
 **Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads five gray captures of the panel from the game,
 at 998, 1124 and 1440 (both with a controller), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
-trade site of the stash prices, `reward-watcher.test.ts` opens, scrolls, closes and breaks a fake
-game, `read-text.test.ts` answers as main, and `use-expedition-prices.test.ts` runs the whole page side with a fake
-page. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
+trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
+main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
 Windows with a capture from the specs.

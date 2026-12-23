@@ -1,3 +1,8 @@
+import {
+  addScreenReading,
+  type ScreenReadingConfig,
+  screenReadingDefault,
+} from "./screen-reading/settings";
 import { reactive as deepReactive, shallowRef, toRaw } from "vue";
 import isDeepEqual from "fast-deep-equal";
 import { Host } from "@/web/background/IPC";
@@ -141,10 +146,11 @@ export interface Config {
   alphas: Array<"library">;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean;
+  screenReading: ScreenReadingConfig;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 50,
+  configVersion: 51,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -217,6 +223,7 @@ export const defaultConfig = (): Config => ({
   alphas: [],
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false,
+  screenReading: screenReadingDefault(),
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -751,6 +758,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 50) {
     addQuadTab(config.widgets);
     config.configVersion = 50;
+  }
+
+  if (config.configVersion < 51) {
+    addScreenReading(config);
+    config.configVersion = 51;
   }
 
   return config as Config;

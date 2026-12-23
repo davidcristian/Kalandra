@@ -28,15 +28,15 @@ that set its price, so the search finds items that sell for the same reasons as 
 
 Put your loot into one public stash tab and go back to mapping. Kalandra reads the tab from the trade site in the
 background, prices every item in it with the suggested price, within a trade search budget you set, and when you open
-the tab in the game it marks each item over the stash with its price, or as trash. Turn it on under the suggested
+the tab in the game and press a hotkey it marks each item over the stash with its price, or as trash. Turn it on under the suggested
 price setting: [how to set it up](https://davidcristian.github.io/Kalandra/stash-prices).
 
 ![A stash tab in the game, with a yellow price frame on each valuable item and a red trash mark on the rest](./docs/reference-images/StashPricesMarks.png)
 
 ### Expedition prices
 
-Open an Expedition stone and Kalandra shows a price beside each reward in the list, so you see which one is worth
-making. It works on Windows with the English game client, and is off by default:
+Open an Expedition Remnant and press a hotkey: Kalandra shows a price beside each reward in the list, so you see which
+one is worth making. It works on Windows with the English game client, and is off by default:
 [how to turn it on](https://davidcristian.github.io/Kalandra/expedition-prices).
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](./docs/reference-images/ExpeditionPrices.png)

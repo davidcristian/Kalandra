@@ -172,6 +172,12 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
     hideOverlayOnBlur: false,
+    screenReading: {
+      key: "F6",
+      searchKey: null,
+      hideStashNote: false,
+      hideRemnantNote: false,
+    },
   };
 
   mockConfig = { ...defaultConfig, ...overrides };

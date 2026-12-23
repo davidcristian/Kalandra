@@ -68,7 +68,7 @@ export interface PriceCheckWidget extends Widget {
   rememberListingType: boolean;
   initialDelay: number;
   suggestedPrice: boolean;
-  /** Whether Kalandra captures the game window to price the rewards of an Expedition stone. */
+  /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */
   expeditionPrices: boolean;
   savedAugments: SavedAugments;
 }

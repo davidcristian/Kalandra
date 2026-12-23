@@ -1,12 +1,12 @@
 # ADR-0012: Trade searches without a key press only for stash prices, within the user's budget
 
-**Status:** Accepted (2026-12-22)
+**Status:** Accepted (2026-12-23)
 
 ## Context
 
 Every trade search, exchange and fetch that Kalandra sent before 2026-10-28 followed a key press or a click of the
 user ([ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md)). The stash prices feature reads a public stash tab
-of the user's account from the official trade site every few minutes, without a key press, and prices the items the
+of the user's account from the official trade site when the player enters a hideout, without a key press, and prices the items the
 user drops there with one search each, so that they can be marked while the user plays.
 
 The trade site counts searches per IP address and shares that count between Kalandra's price checks, the trade site
@@ -19,19 +19,19 @@ that sends them on a timer can reach the limit without the user noticing. On 202
 
 ## Decision
 
-**1. Only the stash prices reader and pricer and the Expedition gem pricer send trade requests without a key press.**
-They are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts`, `createStashPricer()` in
-`stash-pricer.ts` beside it, and `createGemPricer()` in `renderer/src/web/expedition-prices/gem-pricer.ts`. Another trade request without a key press needs a new decision. Reason: few modules
+**1. Only the stash prices reader and pricer send trade requests without a key press or a click.**
+They are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
+`stash-pricer.ts` beside it. Another trade request without a key press needs a new decision. Reason: few modules
 keep the rules below, and a review sees any new background request.
 
 **2. It runs only while the user turned it on.** The stash prices widget's `enabled` setting is off by default, and
-turning it off stops the timer and the running check. The gem pricer runs only while the Expedition prices, also off by
-default, show an open panel. It also needs the account name and a league. Reason: the
+turning it off stops the timer and the running check. It also needs the account name and a league. Reason: the
 searches use the user's IP and the user's share of the limit.
 
-**3. It is paced.** The reader sends one search per check, one check per interval: 10 minutes by default and 5 at
-least. After the user opens the tab with the hotkey, or closes it with other items than the last check found, it checks
-again up to 3 times, at least a minute apart, and stops at the first check that finds a change. It fetches every listing the search returns, 10 per request and one request at a time, so at most 10 requests
+**3. It is paced.** The reader sends one search per check. It checks when it starts and when the player enters a hideout,
+at most once per interval: 10 minutes by default and 5 at least. After the hotkey shows the marks it checks up to 3
+times, at least a minute apart, and stops at the first check that finds a change; after the hotkey found another tab it
+checks once. No timer repeats it, so nothing is searched while the user plays without returning to a hideout. It fetches every listing the search returns, 10 per request and one request at a time, so at most 10 requests
 a check. The pricer sends at most one search every 15 seconds, never two at once, and fetches the 20 cheapest listings
 of it in two requests; an item that the price file prices needs no request. Reason: the search order does not change
 when an item moves within the tab or a whole tab moves, so only a fetch shows an item's place; 15 seconds keeps the
@@ -61,12 +61,14 @@ included, ends the check, or stops pricing for the interval, and the limiters th
 time the site gave. Reason: [ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 4; the site counts per
 IP, so a separate limiter set would not count the price checks.
 
-**7. The Expedition gems are searched faster, and leave room.** The user chooses a reward while the panel is open, so a
-gem is searched at most every 3 seconds instead of 15, one at a time, and only a gem that the price file does not price.
-A search goes out only when more than 5 requests are free in each window of more than 10 requests, under the rules of
-decisions 4, 5 and 6, and a trade error stops the gems for a minute. A price is kept for an hour, since the same gems
-return in many panels, and no further gem is searched once the panel closes. Reason: the limits of 2026-12-22 allow 5
-searches in 10 seconds and 15 in a minute, so a price check always finds a free one.
+**7. The Expedition gems are searched from one key press, faster, and leave room.** The press that reads the panel starts one
+search for each gem that the price file does not price (`createGemPricer()` in
+`renderer/src/web/expedition-prices/gem-pricer.ts`): the user chooses a reward while the panel is open. It sends one
+search at a time, at most every 3 seconds instead of 15, under decisions 4, 5 and 6, and only when more than 5 requests
+are free in each window of more than 10 requests. A trade error stops the gems for a minute. A price is kept for an hour,
+since the same gems return in many panels, and no waiting gem is searched once the prices are hidden. Reason: the limits
+of 2026-12-22 allow 5 searches in 10 seconds and 15 in a minute, so a price check always finds a free one. A button for
+each gem is in the code and off (`SEARCH_ON_CLICK` in `search-mode.ts`), for a change of the game's rules.
 
 ## Consequences
 
@@ -82,6 +84,7 @@ searches in 10 seconds and 15 in a minute, so a price check always finds a free 
 - **A limiter set of its own for background requests.** The site counts per IP, so the two sets would not see each
   other's requests.
 - **Queueing background requests behind the limiters.** A price check after them would wait for them.
+- **A check on a timer.** It searches while the user plays and never looks at the stash.
 - **A fixed budget.** How many searches a user needs for price checks differs between users, so it is a setting.
 
 ## Related

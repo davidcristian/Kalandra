@@ -51,8 +51,8 @@ default instead, so its result stays the same. A setting that `main` needs also 
 
 - **Only `main` reaches the operating system; `renderer` is web code.** Hotkeys, windows, the clipboard, files, game
   logs and network access to other hosts live in `main`. The renderer is a page that `main` serves over HTTP,
-  without Node integration, and it never gets Node APIs. On Windows, main lets the overlay page capture the game
-  window, only for stash prices and [Expedition prices](docs/dev/adr/ADR-0014-expedition-capture.md); no frame is kept.
+  without Node integration, and it never gets Node APIs. On Windows, main grants the overlay page one
+  picture of the game window per key press, as the game's rules say ([ADR-0013](docs/dev/adr/ADR-0013-game-capture.md)).
 - **The boundary is [ipc/types.ts](ipc/types.ts).** The two processes talk only through `IpcEvent` messages on the
   `/events` WebSocket and the `/config`, `/uploads` and `/proxy` HTTP routes of `main/src/server.ts`. A route listens
   on `httpRoutes`, behind its Host and Origin check
@@ -63,8 +63,8 @@ default instead, so its result stays the same. A setting that `main` needs also 
   `/proxy/<host>/...`, and `main/src/proxy.ts` forwards only to the hosts in `PROXY_HOSTS`. Adding a host is a
   deliberate change to that list. The official trade site bans clients that exceed its rate limits, so every search,
   fetch and exchange request goes through the `RateLimiter` sets in `renderer/src/web/price-check/trade/common.ts`
-  ([ADR-0005](docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). Only the stash prices and the Expedition
-  gems search without a key press, within the user's budget ([ADR-0012](docs/dev/adr/ADR-0012-background-trade-searches.md)).
+  ([ADR-0005](docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). Only the stash prices search
+  without a key press, within the user's budget ([ADR-0012](docs/dev/adr/ADR-0012-background-trade-searches.md)).
 - **Prices come from `priceService/`, never from poe.ninja directly.** poe.ninja asks apps to use their own backend,
   so `renderer/src/web/background/Prices.ts` reads `kalandra.ashoal.com/prices/<league>.json` and poe.ninja is not
   in `PROXY_HOSTS`. Both read the categories from `renderer/public/data/namespaceMap.json`. The app searches the

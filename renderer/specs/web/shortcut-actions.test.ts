@@ -1,10 +1,22 @@
 import { present } from "@specs/present";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { shortcutActions } from "@/web/shortcut-actions";
 import { findWidget } from "@/web/settings/utils";
 import type { ItemCheckWidget } from "@/web/item-check/widget";
 import type { LibraryWidget } from "@/web/library/widget";
+import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { hotkeyConfig, widgetEntry } from "./hotkey-config";
+
+const mode = vi.hoisted(() => ({ onClick: false }));
+vi.mock("@/web/expedition-prices/search-mode", () => ({
+  get SEARCH_ON_CLICK() {
+    return mode.onClick;
+  },
+}));
+
+afterEach(() => {
+  mode.onClick = false;
+});
 
 describe("the hotkeys the renderer sends to main", () => {
   it("joins the price check key to its hold key and always adds the overlay key", () => {
@@ -147,20 +159,40 @@ describe("the hotkeys the renderer sends to main", () => {
     ]);
   });
 
-  it("adds the stash prices toggle key only while stash prices is on", () => {
-    const config = hotkeyConfig();
-    config.widgets.push(
-      widgetEntry(10, "stash-prices", { enabled: true, toggleKey: "Alt + S" }),
-      widgetEntry(11, "stash-prices", { enabled: false, toggleKey: "Alt + X" }),
-      widgetEntry(12, "stash-prices", { enabled: true, toggleKey: null }),
-    );
+  it.each([
+    { stash: false, rewards: false, targets: [] },
+    { stash: true, rewards: false, targets: ["read-screen"] },
+    { stash: false, rewards: true, targets: ["read-screen"] },
+    { stash: true, rewards: true, targets: ["read-screen"] },
+    {
+      stash: false,
+      rewards: true,
+      onClick: true,
+      targets: ["read-screen", "search-rewards"],
+    },
+    { stash: true, rewards: false, onClick: true, targets: ["read-screen"] },
+  ])(
+    "adds the keys that read the screen for the features that are on: %o",
+    ({ stash, rewards, targets, onClick = false }) => {
+      mode.onClick = onClick;
+      const config = hotkeyConfig();
+      Object.assign(config.screenReading, { key: "F7", searchKey: "F8" });
+      config.widgets.push(widgetEntry(10, "stash-prices", { enabled: stash }));
+      Object.assign(
+        present(findWidget<PriceCheckWidget>("price-check", config)),
+        { expeditionPrices: rewards },
+      );
 
-    expect(shortcutActions(config).slice(3)).toEqual([
-      {
-        shortcut: "Alt + S",
-        keepModKeys: true,
-        action: { type: "trigger-event", target: "stash-prices-toggle" },
-      },
-    ]);
-  });
+      const added = shortcutActions(config).slice(3);
+      expect(added.map(({ action }) => action)).toEqual(
+        targets.map((target) => ({ type: "trigger-event", target })),
+      );
+      expect(added.map(({ shortcut }) => shortcut)).toEqual(
+        ["F7", "F8"].slice(0, targets.length),
+      );
+
+      Object.assign(config.screenReading, { key: null, searchKey: null });
+      expect(shortcutActions(config)).toHaveLength(3);
+    },
+  );
 });

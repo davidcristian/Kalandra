@@ -20,7 +20,6 @@ type Page = ComponentPublicInstance & {
 
 type Detection = ComponentPublicInstance & {
   captureEnabled: boolean;
-  toggleKey: string | null;
   gridUnit: "px" | "%";
   gridLeft: number | string;
   gridTop: number | string;
@@ -145,13 +144,14 @@ describe("the Stash prices settings page", () => {
     );
   });
 
-  it("sets the capture, the hotkey and the grid correction, each correction from -1000 to 1000", async () => {
+  it("sets the capture and the grid correction, each correction from -1000 to 1000", async () => {
     const config = configWith("Seller05#0005");
     const { html, detection } = await renderPage(config);
 
-    expect(html).toContain("Find the open tab in the game window (Windows)");
+    expect(html).toContain(
+      "Find the grid of the tab in the game window (Windows)",
+    );
     detection.captureEnabled = false;
-    detection.toggleKey = "Alt + S";
     detection.gridUnit = "%";
     detection.gridLeft = 1.5;
     detection.gridTop = -2000;
@@ -159,7 +159,6 @@ describe("the Stash prices settings page", () => {
     detection.gridCell = "";
     expect(stashPricesOf(config)).toMatchObject({
       captureEnabled: false,
-      toggleKey: "Alt + S",
       gridCorrection: { unit: "%", left: 1.5, top: -1000, cell: 0 },
     });
   });

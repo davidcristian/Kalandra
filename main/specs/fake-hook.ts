@@ -8,6 +8,7 @@ export const Key = {
   C: 46,
   Ctrl: 29,
   D: 32,
+  Escape: 1,
   F5: 63,
   Shift: 42,
   Space: 57,
@@ -47,8 +48,8 @@ export class FakeHook extends EventEmitter {
     this.emit("mousemove", mouseEvent(x, y, modifiers));
   }
 
-  down(x: number, y: number) {
-    this.emit("mousedown", mouseEvent(x, y, {}));
+  down(x: number, y: number, button = 1) {
+    this.emit("mousedown", { ...mouseEvent(x, y, {}), button });
   }
 
   keyToggle(keycode: number | undefined, direction: "down" | "up") {

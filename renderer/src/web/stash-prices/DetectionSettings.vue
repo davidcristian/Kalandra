@@ -1,15 +1,11 @@
 <template>
   <div>
     <div class="text-lg mb-1">{{ t(":detection") }}</div>
+    <screen-reading-settings :config="config" feature="stash" />
     <ui-checkbox class="mb-1" v-model="captureEnabled">{{
       t(":capture_enabled")
     }}</ui-checkbox>
     <div class="italic text-gray-500 mb-4">{{ t(":capture_help") }}</div>
-    <div class="flex items-center mb-1">
-      <label class="flex-1">{{ t(":toggle_key") }}</label>
-      <hotkey-input v-model="toggleKey" class="w-48" />
-    </div>
-    <div class="italic text-gray-500 mb-4">{{ t(":toggle_help") }}</div>
     <div class="flex items-center mb-1">
       <label class="flex-1">{{ t(":grid") }}</label>
       <select v-model="gridUnit" class="p-1 rounded bg-gray-700">
@@ -40,7 +36,8 @@
 import { computed, defineComponent, PropType } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import HotkeyInput from "../settings/HotkeyInput.vue";
+import type { Config } from "../Config";
+import ScreenReadingSettings from "../screen-reading/ScreenReadingSettings.vue";
 import { configModelValue } from "../settings/utils";
 import type { GridCorrection } from "./stash-grid";
 import { clampCorrection, type StashPricesWidget } from "./widget";
@@ -48,8 +45,12 @@ import { clampCorrection, type StashPricesWidget } from "./widget";
 type CorrectionKey = Exclude<keyof GridCorrection, "unit">;
 
 export default defineComponent({
-  components: { UiCheckbox, HotkeyInput },
+  components: { ScreenReadingSettings, UiCheckbox },
   props: {
+    config: {
+      type: Object as PropType<Config>,
+      required: true,
+    },
     widget: {
       type: Object as PropType<StashPricesWidget>,
       required: true,
@@ -71,7 +72,6 @@ export default defineComponent({
     return {
       t,
       captureEnabled: configModelValue(() => props.widget, "captureEnabled"),
-      toggleKey: configModelValue(() => props.widget, "toggleKey"),
       gridUnit: configModelValue(() => props.widget.gridCorrection, "unit"),
       alignmentView: configModelValue(() => props.widget, "alignmentView"),
       gridLeft,

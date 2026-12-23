@@ -93,6 +93,7 @@ export type IpcEvent =
   | import("./hotkeys").IpcUnregisteredHotkeys
   | import("./text-reading").IpcReadText
   | import("./text-reading").IpcTextRead
+  | import("./screen-reading").IpcScreenReading
   | import("./renderer-log").IpcRendererLogEntry;
 
 export type IpcEventPayload<

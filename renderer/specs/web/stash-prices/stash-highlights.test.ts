@@ -6,7 +6,7 @@ import { renderToString } from "vue/server-renderer";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { countPrices, type PricerState } from "@/web/stash-prices/pricer-state";
-import type { DetectorState } from "@/web/stash-prices/detector-state";
+import type { DetectorState } from "@/web/stash-prices/stash-detector";
 import type * as UseStashHighlights from "@/web/stash-prices/use-stash-highlights";
 import {
   stashPricesDefault,
@@ -157,7 +157,6 @@ describe("the highlights over the stash", () => {
     });
     Object.assign(useStashDetector().state, {
       open: true,
-      source: "hotkey",
       quad: false,
       grid: GRID,
       ...detection,
