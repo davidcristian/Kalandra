@@ -14,8 +14,11 @@ let config: Config;
 let hold: ReturnType<typeof connectControllers>;
 
 /** Starts the reading with these bindings, and lets it read a controller without a button down. */
-async function start(controller: ControllerConfig) {
-  config = reactive({ ...hotkeyConfig(), controller });
+async function start(
+  controller: ControllerConfig,
+  settings: Partial<Config> = {},
+) {
+  config = reactive({ ...hotkeyConfig(), controller, ...settings });
   setupTests(config);
   const { Host } = await import("@/web/background/IPC");
   Object.defineProperty(Host, "isElectron", {
@@ -70,6 +73,23 @@ describe("startControllerActions", () => {
     expect(await reading(10)).toEqual(["press 10"]);
     expect(await reading()).toEqual([]);
     expect(await reading(4, 5)).toEqual(["press 4+5"]);
+  });
+
+  it("closes the prices with the button of the hotkey while the controller uses them", async () => {
+    await start(
+      { enabled: true, bindings: { "read-screen": [10], "overlay": [11] } },
+      { ritualPrices: true },
+    );
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    pricesUse.value = {
+      back: () => {},
+      close: () => {
+        events.push("close");
+      },
+    };
+    expect(await reading(10)).toEqual(["close"]);
+    await reading();
+    expect(await reading(11)).toEqual(["press 11"]);
   });
 
   it("reads nothing while the setting is off, and follows a change of it", async () => {

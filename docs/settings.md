@@ -58,6 +58,9 @@ The setting also lets you use the overlay with the controller, while the overlay
 after a press of **Overlay** or **Open without auto-hide**. While a price check with **Auto-hide Mode** is open, the button
 for **Overlay** keeps it open and lets you use it.
 
+When you open the [stash](/stash-prices#price-items-one-by-one), Ritual or Expedition prices with the controller and price the items
+one by one, the controller uses only the buttons of the prices.
+
 | Control | What it does |
 | --- | --- |
 | **D-pad** or left stick | Moves the cursor, a white frame, to the next button or field. The first press shows it. |

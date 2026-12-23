@@ -68,6 +68,9 @@ With **Use alternative Stash / Expedition price checking** on, on the [Price ove
 starts no search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward
 **Max trade searches per 6 hours**.
 
+**With a controller**, the D-pad or left stick then goes only to these buttons, and **Cross / A** searches. **Circle / B**
+returns to the game and keeps the prices, and your button for the hotkey hides them.
+
 ## What Kalandra captures
 
 The [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen

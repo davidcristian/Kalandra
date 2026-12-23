@@ -76,6 +76,7 @@ import OpenButton from "@/web/screen-reading/OpenButton.vue";
 import ScreenNote from "@/web/screen-reading/ScreenNote.vue";
 import { useScreenReader } from "@/web/screen-reading/use-screen-reader";
 import { startControllerActions } from "@/web/controller/controller-actions";
+import { pricesUse } from "@/web/controller/prices-use";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
 import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
@@ -99,7 +100,6 @@ export default defineComponent({
     const { handleLines } = useClientLog();
 
     const active = shallowRef(!Host.isElectron);
-    const gameFocused = shallowRef(false);
     const hideUI = shallowRef(false);
     const showEditingNotification = shallowRef(false);
 
@@ -137,27 +137,38 @@ export default defineComponent({
       }
     });
 
-    const { isCopying } = usePricingMode();
+    const { isCopying, isOn: isPricing } = usePricingMode();
+    // A controller that uses only the buttons of the prices has the focus, but the game shows as without the overlay
+    const showsOnlyPrices = computed(
+      () => pricesUse.value !== null && !isPricing.value,
+    );
+    const focus = shallowRef({ overlay: active.value });
     Host.onEvent("MAIN->OVERLAY::focus-change", (state) => {
       // The widgets would flash for each item that the pricing mode copies
       if (!state.overlay && isCopying()) return;
-      active.value = state.overlay;
-      gameFocused.value = state.game;
-
-      if (active.value === false) {
-        for (const w of widgets.value) {
-          if (w.wmFlags.includes("hide-on-blur")) {
-            hide(w.wmId);
-          }
-        }
-      } else {
-        for (const w of widgets.value) {
-          if (w.wmFlags.includes("hide-on-focus")) {
-            hide(w.wmId);
-          }
-        }
-      }
+      focus.value = state;
     });
+    watch(
+      [focus, showsOnlyPrices],
+      ([state, hidden]) => {
+        active.value = state.overlay && !hidden;
+
+        if (active.value === false) {
+          for (const w of widgets.value) {
+            if (w.wmFlags.includes("hide-on-blur")) {
+              hide(w.wmId);
+            }
+          }
+        } else {
+          for (const w of widgets.value) {
+            if (w.wmFlags.includes("hide-on-focus")) {
+              hide(w.wmId);
+            }
+          }
+        }
+      },
+      { flush: "sync" },
+    );
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });

@@ -17,6 +17,7 @@ import { passHostConfig } from "./host-config";
 import { GameCapture } from "./windowing/GameCapture";
 import { TextReader } from "./windowing/TextReader";
 import { ButtonShield } from "./windowing/ButtonShield";
+import { CursorMover } from "./windowing/CursorMover";
 import { ItemCopier } from "./windowing/ItemCopier";
 import { ReadingInput } from "./windowing/ReadingInput";
 import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
@@ -125,7 +126,12 @@ void startWhenReady(
         gameCapture.allowClick,
       );
       // eslint-disable-next-line no-new -- as above
-      new ItemCopier(eventPipe, overlay, shortcuts.copyItemText);
+      new ItemCopier(
+        eventPipe,
+        overlay,
+        shortcuts.copyItemText,
+        new CursorMover(logger),
+      );
       passHostConfig(eventPipe, {
         overlay,
         shortcuts,

@@ -3,6 +3,13 @@ import { shallowRef, watch } from "vue";
 import type { CursorArea } from "@ipc/screen-reading";
 import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
+import { cursorElement } from "@/web/controller/cursor";
+import {
+  endCopy,
+  isCopying,
+  pricesUse,
+  startCopy,
+} from "@/web/controller/prices-use";
 import { itemRect } from "./highlight-marks";
 import { CLOSE_BUTTON, itemId, MODE_BUTTON } from "./pricing-mode";
 import { usePicturePricer } from "./use-picture-pricer";
@@ -17,7 +24,6 @@ export const usePricingMode = createGlobalState(() => {
   const pricer = usePicturePricer();
   const poeninja = usePoeninja();
   const isOn = shallowRef(false);
-  let copies = 0;
 
   function leave() {
     if (!isOn.value) return;
@@ -29,13 +35,25 @@ export const usePricingMode = createGlobalState(() => {
     Host.sendEvent({ name: "OVERLAY->MAIN::focus-game", payload: undefined });
   };
 
-  function copy(id: string) {
-    copies += 1;
-    Host.sendEvent({ name: "OVERLAY->MAIN::copy-item", payload: { id } });
-  }
-
   const findItem = (id: string) =>
     detector.state.items.find((item) => itemId(item) === id);
+
+  /** Returns the middle of an item on the screen, for the mouse of a player who selected it with a controller. */
+  function placeFor(id: string) {
+    const item = cursorElement() && findItem(id);
+    if (!item) return null;
+    const { left, top, width, height } = itemRect(item, detector.state.grid);
+    return {
+      x: Math.round(window.screenX + left + width / 2),
+      y: Math.round(window.screenY + top + height / 2),
+    };
+  }
+
+  function copy(id: string) {
+    const at = placeFor(id);
+    startCopy(at);
+    Host.sendEvent({ name: "OVERLAY->MAIN::copy-item", payload: { id, at } });
+  }
 
   /** Handles a click on the buttons beside the bar or on an item, whose text main then copies in the game. */
   function press(id: string) {
@@ -47,12 +65,13 @@ export const usePricingMode = createGlobalState(() => {
     } else if (id === MODE_BUTTON) {
       if (isOn.value) {
         leave();
-        focusGame();
+        // A controller goes on with the buttons
+        if (!pricesUse.value) focusGame();
       } else if (picksItems()) {
         isOn.value = true;
         Host.sendEvent({
           name: "OVERLAY->MAIN::focus-overlay",
-          payload: undefined,
+          payload: { byController: pricesUse.value !== null },
         });
       }
     } else if (isOn.value && findItem(id) && pricer.startCopy(id)) {
@@ -71,7 +90,7 @@ export const usePricingMode = createGlobalState(() => {
     text: string | null;
     area: CursorArea;
   }) {
-    copies = Math.max(0, copies - 1);
+    endCopy();
     const item = findItem(result.id);
     if (!item) return;
     const { left, top, width, height } = itemRect(item, detector.state.grid);
@@ -85,9 +104,6 @@ export const usePricingMode = createGlobalState(() => {
       area.bottom <= y + height;
     pricer.copied(result.id, hasStayed ? result.text : null);
   }
-
-  /** Whether the game has the focus only for a moment, to copy an item. */
-  const isCopying = () => copies > 0;
 
   Host.onEvent("MAIN->OVERLAY::focus-change", ({ overlay }) => {
     if (!overlay && !isCopying()) leave();

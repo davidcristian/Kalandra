@@ -20,6 +20,8 @@ Press the overlay key (`Shift + Space` by default), click the cog icon, and on t
 The favours that you cannot afford yet can be priced too. Click the round arrow on an item to price it again. After you reroll the
 favours, press the hotkey twice. Click **Exit Pricing** or press `Esc` to stop, and the cross to hide the prices.
 
+A controller works as in the [stash](/stash-prices#price-items-one-by-one).
+
 Change the hotkey on the [Price overlay](/settings#price-overlay) page. An item below **Trash is worth less than** on the
 [Stash prices](/stash-prices#settings) page shows as trash.
 

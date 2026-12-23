@@ -312,7 +312,7 @@ describe("a hotkey press", () => {
     expect(hook.pressed).toEqual(["F5 up", "Shift up", "Ctrl up"]);
     expect(server.sent).toContainEqual({
       name: "MAIN->CLIENT::widget-action",
-      payload: { target: "Ctrl + Shift + F5" },
+      payload: { target: "Ctrl + Shift + F5", byController: false },
     });
   });
 
@@ -368,6 +368,16 @@ describe("controller buttons", () => {
     await press(6);
     expect(toggled).toBe(1);
     expect(hook.pressed).toEqual([]);
+  });
+
+  it("tell the page that they come from a controller", async () => {
+    use(READ);
+    await server.emit("OVERLAY->MAIN::controller-press", { buttons: [4, 5] });
+
+    expect(server.sent).toContainEqual({
+      name: "MAIN->CLIENT::widget-action",
+      payload: { target: "read-screen", byController: true },
+    });
   });
 
   it("run nothing when onTrigger leaves the press out", async () => {

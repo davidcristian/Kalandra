@@ -1,5 +1,5 @@
 <template>
-  <div :class="$style.layer">
+  <div :class="$style.layer" data-controller-prices>
     <template v-for="(row, index) of placed" :key="row.top">
       <button
         v-if="row.button"

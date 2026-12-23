@@ -59,6 +59,7 @@ picked the item up, although `ButtonShield` covered the button.
    `isCopying()` keeps `OverlayWindow.vue` from hiding its widgets for that moment.
    It reads the place of the cursor every 5 ms meanwhile. Nothing keeps the mouse still, and a second click in that moment reaches
    the game: only a hook on the mouse could stop both.
+   For a press of a controller (`at` is set) it first puts the mouse on the item with `CursorMover`, after the game has the focus.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and the area the cursor was in. `copied()` drops the text when
    that area is not inside the item, since it can be another item's, and the box shows a warning sign.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue. The file loads
@@ -67,6 +68,20 @@ picked the item up, although `ButtonShield` covered the button.
 `createSearchQueue()` in `search-queue.ts` is also the queue of the Expedition gems: one search every 3 seconds at most, and a
 price is kept for an hour. `search-hold.ts` has the waits of both: the price check goes first, and 5 requests of each longer
 window stay free. `usePicturePricer()` forgets every item with a new picture.
+
+## With a controller
+
+The page hears from main that a controller asked for the prices (`byController`). `useControllerPrices()` then gives the overlay the focus and sets
+`pricesUse` in `controller/prices-use.ts`, also for a Ritual and for the search buttons of an Expedition:
+
+- `cursor.ts` stops only in layers with `data-controller-prices`. Before the pricing mode these are its button and the cross.
+- `OverlayWindow.vue` draws neither its widgets nor its background, except in the pricing mode.
+- The back button leaves the pricing mode, then hides the prices. With an Expedition it returns to the game.
+- The cursor stays while the game has the focus for a copy (`getsFocusBack()`), and for the mouse that main moves (`isSentMouse()`).
+
+`CursorMover` writes the place to `MOVE_SCRIPT` in PowerShell, which sets `Cursor.Position` of .NET and ends after 5 minutes without a
+use. PowerShell does not scale, so `unscaled()` gives its pixels. A press that cannot move the mouse copies nothing, since the
+game could copy the item that it has selected itself.
 
 ## What it draws
 

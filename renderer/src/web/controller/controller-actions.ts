@@ -2,6 +2,7 @@ import { computed, watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { hotkeyActions } from "@/web/shortcut-actions";
+import { boundButtons } from "./bindings";
 import { startNavigation } from "./navigation";
 import {
   heldButtons,
@@ -10,6 +11,7 @@ import {
   POLL_MS,
   pressDetector,
 } from "./buttons";
+import { pricesUse } from "./prices-use";
 
 /** Tells main of each press of the buttons in the config, which runs its action, and starts the use of the overlay. */
 export function startControllerActions(): void {
@@ -55,6 +57,11 @@ function entersOverlay(buttons: number[]): boolean {
   );
 }
 
+function readsScreen(buttons: number[]): boolean {
+  const bound = boundButtons(AppConfig().controller, "read-screen");
+  return String(bound) === String(buttons);
+}
+
 function createReader(bindings: number[][]): () => void {
   const detect = pressDetector(bindings);
   // While such a price check is open: the buttons that were down at the last reading
@@ -81,6 +88,11 @@ function createReader(bindings: number[][]): () => void {
       }
     }
     for (const buttons of pressed) {
+      // Main runs no action of the game while the overlay has the focus
+      if (pricesUse.value && readsScreen(buttons)) {
+        pricesUse.value.close();
+        continue;
+      }
       Host.sendEvent({
         name: "OVERLAY->MAIN::controller-press",
         payload: { buttons },

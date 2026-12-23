@@ -307,6 +307,28 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
     expect(widgetOf(actual.AppConfig(), MENU).wmWants).toBe("show");
   });
 
+  it("shows the widgets to a controller that uses the prices only in the pricing mode", async () => {
+    const body = await mountOverlay(testWidgets([MENU]));
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { isOn } = usePricingMode();
+    pricesUse.value = { back: () => {}, close: () => {} };
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
+    expect(isDrawn(body, MENU)).toBe(false);
+
+    isOn.value = true;
+    await nextTick();
+    expect(isDrawn(body, MENU)).toBe(true);
+    isOn.value = false;
+    await nextTick();
+    expect(isDrawn(body, MENU)).toBe(false);
+  });
+
   it("hides a hide-on-blur widget when the overlay loses focus, so it stays hidden when the overlay is active again", async () => {
     const body = await mountOverlay(testWidgets([MENU]));
     await receive("MAIN->OVERLAY::focus-change", {

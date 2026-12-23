@@ -1,10 +1,13 @@
 /** The place in the page that a controller points at, and the mouse events that a mouse there would send. */
 
 import { type Box, type Direction, nearestIn } from "./nearest";
+import { isReachable, pricesUse } from "./prices-use";
 
+/** The button in a stop that a press there clicks. It is no stop of its own. */
+const INNER = "[data-controller-click]";
 /** Everything that a click changes or that shows more under the mouse. */
 const STOPS =
-  "button, input, select, textarea, a[href], [role=button], .cursor-pointer, [data-controller-stop]";
+  "button:not([data-controller-click]), input, select, textarea, a[href], [role=button], .cursor-pointer, [data-controller-stop]";
 /** Marks the element for the styles. An attribute, since Vue writes the class of an element again when it changes. */
 const CURSOR = "data-controller-cursor";
 
@@ -49,10 +52,25 @@ function isOnTop(element: Element): boolean {
   return element.contains(top);
 }
 
-/** Returns the element under the cursor, or null when there is none or it is gone. */
+/** Returns the element under the cursor, or null when there is none or it is gone. Among the prices, the nearest one replaces it. */
 export function cursorElement(): Element | null {
-  if (current && !isShown(current)) clearCursor();
+  if (current && !isShown(current)) {
+    clearCursor();
+    if (pricesUse.value) moveCursor("down");
+  }
   return current;
+}
+
+/** Returns what a press on the element clicks. */
+export function clickTarget(element: Element): HTMLElement {
+  return (element.querySelector(INNER) ?? element) as HTMLElement;
+}
+
+/** Moves the cursor to the first element, wherever it was before. */
+export function restartCursor(): void {
+  clearCursor();
+  place = null;
+  moveCursor("down");
 }
 
 /** Sends a mouse event to the element, at its middle. */
@@ -131,7 +149,7 @@ export function clearCursor(): void {
 export function moveCursor(direction: Direction): void {
   const from = cursorElement();
   const stops = [...document.querySelectorAll(STOPS)].filter(
-    (element) => element !== from && isShown(element),
+    (element) => element !== from && isReachable(element) && isShown(element),
   );
   if (!from) {
     showCursor(stops.filter(isOnTop));

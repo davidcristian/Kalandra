@@ -1,5 +1,9 @@
 <template>
-  <div :class="$style.layer" :style="{ fontSize: `${fontSize}px` }">
+  <div
+    :class="$style.layer"
+    :style="{ fontSize: `${fontSize}px` }"
+    data-controller-prices
+  >
     <div
       v-if="view.cells"
       :class="$style.cells"
