@@ -118,7 +118,7 @@ old one and keep that file, so a saved config must survive every update: this is
   [ipc.md](ipc.md) lists each field and each action with the setting it comes from.
 - `poeWebApi()` returns the trade site host: `www.pathofexile.com` when `preferredTradeSite` is `www`, and
   otherwise `tradeHost(language, realm)` from `trade-host.ts`, the site for `language`, with `pathofexile.tw` for
-  `cmn-Hant` on the `pc-garena` realm. The General settings page names the `tradeHost` of its edited copy.
+  `cmn-Hant` on the `pc-garena` realm. `tradeSite(config)` returns the site that links open, undefined on `pc-garena`.
 
 `renderer/src/web/overlay/widgets.ts` and the widget folders:
 
@@ -240,7 +240,7 @@ which is true only when `enableAlphas` is on and `alphas` includes `library`.
 `renderer/specs/web/shortcut-actions.test.ts` checks the hotkey list that `shortcutActions()` builds.
 `renderer/specs/web/config-repair.test.ts` checks `repairSavedConfig()` on the widget lists that the `< 29` and `< 30`
 steps left in saved configs, and `renderer/specs/web/map-check-marks.test.ts` checks `nameDefaultMarksByRef()`, and
-`trade-host.test.ts` beside it the host `tradeHost()` returns for each language and realm.
+`trade-host.test.ts` beside it the host `tradeHost()` and the site `tradeSite()` return for each language and realm.
 `main/specs/ConfigStore.test.ts` checks `ConfigStore` in a temporary folder: the order of its reads and writes, a write
 that stops partway, a rename that fails while another program has the file open, with the 750 ms of retries on a fake
 clock and the log line of each failed save, a dev run's own file and its copy of `config.json`, a `config.json` that is

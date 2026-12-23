@@ -31,11 +31,16 @@ import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
+import {
+  builtInBrowserLink,
+  defaultBrowserLink,
+  type TradePage,
+} from "./trade-page";
 
 export default defineComponent({
   props: {
-    getLink: {
-      type: Function as PropType<() => string>,
+    getPage: {
+      type: Function as PropType<() => TradePage>,
       required: true,
     },
     text: {
@@ -54,12 +59,12 @@ export default defineComponent({
         const priceCheck = AppConfig("price-check") as PriceCheckWidget;
         return priceCheck.builtinBrowser;
       }),
-      open(isExternal: boolean) {
-        const link = props.getLink();
+      async open(isExternal: boolean) {
+        const page = props.getPage();
         if (isExternal) {
-          window.open(link);
+          window.open(await defaultBrowserLink(page));
         } else {
-          showBrowser(link);
+          showBrowser(builtInBrowserLink(page));
         }
       },
     };

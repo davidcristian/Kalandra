@@ -13,7 +13,7 @@
         api="trade"
       />
       <div class="flex-1"></div>
-      <trade-links v-if="list" :get-link="makeTradeLink" />
+      <trade-links v-if="list" :get-page="getTradePage" />
     </div>
     <suggested-price
       v-if="!item.stackSize"
@@ -116,8 +116,7 @@ import { defineComponent, computed, watch, PropType } from "vue";
 import { injectShowBrowser } from "@/web/overlay/injections";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
-import { createTradeRequest } from "./pathofexile-trade";
-import { getTradeEndpoint } from "./common";
+import { builtInBrowserLink, searchPage } from "./trade-page";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
@@ -174,10 +173,13 @@ export default defineComponent({
 
     const { t } = useI18nNs("trade_result");
 
-    function makeTradeLink() {
-      return searchResult.value
-        ? `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}/${searchResult.value.id}`
-        : `https://${getTradeEndpoint()}/trade2/search/poe2/${props.filters.trade.league}?q=${JSON.stringify(createTradeRequest(props.filters, props.stats, props.item))}`;
+    function getTradePage() {
+      return searchPage(
+        props.filters,
+        props.stats,
+        props.item,
+        searchResult.value?.id,
+      );
     }
 
     return {
@@ -211,9 +213,9 @@ export default defineComponent({
         return undefined;
       }),
       showSeller: computed(() => widget.value.showSeller),
-      makeTradeLink,
+      getTradePage,
       openTradeLink() {
-        showBrowser(makeTradeLink());
+        showBrowser(builtInBrowserLink(getTradePage()));
       },
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),

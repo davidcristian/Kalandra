@@ -192,3 +192,4 @@ layout and its reasons.
 - 128: [Five uniques of game version 1.0 have no name in the item data](tasks/128-uniques-without-a-name-in-1-0.md)
 - 129: [Exiled Exchange 2 changes left out when version 1.0 was taken](tasks/129-upstream-changes-not-taken-for-1-0.md)
 - 130: [A quad tab with many more items than the newest 100 is seen only after the hotkey](tasks/130-full-quad-tab-not-seen-by-listings.md)
+- 131: [The built-in browser and the searches still use the old trade site](tasks/131-old-trade-site-in-built-in-browser.md)

@@ -188,6 +188,8 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the
 arrow button next to it opens your default browser. With it off, **Trade** opens your default browser. Press the
 overlay key to switch between the built-in browser and the game.
+Your default browser opens the trade site on `pathofexile2.com`. The built-in browser opens the older one on
+`pathofexile.com`, whose sign-in Kalandra's searches use.
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
@@ -245,4 +247,4 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Initial clipboard check delay(after copy-item keybind is pressed)** | 48 milliseconds | How long Kalandra waits before it first reads the clipboard, from 5 to 400. |
 
 The trade site Kalandra uses follows the app language. For a language other than English, **Preferred trade site**
-in the General settings switches it to www.pathofexile.com. See [Settings](/settings).
+in the General settings switches it to the English site. See [Settings](/settings).

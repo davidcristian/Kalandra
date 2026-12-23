@@ -46,7 +46,7 @@
           /></span>
         </div>
       </div>
-      <trade-links v-if="result" :get-link="makeTradeLink" />
+      <trade-links v-if="result" :get-page="getTradePage" />
     </div>
     <div class="trade-results layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
@@ -162,8 +162,7 @@ import { defineComponent, PropType, computed, watch, shallowRef } from "vue";
 import { injectShowBrowser } from "@/web/overlay/injections";
 import { useI18nNs } from "@/web/i18n";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
-import { createTradeRequest } from "./pathofexile-bulk";
-import { getTradeEndpoint } from "./common";
+import { builtInBrowserLink, exchangePage } from "./trade-page";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { ItemFilters } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
@@ -235,17 +234,14 @@ export default defineComponent({
       }
     });
 
-    function makeTradeLink(_have?: string[]) {
+    function getTradePage() {
       const have =
-        _have ??
-        (selectedCurr.value === "xchgStable"
+        selectedCurr.value === "xchgStable"
           ? ["divine"]
           : selectedCurr.value === "xchgExalted"
             ? ["exalted"]
-            : ["chaos"]);
-      const httpPostBody = createTradeRequest(props.filters, props.item, have);
-      const httpGetQuery = { exchange: httpPostBody.query };
-      return `https://${getTradeEndpoint()}/trade2/exchange/poe2/${props.filters.trade.league}?q=${JSON.stringify(httpGetQuery)}`;
+            : ["chaos"];
+      return exchangePage(props.filters, props.item, have);
     }
 
     const { t } = useI18nNs("trade_result");
@@ -260,9 +256,13 @@ export default defineComponent({
         void search(props.item, props.filters); // search() sets error when it fails
       },
       showSeller: computed(() => widget.value.showSeller),
-      makeTradeLink,
+      getTradePage,
       openTradeLink() {
-        showBrowser(makeTradeLink(["mirror"]));
+        showBrowser(
+          builtInBrowserLink(
+            exchangePage(props.filters, props.item, ["mirror"]),
+          ),
+        );
       },
     };
   },

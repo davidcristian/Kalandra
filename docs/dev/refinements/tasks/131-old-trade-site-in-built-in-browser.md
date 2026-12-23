@@ -1,0 +1,24 @@
+# The built-in browser and the searches still use the old trade site
+
+**Status:** open
+**Area:** renderer
+**Origin:** [renderer/src/web/price-check/trade/trade-page.ts](../../../../renderer/src/web/price-check/trade/trade-page.ts)
+**Verified:** 2026-12-23
+
+Path of Exile 2 has its own trade site, `pathofexile2.com/trade`, since version 1.0. **Trade** opens it in the default
+browser. The built-in browser still opens `/trade2/` on `www.pathofexile.com`, and the searches still go to
+`/api/trade2/` there.
+
+The searches send the cookies of `www.pathofexile.com`, which hold the sign-in of the built-in browser. The new site
+starts a sign-in of its own, and nothing shows whether that also signs in the old host. If it does not, a private
+league search would find nothing after a sign-in on the new site. Exiled Exchange 2 moved its searches to the new
+site on 2026-12-17 and took that back the same day, since they failed in every language but English.
+
+Done looks like: the maintainer signed in on the new site in the built-in browser and saw whether a private league
+search works. If it does, the built-in browser opens the new site, whose hosts `isTradeSiteUrl()` in
+`main/src/proxy.ts` must then accept. The searches move only when the old API stops or the new one works in every
+language.
+
+## History
+
+- 2026-12-23: Filed with the change that opens the new site in the default browser.

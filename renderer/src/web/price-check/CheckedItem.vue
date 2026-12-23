@@ -31,7 +31,7 @@
         </button>
       </div>
       <div class="flex flex-row gap-1">
-        <trade-links v-if="tradeAPI === 'trade'" :get-link="makeTradeLink" />
+        <trade-links v-if="tradeAPI === 'trade'" :get-page="getTradePage" />
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
@@ -64,14 +64,14 @@ import { ItemRarity, ParsedItem } from "@/parser";
 import TradeListing from "./trade/TradeListing.vue";
 import TradeBulk from "./trade/TradeBulk.vue";
 import TradeLinks from "./trade/TradeLinks.vue";
-import { apiToSatisfySearch, getTradeEndpoint } from "./trade/common";
+import { apiToSatisfySearch } from "./trade/common";
 import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
 import Tip from "../help/Tip.vue";
-import { createTradeRequest } from "./trade/pathofexile-trade";
+import { searchPage } from "./trade/trade-page";
 import { searchesAtOnce } from "./initial-search";
 import { AppConfig } from "@/web/Config";
 import { priceCheckConfig, suggestedPriceEnabled } from "./price-check-config";
@@ -302,9 +302,8 @@ export default defineComponent({
       selectPreset(id: string) {
         if (presets.value) presets.value.active = id;
       },
-      makeTradeLink() {
-        return `https://${getTradeEndpoint()}/trade2/search/poe2/${itemFilters.value.trade.league}?q=${JSON.stringify(createTradeRequest(itemFilters.value, itemStats.value, props.item))}`;
-      },
+      getTradePage: () =>
+        searchPage(itemFilters.value, itemStats.value, props.item),
     };
   },
 });
