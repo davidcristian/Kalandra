@@ -14,8 +14,7 @@ that the route needs ([main.md](main.md)).
 ### The window
 
 - [PriceCheckWindow.vue](../../../renderer/src/web/price-check/PriceCheckWindow.vue) is the widget: wmType
-  `price-check`, one instance, `exclusive` z-order, flags `hide-on-blur` and `menu::skip`
-  ([renderer-widgets.md](renderer-widgets.md)). It handles `MAIN->CLIENT::item-text` with target `price-check`.
+  `price-check`, one instance, `exclusive` z-order, flags `hide-on-blur` and `menu::skip` ([renderer-widgets.md](renderer-widgets.md)). It handles `MAIN->CLIENT::item-text` with target `price-check`.
   It parses the text with `parseClipboard` unless the event has a ready `item`, as the item search widget sends.
   When the item is valid, it calls `queuePricesFetch()`. It ends below its content, whose listings scroll after 17.5 rows.
 - Its two hotkeys are in `initInstance`: `hotkeyHold` plus `hotkey`, `Ctrl` and `D` by default ("Auto-hide
@@ -93,6 +92,7 @@ that the route needs ([main.md](main.md)).
 
 ### Other parts
 
+- `built-in-browser/`: `BuiltInBrowser.vue` holds the `<webview>`, whose `open(url)` the window calls, and shows above it which site loads, why a load failed with a Retry button, or an error status. `usePageLoad()` in `page-load.ts` follows the web view's events (Electron sends `did-finish-load` after a failed load too) and logs the host and the error.
 - `trends/` (`PriceTrend.vue`, `getDetailsId.ts`, `trade-volume.ts`), `related-items/`, `stack-value/`: the
   estimate, related items and stack value read from the price file. `getDetailsId` returns the item's query for the
   price file, with a unique's base item as `variant` ([price-service.md](price-service.md#the-price-file-format)).
@@ -229,7 +229,7 @@ returns the saved listings, and checks the grouped rows and how many listings it
 `specs/web/useBulkApi.test.ts` drives `useBulkApi` and `useShownRows` with a fake `execBulkSearch` the test answers.
 `bulk-search.test.ts` in `specs/web/price-check/trade/` runs `execBulkSearch` on hand-written exchange responses
 and checks the order and the totals per currency, the seller states and the cache.
-`bulk-error-browser.test.ts` there checks that the Browser button of `TradeBulk.vue` opens the built-in browser.
+`bulk-error-browser.test.ts` there checks that the Browser button of `TradeBulk.vue` opens the built-in browser, and `built-in-browser/` in `specs/web/price-check/` that the browser names each reason a page did not load.
 `property-filters.test.ts` there turns on the item property filters of real items and checks the trade site
 filters that `createTradeRequest` sends for them, with a maximum the user sets, and the elements an elemental damage
 filter leaves out.

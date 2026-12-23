@@ -33,10 +33,21 @@ Press the overlay key (`Shift + Space` by default) to switch between the built-i
 The check can return after some time: repeat these steps. If it appears every time, contact
 [Path of Exile support](https://www.pathofexile.com/support).
 
-## The built-in browser shows nothing
+## The built-in browser does not load the page
 
-If the built-in browser stays empty, Kalandra cannot reach the trade site. Check that the trade site opens in your
-normal browser and that no firewall blocks Kalandra. VPN clients and DNS servers can also block the trade site. One
-player fixed this error by changing from the DNS server of their internet provider to another DNS provider.
+When a page does not load, the built-in browser says why and shows a **Retry** button:
+
+| Message | What to do |
+| --- | --- |
+| Your computer is not connected to the internet | Check your connection. |
+| Your computer could not find the site | Try another DNS server, such as `1.1.1.1`, and turn off your VPN. One player fixed the error this way. |
+| The site did not answer in time | Check that the trade site opens in your normal browser. If it does, a firewall or VPN blocks Kalandra. |
+| Kalandra could not make a secure connection | Check the date of your computer, and whether your antivirus scans web traffic. |
+| The connection to the site failed or was blocked | Allow Kalandra in your firewall and antivirus, and turn off your VPN. |
+
+A line such as `www.pathofexile.com answered with status 503` above the page means that the site itself sent an error.
+Complete the check if the page shows one. If the page is empty, the site can be down: try again later.
+
+Kalandra 0.24.0 and older show an empty page instead. The causes are the same.
 
 [Invalid JSON](/invalid-json) describes the error a search shows for the same causes.

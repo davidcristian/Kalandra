@@ -22,6 +22,17 @@
     "quit": "Quit",
     "close": "Close"
   },
+  "browser": {
+    "loading": "Loading {0}…",
+    "failed": "{0} did not load",
+    "error_status": "{0} answered with status {1}. If the page shows a check, complete it. If it is empty or shows an error, the site can be down: try again later.",
+    "reason_offline": "Your computer is not connected to the internet.",
+    "reason_dns": "Your computer could not find the site. Try another DNS server, such as 1.1.1.1, and turn off your VPN if you use one.",
+    "reason_timeout": "The site did not answer in time. It can be down, or a firewall or VPN blocks it.",
+    "reason_certificate": "Kalandra could not make a secure connection to the site. Check the date of your computer, and whether your antivirus scans web traffic.",
+    "reason_connection": "The connection to the site failed or was blocked. Check your firewall, antivirus and VPN, and allow Kalandra in them.",
+    "reason_other": "Open the site in your normal browser to check that it works, then try again."
+  },
   "map.mods.heist": "heist",
   "map.mods.uber": "T17",
   "map.mods.outdated": "outdated",

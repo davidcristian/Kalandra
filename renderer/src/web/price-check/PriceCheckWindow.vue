@@ -100,12 +100,10 @@
         </div>
       </div>
     </div>
-    <webview
+    <built-in-browser
       v-if="isBrowserShown"
-      ref="iframeEl"
+      ref="browser"
       class="pointer-events-auto flex-1"
-      width="100%"
-      height="100%"
     />
     <div v-else class="layout-column flex-1 min-w-0">
       <div
@@ -145,6 +143,7 @@ import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import CheckedItem from "./CheckedItem.vue";
 import BackgroundInfo from "./BackgroundInfo.vue";
+import BuiltInBrowser from "./built-in-browser/BuiltInBrowser.vue";
 import { MainProcess, Host } from "@/web/background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
@@ -212,6 +211,7 @@ export default defineComponent({
     CheckedItem,
     UnidentifiedResolver,
     BackgroundInfo,
+    BuiltInBrowser,
     RelatedItems,
     RateLimiterState,
     CheckPositionCircle,
@@ -371,13 +371,11 @@ export default defineComponent({
       wm.show(settings.wmId);
     }
 
-    const iframeEl = shallowRef<HTMLIFrameElement | null>(null);
+    const browser = shallowRef<InstanceType<typeof BuiltInBrowser>>();
 
     function showBrowser(url: string) {
       wm.setFlag(props.config.wmId, "has-browser", true);
-      void nextTick(() => {
-        if (iframeEl.value) iframeEl.value.src = url;
-      }); // Nothing waits for the page to open
+      void nextTick(() => browser.value?.open(url)); // Nothing waits for the page to open
     }
 
     function closeBrowser() {
@@ -393,7 +391,7 @@ export default defineComponent({
       area,
       clickPosition,
       isBrowserShown,
-      iframeEl,
+      browser,
       closePriceCheck,
       title,
       stableOrbCost,

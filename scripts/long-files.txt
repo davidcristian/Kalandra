@@ -12,7 +12,7 @@
 448 renderer/src/web/overlay/OverlayWindow.vue
 424 renderer/src/web/overlay/Widget.vue
 310 renderer/src/web/price-check/CheckedItem.vue
-413 renderer/src/web/price-check/PriceCheckWindow.vue
+411 renderer/src/web/price-check/PriceCheckWindow.vue
 607 renderer/src/web/price-check/filters/FilterModifier.vue
 434 renderer/src/web/price-check/filters/FiltersBlock.vue
 446 renderer/src/web/price-check/filters/create-item-filters.ts
