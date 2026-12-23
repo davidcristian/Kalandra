@@ -1,12 +1,12 @@
 # Controller buttons: a second way to start the action of each hotkey
 
-**Purpose.** Players bind controller buttons to any hotkey, and a press runs the same action as the key. This document covers
-`renderer/src/web/controller/` and what main does with a press. Why the page reads the controller:
+**Purpose.** Players bind controller buttons to any hotkey, and a press runs the same action as the key. They also use the
+overlay with the controller. This document covers `renderer/src/web/controller/` and what main does with a press. Why the page reads the controller:
 [ADR-0013](../adr/ADR-0013-game-capture.md), decision 1a.
 
 ## Public contract
 
-- `bindings.ts`: `Config.controller` holds `enabled` (false) and `bindings`, the buttons of each `BindingSlot`, a hotkey that
+- `bindings.ts`: `Config.controller` holds `enabled` (false) and `bindings` (L3 and R3 for the overlay key), the buttons of each `BindingSlot`, a hotkey that
   every config has. A chat command and a stash search entry keep theirs in `buttons`, and a stopwatch in `toggleButtons` and
   `resetButtons`, so they go with the thing the user deletes. Buttons are their numbers in the Gamepad API's standard
   layout, from low to high. `boundButtons()` returns none while `enabled` is false.
@@ -18,7 +18,19 @@
   the buttons of the next press to one field of the settings, and `isRecording()` is true until then.
 - `controller-actions.ts`: `startControllerActions()`, which `OverlayWindow.vue` calls once, reads the controllers every 16 ms
   (`POLL_MS`) in the Electron page while there is a binding, and sends `OVERLAY->MAIN::controller-press`. After a press of the
-  price check that closes by itself, the next other button or stick move hides it, as a move of the mouse does.
+  price check that closes by itself, the next other button or stick move hides it, as a move of the mouse does. The buttons of
+  `toggle-overlay` do not, and neither does any button once the page has the focus.
+- `navigation.ts`: `startNavigation()`, which `startControllerActions()` calls, reads the controllers while `enabled` is true
+  in the config or in the edited copy of the settings,
+  and uses them while the page has the focus, in the overlay or a browser tab, and no field records. A click counts at its
+  release. Back closes a change, then a menu, and then sends `OVERLAY->MAIN::focus-game`.
+- `navigation-input.ts`: `navigationReader()` turns the pads into steps, presses, releases and scrolling. What is held at its
+  first reading counts only after a release.
+- `cursor.ts` keeps the element that the controller points at, marked with `data-controller-cursor`, and sends the mouse events
+  that components listen for. It stops at buttons, fields, links, `role="button"`, `.cursor-pointer` and
+  `data-controller-stop`: give one of these to an element that a click changes. `mouseenter` is sent after a click and not at a
+  step, so a menu does not open on the way past it.
+- `nearest.ts`: `nearestIn()` picks the next element from the boxes. `field-edit.ts` changes a number or a choice.
 - `BindingInput.vue` puts the controller field beside the hotkey field in its slot, and `BindingLabels.vue` the labels above
   both, while `enabled` is true in the edited copy of the settings. `ControllerInput.vue` is the field.
 - `binding-text.ts`: `buttonsText()` names buttons, and `readKeyText()` the key and buttons that read the game window.
@@ -29,11 +41,12 @@ for buttons that two actions share, and none while the game is not active, excep
 ## Invariants
 
 - One press runs one action, once. Holding the buttons is one press.
-- Without a binding, or with the setting off, the page reads no controller.
+- Without a binding, no action is started, and with the setting off the page reads no controller.
+- The navigation sends events only to Kalandra's own page, and no input to the game.
 
 **Dependencies.** The browser's Gamepad API, which needs a visible page and not the focus: a window without the focus kept its
 16 ms timer in Electron 44 on 2026-12-23. `settings/draft.ts` and `settings/hotkey-conflicts.ts` for the fields.
 
 **Tests.** `renderer/specs/web/controller/` holds buttons on fake controllers for the detector, the recording, the messages and
-the fields. `shortcut-actions.test.ts` checks the actions of every kind of binding, `config-upgrade.test.ts` the `< 54` step, and
+the fields, and `navigation.test.ts` moves the cursor over the fake elements of `fake-page.ts`. `shortcut-actions.test.ts` checks the actions of every kind of binding, `config-upgrade.test.ts` the `< 54` step, and
 `main/specs/shortcuts.test.ts` the presses that main runs.

@@ -757,8 +757,12 @@ describe("upgradeConfig", () => {
   );
 
   it.each([
-    ["none", [], { enabled: false, bindings: {} }],
-    ["some", [5], { enabled: true, bindings: { "read-screen": [5] } }],
+    ["none", [], { enabled: false, bindings: { overlay: [10, 11] } }],
+    [
+      "some",
+      [5],
+      { enabled: true, bindings: { "read-screen": [5], "overlay": [10, 11] } },
+    ],
   ])(
     "moves the controller buttons of a version 53 config with %s",
     (_, controllerButtons, controller) => {
@@ -775,7 +779,23 @@ describe("upgradeConfig", () => {
     },
   );
 
-  it("gives a version 51 config no controller buttons, and keeps its other settings", () => {
+  it.each([
+    [{ "price-check": [10] }, { "price-check": [10], "overlay": [10, 11] }],
+    [{ overlay: [] }, { overlay: [10, 11] }],
+    [{ overlay: [8] }, { overlay: [8] }],
+    [{ "read-screen": [10, 11] }, { "read-screen": [10, 11] }],
+  ])("upgrades the buttons %o of a version 54 config to %o", (saved, now) => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 54;
+    Object.assign(config, { controller: { enabled: true, bindings: saved } });
+
+    expect(upgrade(config).controller).toEqual({
+      enabled: true,
+      bindings: now,
+    });
+  });
+
+  it("gives a version 51 config only the buttons of the overlay, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 51;
     Object.assign(config.screenReading, { key: "F9", hideStashNote: true });
@@ -783,7 +803,10 @@ describe("upgradeConfig", () => {
 
     const upgraded = upgrade(config);
 
-    expect(upgraded.controller).toEqual({ enabled: false, bindings: {} });
+    expect(upgraded.controller).toEqual({
+      enabled: false,
+      bindings: { overlay: [10, 11] },
+    });
     expect(upgraded.screenReading).toEqual({
       key: "F9",
       searchKey: null,

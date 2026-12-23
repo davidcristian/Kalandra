@@ -3,7 +3,7 @@
     class="flex flex-col gap-4 p-2"
     :class="hasController ? 'max-w-xl' : 'max-w-md'"
   >
-    <binding-labels />
+    <binding-labels class="-mb-3" />
     <div class="flex">
       <label class="flex-1">{{ t("item.open_on_wiki") }}</label>
       <binding-input v-model="buttons['open-wiki'].value">

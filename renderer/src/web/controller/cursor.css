@@ -1,0 +1,9 @@
+/* Important, since App.vue takes the outline off an element with the focus, such as one that the mouse clicked */
+[data-controller-cursor] {
+  outline: 2px solid #e2e8f0 !important;
+  outline-offset: -2px;
+}
+
+[data-controller-edit] {
+  outline-style: dashed !important;
+}

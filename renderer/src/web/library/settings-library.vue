@@ -1,9 +1,10 @@
 <template>
-  <div class="flex flex-col gap-4 p-2 max-w-md">
-    <div class="flex flex-wrap mb-4">
-      <label class="flex-1" :class="{ 'basis-full': hasController }">{{
-        t(":log_item_key")
-      }}</label>
+  <div
+    class="flex flex-col gap-4 p-2"
+    :class="hasController ? 'max-w-xl' : 'max-w-md'"
+  >
+    <div class="flex items-end mb-4">
+      <label class="flex-1">{{ t(":log_item_key") }}</label>
       <div>
         <binding-labels />
         <binding-input v-model="logItemButtons.value">

@@ -70,7 +70,7 @@ Its **edit** button opens the **Stash prices** page of the Settings window.
 
 ## Show the marks
 
-Open the tab in the game and press **Hotkey that reads the game window**, `F6` by default. The marks show over the
+Open the tab in the game and press the hotkey **Read the game window**, `F6` by default. The marks show over the
 items. Press it again to hide them. They also go when you press `Esc`, turn the mouse wheel with `Ctrl` to change the
 tab, or enter another area. Kalandra cannot see that you close the stash or open another tab in another way, so press
 the hotkey then.
@@ -228,7 +228,7 @@ estimated value turns it off too. The **Stash prices** page of the Settings wind
 | **The tab is a quad tab** | Off | Uses the 24 x 24 cells of a quad tab. On Windows the hotkey finds that out by itself, so check it on Linux and macOS, with **Find the grid of the tab** off, or when the grid over a quad tab has the large cells of a normal one. |
 | **Check the tab at most every** | 10 minutes | The least time between two checks when you enter a hideout, at least 5 minutes. |
 | **Search budget for 6 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
-| **Hotkey that reads the game window** | `F6` | [Shows and hides the marks](#show-the-marks). The [Expedition prices](/expedition-prices) use the same key. |
+| **Read the game window** | `F6` | [Shows and hides the marks](#show-the-marks). The [Expedition prices](/expedition-prices) use the same key. |
 | **Do not show the note when I enter my hideout** | Off | Leaves out the note that names the hotkey. |
 | **Find the grid of the tab in the game window (Windows)** | On | Lets the hotkey look at the game window to find the tab and its grid. |
 | **Grid correction** | 0 pixels | Moves the grid: its left edge, its top edge and the width of a cell, in pixels of the game window or in percent of its height. |

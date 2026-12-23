@@ -348,7 +348,7 @@ export default defineComponent({
   position: absolute;
   display: flex;
 
-  &:not(:hover) {
+  &:not(:hover):not(:has([data-controller-cursor])) {
     .actionsPanel {
       display: none;
     }

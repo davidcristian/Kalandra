@@ -1,11 +1,10 @@
 <template>
-  <div>
-    <div class="flex flex-wrap items-center gap-y-1 mb-1">
-      <label class="flex-1" :class="{ 'basis-full': hasController }">{{
-        t(":key")
-      }}</label>
-      <div>
-        <binding-labels />
+  <div :class="{ 'w-[33rem]': hasController }">
+    <div class="flex items-center mb-1">
+      <label class="flex-1">{{ t(":key") }}</label>
+      <div class="relative">
+        <!-- Beside the line above, which leaves this place free on both pages -->
+        <binding-labels class="absolute bottom-full right-0 pb-1" />
         <binding-input v-model="keyButtons">
           <hotkey-input v-model="key" />
         </binding-input>
@@ -13,10 +12,8 @@
     </div>
     <div class="italic text-gray-500 mb-4">{{ t(":key_help") }}</div>
     <template v-if="SEARCH_ON_CLICK && feature === 'expedition'">
-      <div class="flex flex-wrap items-center gap-y-1 mb-4">
-        <label class="flex-1" :class="{ 'basis-full': hasController }">{{
-          t(":search_key")
-        }}</label>
+      <div class="flex items-center mb-4">
+        <label class="flex-1">{{ t(":search_key") }}</label>
         <binding-input v-model="searchButtons">
           <hotkey-input v-model="searchKey" />
         </binding-input>

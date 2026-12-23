@@ -26,6 +26,7 @@ does not accept a key combination that contains `F12`, which Windows reserves fo
 | **Price check**: **Open without auto-hide** | `Ctrl + Alt + D` | Opens the price check window and keeps it open until you close it. |
 | **Overlay** | `Shift + Space` | Switches between the game and the overlay with its widgets. `Escape` also returns to the game. |
 | **Map check / Item info** | Not Set | Opens Map check for a Waystone that is not unique and for the other items that [Map check](/map-check) lists, and Item info for any other item. |
+| **Enable binding controller buttons** | Off | Adds a controller field beside each hotkey in the settings, and lets you use the overlay with a controller: see [Controller buttons](#controller-buttons). |
 | **Stash tab scrolling** | Ctrl + MouseWheel | While you hold `Ctrl` and the cursor is not over the stash grid, Kalandra presses the Right or Left arrow key for each step of the mouse wheel, which switches stash tabs. Turn off **Mousewheel Zoom** in the game's options (Options, UI) to use it. **Disabled** turns off Kalandra's stash tab scrolling. |
 
 Kalandra does not register a key that the game uses: `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + F`,
@@ -42,15 +43,30 @@ widgets.
 
 ### Controller buttons
 
-With **Enable binding controller buttons** on, on the General page, every hotkey in the settings has a second field under
-**Controller**. Click it and press a button on your controller, or a few together, such as both sticks. The cross beside it
+With **Enable binding controller buttons** on, near the top of the Hotkeys page, every hotkey in the settings has a second
+field under **Controller**. Click it and press a button on your controller, or a few together, such as both sticks. The cross beside it
 removes the button. The hotkey on the keyboard still works.
 
+- **Overlay** starts with **L3 + R3**, both sticks pressed together.
 - The game also reacts to what you press, so choose something you do not use there.
 - When one hotkey has a button and another has the same button with more, the first works when you let go of it.
 - Two hotkeys with the same buttons are marked red, and neither works.
 - A price check with **Auto-hide Mode** closes when you press another button or move a stick.
-- Price checks and the other hotkeys for an item copy the item under the mouse cursor, as they do with the keyboard.
+- Price checks and the other hotkeys for an item copy the item that you selected with the controller.
+
+The setting also lets you use the overlay with the controller, while the overlay is open and not only shown over the game:
+after a press of **Overlay** or **Open without auto-hide**. While a price check with **Auto-hide Mode** is open, the button
+for **Overlay** keeps it open and lets you use it.
+
+| Control | What it does |
+| --- | --- |
+| **D-pad** or left stick | Moves the cursor, a white frame, to the next button or field. The first press shows it. |
+| **Cross / A** | Clicks. On a listing, it shows the item, and on **Instant** and other menus, it opens them. On a number or a list, it starts a change: up and down change it by one, left and right change a number by ten, and **Cross / A** or **Circle / B** ends it. |
+| **Square / X** | Empties a number of a filter, as a right click does. |
+| **Circle / B** | Closes an open menu, or returns to the game. |
+| Right stick | Scrolls. |
+
+Text still needs a keyboard, and the **move** button of a widget and the built-in browser need a mouse.
 
 ## Chat
 
@@ -75,7 +91,6 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Fully hide overlay when it loses focus instead of making it transparent.** | Off | When on, Kalandra hides the overlay window while the game is active and no widget is shown. When off, the window stays over the game and draws nothing. On or off, the overlay window hides while another program is active. The hint under it says this can improve performance on some systems and can cause flickering. |
 | **PoE window title** (Restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker and removes it from the menu. |
-| **Enable binding controller buttons** | Off | Adds a controller field beside each hotkey in the settings: see [Controller buttons](#controller-buttons). |
 | **Enable experimental features** | Off | Shows the **Item Data Collection** checkbox. Checking it adds the Library widget, which writes items to a CSV file, to the main button bar. [Item data](/item-data) documents it. |
 
 When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:

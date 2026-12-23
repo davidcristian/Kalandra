@@ -226,7 +226,7 @@ General, sets another path), and uses Alt when the file does not set it
 ## 8. Stash prices
 
 - **Setting:** **Account name** and **Price a stash tab in the background** on the Price check page, and **Allow reading of
-  Client.txt file** on the General page. On the Stash prices page, a key in **Hotkey that reads the game window**, and
+  Client.txt file** on the General page. On the Stash prices page, a key in **Read the game window**, and
   **Find the grid of the tab in the game window (Windows)**. Save. A public premium stash tab named `kalandra` holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
 - **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, reading the tab,
