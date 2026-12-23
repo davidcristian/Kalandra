@@ -3,9 +3,9 @@
 **Purpose.** `dataParser/` is a Python tool that builds the game data the app matches copied item text against, for
 each of the nine languages the app supports. It reads an export of the game's own data files and the trade site's
 data endpoints, writes `stats.ndjson`, `items.ndjson` and `client_strings.js` per language, and with `--push` copies
-them into `renderer/public/data/<lang>/`. It is the only source of those files
-([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)), and the data committed in `renderer/public/data/` can be
-newer than what this copy of the tool produces (see [Outputs](#outputs)). Updating the data for a game patch:
+the first two into `renderer/public/data/<lang>/`. It is the only source of those files
+([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)), and it is maintained here: Exiled Exchange 2
+keeps its own newer copy private. The app's `client_strings.js` is ahead of the tool (see [Outputs](#outputs)). Updating the data for a game patch:
 [game-data-update.md](../runbooks/game-data-update.md). The commands:
 [dataParser/README.md](../../../dataParser/README.md). The parser that reads the data:
 [renderer-parser.md](renderer-parser.md).
@@ -31,7 +31,7 @@ flags (`src/main.py`):
 | `--pull` | off | first runs the game export and pulls the trade site data into `data/`, then builds |
 | `--image-mode` | `noLookup` | how the English build finds item icons: `noLookup`, `missing`, `new` or `all` ([Image modes](#image-modes)) |
 | `--league` | `Standard` | the trade league the image lookups search, as the trade site names it |
-| `--push` | off | copies each language's three files to `<main-repo-path>/renderer/public/data/<lang>/` |
+| `--push` | off | copies each language's `stats.ndjson` and `items.ndjson` to `<main-repo-path>/renderer/public/data/<lang>/` |
 | `--main-repo-path` | `..` | the repo root, which is the parent of `dataParser/` |
 | `--log` | `info` | the log level: `debug`, `info`, `warn` or `error` |
 
@@ -55,11 +55,11 @@ Git has only `data/vendor/config.json` and the `.gitkeep` files that keep the em
 | `src/services/itemImageCache.json` | item icon URLs found by earlier image lookups on this machine | every build: `ImageProvider` creates it empty when it is missing and saves it after it sets the icons |
 
 **The game export.** The export tool is the npm package `pathofexile-dat` from
-[SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Version 16.0.0 exported the current game on
-25 Oct 2026. Run it from `data/vendor/`:
+[SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Version 16.1.1 exported the current game on
+23 Dec 2026. Run it from `data/vendor/`:
 
 ```sh
-npx -y pathofexile-dat@16.0.0
+npx -y pathofexile-dat@16.1.1
 ```
 
 It reads `data/vendor/config.json`: `steam`, the Path of Exile 2 install folder it reads from; `files`, the stat
@@ -126,7 +126,7 @@ saved. Each run copies the cache to `src/services/itemImageCache.old.json` once,
 copy keeps the cache from before the run's lookups. Where the trade site's `static.json` has an image for an item,
 that image replaces the icon (`src/services/static_items.py`). An entry without an image, such as a list separator,
 leaves the item's icon unchanged. The cache and its backup are local to each machine, and git ignores both, so a
-`noLookup` run without the cache writes `%NOT_FOUND%` for every other icon.
+`noLookup` run without the cache takes the icons from the app's `items.ndjson` (`src/services/icon_seed.py`).
 
 ## Outputs
 
@@ -162,7 +162,8 @@ inside a value stops the build with a `ValueError`, since `JSON.parse` in the ap
   refs of the stats that every copy has, so the price check tags its other stats as a variant. A unique's `refName`
   is its name on the English trade site, and its `name` is the `Text2` of the game's `Words` row whose English
   `Text2` is that name (`src/services/unique_names.py`). `Text` is the game's internal name, which keeps an old name
-  after a rename. A unique without such a row is left out and logged as `No unique named <name> ...`.
+  after a rename. A unique without such a row is left out and logged as `No unique named <name> ...`, and one whose base type the
+  game does not have as `No base type <base> for the unique <name> ...`.
 - `augment` in `items.ndjson` has a line for each stat of a rune or soul core's `SoulCoreStats` rows, found by its
   game stat id or by its hash in a stat's trade ids, with all the values of its row (`src/services/augment_builder.py`).
   Its item categories are the `ItemClasses` ids that its `SoulCoreStatCategories` row targets, or for a row that
@@ -181,24 +182,23 @@ inside a value stops the build with a `ValueError`, since `JSON.parse` in the ap
   in place of each placeholder such as `{0}`. A write that fails, such as on text with no UTF-8 form, logs `Failed to write <path>: <error>` and
   stops the build.
 
-`dataParser/output/` is tracked by git, and `--push` copies from it; it is older than the app's data. A build from
-the game export and trade data of 25 Oct 2026 writes the app's English records, compared as parsed JSON without
-icons, except for these, and the other languages differ in the same ways:
+`src/constants/stat_groups.json` lists the stats that share a text, with the test that picks one for an item, for
+English and for each language that needs more ([stat groups](renderer-parser.md#stat-groups)). The build keeps their
+trade ids apart and writes each group as one line (`src/services/stat_groups.py`). It logs `The stat <id> has a text of
+a stat group ...` for a new one to add. The tests of a group are written by hand, since no game table has them.
 
-- newer inputs: 8 stats only the build has and 1 only the app has, the trade ids of 2 stats, the augment lines of 7
-  items and the `tradeTag` of 5 Wombgifts; in other languages also game text, such as 10 German stats;
-- fields nothing reads: `gem` on 870 gems, `socketBound` on each augment line, `trade.count` on `Legacy of #`, and
-  the `id` that 9 stats merged from several game stat ids keep;
-- augment lines on 6 items, such as Idol of Sirrius, that the app's data lacks.
+`dataParser/output/` is tracked by git, and `--push` copies `stats.ndjson` and `items.ndjson` from it, which for game
+version 1.0.1 are the app's own. `client_strings.js` is not copied, since the app's file has keys and word forms that the build
+lacks ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)).
 
-`--push` writes only the three files per language. The other files in `renderer/public/data/` (`namespaceMap.json`,
+`--push` writes only those two files per language. The other files in `renderer/public/data/` (`namespaceMap.json`,
 `item-drop.json`, `item-drop.jsonc`, `patrons.json` and each `app_i18n.json`) are not this tool's output. After a
 push, run `npm run make-index-files` in `renderer/`. It writes the `*.index.bin` lookup files from the two `.ndjson`
 files ([renderer-parser.md](renderer-parser.md#the-game-data)), and git ignores them.
 
 ## Invariants
 
-- The three files under `renderer/public/data/<lang>/` change only through this tool. A wrong line is fixed in the
+- The two `.ndjson` files under `renderer/public/data/<lang>/` change only through this tool. A wrong line is fixed in the
   generator or its inputs, and when this copy cannot produce the fix, stop and ask the maintainer
   ([AGENTS.md](../../../AGENTS.md)).
 - `--pull` and every image mode other than `noLookup` send requests to the official trade sites, so ask the maintainer
@@ -242,7 +242,6 @@ gives the markers: `needs_game_export` skips when `data/vendor/tables/` and `dat
 `.gitkeep`, and `needs_trade_data` when `data/json/` holds none. `test_game_store_i.py` needs the export, and the
 `main()` tests that build every language need both. `ValueConverterService` reads the blight tables on first use and
 the advanced stat descriptions through `GameStore`, so its tests give it small tables through a `FakeGameStore`.
-Without the inputs, 271 tests pass and 289 skip on 27 Oct 2026.
 
 **Dependencies.** Python 3.12, the packages in `requirements.txt` ([Setup](#setup)), Node.js for `cloudscraper` and
-`npx`, `pathofexile-dat` 16.0.0 from npm, a local Path of Exile 2 install, and the official trade sites.
+`npx`, `pathofexile-dat` 16.1.1 from npm, a local Path of Exile 2 install, and the official trade sites.

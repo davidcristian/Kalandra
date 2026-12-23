@@ -48,3 +48,12 @@ def test_divided_values_divide_only_the_value_at_the_position():
 
 def test_divided_values_keep_a_value_that_a_matcher_names():
     assert divided_values([60, 1], 0, 60, {None, 60}) == [60, 1]
+
+
+def test_description_divisors_divide_tenths_by_10():
+    block = (
+        "1 dodge_roll_base_travel_distance\n1\n"
+        '# "{0:+d} metres to Dodge Roll distance" divide_by_ten_1dp_if_required 1'
+    )
+
+    assert divisors_of(block) == {"dodge_roll_base_travel_distance": 10}

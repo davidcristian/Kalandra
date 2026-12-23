@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from services.unique_names import name_uniques
+from services.unique_names import name_uniques, with_known_base
 
 
 def words(*rows: tuple[str, str]) -> pd.DataFrame:
@@ -89,4 +89,21 @@ def test_a_unique_the_words_table_lacks_is_left_out_and_logged(
     assert names(named) == [("Gold Ring", "Andvarius", "Andvarius")]
     assert [record.getMessage() for record in caplog.records] == [
         "No unique named Unknown Band in the Words table, left it out"
+    ]
+
+
+def test_a_unique_on_a_base_the_game_does_not_have_is_left_out_and_logged(
+    caplog: pytest.LogCaptureFixture,
+):
+    named = name_uniques(
+        uniques(("Reverie", "Removed Mantle"), ("Andvarius", "Gold Ring")),
+        ENGLISH_WORDS,
+        GERMAN_WORDS,
+    )
+
+    kept = with_known_base(named, pd.Series(["Gold Ring", "Ring"]))
+
+    assert names(kept) == [("Gold Ring", "Andvarius", "Andvarius")]
+    assert [record.getMessage() for record in caplog.records] == [
+        "No base type Removed Mantle for the unique Reverie, left it out"
     ]

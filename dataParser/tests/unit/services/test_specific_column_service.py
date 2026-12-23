@@ -8,11 +8,12 @@ from constants.filenames import ARMOUR_TYPES, BASE_ITEM_TYPES
 from services import specific_column_service
 from services.specific_column_service import SpecificColumnService
 
-RUNE_AUGMENT: dict[str, str | list[str] | list[int]] = {
+RUNE_AUGMENT: dict[str, str | list[str] | list[int] | bool] = {
     "categories": ["Helmet"],
     "string": "#% to Fire Resistance",
     "values": [10],
     "tradeId": ["rune.stat_3372524247"],
+    "socketBound": True,
 }
 
 

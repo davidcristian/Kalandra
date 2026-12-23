@@ -1,6 +1,6 @@
 # Runbook: updating the game data for a patch
 
-How to rebuild `stats.ndjson`, `items.ndjson` and `client_strings.js` for every language after a Path of Exile 2
+How to rebuild `stats.ndjson` and `items.ndjson` for every language after a Path of Exile 2
 patch changes item text, stats or client strings, and how to check the result before it is committed. Client strings
 are the game's own text from its `ClientStrings` table, which the parser matches item text against. What the tool
 reads and writes: [dataparser.md](../modules/dataparser.md). Decision:
@@ -19,15 +19,14 @@ This repo installs nothing below; each item names the file that expects it.
 - Path of Exile 2, installed in the folder that `steam` names in `dataParser/data/vendor/config.json`. The committed
   value is a Steam install folder on Windows.
 - The export tool, the npm package `pathofexile-dat` from
-  [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Step 1 runs version 16.0.0, which exported the
-  current game on 25 Oct 2026, through `npx`, which downloads it.
+  [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Step 1 runs version 16.1.1, which exported the
+  current game on 23 Dec 2026, through `npx`, which downloads it.
 - Node.js on the PATH, for `npx` in step 1 and for `cloudscraper` in `src/providers/trade_api.py`.
 - Python 3.12 and the packages in `dataParser/requirements.txt`, installed into `dataParser/.venv` as
   [dataparser.md](../modules/dataparser.md#setup) says. The steps below write `python` for that Python.
 - The item image cache `dataParser/src/services/itemImageCache.json` from this machine's last run. The cache is local
   to each machine: the repo has no copy, and git ignores it and its backup `itemImageCache.old.json` next to it.
-  Without it, a `noLookup` run writes `%NOT_FOUND%` as the icon of every item that the trade site's `static.json`
-  has no image for.
+  Each run adds the icons of the app's `items.ndjson` that the cache lacks, so a run without the file keeps them.
 
 ## Before the run
 
@@ -39,7 +38,7 @@ grep -c '%NOT_FOUND%' renderer/public/data/en/items.ndjson
 grep -c '"map"' renderer/public/data/en/items.ndjson
 ```
 
-On 18 Oct 2026 the last two print 445 and 16.
+On 23 Dec 2026 the last two print 975 and 16.
 
 ## Steps
 
@@ -50,7 +49,7 @@ On 18 Oct 2026 the last two print 445 and 16.
    `src/constants/filenames.py`. Then, from `dataParser/data/vendor/`:
 
    ```sh
-   npx -y pathofexile-dat@16.0.0
+   npx -y pathofexile-dat@16.1.1
    ```
 
    It writes `tables/<Language>/<Table>.json` and `files/data@StatDescriptions@<name>.csd` there, which git
@@ -66,7 +65,7 @@ On 18 Oct 2026 the last two print 445 and 16.
    `output/`. It first runs the command `pathofexile-dat` from the PATH, where `npx` does not put it, so the log
    starts with `Game data export failed: pathofexile-dat is not on the PATH` and the build reads the export of
    step 1. A `pathofexile-dat` that is on the PATH exports again and logs `Exported game data to: <path>`, so it
-   must also be version 16.0.0. Then the log shows `Fetching JSON from: <url> for language: <lang>` and
+   must also be version 16.1.1. Then the log shows `Fetching JSON from: <url> for language: <lang>` and
    `Saved JSON to: <path>` for each of the 36 trade files, then `Building <lang>: <n>/9` for each language. The
    trade requests go one at a time, 5 seconds apart, or further apart when the trade site's rate limit headers set a
    longer wait, so they take at least three minutes.
@@ -104,11 +103,14 @@ On 18 Oct 2026 the last two print 445 and 16.
 
    - a language has fewer lines in `stats.ndjson` or `items.ndjson` than before, and the patch removed nothing that
      explains it;
-   - the `%NOT_FOUND%` count went up;
+   - the `%NOT_FOUND%` count went up by more than the items that the patch adds;
    - the `"map"` count is not the number of Waystone tiers, 16 on 27 Oct 2026, since the parser reads a Waystone's
      tier from that field ([dataparser.md](../modules/dataparser.md#outputs));
-   - `git diff renderer/public/data/*/client_strings.js` shows a removed key, or a value in another language that
-     is now English text.
+   - a text of `stats.ndjson` in another language is now English text.
+
+   Add each stat that the log names with `has a text of a stat group` to `src/constants/stat_groups.json`, and build
+   again. `--push` does not copy `client_strings.js`
+   ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)), so compare it with `output/<lang>/` by hand.
 
    `git restore renderer/public/data dataParser/output` puts the committed data back. It also discards every other
    uncommitted change under those two folders, such as an edit to an `app_i18n.json`.

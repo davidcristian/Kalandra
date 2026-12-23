@@ -16,45 +16,64 @@ MARKUP = re.compile(r"[\[\]\|\{\}]")
 # "[Rarity||raros]", "[Split|Divisent|" or "{0]%". A game patch can fix or break more.
 BROKEN_GAME_TEXT: dict[LANG, set[str]] = {
     "cmn-Hant": {
+        "chest_display_ezomyte",
+        "chill_duration_on_self_+%_while_totem_active",
         "empower_barrage_damage_-%_final_with_repeated_projectiles",
         "map_expedition_monster_spawn_additional_missing_life_%",
+        "map_ritual_rite_enable_better_bonuses",
+        "random_freeze_duration_+%_up_to_%",
     },
-    "de": {"temporal_chains_gem_level_+"},
+    "de": {
+        "temporal_chains_gem_level_+",
+    },
+    "es": {
+        "final_strike_apply_X_armour_break_on_hit",
+        "herald_of_blood_bleeding_effect_granted_+%",
+        "map_shrines_have_guaranteed_rare_pack",
+        "pinned_enemies_take_X_armour_break_when_hit",
+    },
     "fr": {
-        "allies_in_font_of_blood_radius_leech_%_of_my_physical_damage_as_life",
-        "allies_in_font_of_mana_radius_leech_%_of_my_physical_damage_as_mana",
-        "base_cannot_be_ignited",
-        "cannot_be_poisoned",
         "expedition_elite_%_to_drop_rare_jewellery",
-        "instilling_all_damage_%_to_gain_as_instilling_type",
-        "modifiers_to_number_of_projectiles_instead_apply_to_splitting",
-        "projectile_number_to_split",
     },
     "ja": {
+        "dagger_skill_projectiles_always_chain_from_bleeding_enemies",
         "map_ritual_contains_defiance_of_destiny",
+        "non_skill_base_non_chaos_damage_%_to_gain_as_chaos",
         "remove_all_damaging_ailments_on_warcry",
         "skill_empowers_next_x_melee_attacks",
     },
-    "ko": {"from_league_item_quantity_+%_permyriad"},
+    "ko": {
+        "from_league_item_quantity_+%_permyriad",
+    },
     "pt": {
+        "evasion_rating_+_per_50_lightning_damage_taken_from_enemy_hits_recently",
         "map_dropped_waystones_are_rare_and_corrupted_chance_%",
         "map_expedition_rare_monsters_+%",
         "map_strongboxes_have_%_chance_to_be_rare_corrupted_max_mods",
+        "warcry_intimidate_for_ms",
     },
     "ru": {
-        "base_skill_seal_gain_interval_ms",
         "brequel_reward_anaemia_crafted_modifier_chance_%",
         "buff_effect_on_self_+%",
         "cast_when_stunned_gain_X_centienergy_when_stunned",
         "expedition_elite_%_to_drop_rare_jewellery",
+        "first_trap_triggered_by_breaking_stealth_damage_+%",
+        "first_trap_triggered_by_breaking_stealth_lucky_damage_chance_+%",
+        "first_trap_triggered_by_breaking_stealth_surpassing_rearm_chance_+%",
         "local_display_supported_by_level_x_awakened_weapon_elemental_damage",
-        "stun_threshold_+_per_10_maximum_ward",
+        "physical_damage_taken_+%_per_rage",
+        "poisons_inflicted_with_melee_hits_can_stack_infinitely",
     },
 }
 
 
 def keeps_markup(text: str) -> bool:
-    if "<nemesismod>" in text or "<enchanted>" in text or "<附魔>" in text:
+    if (
+        "<nemesismod>" in text
+        or "<archnemesismod" in text
+        or "<enchanted>" in text
+        or "<附魔>" in text
+    ):
         text = re.sub(r"\{\{.*?\}\}", "", text)
     return bool(MARKUP.search(text)) and "{0%}" not in text
 

@@ -20,6 +20,11 @@ def sort_matchers(matchers: list[Matcher]) -> list[Matcher]:
     return sorted(matchers, key=custom_sort_key)
 
 
+def text_matchers(row: pd.Series) -> list[dict[str, str]]:
+    """Returns the matcher of a trade stat's own text, with a space after a pseudo stat's, which no item line has."""
+    return [{"string": row["text"] + (" " if row["type"] == "pseudo" else "")}]
+
+
 def trade_hash(row: pd.Series) -> int:
     return int(row["id"].split("_")[-1])
 

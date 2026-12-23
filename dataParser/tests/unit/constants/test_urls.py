@@ -10,7 +10,9 @@ TRADE_HOST = Path(__file__).parents[4] / "renderer" / "src" / "web" / "trade-hos
 
 def app_trade_hosts() -> dict[str, set[str]]:
     """Returns the hosts that tradeHost() in the app returns for each language."""
-    text = TRADE_HOST.read_text(encoding="utf-8")
+    source = TRADE_HOST.read_text(encoding="utf-8")
+    # Up to the closing brace of the function, since the file has other functions with a case for each language
+    text = source.split("export function tradeHost(")[1].split("\n}")[0]
     cases = re.findall(r'case "([\w-]+)":\s*return ([^;]+);', text)
     return {
         lang: set(re.findall(r'"([\w-]+(?:\.[\w-]+)+)"', expression))

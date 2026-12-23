@@ -17,6 +17,7 @@ from constants.lang import ENGLISH, LANG, LANGUAGES
 from providers.game_api import GameDataProvider
 from providers.trade_api import TradeApiProvider, create_trade_session
 from services.client_strings_builder import ClientStringsBuilder
+from services.icon_seed import seed_cache
 from services.image_provider import DEFAULT_LEAGUE, MODE, backup_cache
 from services.nd_builder_service import NdBuilderService
 from services.request_pacer import RequestPacer
@@ -70,6 +71,8 @@ def main(
 
     # Once per run, since every language's build saves the cache that the English build changed
     backup_cache(image_cache_dir)
+    app_items = f"{main_repo_path}/renderer/public/data/{ENGLISH}/items.ndjson"
+    seed_cache(app_items, image_cache_dir)
     run_on: list[LANG] = [ENGLISH, *[lang for lang in LANGUAGES if lang != ENGLISH]]
 
     for index, lang in enumerate(run_on):
@@ -102,7 +105,8 @@ def main(
 
         if push:
             logger.info("Copying files to renderer/public/data")
-            for name in ("stats.ndjson", "items.ndjson", "client_strings.js"):
+            # Not client_strings.js: the app's copy has keys and word forms that this build lacks
+            for name in ("stats.ndjson", "items.ndjson"):
                 _ = shutil.copy(
                     os.path.join(lang_dir, name),
                     f"{main_repo_path}/renderer/public/data/{lang}/{name}",

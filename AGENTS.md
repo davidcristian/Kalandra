@@ -22,7 +22,7 @@ app in three parts, plus a data tool and a docs site:
 - `ipc/`: types shared by both processes: `HostConfig`, `ShortcutAction` and the `IpcEvent` union.
 - `dataParser/`: a Python tool that builds the per-language game data in `renderer/public/data/<lang>/` from game
   and trade exports, and the only source of that data ([dataParser/README.md](dataParser/README.md)). Exiled
-  Exchange 2 developed it in a private repo, so the data committed here can be newer than this copy of the tool.
+  Exchange 2 develops its own copy in a private repo; this one is maintained here and builds the app's item and stat data.
 - `priceService/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
   and serves them ([README](priceService/README.md)). It keeps each one ([ADR-0015](docs/dev/adr/ADR-0015-price-history.md)).
 - `docs/`: the VitePress user docs, published to GitHub Pages when `docs/` outside `docs/dev/` changes on `master`,

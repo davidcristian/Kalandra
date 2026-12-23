@@ -2,7 +2,7 @@ from typing import Literal
 
 LANG = Literal["cmn-Hant", "en", "de", "ja", "ko", "ru", "es", "pt", "fr"]
 ALL_LANG = Literal[
-    "cmn-Hant", "en", "de", "es", "ja", "ko", "ru", "fr", "pt", "th", "zh-Hans"
+    "cmn-Hant", "en", "de", "es", "ja", "ko", "ru", "fr", "pt", "th", "tr", "zh-Hans"
 ]
 
 CHINESE: LANG = "cmn-Hant"
@@ -16,6 +16,7 @@ PORTUGUESE: LANG = "pt"
 FRENCH: LANG = "fr"
 # Languages that the game has and the app does not support
 THAI: ALL_LANG = "th"
+TURKISH: ALL_LANG = "tr"
 SIMPLIFIED_CHINESE: ALL_LANG = "zh-Hans"
 
 LANGUAGES: set[LANG] = {
@@ -42,6 +43,7 @@ LANGUAGES_NAMES: dict[ALL_LANG, str] = {
     FRENCH: "French",
     PORTUGUESE: "Portuguese",
     THAI: "Thai",
+    TURKISH: "Turkish",
     SIMPLIFIED_CHINESE: "Simplified Chinese",
 }
 

@@ -492,3 +492,68 @@ def test_load_only_splits_on_real_descriptions(tmp_path):
 
     desc.load()
     assert len(desc.data) == 3
+
+
+def test_lang_splitting_reads_the_languages_the_app_does_not_support():
+    desc = Description("en", Mock())
+    string = "\n".join(
+        ["1 some_stat", "1", '# "Text"']
+        + ['lang "Thai"', "1", '# "Thai text"']
+        + ['lang "Turkish"', "1", '# "Turkish text"']
+    )
+
+    _, _, blocks = desc.split_on_lang(string)
+
+    assert blocks == {
+        "en": ['# "Text"'],
+        "th": ['# "Thai text"'],
+        "tr": ['# "Turkish text"'],
+    }
+
+
+def test_lang_splitting_stops_on_an_unknown_language():
+    desc = Description("en", Mock())
+
+    with pytest.raises(ValueError, match="Invalid language name: Klingon"):
+        desc.split_on_lang('1 some_stat\n1\n# "Text"\nlang "Klingon"\n1\n# "x"')
+
+
+def matchers_of(block: str) -> list[dict[str, object]]:
+    return Description("en", Mock()).parse_description(block)["matchers"]
+
+
+def test_a_text_that_both_signs_share_is_not_negated():
+    block = '1 some_stat\n2\n1|# "No Requirements"\n#|-1 "No Requirements" negate 1'
+
+    assert matchers_of(block) == [{"string": "No Requirements"}]
+
+
+def test_a_single_negated_text_takes_the_sign_of_the_trade_site():
+    assert matchers_of('1 some_stat\n1\n# "{0} per Level" negate 1') == [
+        {"string": "# per Level"}
+    ]
+
+
+def test_a_negative_line_that_shows_its_own_sign_is_not_negated():
+    block = '1 some_stat\n2\n1|# "Prevent {0:+d}%"\n#|-1 "{0:+d}% Prevented"'
+
+    assert matchers_of(block) == [
+        {"string": "Prevent #%"},
+        {"string": "#% Prevented"},
+    ]
+
+
+def test_a_plus_sign_before_a_value_is_part_of_the_value():
+    assert matchers_of('1 some_stat\n1\n# "Skills have +{0} to Limit"') == [
+        {"string": "Skills have # to Limit"}
+    ]
+
+
+def test_a_value_in_tenths_has_decimals():
+    desc = Description("en", Mock())
+
+    parsed = desc.parse_description(
+        '1 some_stat\n1\n# "{0} metres" divide_by_ten_1dp_if_required 1'
+    )
+
+    assert parsed["dp"] is True

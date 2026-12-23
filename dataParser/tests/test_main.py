@@ -19,7 +19,7 @@ from services.request_pacer import RequestPacer
 from tests.fake_http import FakeClock, FakeResponse, FakeSession
 from tests.inputs import needs_game_export, needs_trade_data
 
-OUTPUT_FILES = ("stats.ndjson", "items.ndjson", "client_strings.js")
+PUSHED_FILES = ("stats.ndjson", "items.ndjson")
 # A trade id of a stat with a game description; the others take the trade site's text
 STAT_TRADE_ID = re.compile(r"^[a-z]+\.stat_\d+$")
 
@@ -45,11 +45,16 @@ def read_ndjson(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def read_stats(path: Path) -> list[dict[str, Any]]:
+    """Returns each stat of a stats.ndjson, also those inside a stat group."""
+    return [stat for row in read_ndjson(path) for stat in row.get("stats", [row])]
+
+
 @needs_game_export
 @needs_trade_data
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_main_writes_the_stats_and_items_of_each_language(build: Path, lang: str):
-    stats = read_ndjson(build / "output" / lang / "stats.ndjson")
+    stats = read_stats(build / "output" / lang / "stats.ndjson")
     items = read_ndjson(build / "output" / lang / "items.ndjson")
     client_strings = (build / "output" / lang / "client_strings.js").read_text(
         encoding="utf-8"
@@ -90,7 +95,7 @@ def test_main_matches_a_trade_stat_to_its_english_text(build: Path):
 @needs_trade_data
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_main_writes_the_skills_that_bases_grant(build: Path, lang: str):
-    stats = read_ndjson(build / "output" / lang / "stats.ndjson")
+    stats = read_stats(build / "output" / lang / "stats.ndjson")
 
     granted = [stat["id"] for stat in stats if stat["trade"]["ids"] is None]
 
@@ -110,8 +115,8 @@ def trade_ids(stats: list[dict[str, Any]]) -> set[str]:
 @needs_trade_data
 @pytest.mark.parametrize("lang", [lang for lang in LANGUAGES if lang != ENGLISH])
 def test_main_writes_the_english_stat_list_in_each_language(build: Path, lang: str):
-    english = read_ndjson(build / "output" / ENGLISH / "stats.ndjson")
-    stats = read_ndjson(build / "output" / lang / "stats.ndjson")
+    english = read_stats(build / "output" / ENGLISH / "stats.ndjson")
+    stats = read_stats(build / "output" / lang / "stats.ndjson")
 
     assert sorted(stat["ref"] for stat in stats) == sorted(
         stat["ref"] for stat in english
@@ -145,9 +150,29 @@ def test_main_gives_the_stats_that_share_a_game_text_the_same_trade_ids(
 @needs_trade_data
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_main_pushes_the_files_of_each_language_to_the_app(build: Path, lang: str):
-    for name in OUTPUT_FILES:
-        pushed = build / "app" / "renderer" / "public" / "data" / lang / name
+    app_dir = build / "app" / "renderer" / "public" / "data" / lang
+
+    assert sorted(path.name for path in app_dir.iterdir()) == sorted(PUSHED_FILES)
+    for name in PUSHED_FILES:
+        pushed = app_dir / name
         assert pushed.read_bytes() == (build / "output" / lang / name).read_bytes()
+
+
+@needs_game_export
+@needs_trade_data
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_main_keeps_the_local_and_global_armour_apart(build: Path, lang: str):
+    rows = read_ndjson(build / "output" / lang / "stats.ndjson")
+
+    groups = [
+        row
+        for row in rows
+        if "resolve" in row and row["stats"][0]["ref"] == "# to Armour"
+    ]
+
+    assert [group["resolve"]["test"] for group in groups] == [["ARMOUR", None]]
+    ids = [stat["trade"]["ids"]["explicit"] for stat in groups[0]["stats"]]
+    assert ids == [["explicit.stat_3484657501"], ["explicit.stat_809229260"]]
 
 
 @needs_game_export

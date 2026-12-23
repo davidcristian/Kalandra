@@ -32,3 +32,13 @@ def name_uniques(
     for trade_name in sorted(set(named.loc[missing, "name_trade"])):
         logger.warning(f"No unique named {trade_name} in the Words table, left it out")
     return named.loc[~missing].drop(columns="name_trade").reset_index(drop=True)
+
+
+def with_known_base(uniques: pd.DataFrame, base_types: pd.Series) -> pd.DataFrame:
+    """Drops each unique whose base type the game does not have, such as one that a patch removed."""
+    known = uniques["type"].isin(base_types)
+    for _, unique in uniques.loc[~known].sort_values(["refName", "type"]).iterrows():
+        logger.warning(
+            f"No base type {unique['type']} for the unique {unique['refName']}, left it out"
+        )
+    return uniques.loc[known].reset_index(drop=True)

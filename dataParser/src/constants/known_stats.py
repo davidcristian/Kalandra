@@ -35,6 +35,10 @@ RITUAL_TABLET_DEFER_COST = 1345835998
 FASTER_CURSE_ACTIVATION = 1104825894
 VIVISECTION_LESS_DAMAGE = 1274947822
 FACEBREAKER_DAMAGE = 1955786041
+WEAPON_CRITICAL_HIT_CHANCE = 518292764
+ENEMIES_SLOWED = 219621047
+BLOCK_CHANCE_PER_MANA = 400688688
+BLOCKED_DAMAGE_WHILE_BLOCKING = 3694078435
 
 
 GEAR_RARITY = 3917489142
@@ -76,6 +80,7 @@ BETTER_LOOKUP: dict[int, int] = {
     SKILL_COOLDOWN_SECONDS: -1,
     MOVEMENT_SPEED_PENALTY: -1,
     TAKE_PERCENT_BLOCKED_DAMAGE: -1,
+    BLOCKED_DAMAGE_WHILE_BLOCKING: -1,
     INCREASED_DAMAGE_TAKEN: -1,
     BLEED_DURATION_ON_YOU: -1,
     CURSE_DURATION_ON_YOU: -1,
@@ -91,11 +96,19 @@ TRADE_INVERTED: set[int] = {
     CHARM_CHARGES_USED,
     # Not here: mana cost of skills (474294393), whose description is already flipped
     IGNITE_EFFECT_ON_YOU,
+    CHILL_ON_YOU,
+    SHOCK_ON_YOU,
     VIVISECTION_LESS_DAMAGE,
 }
 
 # Stats whose filter value the app averages from four numbers, so it can have decimals
 AVERAGED_VALUES: set[int] = {FACEBREAKER_DAMAGE}
+
+# Stats with one text for a value that the trade site has with the other sign
+NEGATED_ALONE: set[int] = {ENEMIES_SLOWED, BLOCK_CHANCE_PER_MANA}
+
+# Stats that the game shows with two decimals
+TWO_DECIMALS: set[int] = {WEAPON_CRITICAL_HIT_CHANCE}
 
 VALUE_TO_DESCRIPTION_ID: dict[int, str] = {
     JEWEL_RADIUS_CHANGE: "local_jewel_display_radius_change",
@@ -161,6 +174,7 @@ UNIQUE_ITEMS_FIXED_STATS: dict[str, list[str]] = {
     "Flesh Crucible": [],
     "Split Personality": [],
     "Voices": [],
+    "Pale Sovereign's Demand": [],
     "Loreweave": [
         "Adds # to # Physical Damage to Attacks",
         "# to Accuracy Rating",

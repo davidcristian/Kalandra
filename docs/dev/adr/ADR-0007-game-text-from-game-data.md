@@ -33,6 +33,8 @@ is dated 5 Sep 2026. `git log -1 -i --author=kvan7 --format="%ad %an %s" --date=
 and `git log -1 --format="%ad %an %s" --date=short -- renderer/public/data/en/stats.ndjson` the second. When the copy
 here cannot produce a fix, the contributor stops and asks the maintainer. Reason: Exiled Exchange 2 developed the tool in a private repo, so the committed data
 can come from a newer version of the tool than this copy, and a hand edit is lost at the next run (decision 2).
+Since 23 Dec 2026 the tool is maintained here and builds the item and stat data that the app uses. Only
+`client_strings.js` is still ahead of it.
 
 **4. The `*.index.bin` files are built, not stored.** `npm run make-index-files` in `renderer/` writes
 `items-name.index.bin`, `items-ref.index.bin`, `stats-matcher.index.bin` and `stats-ref.index.bin` for each

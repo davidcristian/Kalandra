@@ -54,18 +54,19 @@ class SpecificColumnService:
 
         def create_augment_column(
             row: pd.Series,
-        ) -> dict[str, str | list[str] | list[int]]:
+        ) -> dict[str, str | list[str] | list[int] | bool]:
             return {
                 "categories": row["categories"],
                 "string": row["string"],
                 "values": row["values"],
                 "tradeId": row["tradeId"],
+                "socketBound": bool(row["socketBound"]),
             }
 
         augment_df["out"] = augment_df.apply(create_augment_column, axis=1)
         # to_dict types the keys as Hashable; the index holds the item names
         augment_dict = cast(
-            dict[str, list[dict[str, str | list[str] | list[int]]]],
+            dict[str, list[dict[str, str | list[str] | list[int] | bool]]],
             augment_df.groupby("refName")
             .agg(make_list_agg(columns_to_list=["out"]))["out"]
             .to_dict(),

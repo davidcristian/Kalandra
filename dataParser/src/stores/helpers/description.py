@@ -4,7 +4,6 @@ from itertools import groupby
 from re import Pattern
 
 import pandas as pd
-from numpy.strings import isdigit
 
 from constants.filenames import STAT_DESCRIPTION_FILES_TYPE
 from constants.known_stats import (
@@ -13,8 +12,9 @@ from constants.known_stats import (
     AVERAGED_VALUES,
     BETTER_LOOKUP,
     MONSTER_EFFECTIVENESS,
+    NEGATED_ALONE,
     RECOVERY_APPLIED_INSTANTLY,
-    TIME_LOST_HISTORIC_JEWEL,
+    TWO_DECIMALS,
 )
 from constants.lang import (
     ALL_LANG,
@@ -24,6 +24,7 @@ from constants.lang import (
     LANGUAGES_NAMES_TO_CODES,
 )
 from stores.helpers.hash_computer import HashComputer
+from stores.helpers.matcher_value import parse_value, value_index
 
 
 class Description:
@@ -163,6 +164,8 @@ class Description:
     def parse_matcher(self, line: str) -> str:
         fixed_attribute_tags = self.replace_attribute_tags(line)
         fixed_placeholders = self.replace_placeholders(fixed_attribute_tags)
+        # The app's parser reads a sign as part of the number
+        fixed_placeholders = fixed_placeholders.replace("+#", "#")
         replaced_newlines = fixed_placeholders.replace("\\!", "\n").replace(" \n", "\n")
         return replaced_newlines
 
@@ -199,7 +202,7 @@ class Description:
             if "table_only" in line:
                 continue
             value_placeholders, line_string, flags = self.parse_line(line)
-            value = self.parse_value(value_placeholders, id)
+            value = parse_value(value_placeholders, id)
             out: dict[str, str | int | bool] = {}
             out["string"] = line_string
             if value is not None:
@@ -209,9 +212,18 @@ class Description:
                 out["value"] = value
             negate = self.parse_negate(flags)
             if id in ACTUALLY_NEGATE_FLIPPED_IN_GAME:
-                negate = True if negate is None else None
+                negate = negate is None
+            else:
+                # A line with {0:+d} shows the sign of the value itself
+                shows_sign = ":+d}" in line
+                negate = negate or (
+                    not shows_sign and self.override_negate(value_placeholders, id)
+                )
 
-            if negate or self.override_negate(value_placeholders, id):
+            same = next((m for m in matchers if m["string"] == line_string), None)
+            if negate and (
+                same is None or "negate" in same or id == MONSTER_EFFECTIVENESS
+            ):
                 if id == MONSTER_EFFECTIVENESS:
                     out["negate"] = False
                 else:
@@ -222,58 +234,26 @@ class Description:
             matchers = [m for m in matchers if m["string"] != line_string]
             matchers.append(out)
 
+        if (
+            len(matchers) == 1
+            and matchers[0].get("negate") is True
+            and id not in NEGATED_ALONE
+        ):
+            # Nothing to tell the sign from, so the text has the sign the trade site has
+            del matchers[0]["negate"]
         output["matchers"] = matchers
-        if dp or id in AVERAGED_VALUES:
+        if id in TWO_DECIMALS:
+            output["dp"] = 2
+        elif dp or id in AVERAGED_VALUES:
             output["dp"] = True
         return output
-
-    def parse_value(self, value_placeholders: tuple[str, ...], id: int) -> int | None:
-        if not value_placeholders or len(value_placeholders) == 0:
-            return None
-        index = self.value_index(id)
-        placeholder = value_placeholders[index]
-        if placeholder.isdigit() or (
-            placeholder.startswith("-") and isdigit(placeholder[1:])
-        ):
-            return int(placeholder)
-        if id == 2342939473 or id == 4267306471:
-            # current_energy_shield_%_as_elemental_damage_reduction and viper_strike_dual_wield_damage_+%_final
-            return None
-
-        if id == 2055966527 and value_placeholders == ("#", "#", "!0"):
-            # The line # # !0 "[Attack|Attacks] cannot cause [Bleeding|Bleeding]" of bleed_on_hit_with_attacks_%
-            return 0
-
-        mapping = {
-            "!0": 0,
-            "100|#": 100,
-            "#|-100": -100,
-            "2147483646|#": 2147483646,
-            "101|#": 100,
-            "#|1": 1,
-            "99|100": 100,
-            "10|19": 1,
-            "10|#": 10,
-            "15|24": 1,
-            "99|#": 100,
-            "5|#": 1,
-        }
-        return mapping.get(placeholder)
-
-    def value_index(self, id: int) -> int:
-        LOOKUP = {
-            TIME_LOST_HISTORIC_JEWEL: 1,
-        }
-        if id in LOOKUP:
-            return LOOKUP[id]
-        return 0
 
     def override_negate(
         self, value_placeholders: tuple[str, ...], id: int
     ) -> bool | None:
         if not value_placeholders or len(value_placeholders) == 0:
             return None
-        index = self.value_index(id)
+        index = value_index(id)
         placeholder = value_placeholders[index]
 
         if id in ALWAYS_POSITIVE:
@@ -291,8 +271,10 @@ class Description:
     def parse_dp(self, flags: str | None, line: str) -> bool | None:
         if flags is None:
             return None
-        if "divide_by_one_hundred" in flags or (
-            "per_minute_to_per_second" in flags and "%" not in line
+        if (
+            "divide_by_ten_1dp" in flags
+            or "divide_by_one_hundred" in flags
+            or ("per_minute_to_per_second" in flags and "%" not in line)
         ):
             return True
         return None

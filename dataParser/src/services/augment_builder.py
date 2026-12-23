@@ -118,9 +118,10 @@ class AugmentBuilder:
             {
                 "Name": "refName",
                 "Classes": "categories",
+                "IsSocketBound": "socketBound",
             },
             axis=1,
-        )[["refName", "categories", "string", "values", "tradeId"]]
+        )[["refName", "categories", "string", "values", "tradeId", "socketBound"]]
         return renamed
 
     def get_soul_cores(
@@ -130,7 +131,7 @@ class AugmentBuilder:
         base_items = self.ref_game_store.get(BASE_ITEM_TYPES).drop(columns=["_index"])
         soul_core_item = soul_cores.merge(
             base_items, "inner", left_on="BaseItemType", right_index=True
-        )[["Name", "RequiredLevel"]]
+        )[["Name", "RequiredLevel", "IsSocketBound"]]
 
         logger.debug(soul_core_item)
         return soul_core_item

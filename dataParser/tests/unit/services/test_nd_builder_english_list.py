@@ -168,3 +168,18 @@ def test_value_trade_stats_df_leaves_out_the_values_without_language_text():
 
     assert result["text"].tolist() == ["配置 B"]
     assert result["value"].tolist() == ["2"]
+
+
+def test_value_trade_stats_df_leaves_out_an_id_without_a_number():
+    service = service_with_trade_stats(
+        [
+            {"id": "explicit.stat_1|1", "text": "Allocates A", "type": "explicit"},
+            {"id": "explicit.forgemarked|1", "text": "Forgemark", "type": "explicit"},
+        ],
+        [
+            {"id": "explicit.stat_1|1", "text": "配置 A"},
+            {"id": "explicit.forgemarked|1", "text": "鍛造"},
+        ],
+    )
+
+    assert service.value_trade_stats_df()["hash"].tolist() == [1]

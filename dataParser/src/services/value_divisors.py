@@ -9,8 +9,14 @@ from constants.lang import ENGLISH
 from stores.helpers.description import Description
 
 # The handlers for which Description.parse_dp marks a stat dp, with their trailing stat index
-HANDLER = re.compile(r"(divide_by_one_hundred|per_minute_to_per_second)\w*\s+(\d+)")
-DIVISORS = {"divide_by_one_hundred": 100, "per_minute_to_per_second": 60}
+HANDLER = re.compile(
+    r"(divide_by_ten_1dp|divide_by_one_hundred|per_minute_to_per_second)\w*\s+(\d+)"
+)
+DIVISORS = {
+    "divide_by_ten_1dp": 10,
+    "divide_by_one_hundred": 100,
+    "per_minute_to_per_second": 60,
+}
 
 
 def description_divisors(description: Description, block: str) -> dict[str, int]:

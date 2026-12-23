@@ -22,7 +22,7 @@ from constants.known_stats import (
 )
 from constants.lang import ENGLISH, LANG
 from constants.mod_types import AUGMENT, EXPLICIT, MOD_TYPES, RUNE
-from services import english_stat_list
+from services import english_stat_list, stat_groups
 from services.granted_skills import granted_skill_stats
 from services.image_provider import DEFAULT_LEAGUE, MODE, ImageProvider
 from services.logbook_factions import LogbookFactions
@@ -33,12 +33,13 @@ from services.nd_builder_functions import (
     matcher_key,
     namespace,
     sort_matchers,
+    text_matchers,
     trade_hash,
     unique_field,
 )
 from services.specific_column_service import SpecificColumnService
 from services.static_items import add_static_data
-from services.unique_names import name_uniques
+from services.unique_names import name_uniques, with_known_base
 from services.value_converter_service import ValueConverterService
 from stores.game_store import GameStore
 from stores.trade_store import TradeStore
@@ -69,6 +70,7 @@ class NdBuilderService:
         self.image_mode: MODE = image_mode
         self.image_cache_dir: str | None = image_cache_dir
         self.league: str = league
+        self.stat_groups = stat_groups.load_groups(lang)
         self.specific_column_service = SpecificColumnService(lang)
         self.logbook_factions = LogbookFactions(lang)
 
@@ -124,8 +126,9 @@ class NdBuilderService:
         ]
         ndjson["better"] = ndjson["better"].fillna(1).astype(int)
         ndjson["matchers"] = ndjson["matchers"].apply(sort_matchers)
+        ndjson["ref"] = stat_groups.unmarked(ndjson["ref"])
         self.stats = ndjson.sort_values(by="ref").drop(columns=["hash"])
-        return self.stats
+        return stat_groups.nest_groups(self.stats, self.stat_groups)
 
     def join_trade_and_descriptions(
         self, trade_stats_df: pd.DataFrame, desc_df: pd.DataFrame
@@ -173,7 +176,6 @@ class NdBuilderService:
         out["ref"] = out["ref"].str.replace(r" \(.*\)", "", regex=True)
 
         self.local_lookup = english_stat_list.text_by_ref(out)
-
         return out
 
     def descriptions_hashed(self, store: GameStore | None = None) -> pd.DataFrame:
@@ -186,15 +188,18 @@ class NdBuilderService:
 
         return pd.concat([atlas_ones, tablet_ones, all_desc_de_dupped])
 
+    def marked_stats_df(self) -> pd.DataFrame:
+        return stat_groups.mark_grouped(self.stats_combined_df(), self.stat_groups)
+
     def valueless_trade_stats_df(self) -> pd.DataFrame:
-        stats_df = self.stats_combined_df()
+        stats_df = self.marked_stats_df()
         return stats_df[~stats_df["id"].str.contains("\\|")]
 
     def value_trade_stats_df(self) -> pd.DataFrame:
         stats_df = english_stat_list.language_text_rows(self.stats_combined_df())
-        value_trade_stats_df: DataFrame = stats_df[
-            stats_df["id"].str.contains("\\|")
-        ].copy()
+        # An id without a number, such as explicit.forgemarked|1, is of no stat in SUPPORTED_VALUES
+        has_hash = stats_df["id"].str.contains(r"_\d+\|")
+        value_trade_stats_df: DataFrame = stats_df[has_hash].copy()
         value_trade_stats_df["value"] = (
             value_trade_stats_df["id"].str.split("\\|").str[-1]
         )
@@ -260,8 +265,7 @@ class NdBuilderService:
         value_less_stats = self.valueless_trade_stats_df()
         grouped_valueless_stats = self.group_trade_stats(value_less_stats)
         hash_stats = self.add_hash_to_trade_stats(grouped_valueless_stats)
-        trade_stats = self.convert_to_trade_out(hash_stats)
-        return trade_stats
+        return self.convert_to_trade_out(hash_stats)
 
     def get_output_value_stats(self) -> pd.DataFrame:
         value = self.value_trade_stats_df()
@@ -345,8 +349,7 @@ class NdBuilderService:
         ts_items = self.ref_trade_store.items()
         joined_base = self.get_items_base_types()
 
-        unique_mask = ts_items["unique"].eq(True)
-        unique_items = ts_items.loc[unique_mask].copy()
+        unique_items = ts_items.loc[ts_items["unique"].eq(True)].copy()
         unique_items["namespace"] = "UNIQUE"
 
         named_unique_items = name_uniques(
@@ -354,6 +357,7 @@ class NdBuilderService:
             self.ref_game_store.get(WORDS),
             self.game_store.get(WORDS),
         )[["type", "namespace", "name", "refName"]]
+        named_unique_items = with_known_base(named_unique_items, joined_base["type"])
         named_unique_items["unique"] = named_unique_items.apply(unique_field, axis=1)
         combined_unique = joined_base.merge(
             named_unique_items, on="type", how="right"
@@ -426,15 +430,9 @@ class NdBuilderService:
         ).apply_images(items)
 
     def fill_in_missing_matchers(self, joined_df_i: pd.DataFrame) -> pd.DataFrame:
-        trade_stats_df = english_stat_list.language_text_rows(self.stats_combined_df())
+        trade_stats_df = english_stat_list.language_text_rows(self.marked_stats_df())
 
-        def create_matchers(row: pd.Series) -> list[dict[str, str]]:
-            text = row["text"]
-            if row["type"] == "pseudo":
-                text += " "
-            return [{"string": text}]
-
-        trade_stats_df["matchers"] = trade_stats_df.apply(create_matchers, axis=1)
+        trade_stats_df["matchers"] = trade_stats_df.apply(text_matchers, axis=1)
         ref_matchers_dict = trade_stats_df.set_index("ref")["matchers"].to_dict()
 
         def update_matchers(row: pd.Series) -> object:
@@ -448,7 +446,9 @@ class NdBuilderService:
 
     def get_refs_to_merge(self, in_df: pd.DataFrame) -> pd.Series:
         """Returns the sets of refs whose rows share at least one matcher."""
-        matchers_exploded = in_df.explode("matchers")
+        matchers_exploded = in_df[~stat_groups.is_marked(in_df["ref"])].explode(
+            "matchers"
+        )
         matchers_exploded["matchers"] = matchers_exploded["matchers"].apply(matcher_key)
         matchers_grouped = matchers_exploded.groupby("matchers").agg(list).reset_index()
 

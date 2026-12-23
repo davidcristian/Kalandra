@@ -193,3 +193,4 @@ layout and its reasons.
 - 129: [Exiled Exchange 2 changes left out when version 1.0 was taken](tasks/129-upstream-changes-not-taken-for-1-0.md)
 - 130: [A quad tab with many more items than the newest 100 is seen only after the hotkey](tasks/130-full-quad-tab-not-seen-by-listings.md)
 - 131: [The built-in browser and the searches still use the old trade site](tasks/131-old-trade-site-in-built-in-browser.md)
+- 132: [The data tool's client strings are behind the app's](tasks/132-client-strings-behind-the-app.md)
