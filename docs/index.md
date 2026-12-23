@@ -13,7 +13,7 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 
 ## Highlights
 
-- [Suggested price](/suggested-price): a price check suggests a price, a range and how reliable they are for any
+- [Estimated value](/suggested-price): a price check estimates the value, a range and how reliable they are for any
   item, rares included, from the listings it already got. On by default.
 - [Stash prices](/stash-prices): put your loot into one public stash tab, and Kalandra prices every item in it in the
   background and marks each one over the stash with its price, or as trash, when you open the tab in the game.
@@ -45,7 +45,7 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 
 - [Price check](/price-check): the price check window, its filters and trade search, and where its price estimates come
   from.
-- [Suggested price](/suggested-price): an experimental price, range and reliability worked out from the trade
+- [Estimated value](/suggested-price): an experimental price, range and reliability worked out from the trade
   listings of a price check.
 - [Item info](/item-info): a summary of an item, such as weapon DPS, with buttons that open it on the wiki, PoEDB or
   Craft of Exile.

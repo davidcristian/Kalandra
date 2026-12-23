@@ -7,7 +7,7 @@ it that have no price, and prices each of them as a [price check](/price-check) 
 and Kalandra finds and prices them there without a key press. When you open the tab in the game and press a hotkey,
 Kalandra marks each item over the stash with its price or as trash. Its widget shows what it read and priced, when it searches next and how
 many trade searches it may still use. It is off until you turn it on, and it needs the
-[suggested price](/suggested-price), which prices its items.
+[estimated value](/suggested-price), which prices its items.
 
 ## Set up the tab
 
@@ -17,7 +17,7 @@ many trade searches it may still use. It is off until you turn it on, and it nee
    without a price.
 3. Press the overlay key (`Shift + Space` by default), click the cog icon to open the Settings window, and enter your
    **Account name** with its number, such as `Name#1234`, on the **Price check** page.
-4. On the same page, under **Show a suggested price (experimental)**, check **Price a stash tab in the background**
+4. On the same page, under **Show an estimated value (experimental)**, check **Price a stash tab in the background**
    and click **Save**. The **Stash prices** page holds its other settings.
 
 Kalandra checks the tab once it has loaded the league list from the trade site, and then when you enter a hideout, at
@@ -49,14 +49,14 @@ the background** is on. The widget shows:
   failed, which it tries again later.
 - A line that says why pricing waits, from the [pricing table](#how-kalandra-prices-the-items).
 - **Most valuable:** the 8 items with the highest price, each with its price after `~`, written as the
-  [suggested price](/suggested-price) writes it, and its reliability, or **estimate** for a price from the price file.
+  [estimated value](/suggested-price) writes it, and its reliability, or **price file** for a price from there.
 - **Check now**: checks at once. The budget and the pauses below still apply.
 
 Its **edit** button opens the **Stash prices** page of the Settings window.
 
 | Line | What it means |
 | --- | --- |
-| Off. Turn it on under Show a suggested price on the Price check page. | **Price a stash tab in the background** is off. |
+| Off. Turn it on under Show an estimated value on the Price check page. | **Price a stash tab in the background** is off. |
 | Set your account name on the Price check page of the settings. | The **Account name** on the Price check page is empty. |
 | Waiting for the league list. | Kalandra has not loaded the league list from the trade site yet. It tries again every 30 seconds. |
 | Paused while the price check is open. | It tries again every 30 seconds, and checks once the price check window is closed. |
@@ -135,7 +135,7 @@ From the press of the hotkey, Kalandra draws over the tab:
   with the seconds to the next pricing search, and why pricing waits, as the
   [pricing table](#how-kalandra-prices-the-items) says. Before the trade site lists an item, it says what it waits for.
 - On a **valuable** item, whose whole stack is worth the trash threshold or more: a yellow frame with its price,
-  written as the [suggested price](/suggested-price) writes it.
+  written as the [estimated value](/suggested-price) writes it.
 - On a **trash** item, whose whole stack is worth less than the threshold: a red fill with a trash icon.
 - On an item without a price, with too few listings, unreadable or after a failed search: a dashed gray frame, so you
   know Kalandra tried it.
@@ -181,8 +181,8 @@ Kalandra prices the newest item first, and keeps each price while the item stays
 - An item that has a [price estimate](/price-check#price-estimate) in a price check, such as a unique, a currency
   stack or a gem, gets that estimate, for the whole stack, without a trade search.
 - Every other item, such as a normal, magic, rare or unidentified item, gets one trade search with the filters a price
-  check starts with, and the valuable stats of a rare turned on, as with the [suggested price](/suggested-price). Its
-  price is the suggested price of the 20 cheapest listings, with its range and reliability, or **too few listings**.
+  check starts with, and the valuable stats of a rare turned on, as with the [estimated value](/suggested-price). Its
+  price is the estimated value of the 20 cheapest listings, with its range and reliability, or **too few listings**.
 - Kalandra cannot read some items from the trade site, such as an Expedition Logbook, and does not price an item that
   the trade site lists only for a bulk exchange when the price file has no price for it.
 
@@ -218,9 +218,9 @@ the others.
 
 ## Settings
 
-**Price a stash tab in the background**, under **Show a suggested price (experimental)** on the **Price check** page,
+**Price a stash tab in the background**, under **Show an estimated value (experimental)** on the **Price check** page,
 turns stash prices on and adds the widget's button to the main button bar. It is off by default, and unchecking the
-suggested price turns it off too. The **Stash prices** page of the Settings window, which the menu lists after
+estimated value turns it off too. The **Stash prices** page of the Settings window, which the menu lists after
 **Price check**, says whether it is on and holds the other settings:
 
 | Setting | Default | What it changes |

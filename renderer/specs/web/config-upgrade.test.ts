@@ -568,7 +568,7 @@ describe("upgradeConfig", () => {
     expect(upgrade(config)).toEqual(expected);
   });
 
-  it("turns on the suggested price of every price check widget in a version 43 config", () => {
+  it("turns on the estimated value of every price check widget in a version 43 config", () => {
     const expected = asSaved(actual.defaultConfig());
     expected.widgets.push({ ...priceCheckOf(expected), wmId: 900 });
     const config = asSaved(expected);

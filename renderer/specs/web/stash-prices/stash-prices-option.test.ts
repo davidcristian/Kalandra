@@ -56,7 +56,7 @@ async function renderOption(config: Config) {
   return { html, option: present(option) };
 }
 
-describe("the stash prices switch under the suggested price", () => {
+describe("the stash prices switch under the estimated value", () => {
   it("adds the widget's button to the main button bar while stash prices is on", async () => {
     const config = configWith(true);
     const { html, option } = await renderOption(config);
@@ -78,7 +78,7 @@ describe("the stash prices switch under the suggested price", () => {
     });
   });
 
-  it("stays off and cannot be clicked while the suggested price is off", async () => {
+  it("stays off and cannot be clicked while the estimated value is off", async () => {
     const config = configWith(false);
     const { html, option } = await renderOption(config);
 
@@ -91,7 +91,7 @@ describe("the stash prices switch under the suggested price", () => {
   });
 });
 
-describe("the suggested price setting", () => {
+describe("the estimated value setting", () => {
   it("turns stash prices off when it turns off, and leaves it off when it turns on again", () => {
     const config = configWith(true);
     const suggestedPrice = suggestedPriceModel(() => config);

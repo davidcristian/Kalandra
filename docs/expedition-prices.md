@@ -11,7 +11,7 @@ It works on Windows, with the game and the app **Language** in English, with mou
 ## Turn it on
 
 Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price check** page check **Price
-the rewards of Expedition Remnants (Windows)**, above **Show a suggested price (experimental)**. Click **Save**.
+the rewards of Expedition Remnants (Windows)**, above **Show an estimated value (experimental)**. Click **Save**.
 
 Open a Remnant in the game and press **Hotkey that reads the game window**, `F6` by default. The prices show right of the
 panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you
@@ -51,9 +51,9 @@ The price file has no price for most gems, so the key press that reads the panel
 them, from the top. The other rows have their prices at once and do not wait for the gems.
 
 - **A spinner with `searching`**: this gem's search runs now. **`waiting`**: it is searched after the ones above it.
-- The price is the [suggested price](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
+- The price is the [estimated value](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
   gems of level 20 and up, and a gem without a level in the panel with every level of it.
-- **`few listings`**: fewer than three sellers list the gem, so there is no price to suggest.
+- **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
 - **`search budget reached`**: the searches of the last 6 hours reached your **Search budget** on the
   [Stash prices](/stash-prices#how-it-uses-the-trade-site) page of the settings. It counts here also with stash prices
   off, and a budget of 0 turns the gem searches off.

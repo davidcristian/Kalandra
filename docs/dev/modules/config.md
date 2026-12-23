@@ -71,7 +71,7 @@ old one and keep that file, so a saved config must survive every update: this is
   deletes `modOpts`, mod options that no code read, from each profile of each library widget and keeps the other
   profile fields. A library widget without profiles, and a profile that is not an object, stay as they are.
 - The `< 44` step sets `suggestedPrice` to true on each price check widget that has no value for it, so the
-  suggested price is on after an update, as in a new config.
+  estimated value is on after an update, as in a new config.
 - The `< 45` step passes `stashPricesDefault()` from `renderer/src/web/stash-prices/widget.ts` to `addNewWidget()` in
   `missing-widgets.ts`, which appends it with the next free `wmId` unless the config has a stash prices widget. It
   is off and has `menu::skip` ([renderer-stash-prices.md](renderer-stash-prices.md)).

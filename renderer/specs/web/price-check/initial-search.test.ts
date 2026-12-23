@@ -19,7 +19,7 @@ function parsed(text: string): ParsedItem {
   return parseClipboard(text)._unsafeUnwrap();
 }
 
-/** Whether the item searches at once with the suggested price off and on. */
+/** Whether the item searches at once with the estimated value off and on. */
 function searchesFor(item: ParsedItem) {
   return { off: searchesAtOnce(item, false), on: searchesAtOnce(item, true) };
 }
@@ -30,7 +30,7 @@ describe("searchesAtOnce", () => {
     await init("en");
   });
 
-  it("searches at once for a rare, magic or normal item only with the suggested price on", () => {
+  it("searches at once for a rare, magic or normal item only with the estimated value on", () => {
     const waitsWithoutIt = { off: false, on: true };
 
     expect(searchesFor(parsed(RareItem.rawText))).toEqual(waitsWithoutIt);

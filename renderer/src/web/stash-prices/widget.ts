@@ -85,7 +85,7 @@ export function setStashPricesEnabled(
   }
 }
 
-/** Returns the suggested price setting of the price check, which turns stash prices off with it, since stash prices uses it. */
+/** Returns the estimated value setting of the price check, which turns stash prices off with it, since stash prices uses it. */
 export function suggestedPriceModel(
   config: () => Config,
 ): WritableComputedRef<boolean> {

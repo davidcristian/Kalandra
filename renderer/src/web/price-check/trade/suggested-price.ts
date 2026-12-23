@@ -1,4 +1,4 @@
-/** Works out a suggested price, its range and how reliable it is from the listings of a trade search. */
+/** Works out an estimated value, its range and how reliable it is from the listings of a trade search. */
 
 import {
   DivCurrency,
@@ -15,7 +15,7 @@ export interface PricedListing {
 
 export type Reliability = "high" | "medium" | "low";
 
-/** The `app_i18n.json` key and the text color of each reliability, as the suggested price line shows them. */
+/** The `app_i18n.json` key and the text color of each reliability, as the estimated value line shows them. */
 export const RELIABILITY_TEXT: Record<
   Reliability,
   { key: string; class: string }
@@ -26,7 +26,7 @@ export const RELIABILITY_TEXT: Record<
 };
 
 export interface SuggestedPrice {
-  /** The suggested price, in Divine Orbs. */
+  /** The estimated value, in Divine Orbs. */
   price: number;
   low: number;
   high: number;

@@ -26,10 +26,10 @@ lines; a constant that is off becomes one with the measured numbers.
 ## Steps
 
 1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Price check page, check
-   **Price a stash tab in the background** under **Show a suggested price** and Save. Pass: the tags icon appears; it
+   **Price a stash tab in the background** under **Show an estimated value** and Save. Pass: the tags icon appears; it
    shows the widget at the top left under the bar; the widget hides when the game gets the focus and shows again with
    the overlay key. The Stash prices page says it is on and shows its three sections, Show the marks, Marks over
-   the stash and Set up the tab, without text cut off. Uncheck the suggested price and Save: the tags icon goes, the
+   the stash and Set up the tab, without text cut off. Uncheck the estimated value and Save: the tags icon goes, the
    switch is grayed out, and the Stash prices page says it is off.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
    a stack of 20 or more of one currency, a gem, an uncut gem, a waystone and an Expedition Logbook. Restart Kalandra.
@@ -38,9 +38,9 @@ lines; a constant that is off becomes one with the measured numbers.
    tab into this one and click **Check now** every minute: pass when it appears within two checks, and record the time.
    Move one out: it leaves at the next check. Settings, Debug has no `[stash-prices]` line.
 3. **Pricing.** Pass: `Priced N of M, next search in S s.` counts down once a second and N grows by at most one
-   search every 15 seconds. The unique, the currency stack and the gem get **estimate** prices for the whole stack;
+   search every 15 seconds. The unique, the currency stack and the gem get **price file** prices for the whole stack;
    the Logbook counts as unreadable. **Most valuable** fits the widget. Price check three of the items with Ctrl + D
-   in the stash: the price check's suggested price or estimate matches the widget's within what the listings changed
+   in the stash: the price check's estimated value or estimate matches the widget's within what the listings changed
    in between. In the developer tools' Network tab, save the `/api/trade2/fetch/` response of the gem and of the
    currency stack for [refinement 119](../../refinements/tasks/119-stash-prices-gem-and-currency-fixtures.md).
 4. **The hotkey.** Enter the hideout: a note at the right edge names the key and goes after about 8 seconds. Open the

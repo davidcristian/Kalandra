@@ -86,13 +86,13 @@ describe("the Stash prices settings page", () => {
 
     const off = await renderPage(config);
     expect(off.html).toContain(
-      "Off. Turn it on under Show a suggested price on the Price check page.",
+      "Off. Turn it on under Show an estimated value on the Price check page.",
     );
 
     stashPricesOf(config).enabled = true;
     const on = await renderPage(config);
     expect(on.html).toContain(
-      "On. Turn it off under Show a suggested price on the Price check page.",
+      "On. Turn it off under Show an estimated value on the Price check page.",
     );
   });
 
