@@ -489,8 +489,7 @@ describe("what main knows of the reading", () => {
     await receive("MAIN->OVERLAY::item-copied", {
       id: "item-0-0",
       text: "Item Class: Rings",
-      x: 0,
-      y: 0,
+      area: { left: 0, top: 0, right: 0, bottom: 0 },
     });
     expect(states()).toEqual([["item-0-0", "failed"]]);
 

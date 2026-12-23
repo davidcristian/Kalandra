@@ -48,16 +48,42 @@ describe("ItemCopier", () => {
     await ask("a");
     await wait(HOVER_MS - 1);
     expect(steps).toEqual(["game"]);
-    cursor.x = 11;
     await wait(1);
 
     expect(steps).toEqual(["game", "copy", "overlay"]);
     expect(server.sent).toEqual([
       {
         name: "MAIN->OVERLAY::item-copied",
-        payload: { id: "a", text: "an item", x: 11, y: 20 },
+        payload: {
+          id: "a",
+          text: "an item",
+          area: { left: 10, top: 20, right: 10, bottom: 20 },
+        },
       },
     ]);
+  });
+
+  it("says where the mouse went during the copy, also when it came back", async () => {
+    copy = async () => {
+      cursor.y = 26;
+      return "another item";
+    };
+    await ask("a");
+    await wait(HOVER_MS / 2);
+    cursor.x = 4;
+    await wait(HOVER_MS / 4);
+    cursor.x = 13;
+    await wait(HOVER_MS / 4);
+
+    expect(server.sent[0].payload).toMatchObject({
+      area: { left: 4, top: 20, right: 13, bottom: 26 },
+    });
+  });
+
+  it("stops following the mouse after the copy", async () => {
+    await ask("a");
+    await wait(HOVER_MS);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("copies one item after another", async () => {
