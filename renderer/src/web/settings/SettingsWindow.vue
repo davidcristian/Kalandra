@@ -17,19 +17,25 @@
         </div>
       </div>
     </div>
-    <div
-      :class="[$style.patronsHorizontal, { invisible: podiumVisible }]"
-      :onMouseenter="showPodium"
-    >
+    <div :class="[$style.below, { invisible: podiumVisible }]">
+      <referral-box
+        v-if="configClone?.showReferral"
+        @hide="hideReferral(configClone)"
+      />
       <div
-        class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
+        class="flex bg-gray-900 p-1 rounded gap-1"
+        :onMouseenter="showPodium"
       >
-        {{ t("settings.apt_patrons") }}
-      </div>
-      <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
-        <span :class="$style.patronsLine">{{ patronsString[0] }}</span
-        ><br />
-        <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
+        <div
+          class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
+        >
+          {{ t("settings.apt_patrons") }}
+        </div>
+        <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
+          <span :class="$style.patronsLine">{{ patronsString[0] }}</span
+          ><br />
+          <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
+        </div>
       </div>
     </div>
     <div
@@ -103,6 +109,8 @@ import { AppConfig } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
 import type { Widget, WidgetSpec } from "@/web/overlay/interfaces";
+import ReferralBox from "./ReferralBox.vue";
+import { hideReferral } from "./referral";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import SettingsHotkeys from "./hotkeys.vue";
 import SettingsChat from "./chat.vue";
@@ -175,7 +183,7 @@ export default defineComponent({
       };
     },
   } satisfies WidgetSpec,
-  components: { AppTitleBar },
+  components: { AppTitleBar, ReferralBox },
   props: {
     config: {
       type: Object as PropType<Widget>,
@@ -300,6 +308,7 @@ export default defineComponent({
         wm.hide(props.config.wmId);
       },
       quit,
+      hideReferral,
       menuItems,
       selectedComponent,
       configClone,
@@ -390,8 +399,8 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   }
 }
 
-.patronsHorizontal {
-  @apply bg-gray-900 p-1 rounded gap-1;
+.below {
+  @apply gap-4;
   position: absolute;
   top: 40rem;
   left: 0;
@@ -399,6 +408,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   margin: 0 auto;
   max-width: 50rem;
   display: flex;
+  flex-direction: column;
 
   &:global {
     animation-name: slideInDown;

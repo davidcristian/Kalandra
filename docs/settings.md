@@ -176,3 +176,6 @@ Right-click the Kalandra icon in the system tray (the menu bar on macOS) for the
 | **Open in Browser** | Opens Kalandra's page in your default web browser, at `http://localhost` and the port of Kalandra's local server, or at the single network address that `--listen` sets as its host. See [Command-line options](/cmd-flags). The price check then opens in that page until the overlay has the focus again, as [The price check opens in a browser page](/nothing-happens#the-price-check-opens-in-a-browser-page) explains. |
 | **Open config folder** | Opens the `apt-data` folder that holds `config.json`. |
 | **Quit** | Closes Kalandra. |
+
+**Show the author's referral code under the Settings window** is on by default. It shows a box with the Path of Exile 2
+referral code of Kalandra's author. **Hide** in the box unchecks it, and it stays hidden after updates.
