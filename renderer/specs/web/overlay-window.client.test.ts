@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createRenderer, nextTick, shallowRef } from "vue";
+import { nextTick, shallowRef } from "vue";
 import type { IpcEvent, IpcEventPayload } from "@ipc/types";
+import {
+  createApp,
+  descendants,
+  fakeNode,
+  type FakeNode,
+} from "@specs/fake-page";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupFetchMock } from "@specs/vitest.setup";
 import type { Config } from "@/web/Config";
@@ -31,62 +37,6 @@ vi.mock("@/web/background/Leagues", async () => {
 });
 
 type ConfigModule = typeof import("@/web/Config");
-
-/** An element, text or comment of the fake page, with the props and the display that Vue sets on it. */
-interface FakeNode {
-  tag: string;
-  text: string;
-  props: Record<string, unknown>;
-  style: { display?: string };
-  children: FakeNode[];
-  parent: FakeNode | null;
-}
-
-function fakeNode(tag: string, text = ""): FakeNode {
-  return { tag, text, props: {}, style: {}, children: [], parent: null };
-}
-
-function detach(node: FakeNode) {
-  node.parent?.children.splice(node.parent.children.indexOf(node), 1);
-  node.parent = null;
-}
-
-const { createApp } = createRenderer<FakeNode, FakeNode>({
-  createElement: (tag) => fakeNode(tag),
-  createText: (text) => fakeNode("#text", text),
-  createComment: (text) => fakeNode("#comment", text),
-  insert(node, parent, anchor) {
-    detach(node);
-    const at = anchor ? parent.children.indexOf(anchor) : -1;
-    parent.children.splice(at === -1 ? parent.children.length : at, 0, node);
-    node.parent = parent;
-  },
-  remove: detach,
-  setText(node, text) {
-    node.text = text;
-  },
-  setElementText(element, text) {
-    element.children = [];
-    if (text) {
-      const node = fakeNode("#text", text);
-      node.parent = element;
-      element.children.push(node);
-    }
-  },
-  parentNode: (node) => node.parent,
-  nextSibling(node) {
-    const siblings = node.parent?.children ?? [];
-    return siblings[siblings.indexOf(node) + 1] ?? null;
-  },
-  patchProp(element, key, _prev, next) {
-    element.props[key] = next;
-  },
-});
-
-/** Returns the nodes under `root` in document order. */
-function descendants(root: FakeNode): FakeNode[] {
-  return root.children.flatMap((child) => [child, ...descendants(child)]);
-}
 
 const MENU = 1;
 const PRICE_CHECK = 2;
