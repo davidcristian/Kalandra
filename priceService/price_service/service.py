@@ -2,13 +2,12 @@
 
 import json
 import logging
-import os
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
-from functools import partial
 from pathlib import Path
 
+from .files import write_atomic
 from .ninja import NinjaClient, NinjaError, StopCycleError
 from .transform import (
     INDEX_FILE,
@@ -23,8 +22,6 @@ from .transform import (
 )
 
 CORE_CATEGORY = "Currency"
-# Windows cannot open a directory, so it cannot sync one
-OPEN_DIRECTORY: Callable[[Path], int] | None = None if os.name == "nt" else partial(os.open, flags=os.O_RDONLY)
 
 log = logging.getLogger(__name__)
 
@@ -63,32 +60,6 @@ def build_league(client: NinjaClient, categories: list[Category], league: str) -
     return price_file(core, overviews)
 
 
-def write_atomic(
-    directory: Path,
-    name: str,
-    text: str,
-    *,
-    fsync: Callable[[int], None] = os.fsync,
-    open_directory: Callable[[Path], int] | None = OPEN_DIRECTORY,
-) -> None:
-    """Writes a file next to its target, syncs it to disk and renames it, so readers never see half a file.
-
-    Then it syncs the directory where the platform can open one, so a power loss cannot undo the rename.
-    """
-    temporary = directory / f".{name}.tmp"
-    with temporary.open("w", encoding="utf-8") as file:
-        file.write(text)
-        file.flush()
-        fsync(file.fileno())
-    temporary.replace(directory / name)
-    if open_directory is not None:
-        descriptor = open_directory(directory)
-        try:
-            fsync(descriptor)
-        finally:
-            os.close(descriptor)
-
-
 def run_cycle(
     client: NinjaClient,
     categories: list[Category],
@@ -105,7 +76,7 @@ def run_cycle(
     for league in client.leagues():
         try:
             name = claim_file_name(league, claimed)
-            write_atomic(output, name, build_league(client, categories, league))
+            write_atomic(output, name, build_league(client, categories, league).encode())
         # ValueError includes SnapshotError and FileNameTakenError. A value that the conversion to divines makes too
         # large for a float raises OverflowError, an ArithmeticError, or makes price_file raise ValueError
         except (NinjaError, ValueError, ArithmeticError) as error:
@@ -114,7 +85,7 @@ def run_cycle(
             continue
         written.append({"id": league, "file": name})
     index: Json = {"generatedAt": now().isoformat(timespec="seconds"), "leagues": written, "failed": failed}
-    write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2))
+    write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2).encode())
     log.info("wrote %d leagues, %d failed", len(written), len(failed))
     return index
 

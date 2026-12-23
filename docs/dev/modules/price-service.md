@@ -13,6 +13,7 @@ request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 | File | Does |
 | --- | --- |
 | `price_service/__main__.py` | `read_settings` reads the environment, then `main` calls `run_schedule` with `--once` or without it |
+| `price_service/files.py` | `write_atomic`: writes a file so that a reader or a power loss never leaves half of it |
 | `price_service/ninja.py` | `NinjaClient`: the requests to poe.ninja, one at a time, with ETags, a fallback copy and a stop on a 429 |
 | `price_service/service.py` | `run_schedule`: one cycle per interval, or one cycle with `--once`; `run_cycle` and `build_league`: one file per league and `index.json` |
 | `price_service/transform.py` | turns poe.ninja's responses into the price file, in the key order the app searches |
@@ -35,11 +36,11 @@ Each cycle writes into `PRICE_OUTPUT_DIR`:
   written in this cycle) and `failed` (the league ids skipped in this cycle). The app does not read it. The health
   check in `compose.yaml` and the deploy runbook do.
 
-`write_atomic` in `service.py` writes each file as `.<name>.tmp` next to its target and then renames it, so a reader
+`write_atomic` in `files.py` writes each file as `.<name>.tmp` next to its target and then renames it, so a reader
 never gets half a file, and `nginx.conf` returns 404 for any name that starts with a dot. It syncs the temporary
 file to disk with `os.fsync` before the rename and the directory after it, so a power loss cannot leave the file
-empty or cut short. Windows cannot open a directory, so there the directory is not synced. A league that fails in a
-cycle keeps the file of its last good cycle.
+empty or cut short. Windows cannot open a directory, so there the directory is not synced. A failed write removes
+the temporary file. A league that fails in a cycle keeps the file of its last good cycle.
 
 ### The price file format
 
