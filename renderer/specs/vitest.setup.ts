@@ -174,6 +174,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     hideOverlayOnBlur: false,
     screenReading: {
       key: "F6",
+      controllerButtons: [],
       searchKey: null,
       hideStashNote: false,
       hideRemnantNote: false,

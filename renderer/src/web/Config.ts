@@ -1,4 +1,5 @@
 import {
+  addControllerButtons,
   addScreenReading,
   type ScreenReadingConfig,
   screenReadingDefault,
@@ -150,7 +151,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 51,
+  configVersion: 52,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -763,6 +764,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 51) {
     addScreenReading(config);
     config.configVersion = 51;
+  }
+
+  if (config.configVersion < 52) {
+    addControllerButtons(config);
+    config.configVersion = 52;
   }
 
   return config as Config;

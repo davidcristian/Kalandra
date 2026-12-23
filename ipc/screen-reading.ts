@@ -40,7 +40,14 @@ interface IpcReadingButton {
   payload: { button: number };
 }
 
+/** The controller buttons that read the game window were pressed. The page sees them, since no hotkey can have them. */
+interface IpcControllerPress {
+  name: "OVERLAY->MAIN::controller-press";
+  payload: undefined;
+}
+
 export type IpcScreenReading =
   | IpcReadingShown
+  | IpcControllerPress
   | IpcCloseReading
   | IpcReadingButton;

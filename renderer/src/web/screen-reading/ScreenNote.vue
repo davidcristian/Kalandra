@@ -11,6 +11,7 @@ import { AppConfig } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
 import { requireWidget } from "@/web/settings/utils";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
+import { readKeyText } from "./key-names";
 import { useScreenReader } from "./use-screen-reader";
 
 /** The note at the right edge of the overlay, which names the hotkey that reads the game window or says why it showed nothing. */
@@ -24,7 +25,7 @@ export default defineComponent({
       text: computed(() =>
         note.value
           ? t(note.value.text, {
-              key: AppConfig().screenReading.key ?? "",
+              key: readKeyText(AppConfig().screenReading, t),
               error: note.value.error ?? "",
               tab: requireWidget<StashPricesWidget>("stash-prices", AppConfig())
                 .tabName,

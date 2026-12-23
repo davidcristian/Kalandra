@@ -76,12 +76,12 @@ old one and keep that file, so a saved config must survive every update: this is
   `missing-widgets.ts`, which appends it with the next free `wmId` unless the config has a stash prices widget. It
   is off and has `menu::skip` ([renderer-stash-prices.md](renderer-stash-prices.md)).
 - The `< 46` and `< 47` steps run `addDetectionSettings()` and `addHighlightSettings()` from
-  `stash-prices/saved-settings.ts`, which give a stash prices widget each setting it lacks: `captureEnabled` true,
-  `toggleKey` null and `gridCorrection` in pixels with 0 for each value, then `highlightValuable` and
-  `highlightTrash` true, `trashThreshold` 1 `chaos` and `alignmentView` false. The `< 48` step
+  `stash-prices/saved-settings.ts`, which give a stash prices widget each setting it lacks: `captureEnabled` true, `toggleKey`
+  null and `gridCorrection` in pixels with 0 for each value, then `highlightValuable` and `highlightTrash` true, `trashThreshold` 1 `chaos` and `alignmentView` false. The `< 48` step
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
   `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
+  `addControllerButtons()` in `< 52` sets `screenReading.controllerButtons` to none.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows

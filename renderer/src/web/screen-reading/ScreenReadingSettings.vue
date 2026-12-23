@@ -5,6 +5,11 @@
       <hotkey-input v-model="key" class="w-48" />
     </div>
     <div class="italic text-gray-500 mb-4">{{ t(":key_help") }}</div>
+    <div class="flex items-center mb-1">
+      <label class="flex-1">{{ t(":controller") }}</label>
+      <controller-input v-model="controllerButtons" class="w-48" />
+    </div>
+    <div class="italic text-gray-500 mb-4">{{ t(":controller_help") }}</div>
     <template v-if="SEARCH_ON_CLICK && feature === 'expedition'">
       <div class="flex items-center mb-1">
         <label class="flex-1">{{ t(":search_key") }}</label>
@@ -32,10 +37,11 @@ import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import { configModelValue } from "../settings/utils";
+import ControllerInput from "./ControllerInput.vue";
 
-/** The hotkeys that read the game window, on the settings page of each feature that uses them. */
+/** The hotkeys and controller buttons that read the game window, on the settings page of each feature that uses them. */
 export default defineComponent({
-  components: { UiCheckbox, HotkeyInput },
+  components: { UiCheckbox, HotkeyInput, ControllerInput },
   props: {
     config: {
       type: Object as PropType<Config>,
@@ -54,6 +60,10 @@ export default defineComponent({
       t,
       SEARCH_ON_CLICK,
       key: configModelValue(() => props.config.screenReading, "key"),
+      controllerButtons: configModelValue(
+        () => props.config.screenReading,
+        "controllerButtons",
+      ),
       searchKey: configModelValue(
         () => props.config.screenReading,
         "searchKey",

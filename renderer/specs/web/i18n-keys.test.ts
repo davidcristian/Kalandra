@@ -24,6 +24,7 @@ const COMPUTED_PREFIXES = [
   "filters.tag_",
   "item.mod_",
   "item_category.",
+  "screen_reading.button_",
   "tips.tip_",
 ];
 

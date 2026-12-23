@@ -75,6 +75,11 @@ items. Press it again to hide them. They also go when you press `Esc`, turn the 
 tab, or enter another area. Kalandra cannot see that you close the stash or open another tab in another way, so press
 the hotkey then.
 
+**With a controller**, set **Controller button that does the same**: click it and press a button, or a few together, such as
+both sticks. The game also reacts to what you press, so choose something you do not use there. Kalandra finds the grid of
+the controller layout by itself on Windows. It cannot see that you change the tab with a controller, so press the button
+again to hide the marks.
+
 The [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen
 per key press, so Kalandra never looks at the game by itself. For each press, on Windows:
 
@@ -225,6 +230,7 @@ suggested price turns it off too. The **Stash prices** page of the Settings wind
 | **Check the tab at most every** | 10 minutes | The least time between two checks when you enter a hideout, at least 5 minutes. |
 | **Search budget for 6 hours** | 400 | Kalandra checks the tab only while the count of searches from your IP address in the last 6 hours is below this number, from 0 to 600, and prices its items only below this number less the searches of the checks. 0 stops both. |
 | **Hotkey that reads the game window** | `F6` | [Shows and hides the marks](#show-the-marks). The [Expedition prices](/expedition-prices) use the same key. |
+| **Controller button that does the same** | None | A button or a few together on a controller that work as the hotkey. The Expedition prices use the same. |
 | **Do not show the note when I enter my hideout** | Off | Leaves out the note that names the hotkey. |
 | **Find the grid of the tab in the game window (Windows)** | On | Lets the hotkey look at the game window to find the tab and its grid. |
 | **Grid correction** | 0 pixels | Moves the grid: its left edge, its top edge and the width of a cell, in pixels of the game window or in percent of its height. |
