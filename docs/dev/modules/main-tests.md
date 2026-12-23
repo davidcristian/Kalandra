@@ -88,6 +88,7 @@ replaces it with `vi.mock("electron", ...)`.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
   each platform, and reads the window it grants and the log lines. `reading-input.test.ts` and `button-shield.test.ts` test
   the input over what it showed ([stash-detection.md](stash-detection.md)).
+- `cursor-hold.test.ts` checks when `CursorHold` starts and ends a fake PowerShell. Whether Windows holds the mouse was checked by hand.
 - `text-reader.test.ts` sends images to `TextReader` with a fake PowerShell that writes, fails or times out
   ([expedition-prices.md](expedition-prices.md)).
 - `widget-area.test.ts` sends `OVERLAY->MAIN::track-area` through the fake server and mouse events through the fake
