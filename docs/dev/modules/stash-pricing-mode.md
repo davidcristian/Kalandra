@@ -37,9 +37,13 @@ setting.
   a controller, both from 2000 x 1124 screenshots. On a wider screen it is tried from the left and from the middle, which no screenshot
   has confirmed.
 - The key looks for it outside towns and hideouts, after the Expedition rewards and before the stash.
-- The game dims an item that costs more tribute than the player has. No pixel of its cells is over 100 of 255, and its art
-  counts from a red or green of 8 (`DIMMED_ART`): 7 and 8 gave the right items in both screenshots, and 9 split one.
-- The frame of the selected item hides its background near the corners, so an unclear cell is read again further inside.
+- The game draws an ornament in the top left and the bottom right corner of each item larger than one cell. `findRitualItems()`
+  (`ritual-items.ts`) compares those parts of each cell with `ORNAMENTS`, whatever their brightness, so it also works for the
+  items that the game dims, since they cost more tribute than the player has, and with HDR on. The first corner had a likeness of 0.95 or
+  more on 12 items in four screenshots, and 0.45 or less in their other cells. The size is the one whose last cell is most like the second.
+- The other items, such as those of one cell, come from `itemsIn()`, as in a tab. The frame of the selected item hides its
+  background near the corners, so an unclear cell is read again further inside.
+- `highlightView()` puts the bar and its buttons above the title of the window.
 
 ## A click
 
@@ -50,9 +54,13 @@ picked the item up, although `ButtonShield` covered the button.
    `ReadingInput` in main gives this click to the page, once the button goes up ([stash-detection.md](stash-detection.md)).
 2. A click on an item sends `OVERLAY->MAIN::copy-item`. The rest of the tab takes clicks and does nothing, since a click on the
    overlay's background can close it.
-3. `ItemCopier` in main gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
+3. `ItemCopier` in main keeps the mouse at its place (`CursorHold`), gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
    once through `Shortcuts.copyItemText()`, and gives the overlay the focus back. One copy runs at a time.
    `isCopying()` keeps `OverlayWindow.vue` from hiding its widgets for that moment.
+   `CursorHold` runs `CURSOR_SCRIPT` in PowerShell, from the start of the mode until 5 minutes without a use. The script sets the
+   area of the mouse to one pixel (`ClipCursor`) and drops its clicks and wheel with a low level hook, for 2 seconds at most,
+   so a second click does not reach the game either. It sends nothing to the game. On 2026-12-23 a hold took 9 ms and its end 17.
+   Where PowerShell cannot run it, the copy goes on without it, and `ItemCopier` drops the text when the mouse moved.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and where the cursor was. `copied()` drops the text when the cursor
    had left the item, since it would be another item's.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue.

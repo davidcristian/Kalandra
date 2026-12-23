@@ -92,14 +92,22 @@ export function realTab(tab: TabLayout): GridCapture {
   };
 }
 
-/** Returns the left part of the Favours window of a Ritual in a 2000 x 1124 screenshot, and the grid of a place in it. */
-export function realRitual(controller: boolean): {
+/**
+ * Returns the left part of the Favours window of a Ritual in a 2000 x 1124 screenshot, and the grid of a place in it.
+ * The game dims each item that the player has too little tribute for, which are all of them in the last one.
+ */
+export function realRitual(shown: "keyboard" | "controller" | "no-tribute"): {
   image: PixelImage;
   gridOf: (place: RitualPlace) => Grid;
 } {
-  const [cropLeft, cropTop] = controller ? [225, 314] : [312, 270];
+  const [cropLeft, cropTop] = shown === "controller" ? [225, 314] : [312, 270];
+  const file = {
+    "keyboard": "ritual-1124.png",
+    "controller": "controller-ritual-1124.png",
+    "no-tribute": "ritual-no-tribute-1124.png",
+  }[shown];
   return {
-    image: readRgbPng(`${controller ? "controller-" : ""}ritual-1124.png`),
+    image: readRgbPng(file),
     gridOf: (place) => {
       const grid = ritualGrid({ width: 2000, height: 1124, dpr: 1 }, place);
       return {

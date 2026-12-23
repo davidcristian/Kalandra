@@ -29,6 +29,9 @@ const BAR_GAP = 0.1;
 /** Where the bar starts, right of the game's chat icon, which ends 11 pixels into the grid at 2560 x 1440. */
 const BAR_INSET = 0.25;
 
+/** How far the bar is above the grid of a Ritual, in cells: right above the window's title. */
+const RITUAL_BAR = 3.1;
+
 /** `valuable` and `trash` for a priced item, `unpriced` for an item that has no price, `pricing` during its search. */
 export type MarkKind = "valuable" | "trash" | "unpriced" | "pricing";
 
@@ -66,6 +69,7 @@ export interface GridCells extends Rect {
 export interface HighlightInput {
   open: boolean;
   size: GridSize;
+  ritual: boolean;
   folder: boolean;
   controller: boolean;
   grid: Grid;
@@ -179,15 +183,15 @@ export function highlightView(input: HighlightInput): HighlightView {
   });
   const normalCell = width / NORMAL_SIDE;
   const { done, listings: total } = input.counts;
+  const inset = input.ritual ? 0 : BAR_INSET * normalCell;
+  // At the same place for both kinds of tab: under the grid of one in a folder
+  const underTab =
+    height +
+    (BAR_GAP + (input.folder ? 0 : folderCells(input.controller))) * normalCell;
   const bar = {
-    left: grid.left + BAR_INSET * normalCell,
-    // At the same place for both kinds of tab: under the grid of one in a folder
-    top:
-      grid.top +
-      height +
-      (BAR_GAP + (input.folder ? 0 : folderCells(input.controller))) *
-        normalCell,
-    width: width - BAR_INSET * normalCell,
+    left: grid.left + inset,
+    top: grid.top + (input.ritual ? -RITUAL_BAR * normalCell : underTab),
+    width: width - inset,
     height: BAR_HEIGHT * normalCell,
     done,
     total,

@@ -22,6 +22,7 @@ import {
   type Viewport,
 } from "./stash-grid";
 import { findItems, type ItemPlace } from "./picture-items";
+import { findRitualItems } from "./ritual-items";
 import type { StashListing } from "./stash-listings";
 import {
   bestReading,
@@ -121,7 +122,7 @@ export function createStashDetector(sources: DetectorSources) {
     const image = frame.read(area);
     const found = readGridPlace(image, RITUAL_PLACES, gridOf, RITUAL_SIZE);
     if (found === null) return false;
-    state.items = findItems(image, gridOf(found), RITUAL_SIZE, true);
+    state.items = findRitualItems(image, gridOf(found));
     placeRitual(found);
     state.open = true;
     return true;

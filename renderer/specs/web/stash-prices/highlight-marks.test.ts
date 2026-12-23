@@ -46,6 +46,7 @@ function input(
   return {
     open: true,
     size: tabSize(false),
+    ritual: false,
     folder: true,
     controller: false,
     grid: GRID,
@@ -188,12 +189,15 @@ describe("the view over the stash", () => {
     });
   });
 
-  it("puts the bar under the 10 rows of a Ritual, and draws only their cells", () => {
+  it("puts the bar above the title of a Ritual, and draws only its 10 rows", () => {
     const { bar, cells } = highlightView(
-      input([], { size: RITUAL_SIZE, alignmentView: true }),
+      input([], { size: RITUAL_SIZE, ritual: true, alignmentView: true }),
     );
 
-    expect(bar?.top).toBeCloseTo(GRID.top + 10.1 * GRID.cell);
+    // In a 2000 x 1124 screenshot the title starts 138 pixels above the grid, whose cells have 54.84
+    const end = (bar?.top ?? 0) + (bar?.height ?? 0);
+    expect((GRID.top - end) / GRID.cell).toBeGreaterThan(138 / 54.84);
+    expect(bar).toMatchObject({ left: GRID.left, width: 12 * GRID.cell });
     expect(cells).toMatchObject({ width: 630, height: 525 });
   });
 

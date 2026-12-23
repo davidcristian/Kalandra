@@ -1,8 +1,8 @@
 /** Finds the items of a stash tab in a picture of it, by their backgrounds and by the art that crosses the grid. */
 
 import {
+  type CellState,
   classifyCells,
-  isUnusable,
   kindAt,
   type PixelImage,
 } from "./cell-classifier";
@@ -17,7 +17,7 @@ export interface ItemPlace {
 }
 
 /** The largest height of an item for each width, in cells. */
-const MAX_HEIGHTS = [0, 4, 4];
+export const MAX_HEIGHTS = [0, 4, 4];
 
 /** Where the two sides of a line are read, in cells: art on all of these places crosses the line. */
 const BESIDE = [0.03, 0.06, 0.09];
@@ -33,18 +33,11 @@ const ALONG = [0.1, 0.2, 0.8, 0.9];
  * background near art loses its blue, but not its brightness: 5 for the navy one, 16 for the red and 21 for the green.
  */
 const ART_BRIGHTNESS = 22;
-/**
- * The window of a Ritual dims an item that costs more tribute than the player has. In two screenshots its cells had no
- * brightness over 71, and the others 144 or more. The red or the green of its art is stronger than in the background.
- */
-const DIMMED_LIMIT = 100;
-const DIMMED_ART = 8;
-/** Where the background of an item inside the frame of the selected one is read there, in cells. */
-const INSIDE_FRAME = 0.14;
 /** The brightness that counts of a line, so that bright art does not outweigh the lines. */
 const LINE_BRIGHTNESS = 60;
 
-function colorAt(image: PixelImage, x: number, y: number): number[] {
+/** Returns the red, green and blue of the pixel at a place of the image. */
+export function colorAt(image: PixelImage, x: number, y: number): number[] {
   const at = (Math.floor(y) * image.width + Math.floor(x)) * 4;
   return [0, 1, 2].map((c) => image.data[at + c] ?? 0);
 }
@@ -61,13 +54,8 @@ function isArtAt(image: PixelImage, x: number, y: number): boolean {
   );
 }
 
-function isDimmedArtAt(image: PixelImage, x: number, y: number): boolean {
-  const [red, green, blue] = colorAt(image, x, y);
-  return Math.max(red, green) >= DIMMED_ART && !isUnusable(red, green, blue);
-}
-
 /** Returns the grid moved onto the lines of the picture: one pixel beside them, art of one item seems to touch the next. */
-function onTheLines(
+export function onTheLines(
   image: PixelImage,
   grid: Grid,
   { columns, rows }: GridSize,
@@ -112,12 +100,11 @@ function countCrossings(
   grid: Grid,
   { x, y }: { x: number; y: number },
   down: boolean,
-  isArtIn: typeof isArtAt,
 ): number {
   const isArt = (across: number, along: number) => {
     const column = grid.left + (down ? x + along : x + 1 + across) * grid.cell;
     const row = grid.top + (down ? y + 1 + across : y + along) * grid.cell;
-    return isArtIn(image, column, row);
+    return isArtAt(image, column, row);
   };
   let count = 0;
   for (let along = FIRST; along <= LAST; along += STEP) {
@@ -126,22 +113,6 @@ function countCrossings(
     }
   }
   return count;
-}
-
-/** Returns whether no pixel of a cell is as bright as the art of an item that is not dimmed. */
-function isDimmed(
-  image: PixelImage,
-  grid: Grid,
-  { x, y }: { x: number; y: number },
-): boolean {
-  for (let down = FIRST; down <= LAST; down += STEP) {
-    for (let along = FIRST; along <= LAST; along += STEP) {
-      const column = grid.left + (x + along) * grid.cell;
-      const row = grid.top + (y + down) * grid.cell;
-      if (lightAt(image, column, row) >= DIMMED_LIMIT) return false;
-    }
-  }
-  return true;
 }
 
 /** Returns whether a place holds all of another, smaller one. */
@@ -169,32 +140,31 @@ function around(cells: ReadonlyArray<{ x: number; y: number }>): ItemPlace {
   };
 }
 
-/**
- * Returns the items in a picture of a tab or another grid, row by row. An item whose art touches none of its inner lines gives a
- * place for each part, and each of them is on the item. `isRitual` says that it is the window of a Ritual.
- */
+/** Returns the items in a picture of a tab, row by row. */
 export function findItems(
   image: PixelImage,
   placed: Grid,
   size: GridSize,
-  isRitual = false,
 ): ItemPlace[] {
-  const { columns: side, rows } = size;
   const grid = onTheLines(image, placed, size);
-  const inside = isRitual
-    ? classifyCells(image, grid, side, rows, INSIDE_FRAME)
-    : [];
-  const states = classifyCells(image, grid, side, rows).map((state, index) =>
-    state === "unknown" ? (inside[index] ?? state) : state,
-  );
+  const states = classifyCells(image, grid, size.columns, size.rows);
+  return itemsIn(image, grid, states, size);
+}
+
+/**
+ * Returns the items in the cells of a grid, row by row. An item whose art touches none of its inner lines gives a
+ * place for each part, and each of them is on the item.
+ */
+export function itemsIn(
+  image: PixelImage,
+  grid: Grid,
+  states: readonly CellState[],
+  { columns: side, rows }: GridSize,
+): ItemPlace[] {
   const cellOf = (index: number) => ({
     x: index % side,
     y: Math.floor(index / side),
   });
-  const dimmed = states.map(
-    (state, index) =>
-      isRitual && state !== "empty" && isDimmed(image, grid, cellOf(index)),
-  );
   // The cells of the group that each cell is in
   const groups = states.map((state, index) =>
     state === "empty" ? [] : [index],
@@ -216,8 +186,7 @@ export function findItems(
     };
     return [right, under].flatMap(({ from, to, down, isIn }) => {
       if (!isIn || !groups[from].length || !groups[to].length) return [];
-      const art = dimmed[from] && dimmed[to] ? isDimmedArtAt : isArtAt;
-      const strength = countCrossings(image, grid, { x, y }, down, art);
+      const strength = countCrossings(image, grid, { x, y }, down);
       return strength > 0 ? [{ from, to, strength }] : [];
     });
   });

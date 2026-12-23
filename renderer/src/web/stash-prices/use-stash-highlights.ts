@@ -52,6 +52,7 @@ export const useStashHighlights = createGlobalState(() => {
   const common = computed(() => ({
     open: detector.state.open,
     size: detector.state.size,
+    ritual: detector.state.ritual,
     folder: detector.state.folder,
     controller: detector.state.controller,
     grid: detector.state.grid,

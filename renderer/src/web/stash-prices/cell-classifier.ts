@@ -24,16 +24,11 @@ const HOVERED_OTHER = 20;
 const EMPTY_BRIGHTNESS = 40;
 const EMPTY_SPREAD = 10;
 
-/** Returns whether a pixel has the red background of an item that the character cannot use. */
-export function isUnusable(red: number, green: number, blue: number): boolean {
-  return red - Math.max(green, blue) >= UNUSABLE_HUE;
-}
-
 /** Returns whether a pixel looks like an item's background, an empty cell, or anything else. */
 export function pixelKind(red: number, green: number, blue: number): PixelKind {
   if (
     blue - Math.max(red, green) >= ITEM_HUE ||
-    isUnusable(red, green, blue) ||
+    red - Math.max(green, blue) >= UNUSABLE_HUE ||
     (Math.max(red, blue) <= HOVERED_OTHER &&
       green - Math.max(red, blue) >= HOVERED_HUE)
   ) {
