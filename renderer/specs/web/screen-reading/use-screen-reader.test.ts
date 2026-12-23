@@ -183,11 +183,12 @@ async function press(image: PixelImage, target = "read-screen") {
   await receive("MAIN->CLIENT::widget-action", { target });
 }
 
+const areaLine = (area: string) =>
+  `2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "${area}" with seed 2001206358`;
+
 async function enter(area: string) {
   const { useClientLog } = await import("@/web/client-log/client-log");
-  useClientLog().handleLine(
-    `2026/12/22 03:12:33 99623750 2caa05ff [DEBUG Client 18016] Generating level 79 area "${area}" with seed 2001206358`,
-  );
+  useClientLog().handleLine(areaLine(area));
   await nextTick();
 }
 
@@ -494,6 +495,19 @@ describe("the note at a Remnant", () => {
     Object.assign(AppConfig().widgets[0], { expeditionPrices: false });
     await nextTick();
     expect(note.value).toBeNull();
+  });
+});
+
+describe("the area from before the start", () => {
+  it.each([
+    ["HideoutShrine", "no_tab"],
+    ["MapWharf", "no_panel"],
+  ])("gives %s its own message", async (area, text) => {
+    const { note } = await start();
+    await receive("MAIN->CLIENT::last-area", { line: areaLine(area) });
+    await press(NOTHING);
+
+    expect(note.value?.text).toBe(`screen_reading.${text}`);
   });
 });
 

@@ -33,8 +33,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   returns a `GameFrame`: its `size`, and `read(area)`, which draws the top left part at `scale` without smoothing.
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
   in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
-  the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known
-  it tries both. It reads nothing when no feature can use the frame. `search-rewards` searches every gem.
+  the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
+  as after a start without an area in the end of the log, it tries both. It reads nothing when no feature can use the frame. `search-rewards` searches every gem.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
 - `controller.ts` reads the controllers with the Gamepad API of the page every 16 ms while `controllerButtons` has any and a

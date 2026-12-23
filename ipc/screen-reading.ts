@@ -46,7 +46,14 @@ interface IpcControllerPress {
   payload: undefined;
 }
 
+/** The line of `Client.txt` that names the area the player was in when main opened the log. */
+interface IpcLastArea {
+  name: "MAIN->CLIENT::last-area";
+  payload: { line: string };
+}
+
 export type IpcScreenReading =
+  | IpcLastArea
   | IpcReadingShown
   | IpcControllerPress
   | IpcCloseReading

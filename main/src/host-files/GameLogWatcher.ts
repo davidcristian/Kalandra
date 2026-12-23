@@ -6,6 +6,7 @@ import { guessFileLocation } from "./utils";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
 import { LineSplitter } from "./LineSplitter";
+import { lastAreaLine } from "./last-area";
 
 /**
  * Returns the standalone and Steam paths of the game's Client.txt on a platform. It returns none
@@ -128,6 +129,13 @@ export class GameLogWatcher {
     try {
       const file = await fs.open(logFile, "r");
       const stats = await file.stat();
+      const line = await lastAreaLine(file, stats.size);
+      if (line !== null) {
+        this.server.sendEventTo("broadcast", {
+          name: "MAIN->CLIENT::last-area",
+          payload: { line },
+        });
+      }
       this.files.watch(logFile, this.handleFileChange.bind(this));
       this._state = {
         path: logFile,

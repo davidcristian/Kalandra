@@ -113,6 +113,18 @@ export function createClientLog() {
     }
   }
 
+  /** Takes the area from a line written before the log was followed, unless a newer line named one. */
+  function handleLastArea(line: string) {
+    const groups = line.match(LogRegex)?.groups;
+    if (!groups || area.value !== null) return;
+    const data = parseClientLogText(
+      groups.text,
+      groups.datetime,
+      Number.parseInt(groups.millis, 10),
+    );
+    if (data.type === ClientLogInfoType.LoadZone) updateRefsFromData(data);
+  }
+
   function setPlayerLevel(level: number | "") {
     if (level === "") {
       return;
@@ -123,6 +135,7 @@ export function createClientLog() {
   return {
     handleLine,
     handleLines,
+    handleLastArea,
     playerLevel: readonly(playerLevel),
     areaLevel: readonly(areaLevel),
     area: readonly(area),

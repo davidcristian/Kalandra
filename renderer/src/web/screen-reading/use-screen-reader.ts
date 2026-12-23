@@ -51,7 +51,7 @@ type Place = "stash" | "expedition" | null;
 
 /** Returns the app's one handler of the hotkey that reads the game window: one reading per key press, and none without one. */
 export const useScreenReader = createGlobalState(() => {
-  const { area } = useClientLog();
+  const { area, handleLastArea } = useClientLog();
   const reader = useStashReader();
   const detector = useStashDetector();
   const expedition = useExpeditionPrices();
@@ -209,6 +209,9 @@ export const useScreenReader = createGlobalState(() => {
   Host.onEvent("MAIN->CLIENT::widget-action", ({ target }) => {
     if (target === READ_SCREEN_TARGET) void press(); // press() handles its own failure
     if (target === SEARCH_REWARDS_TARGET) expedition.searchAll();
+  });
+  Host.onEvent("MAIN->CLIENT::last-area", ({ line }) => {
+    handleLastArea(line);
   });
   Host.onEvent("MAIN->OVERLAY::close-reading", ({ by }) => {
     close();
