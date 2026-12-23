@@ -21,7 +21,7 @@ out of the page, so the main process is the only place that can reach the operat
 **2. The renderer is a web page that `main` serves over HTTP.** The HTTP server in `main/src/server.ts` serves the
 built renderer files, and `startServer()` makes it listen on `127.0.0.1`, at a port the operating system picks. The
 overlay window loads `http://localhost:<port>/index.html`. Its `webPreferences` set only
-`allowRunningInsecureContent`, `webviewTag` (for the built-in browser, a `<webview>` in `PriceCheckWindow.vue`) and
+`allowRunningInsecureContent`, `webviewTag` (for the built-in browser, a `<webview>` in `BuiltInBrowser.vue`) and
 `spellcheck`, and it has no preload script. Electron's defaults therefore apply: no Node integration and an isolated
 context. Reason: the page is ordinary web code, so it runs the same in the overlay window and in a browser tab.
 

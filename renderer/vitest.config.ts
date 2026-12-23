@@ -9,7 +9,14 @@ export default defineConfig({
   plugins: [
     tsconfigPaths(),
     // Template URLs such as /images/divine.png stay strings, since Vitest cannot import the files of public/
-    vue({ template: { transformAssetUrls: false } }),
+    vue({
+      template: {
+        transformAssetUrls: false,
+        compilerOptions: {
+          isCustomElement: (tag: string) => tag === "webview",
+        },
+      },
+    }),
   ],
   test: {
     globals: true,

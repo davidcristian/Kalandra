@@ -24,6 +24,7 @@ const COMPUTED_PREFIXES = [
   "controller.button_",
   "filters.tag_",
   "item.mod_",
+  "browser.reason_",
   "item_category.",
   "tips.tip_",
 ];
