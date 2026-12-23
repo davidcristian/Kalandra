@@ -21,7 +21,7 @@
       :loading="listingsLoading"
     />
 
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <div class="trade-results layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
           <tr class="text-left">
@@ -132,7 +132,8 @@ import SuggestedPrice from "./SuggestedPrice.vue";
 
 const slowdown = artificialSlowdown(900);
 
-const SHOW_RESULTS = 20;
+// Empty rows keep the height while a search loads, and as many as this fit in .trade-results without scrolling
+const MIN_ROWS = 17;
 
 export default defineComponent({
   components: {
@@ -191,16 +192,9 @@ export default defineComponent({
             groupedResults.value.length === 0),
       ),
       groupedResults: computed(() => {
-        if (!slowdown.isReady.value) {
-          return Array<undefined>(SHOW_RESULTS);
-        } else {
-          return [
-            ...groupedResults.value,
-            ...(groupedResults.value.length < SHOW_RESULTS
-              ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
-              : []),
-          ];
-        }
+        const rows = slowdown.isReady.value ? groupedResults.value : [];
+        const empty = Math.max(0, MIN_ROWS - rows.length);
+        return [...rows, ...Array<undefined>(empty)];
       }),
       execSearch: () => {
         void search(props.filters, props.stats, props.item); // search() sets error when it fails
@@ -254,6 +248,11 @@ export default defineComponent({
 </script>
 
 <style lang="postcss">
+/* The heading and 17.5 rows, so half a row shows that the list scrolls */
+.trade-results {
+  max-height: calc(18.5 * 1.375rem);
+}
+
 .trade-table-heading {
   @apply sticky top-0;
   @apply bg-gray-800;
