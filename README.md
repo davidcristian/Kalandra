@@ -1,4 +1,4 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Kalandra
+# ![Mirror of Kalandra](./renderer/public/icon.png) Kalandra
 
 [![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/davidcristian/Kalandra/latest/Kalandra-Setup-0.21.0.exe?style=plastic)](https://tooomm.github.io/github-release-stats/?username=davidcristian&repository=Kalandra)
 [![GitHub Tag](https://img.shields.io/github/v/tag/davidcristian/Kalandra?style=plastic&label=latest%20version)](https://github.com/davidcristian/Kalandra/releases/latest)
