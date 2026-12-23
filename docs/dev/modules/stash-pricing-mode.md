@@ -13,7 +13,7 @@ setting.
 
 ## The items in the picture (`picture-items.ts`)
 
-- `findItems(image, grid, quad)` returns the place and size of each item. It first moves the grid onto the lines of the
+- `findItems(image, grid, size)` returns the place and size of each item. It first moves the grid onto the lines of the
   picture (`onTheLines()`), at most 0.08 of a cell: one or two pixels beside them, the art of one item in a quad tab seemed
   to touch the next.
 - Two cells belong together when art crosses the line between them: at one place along it, the pixels up to 0.09 of a cell
@@ -28,6 +28,23 @@ setting.
 - `pixelKind()` counts the dark green under the item below the mouse as a background. The game's description of that
   item hides others, so the user page says to move the mouse away.
 
+## The Favours window of a Ritual (`ritual-grid.ts`)
+
+- `Config.ritualPrices` turns it on, also in `stashCapture` of `HostConfig` (the `< 59` step adds it, off), on its own page and without any other setting. It has no
+  listings, so its items always come from the picture: `picksItems()` is true for it, also with `usesPicture()` false.
+- `showRitual()` of the detector looks for this window with `readGridPlace()`, which
+  counts lines as for a tab. It has 12 x 10 cells of a normal tab's size, at one place with mouse and keyboard and at another with
+  a controller, both from 2000 x 1124 screenshots. On a wider screen it is tried from the left and from the middle, which no screenshot
+  has confirmed.
+- The key looks for it outside towns and hideouts, after the Expedition rewards and before the stash.
+- The game draws an ornament in the top left and the bottom right corner of each item larger than one cell. `findRitualItems()`
+  (`ritual-items.ts`) compares those parts of each cell with `ORNAMENTS`, whatever their brightness, so it also works for the
+  items that the game dims, since they cost more tribute than the player has, and with HDR on. The first corner had a likeness of 0.95 or
+  more on 12 items in four screenshots, and 0.45 or less in their other cells. The size is the one whose last cell is most like the second.
+- The other items, such as those of one cell, come from `itemsIn()`, as in a tab. The frame of the selected item hides its
+  background near the corners, so an unclear cell is read again further inside.
+- `highlightView()` puts the bar and its buttons above the title of the window.
+
 ## A click
 
 The overlay has the focus while the mode is on, so the game gets no click. In the game a click on a button over an item also
@@ -37,9 +54,13 @@ picked the item up, although `ButtonShield` covered the button.
    `ReadingInput` in main gives this click to the page, once the button goes up ([stash-detection.md](stash-detection.md)).
 2. A click on an item sends `OVERLAY->MAIN::copy-item`. The rest of the tab takes clicks and does nothing, since a click on the
    overlay's background can close it.
-3. `ItemCopier` in main gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
+3. `ItemCopier` in main keeps the mouse at its place (`CursorHold`), gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
    once through `Shortcuts.copyItemText()`, and gives the overlay the focus back. One copy runs at a time.
    `isCopying()` keeps `OverlayWindow.vue` from hiding its widgets for that moment.
+   `CursorHold` runs `CURSOR_SCRIPT` in PowerShell, from the start of the mode until 5 minutes without a use. The script sets the
+   area of the mouse to one pixel (`ClipCursor`) and drops its clicks and wheel with a low level hook, for 2 seconds at most,
+   so a second click does not reach the game either. It sends nothing to the game. On 2026-12-23 a hold took 9 ms and its end 17.
+   Where PowerShell cannot run it, the copy goes on without it, and `ItemCopier` drops the text when the mouse moved.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and where the cursor was. `copied()` drops the text when the cursor
    had left the item, since it would be another item's.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue.
@@ -58,6 +79,7 @@ the price check keeps for 5 minutes (`forgetTradeResults()`), and one without a 
 ends when the game gets the focus back for more than a copy, when the marks hide, or when the setting goes off, and the
 items that wait can then be clicked again. `PricingBoxes.vue` draws the boxes.
 
-**Tests.** `picture-items.test.ts` reads crops of the two screenshots, `picture-pricer.test.ts` prices real item texts with a fake
+**Tests.** `picture-items.test.ts` reads crops of the two screenshots, `ritual-grid.test.ts` those of a Ritual, `picture-pricer.test.ts` prices real item texts with a fake
 search, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
-click, and `item-copier.test.ts` in main the order of a copy. Whether the game sees the cursor in time needs the game.
+click, and `item-copier.test.ts` in main the order of a copy. Whether the game sees the cursor in time needs the game. On 2026-12-23
+the maintainer priced items in the window of a Ritual there.

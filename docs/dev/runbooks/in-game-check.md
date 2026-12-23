@@ -229,6 +229,7 @@ General, sets another path), and uses Alt when the file does not set it
   Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**, and
   on the Stash prices page **Detect tab automatically (Windows)**. Save. A public premium stash tab named `kalandra` holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
+- **In a Ritual:** with only **Enable Ritual prices** on, each item gets one box ([ritual-prices.md](../../ritual-prices.md)).
 - **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, reading the tab,
   pricing, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, and the grid
   alignment view. Read the widget with the overlay key: it shows only while the overlay is active.

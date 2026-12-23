@@ -1,7 +1,12 @@
 /** Finds the items of a stash tab in a picture of it, by their backgrounds and by the art that crosses the grid. */
 
-import { classifyCells, kindAt, type PixelImage } from "./cell-classifier";
-import { type Grid, sideOf } from "./stash-grid";
+import {
+  type CellState,
+  classifyCells,
+  kindAt,
+  type PixelImage,
+} from "./cell-classifier";
+import type { Grid, GridSize } from "./stash-grid";
 
 /** The cells of an item: its top left one, and its size. */
 export interface ItemPlace {
@@ -12,7 +17,7 @@ export interface ItemPlace {
 }
 
 /** The largest height of an item for each width, in cells. */
-const MAX_HEIGHTS = [0, 4, 4];
+export const MAX_HEIGHTS = [0, 4, 4];
 
 /** Where the two sides of a line are read, in cells: art on all of these places crosses the line. */
 const BESIDE = [0.03, 0.06, 0.09];
@@ -31,25 +36,41 @@ const ART_BRIGHTNESS = 22;
 /** The brightness that counts of a line, so that bright art does not outweigh the lines. */
 const LINE_BRIGHTNESS = 60;
 
+/** Returns the red, green and blue of the pixel at a place of the image. */
+export function colorAt(image: PixelImage, x: number, y: number): number[] {
+  const at = (Math.floor(y) * image.width + Math.floor(x)) * 4;
+  return [0, 1, 2].map((c) => image.data[at + c] ?? 0);
+}
+
 /** Returns how bright the pixel at a place of the image is to the eye, from 0 to 255. */
 function lightAt(image: PixelImage, x: number, y: number): number {
-  const at = (Math.floor(y) * image.width + Math.floor(x)) * 4;
-  const [red, green, blue] = [0, 1, 2].map((c) => image.data[at + c] ?? 0);
+  const [red, green, blue] = colorAt(image, x, y);
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
+function isArtAt(image: PixelImage, x: number, y: number): boolean {
+  return (
+    lightAt(image, x, y) >= ART_BRIGHTNESS && kindAt(image, x, y) !== "item"
+  );
+}
+
 /** Returns the grid moved onto the lines of the picture: one pixel beside them, art of one item seems to touch the next. */
-function onTheLines(image: PixelImage, grid: Grid, side: number): Grid {
+export function onTheLines(
+  image: PixelImage,
+  grid: Grid,
+  { columns, rows }: GridSize,
+): Grid {
   const lineLight = (x: number, y: number) =>
     Math.min(LINE_BRIGHTNESS, lightAt(image, x, y));
   const drift = (down: boolean) => {
     const reach = Math.ceil(DRIFT * grid.cell * 2);
     let best = { light: -1, offset: 0 };
+    const [lines, cells] = down ? [rows, columns] : [columns, rows];
     for (let step = -reach; step <= reach; step++) {
       const offset = step / 2;
       let light = 0;
-      for (let line = 1; line < side; line++) {
-        for (let cell = 0; cell < side; cell++) {
+      for (let line = 1; line < lines; line++) {
+        for (let cell = 0; cell < cells; cell++) {
           for (const along of ALONG) {
             const across = line * grid.cell + offset;
             const beside = (cell + along) * grid.cell;
@@ -83,10 +104,7 @@ function countCrossings(
   const isArt = (across: number, along: number) => {
     const column = grid.left + (down ? x + along : x + 1 + across) * grid.cell;
     const row = grid.top + (down ? y + 1 + across : y + along) * grid.cell;
-    return (
-      lightAt(image, column, row) >= ART_BRIGHTNESS &&
-      kindAt(image, column, row) !== "item"
-    );
+    return isArtAt(image, column, row);
   };
   let count = 0;
   for (let along = FIRST; along <= LAST; along += STEP) {
@@ -122,18 +140,27 @@ function around(cells: ReadonlyArray<{ x: number; y: number }>): ItemPlace {
   };
 }
 
-/**
- * Returns the items in a picture of the tab, row by row. An item whose art touches none of its inner lines gives a
- * place for each part, and each of them is on the item.
- */
+/** Returns the items in a picture of a tab, row by row. */
 export function findItems(
   image: PixelImage,
   placed: Grid,
-  quad: boolean,
+  size: GridSize,
 ): ItemPlace[] {
-  const side = sideOf(quad);
-  const grid = onTheLines(image, placed, side);
-  const states = classifyCells(image, grid, side);
+  const grid = onTheLines(image, placed, size);
+  const states = classifyCells(image, grid, size.columns, size.rows);
+  return itemsIn(image, grid, states, size);
+}
+
+/**
+ * Returns the items in the cells of a grid, row by row. An item whose art touches none of its inner lines gives a
+ * place for each part, and each of them is on the item.
+ */
+export function itemsIn(
+  image: PixelImage,
+  grid: Grid,
+  states: readonly CellState[],
+  { columns: side, rows }: GridSize,
+): ItemPlace[] {
   const cellOf = (index: number) => ({
     x: index % side,
     y: Math.floor(index / side),
@@ -155,7 +182,7 @@ export function findItems(
       from: index,
       to: index + side,
       down: true,
-      isIn: y + 1 < side,
+      isIn: y + 1 < rows,
     };
     return [right, under].flatMap(({ from, to, down, isIn }) => {
       if (!isIn || !groups[from].length || !groups[to].length) return [];

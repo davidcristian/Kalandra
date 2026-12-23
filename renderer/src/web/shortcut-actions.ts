@@ -108,7 +108,11 @@ export function hotkeyActions(config: Config): HotkeyActions {
     config,
     "stash-prices",
   );
-  if (priceCheck.expeditionPrices || stashPrices?.enabled) {
+  if (
+    priceCheck.expeditionPrices ||
+    stashPrices?.enabled ||
+    config.ritualPrices
+  ) {
     add(
       config.screenReading.key,
       "read-screen",

@@ -102,8 +102,7 @@ button.box:hover {
 }
 
 .again {
-  @apply absolute px-1 py-0.5 leading-none rounded;
-  @apply bg-gray-900/80 text-blue-200;
+  @apply absolute px-1 py-0.5 leading-none text-blue-200;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -118,11 +117,11 @@ button.box:hover {
 }
 
 .again:hover {
-  @apply bg-blue-900 text-white;
+  @apply text-white;
 }
 
 .icon {
-  @apply px-1 py-0.5 rounded leading-none bg-gray-900/80;
+  @apply px-1 py-0.5 leading-none;
 }
 
 .price {

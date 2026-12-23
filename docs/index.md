@@ -57,6 +57,7 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 - [Widgets](/widgets): the main button bar of the overlay, and how to move, edit, hide and delete widgets.
 - [Stash search](/stash-search): saved search texts that Kalandra types into the game's search box.
 - [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition Remnant.
+- [Ritual prices](/ritual-prices): prices the items of a Ritual that you click.
 - [Stash prices](/stash-prices): prices the items in a public stash tab of yours, and shows the prices over them when you
   press a hotkey.
 - [XP tracker](/xp-tracker): a widget that shows your level, your experience multiplier in the current area and how

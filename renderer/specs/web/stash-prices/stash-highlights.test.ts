@@ -199,6 +199,7 @@ describe("the highlights over the stash", () => {
     Object.assign(useStashDetector().state, {
       open: true,
       quad: false,
+      size: { columns: 12, rows: 12 },
       grid: GRID,
       ...detection,
     });
@@ -453,6 +454,23 @@ describe("the highlights over the stash", () => {
       expect(await layerHtml()).not.toContain("Pricing Mode");
     });
 
+    it("prices the items of a Ritual with the stash prices and the alternative price checking off", async () => {
+      mode.onClick = false;
+      const { buttons, view } = await setupPicture({
+        settings: { enabled: false, alignmentView: true },
+        detection: { ritual: true, size: { columns: 12, rows: 10 } },
+      });
+      expect(view.value.marks.map(({ id }) => id)).toContain("item-6-0");
+      expect(view.value.cells).toBeNull();
+      expect(buttons.value.map(({ id }) => id)).toContain("pricing-mode");
+
+      await press("pricing-mode");
+
+      expect(view.value.boxes).toHaveLength(ITEMS.length);
+      expect(view.value.shield?.height).toBe(10 * GRID.cell);
+      expect(await layerHtml()).toContain("3 of 9 priced");
+    });
+
     it("has its button at the right end of the bar, and marks the clicked items until it is on", async () => {
       const { buttons, view } = await setupPicture();
 
@@ -679,6 +697,7 @@ describe("the highlights over the stash", () => {
     await setup({ alignmentView: true }, [[0, 0, 1, 1, priced(2)]], {
       open: false,
       quad: true,
+      size: { columns: 24, rows: 24 },
       grid: { ...GRID, cell: 26.25 },
     });
 

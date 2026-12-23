@@ -38,7 +38,7 @@ The page reads all it needs from that copy. Reason: a stream that stays open is 
 **3. The game window alone, for the overlay page, on Windows, while the user turned it on.** Main grants the window that
 `desktopCapturer.getSources()` lists under the window title setting, the title `electron-overlay-window` attaches to. It
 grants it only to the main frame of the overlay window's page, and only while stash prices with its
-**Detect tab automatically** setting, or the Expedition prices, are on (`stashCapture` and `expeditionPrices` of
+**Detect tab automatically** setting, the Ritual prices or the Expedition prices are on (`stashCapture` and `expeditionPrices` of
 `HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
 
 **4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, whether the

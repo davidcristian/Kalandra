@@ -48,7 +48,7 @@ items you click. It works in any normal or quad tab, public or not, on Windows.
 
 1. Open a tab, move the mouse away from the items and press the hotkey.
 2. Click **Pricing Mode**. Each item gets a box, and your clicks no longer reach the game.
-3. Click an item, and keep the mouse on it until its price shows.
+3. Click an item. The mouse stays in place for a moment, while Kalandra copies the item.
 
 Click the round arrow on an item to price it again. After you move items, press the hotkey twice. Click **Exit
 Pricing** or press `Esc` to stop.

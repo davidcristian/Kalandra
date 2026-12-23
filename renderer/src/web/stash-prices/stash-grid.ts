@@ -50,6 +50,12 @@ export interface Grid {
   cell: number;
 }
 
+/** The number of cells of a grid. */
+export interface GridSize {
+  columns: number;
+  rows: number;
+}
+
 export interface Size {
   width: number;
   height: number;
@@ -69,6 +75,11 @@ export interface FrameMapping {
 
 export function sideOf(quad: boolean): number {
   return quad ? QUAD_SIDE : NORMAL_SIDE;
+}
+
+/** Returns the number of cells of a tab. */
+export function tabSize(quad: boolean): GridSize {
+  return { columns: sideOf(quad), rows: sideOf(quad) };
 }
 
 /** Returns whether a listing needs a quad tab: one of its cells is past the 12th column or row. */

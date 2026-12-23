@@ -161,10 +161,12 @@ export interface Config {
   showReferral: boolean;
   /** Whether the user starts each trade search of the stash and Expedition prices with a button. */
   alternativePricing: boolean;
+  /** Whether the hotkey finds the items of a Ritual, which the user prices one by one. */
+  ritualPrices: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 58,
+  configVersion: 59,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -241,6 +243,7 @@ export const defaultConfig = (): Config => ({
   controller: controllerDefault(),
   showReferral: true,
   alternativePricing: false,
+  ritualPrices: false,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -817,6 +820,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 58;
   }
 
+  if (config.configVersion < 59) {
+    config.ritualPrices ??= false;
+    config.configVersion = 59;
+  }
+
   return config as Config;
 }
 
@@ -842,7 +850,9 @@ function getConfigForHost(): HostConfig {
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
-    stashCapture: stashPrices.enabled && stashPrices.captureEnabled,
+    stashCapture:
+      (stashPrices.enabled && stashPrices.captureEnabled) ||
+      config.ritualPrices,
     expeditionPrices: priceCheck.expeditionPrices,
   };
 }

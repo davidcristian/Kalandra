@@ -63,16 +63,17 @@ export function kindAt(image: PixelImage, x: number, y: number): PixelKind {
   return pixelKind(image.data[at], image.data[at + 1], image.data[at + 2]);
 }
 
-/** Returns the state of each cell of a grid with `side` cells on a side, row by row. */
+/** Returns the state of each cell of a grid with `side` cells in a row, row by row. */
 export function classifyCells(
   image: PixelImage,
   grid: Grid,
   side: number,
+  rows = side,
+  near = CORNER_INSET,
 ): CellState[] {
-  const near = CORNER_INSET;
-  const far = 1 - CORNER_INSET;
+  const far = 1 - near;
   const states: CellState[] = [];
-  for (let row = 0; row < side; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let column = 0; column < side; column++) {
       const x = (fraction: number) =>
         grid.left + (column + fraction) * grid.cell;

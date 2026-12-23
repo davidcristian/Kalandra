@@ -160,6 +160,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     windowTitle: "Test Window",
     logKeys: false,
     alternativePricing: false,
+    ritualPrices: false,
     accountName: "TestAccount",
     stashScroll: false,
     language: "en",
