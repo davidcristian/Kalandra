@@ -25,6 +25,7 @@ import { requireWidget } from "@/web/settings/utils";
 import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
+import { heldButtons, POLL_MS, pressDetector } from "./controller";
 import { readGameWindow } from "./game-frame";
 
 /** How long a note shows. The game took up to 2 seconds to load a hideout after its line in the log. */
@@ -64,6 +65,7 @@ export const useScreenReader = createGlobalState(() => {
       (remnantNote.value ? { text: "screen_reading.press_remnant" } : null),
   );
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  let controllerTimer: ReturnType<typeof setInterval> | undefined;
   let reading = false;
 
   const canCapture = () =>
@@ -181,6 +183,29 @@ export const useScreenReader = createGlobalState(() => {
       : null;
   });
 
+  // Main checks each press, and sends it back as one of the hotkey
+  const controllerButtons = computed(() =>
+    Host.isElectron && (rewardsOn() || stash().enabled)
+      ? AppConfig().screenReading.controllerButtons
+      : [],
+  );
+  watch(
+    controllerButtons,
+    (buttons) => {
+      clearInterval(controllerTimer);
+      if (buttons.length === 0) return;
+      const isPress = pressDetector(buttons);
+      controllerTimer = setInterval(() => {
+        if (!isPress(heldButtons())) return;
+        Host.sendEvent({
+          name: "OVERLAY->MAIN::controller-press",
+          payload: undefined,
+        });
+      }, POLL_MS);
+    },
+    { immediate: true },
+  );
+
   Host.onEvent("MAIN->CLIENT::widget-action", ({ target }) => {
     if (target === READ_SCREEN_TARGET) void press(); // press() handles its own failure
     if (target === SEARCH_REWARDS_TARGET) expedition.searchAll();
@@ -206,7 +231,8 @@ export const useScreenReader = createGlobalState(() => {
     close();
     shortNote.value = null;
     const settings = AppConfig().screenReading;
-    const hasKey = settings.key !== null;
+    const hasKey =
+      settings.key !== null || settings.controllerButtons.length > 0;
     remnantNote.value =
       entered !== null &&
       isLogbook(entered) &&

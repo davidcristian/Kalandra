@@ -37,10 +37,15 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   it tries both. It reads nothing when no feature can use the frame. `search-rewards` searches every gem.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
+- `controller.ts` reads the controllers with the Gamepad API of the page every 16 ms while `controllerButtons` has any and a
+  feature is on. `pressDetector()` returns true once when all of them come down on one controller, and the page then sends
+  `OVERLAY->MAIN::controller-press`. `passControllerPress()` in `main/src/windowing/controller-press.ts` drops it unless the
+  game is active and `allowOnce()` allows it, and sends back the `widget-action` of the hotkey. `ControllerInput.vue` sets the
+  buttons with `recordPress()`, and `key-names.ts` names the key and the buttons in the notes.
 - `note` is the text that `ScreenNote.vue` draws at the right edge: the key for the stash for 8 seconds (`NOTE_MS`) after
   the player enters a hideout, what a press did not find or why it failed, also for 8 seconds, and else the key at a
   Remnant, from the entry into a logbook to `Esc`. `OverlayWindow.vue` counts it in `render-state`.
-- `settings.ts`: `Config.screenReading` holds `key` (F6), `searchKey` (null), `hideStashNote` and `hideRemnantNote`
+- `settings.ts`: `Config.screenReading` holds `key` (F6), `controllerButtons` (none, from the `< 52` step), `searchKey` (null), `hideStashNote` and `hideRemnantNote`
   (false). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
   else F6, or none when the config uses F6 for something else. `ScreenReadingSettings.vue` shows them on the pages of both
   features.
@@ -171,9 +176,10 @@ and the listings of the reader ([renderer-stash-prices.md](renderer-stash-prices
 **Tests.** In `main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
 a press, late, twice, with a key held down, from other frames, for audio, and with no window of the title.
 `reading-input.test.ts` sends mouse and key events through the fake hook, also at 150% display scale, and
-`button-shield.test.ts` reads the windows that cover the buttons. `shortcuts.test.ts` checks `onTrigger`.
+`button-shield.test.ts` reads the windows that cover the buttons. `controller-press.test.ts` sends presses with the game active and not. `shortcuts.test.ts` checks `onTrigger`.
 
 In `renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
+`screen-reading/controller.test.ts` holds buttons on fake controllers, and
 `screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash, another tab and neither in
 each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
 `stash-detector.test.ts` shows drawn tabs of each layout, another tab, unread items, a grid correction and a scaled

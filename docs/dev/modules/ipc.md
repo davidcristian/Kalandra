@@ -46,6 +46,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->OVERLAY::text-read` | `id`, `result`: the `lines` of an image or an `error` | `TextReader` | `readText()` in `expedition-prices/read-text.ts` |
 | `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
+| `OVERLAY->MAIN::controller-press` | none | `useScreenReader()` | `passControllerPress()` ([stash-detection.md](stash-detection.md)) |
 | `MAIN->OVERLAY::close-reading` | `by`: `escape` or `mouse` | `ReadingInput` | `useScreenReader()` |
 | `MAIN->OVERLAY::reading-button` | `button`, its place in `buttons` | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |

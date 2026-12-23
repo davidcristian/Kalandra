@@ -748,6 +748,7 @@ describe("upgradeConfig", () => {
 
       expect(upgraded.screenReading).toEqual({
         key,
+        controllerButtons: [],
         searchKey: null,
         hideStashNote: false,
         hideRemnantNote: false,
@@ -755,6 +756,21 @@ describe("upgradeConfig", () => {
       expect(stashPricesOf(upgraded)).not.toHaveProperty("toggleKey");
     },
   );
+
+  it("gives a version 51 config no controller buttons, and keeps its other settings", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 51;
+    Object.assign(config.screenReading, { key: "F9", hideStashNote: true });
+    Reflect.deleteProperty(config.screenReading, "controllerButtons");
+
+    expect(upgrade(config).screenReading).toEqual({
+      key: "F9",
+      controllerButtons: [],
+      searchKey: null,
+      hideStashNote: true,
+      hideRemnantNote: false,
+    });
+  });
 
   it("keeps the stash prices widget of a version 44 config and adds no second one", () => {
     const expected = asSaved(actual.defaultConfig());

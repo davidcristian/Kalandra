@@ -74,6 +74,10 @@ lines; a constant that is off becomes one with the measured numbers.
    Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn **Find the grid of the tab** off,
    check **The tab is a quad tab** and Save: 24 x 24 cells show.
    Then press the key over a quad tab with more than 160 items, of an account with more than 100 listings: the marks show.
+10. **A controller.** Set two buttons in **Controller button that does the same**. With the controller layout, open a normal and a
+   quad tab, each in a folder and outside one, and press them: the marks or the alignment view lie on the cells within 3
+   pixels, and a second press hides them. Hold the buttons: they count once. Press them with another program in front:
+   nothing shows. Do it with Steam Input on and off, and with a PlayStation and an Xbox controller, if at hand.
 
 ## History
 
@@ -90,3 +94,4 @@ lines; a constant that is off becomes one with the measured numbers.
   after a user with a quad tab saw the grid of a normal one. Crops of screenshots of all four layouts passed in the tests.
 - 2026-12-23: Rewritten for the hotkey that reads the game window once per press. The maintainer used it in the hideout and
   confirmed that the marks show only over the right tab. The steps are not run one by one.
+- 2026-12-23: Added the controller layout, measured on four 2560 x 1440 screenshots, and the controller buttons.
