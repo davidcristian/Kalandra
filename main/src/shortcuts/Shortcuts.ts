@@ -213,16 +213,29 @@ export class Shortcuts {
             this.overlay.assertOverlayActive();
           }
         })
-        .catch((error: unknown) => {
-          if (error instanceof NoItemTextError) return;
-          const message =
-            error instanceof Error ? error.message : String(error);
-          this.logger.write(
-            `error [Shortcuts] Failed to copy the item text: ${message}`,
-          );
-        });
+        .catch(this.logCopyFailure);
     }
   }
+
+  /** Copies the item under the cursor and returns its text, or null, whose reason is in the log. */
+  readonly copyItemText = async (): Promise<string | null> => {
+    try {
+      return await this.clipboard.readItemText(() => {
+        pressKeysToCopyItemText([], this.gameConfig.showModsKey);
+      });
+    } catch (error) {
+      this.logCopyFailure(error);
+      return null;
+    }
+  };
+
+  private readonly logCopyFailure = (error: unknown) => {
+    if (error instanceof NoItemTextError) return;
+    const message = error instanceof Error ? error.message : String(error);
+    this.logger.write(
+      `error [Shortcuts] Failed to copy the item text: ${message}`,
+    );
+  };
 
   /** Runs the action of controller buttons as its hotkey would, and none for buttons that two actions share. */
   private handleControllerPress(buttons: number[]) {

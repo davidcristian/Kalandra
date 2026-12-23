@@ -13,6 +13,7 @@ import {
   type TabLayout,
   type Viewport,
 } from "./stash-grid";
+import { findItems, type ItemPlace } from "./picture-items";
 import type { StashListing } from "./stash-listings";
 import {
   bestReading,
@@ -32,6 +33,8 @@ export interface DetectorState {
   controller: boolean;
   /** The tab's grid in CSS pixels of the overlay. */
   grid: Grid;
+  /** The items that the last picture showed, while the picture gives them. */
+  items: readonly ItemPlace[];
 }
 
 export interface DetectorSettings {
@@ -51,6 +54,8 @@ export interface DetectorSources {
   /** Whether the account has more listings than were read, so the tab can hold items that are not in `listings`. */
   hasUnread: () => boolean;
   viewport: () => Viewport;
+  /** Whether the items come from the picture, so that any tab counts and the listings do not. */
+  usesPicture: () => boolean;
 }
 
 /** Creates the state of the marks over the stash, which the hotkey shows and hides, and places them on the tab's grid. */
@@ -61,6 +66,7 @@ export function createStashDetector(sources: DetectorSources) {
     folder: true,
     controller: false,
     grid: { left: 0, top: 0, cell: 0 },
+    items: [],
   });
   let lastQuad: boolean | null = null;
   let tabName = "";
@@ -90,6 +96,12 @@ export function createStashDetector(sources: DetectorSources) {
     const image = frame.read(area);
     const listings = sources.listings();
     const shown = readGridLayout(image, gridOf);
+    if (sources.usesPicture()) {
+      if (!shown) return "no-grid";
+      place(shown);
+      state.items = findItems(image, gridOf(shown), shown.quad);
+      return "tab";
+    }
     if (countItemCells(listings) === 0) {
       if (shown) place(shown);
       return shown ? "no-items" : "no-grid";

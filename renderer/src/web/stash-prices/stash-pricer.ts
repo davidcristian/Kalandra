@@ -2,7 +2,7 @@ import { shallowReactive } from "vue";
 import type { ParsedItem } from "@/parser";
 import { logToMain } from "@/web/background/log-to-main";
 import { usePoeninja } from "@/web/background/Prices";
-import { listingItem, UNREADABLE } from "./item-text";
+import { listingItem } from "./item-text";
 import {
   type ListingPrice,
   priceWithoutSearch,
@@ -73,15 +73,6 @@ export function createStashPricer(sources: PricerSources) {
     return item;
   }
 
-  function withoutSearch(item: ParsedItem, league: string) {
-    try {
-      return priceWithoutSearch(item, league);
-    } catch (error) {
-      console.warn("[stash-prices] Cannot build the item's filters:", error);
-      return { status: "cannot-read", reason: UNREADABLE } as const;
-    }
-  }
-
   /** Prices each queued listing that needs no search: from the price file, or as one it cannot read or price. */
   function settleWithoutSearch(league: string) {
     const prices = new Map(state.prices);
@@ -93,7 +84,7 @@ export function createStashPricer(sources: PricerSources) {
         prices.set(listing.id, { status: "cannot-read", reason: item.error });
         continue;
       }
-      const price = withoutSearch(item.value, league);
+      const price = priceWithoutSearch(item.value, league);
       if (price) prices.set(listing.id, price);
       else needsSearch.add(listing.id);
     }

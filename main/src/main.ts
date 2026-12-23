@@ -17,6 +17,7 @@ import { passHostConfig } from "./host-config";
 import { GameCapture } from "./windowing/GameCapture";
 import { TextReader } from "./windowing/TextReader";
 import { ButtonShield } from "./windowing/ButtonShield";
+import { ItemCopier } from "./windowing/ItemCopier";
 import { ReadingInput } from "./windowing/ReadingInput";
 import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
 import { GameWindow } from "./windowing/GameWindow";
@@ -117,7 +118,14 @@ void startWhenReady(
       shortcuts.onTrigger = (target) =>
         target !== READ_SCREEN_TARGET || gameCapture.allowOnce();
       // eslint-disable-next-line no-new -- the instance listens to the page's messages from its constructor
-      new ReadingInput(eventPipe, poeWindow, new ButtonShield(logger));
+      new ReadingInput(
+        eventPipe,
+        poeWindow,
+        new ButtonShield(logger),
+        gameCapture.allowClick,
+      );
+      // eslint-disable-next-line no-new -- as above
+      new ItemCopier(eventPipe, overlay, shortcuts.copyItemText);
       passHostConfig(eventPipe, {
         overlay,
         shortcuts,

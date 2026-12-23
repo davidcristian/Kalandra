@@ -1081,6 +1081,15 @@ export function createTradeRequest(
 
 const cache = new Cache();
 
+/** Drops the kept answers to a search and to the fetches of its listings, 10 per request, so the next one asks again. */
+export function forgetTradeResults(body: TradeRequest, leagueId: string): void {
+  const ids = cache.get<SearchResult>([body, leagueId])?.result ?? [];
+  for (let start = 0; start < ids.length; start += 10) {
+    cache.delete(ids.slice(start, start + 10));
+  }
+  cache.delete([body, leagueId]);
+}
+
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,

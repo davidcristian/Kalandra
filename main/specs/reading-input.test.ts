@@ -38,7 +38,7 @@ class FakeGame extends EventEmitter<{ "active-change": [boolean] }> {
 // The button is (420, 150) to (480, 190)
 const PANEL: ShownReading = {
   closeOnClick: true,
-  buttons: [{ x: 420, y: 150, width: 60.4, height: 39.6 }],
+  buttons: [{ id: "gem", x: 420, y: 150, width: 60.4, height: 39.6 }],
   closeOnWheel: "any",
 };
 const STASH: ShownReading = {
@@ -51,6 +51,7 @@ const PLATFORM = process.platform;
 let server: FakeServer;
 let game: FakeGame;
 let covered: Rectangle[];
+let allowed: boolean;
 
 function onPlatform(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
@@ -66,7 +67,7 @@ const told = () =>
     .splice(0)
     .map((event) =>
       event.name === "MAIN->OVERLAY::reading-button"
-        ? `button ${event.payload.button}`
+        ? `button ${event.payload.id}`
         : event.name === "MAIN->OVERLAY::close-reading"
           ? `close by ${event.payload.by}`
           : event.name,
@@ -78,12 +79,18 @@ beforeEach(() => {
   server = new FakeServer();
   game = new FakeGame();
   covered = [];
+  allowed = true;
   // eslint-disable-next-line no-new -- the instance listens to the page's messages from its constructor
-  new ReadingInput(server, game, {
-    cover: (areas) => {
-      covered = areas;
+  new ReadingInput(
+    server,
+    game,
+    {
+      cover: (areas) => {
+        covered = areas;
+      },
     },
-  });
+    () => allowed,
+  );
 });
 
 afterEach(() => {
@@ -106,14 +113,30 @@ describe("ReadingInput", () => {
     }
 
     hook.down(450, 170);
-    expect(told()).toEqual(["button 0"]);
+    expect(told()).toEqual([]);
+    hook.up(451, 171, 2);
+    hook.up(451, 171);
+    expect(told()).toEqual(["button gem"]);
+    hook.up(451, 171);
+    hook.down(450, 170);
+    hook.up(200, 300);
+    expect(told()).toEqual([]);
+  });
+
+  it("gives the page no click that is not allowed", async () => {
+    allowed = false;
+    await show(PANEL);
+    hook.down(450, 170);
+    hook.up(450, 170);
+    expect(told()).toEqual([]);
   });
 
   it("compares the mouse with the areas in screen pixels on Windows", async () => {
     onPlatform("win32");
     await show(PANEL);
     hook.down(640, 230);
-    expect(told()).toEqual(["button 0"]);
+    hook.up(640, 230);
+    expect(told()).toEqual(["button gem"]);
     hook.down(450, 170);
     expect(told()).toEqual([CLOSE]);
   });
@@ -148,14 +171,16 @@ describe("ReadingInput", () => {
 
   it("listens to nothing while nothing is shown, and once however often the page sends what it shows", async () => {
     const listeners = () =>
-      ["mousedown", "wheel", "keydown"].map((name) => hook.listenerCount(name));
-    expect(listeners()).toEqual([0, 0, 0]);
+      ["mousedown", "mouseup", "wheel", "keydown"].map((name) =>
+        hook.listenerCount(name),
+      );
+    expect(listeners()).toEqual([0, 0, 0, 0]);
     await show(PANEL);
     await show(STASH);
-    expect(listeners()).toEqual([1, 1, 1]);
+    expect(listeners()).toEqual([1, 1, 1, 1]);
 
     await show(null);
-    expect(listeners()).toEqual([0, 0, 0]);
+    expect(listeners()).toEqual([0, 0, 0, 0]);
   });
 
   it("covers the buttons while the game is active, and follows no input while it is not", async () => {

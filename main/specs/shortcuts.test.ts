@@ -3,6 +3,7 @@ import type { ControllerAction } from "../../ipc/hotkeys";
 import type { ShortcutAction } from "../../ipc/types";
 import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
+import { HostClipboard, NoItemTextError } from "../src/shortcuts/HostClipboard";
 import { Shortcuts, type ShortcutSettings } from "../src/shortcuts/Shortcuts";
 import { GameWindow } from "../src/windowing/GameWindow";
 import { OverlayWindow } from "../src/windowing/OverlayWindow";
@@ -394,6 +395,38 @@ describe("controller buttons", () => {
     expect(await press(4, 5)).toEqual([]);
     await press(6);
     expect(toggled).toBe(1);
+  });
+});
+
+describe("Shortcuts.copyItemText", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("presses the copy keys of the advanced descriptions once, and returns the text", async () => {
+    vi.spyOn(HostClipboard.prototype, "readItemText").mockImplementation(
+      async (press) => {
+        press();
+        return "Item Class: Rings";
+      },
+    );
+
+    expect(await shortcuts.copyItemText()).toBe("Item Class: Rings");
+    expect(hook.pressed.filter((key) => key === "C tap")).toHaveLength(1);
+    expect(hook.pressed).toContain("Ctrl down");
+  });
+
+  it("returns null without an item, and logs any other failure", async () => {
+    const read = vi.spyOn(HostClipboard.prototype, "readItemText");
+    read.mockRejectedValueOnce(new NoItemTextError());
+    expect(await shortcuts.copyItemText()).toBeNull();
+    expect(logger.history).not.toContain("Failed to copy");
+
+    read.mockRejectedValueOnce(new Error("access denied"));
+    expect(await shortcuts.copyItemText()).toBeNull();
+    expect(logger.history).toContain(
+      "Failed to copy the item text: access denied",
+    );
   });
 });
 

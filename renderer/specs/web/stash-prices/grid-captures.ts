@@ -51,6 +51,14 @@ export function realFullTab(): GridCapture {
   };
 }
 
+/** Returns the cells of columns 13 to 19 and rows 2 to 11 of a real quad tab at 2560 x 1440, with six items side by side. */
+export function realQuadItems(): { image: PixelImage; grid: Grid } {
+  return {
+    image: readRgbPng("quad-items-1440.png"),
+    grid: { left: -13 * 35, top: -2 * 35, cell: 35 },
+  };
+}
+
 /** Returns a real quad tab of the controller layout outside a folder at 2560 x 1440 with HDR on, which has brighter lines. */
 export function realHdrTab(): GridCapture {
   const view = { width: 2560, height: 1440, dpr: 1 };

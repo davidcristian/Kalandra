@@ -748,9 +748,9 @@ describe("upgradeConfig", () => {
 
       expect(upgraded.screenReading).toEqual({
         key,
-        searchKey: null,
         hideStashNote: false,
         hideRemnantNote: false,
+        showButton: true,
       });
       expect(stashPricesOf(upgraded)).not.toHaveProperty("toggleKey");
     },
@@ -809,10 +809,42 @@ describe("upgradeConfig", () => {
     });
     expect(upgraded.screenReading).toEqual({
       key: "F9",
-      searchKey: null,
       hideStashNote: true,
       hideRemnantNote: false,
+      showButton: true,
     });
+  });
+
+  it.each([
+    [undefined, true],
+    [false, false],
+  ])(
+    "shows the button above the experience bar in a version 56 config with %s: %s",
+    (saved, now) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 56;
+      Object.assign(config.screenReading, { showButton: saved });
+
+      expect(upgrade(config).screenReading.showButton).toBe(now);
+    },
+  );
+
+  it("removes the hotkey that searched every gem, with its buttons, from a version 57 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    const config = asSaved(expected);
+    config.configVersion = 57;
+    Object.assign(config.screenReading, { searchKey: "F8" });
+    Object.assign(config.controller.bindings, { "search-rewards": [6] });
+
+    expect(upgrade(config)).toEqual(expected);
+  });
+
+  it("leaves the alternative price checking off in a version 55 config", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 55;
+    Reflect.deleteProperty(config, "alternativePricing");
+
+    expect(upgrade(config).alternativePricing).toBe(false);
   });
 
   it("shows the referral code to a version 52 config", () => {

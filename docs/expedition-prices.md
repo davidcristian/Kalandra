@@ -19,6 +19,9 @@ scrolled, press the hotkey again for the new rows. Pressing it over the same row
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
 
+**Without the keyboard**, click the price tags in the middle above the experience bar, which do the same as the hotkey. Uncheck
+**Show a button above the experience bar that does the same** to leave them out.
+
 **In an Expedition logbook**, a note at the right edge names the hotkey until you press `Esc` or leave the logbook. Check
 **Do not show the note in an Expedition logbook** to leave it out. It needs **Allow reading of Client.txt file** on the
 General page. The log does not name an Expedition in another map, so there the hotkey works without a note.
@@ -59,6 +62,11 @@ them, from the top. The other rows have their prices at once and do not wait for
 A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
 searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
 always leave a few searches free for you.
+
+### Search the gems one by one
+
+With **Use alternative Stash / Expedition price checking** on, on the [Debug](/settings#debug) page, the hotkey starts no
+search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward the **Search budget**.
 
 ## What Kalandra captures
 

@@ -1,3 +1,4 @@
+import { OPEN_BUTTON } from "../../../ipc/screen-reading";
 import type { Logger } from "../RemoteLogger";
 
 /** The frame of a page, by the two numbers Electron gives each frame. */
@@ -78,6 +79,10 @@ export class GameCapture {
     this.isGranted = false;
     return true;
   }
+
+  /** Returns whether the page gets a click on a button: the one that reads the window counts as a press of the hotkey. */
+  readonly allowClick = (id: string): boolean =>
+    id !== OPEN_BUTTON || this.allowOnce();
 
   handleRequest = (request: CaptureRequest, answer: CaptureAnswer): void => {
     const reason = this.denialReason(request);

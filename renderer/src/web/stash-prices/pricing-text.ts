@@ -70,6 +70,17 @@ export function progressText(
   return t("stash_prices.priced_next", { done, total, seconds });
 }
 
+/** Returns the line that says why the searches of the clicked items wait, or null. */
+export function holdText(reason: string | null, t: Translate): string | null {
+  const key =
+    reason === "price-check-open" ||
+    reason === "busy" ||
+    reason === "rate-limited"
+      ? STATUS_TEXT[reason]
+      : undefined;
+  return key ? t(key, {}) : null;
+}
+
 /** Returns the line that says why pricing waits or which item it prices, or null when the status has no line. */
 export function pricingStatusText(
   state: Pick<PricerState, "status" | "error" | "pricing">,

@@ -66,6 +66,11 @@ the rules let Kalandra read without a key press, and it names those areas.
 setting off. Under Wayland a window capture goes through the desktop portal, which shows its own picker, and macOS asks
 for the screen recording permission, and no one has checked either with the game.
 
+**10. A click on the button above the experience bar counts as the key press.** `ReadingInput` in main sees the mouse button go
+down and up on it, and only then `allowOnce()` allows one picture, with the same limit as for a held key. The rules name a
+manual key press and not a click, so this reads them as one deliberate input of the user for one reading. `showButton`
+turns it off. Reason: a player with one hand on the mouse can then use the prices.
+
 ## Consequences
 
 - The user pages say what is captured, when, and that nothing is kept.

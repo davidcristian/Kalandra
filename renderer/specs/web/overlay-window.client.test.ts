@@ -376,6 +376,9 @@ describe("OverlayWindow.vue", () => {
 
   it("shows the note of the hideout for a few seconds, also while the game is active", async () => {
     const body = await mountOverlay(testWidgets([], { enabled: true }));
+    actual.AppConfig().screenReading.showButton = false;
+    await nextTick();
+    const before = renderStates().length;
     actual.AppConfig().readClientLog = true;
     (await import("@/web/background/TradeData")).connectTradeLists();
     await (await import("@/assets/data")).init("en");
@@ -390,11 +393,33 @@ describe("OverlayWindow.vue", () => {
         String(node.props.class).startsWith("_note_"),
       );
     expect(notes()).toHaveLength(1);
-    expect(renderStates()).toEqual([false, true]);
+    expect(renderStates().slice(before)).toEqual([true]);
 
     await vi.advanceTimersByTimeAsync(8000);
     expect(notes()).toHaveLength(0);
-    expect(renderStates()).toEqual([false, true, false]);
+    expect(renderStates().slice(before)).toEqual([true, false]);
+  });
+
+  it("shows the button above the experience bar while the game is active, and not while the overlay is", async () => {
+    const body = await mountOverlay(testWidgets([], { enabled: true }));
+    const count = () =>
+      descendants(body).filter((node) =>
+        String(node.props.class).startsWith("_open_"),
+      ).length;
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: true,
+      overlay: false,
+    });
+    await nextTick();
+    expect(count()).toBe(1);
+    expect(renderStates().at(-1)).toBe(true);
+
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
+    await nextTick();
+    expect(count()).toBe(0);
   });
 
   it("saves the config with its changes when the window loses focus", async () => {

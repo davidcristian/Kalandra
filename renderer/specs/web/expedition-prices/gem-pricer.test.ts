@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createGemPricer,
-  FAILED_MS,
-  FRESH_MS,
   type GemReward,
-  HELD_MS,
-  PACE_MS,
 } from "@/web/expedition-prices/gem-pricer";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
+import {
+  FAILED_MS,
+  FRESH_MS,
+  HELD_MS,
+  PACE_MS,
+} from "@/web/stash-prices/search-queue";
 
 const NOVA: GemReward = { name: "Frostflame Nova", level: 20 };
 const MARCH: GemReward = { name: "Eternal March", level: 20 };
@@ -76,7 +78,7 @@ describe("createGemPricer", () => {
   it("searches the gems from the top, one every 3 seconds, and each level on its own", async () => {
     await trade.ask([NOVA, MARCH, ANY_NOVA]);
     expect(trade.searched).toEqual(["Standard Frostflame Nova 20"]);
-    expect(trade.pricer.priceOf(NOVA)).toEqual({
+    expect(trade.pricer.priceOf(NOVA)).toMatchObject({
       status: "priced",
       value: 0.5,
     });

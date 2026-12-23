@@ -3,18 +3,16 @@ import { watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
-import { requireWidget } from "@/web/settings/utils";
+import { listingSettings } from "./picture-mode";
 import { createStashPricer } from "./stash-pricer";
 import { useStashReader } from "./use-stash-reader";
-import type { StashPricesWidget } from "./widget";
 
 /** Returns the app's one stash pricer, which prices the listings of the app's one reader while it runs. */
 export const useStashPricer = createGlobalState(() => {
   const reader = useStashReader();
   const leagues = useLeagues();
   const pricer = createStashPricer({
-    settings: () =>
-      requireWidget<StashPricesWidget>("stash-prices", AppConfig()),
+    settings: listingSettings,
     listings: () => reader.state.listings,
     leagueId: () => leagues.selectedId.value,
     accountName: () => AppConfig().accountName,

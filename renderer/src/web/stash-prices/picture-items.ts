@@ -1,0 +1,191 @@
+/** Finds the items of a stash tab in a picture of it, by their backgrounds and by the art that crosses the grid. */
+
+import { classifyCells, kindAt, type PixelImage } from "./cell-classifier";
+import { type Grid, sideOf } from "./stash-grid";
+
+/** The cells of an item: its top left one, and its size. */
+export interface ItemPlace {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The largest height of an item for each width, in cells. */
+const MAX_HEIGHTS = [0, 4, 4];
+
+/** Where the two sides of a line are read, in cells: art on all of these places crosses the line. */
+const BESIDE = [0.03, 0.06, 0.09];
+const FIRST = 0.06;
+const LAST = 0.94;
+const STEP = 1 / 32;
+
+/** How far the lines can be from their place, in cells, and where along a cell they are looked for, away from its art. */
+const DRIFT = 0.08;
+const ALONG = [0.1, 0.2, 0.8, 0.9];
+/**
+ * The least brightness of art. A captured picture has the color of each pixel mixed with that of its neighbors, so the
+ * background near art loses its blue, but not its brightness: 5 for the navy one, 16 for the red and 21 for the green.
+ */
+const ART_BRIGHTNESS = 22;
+/** The brightness that counts of a line, so that bright art does not outweigh the lines. */
+const LINE_BRIGHTNESS = 60;
+
+/** Returns how bright the pixel at a place of the image is to the eye, from 0 to 255. */
+function lightAt(image: PixelImage, x: number, y: number): number {
+  const at = (Math.floor(y) * image.width + Math.floor(x)) * 4;
+  const [red, green, blue] = [0, 1, 2].map((c) => image.data[at + c] ?? 0);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** Returns the grid moved onto the lines of the picture: one pixel beside them, art of one item seems to touch the next. */
+function onTheLines(image: PixelImage, grid: Grid, side: number): Grid {
+  const lineLight = (x: number, y: number) =>
+    Math.min(LINE_BRIGHTNESS, lightAt(image, x, y));
+  const drift = (down: boolean) => {
+    const reach = Math.ceil(DRIFT * grid.cell * 2);
+    let best = { light: -1, offset: 0 };
+    for (let step = -reach; step <= reach; step++) {
+      const offset = step / 2;
+      let light = 0;
+      for (let line = 1; line < side; line++) {
+        for (let cell = 0; cell < side; cell++) {
+          for (const along of ALONG) {
+            const across = line * grid.cell + offset;
+            const beside = (cell + along) * grid.cell;
+            light += down
+              ? lineLight(grid.left + beside, grid.top + across)
+              : lineLight(grid.left + across, grid.top + beside);
+          }
+        }
+      }
+      const isNearer = Math.abs(offset) < Math.abs(best.offset);
+      if (light > best.light || (light === best.light && isNearer)) {
+        best = { light, offset };
+      }
+    }
+    return best.offset;
+  };
+  return {
+    left: grid.left + drift(false),
+    top: grid.top + drift(true),
+    cell: grid.cell,
+  };
+}
+
+/** Returns at how many places art crosses the line between a cell and the next one, to its right or under it. */
+function countCrossings(
+  image: PixelImage,
+  grid: Grid,
+  { x, y }: { x: number; y: number },
+  down: boolean,
+): number {
+  const isArt = (across: number, along: number) => {
+    const column = grid.left + (down ? x + along : x + 1 + across) * grid.cell;
+    const row = grid.top + (down ? y + 1 + across : y + along) * grid.cell;
+    return (
+      lightAt(image, column, row) >= ART_BRIGHTNESS &&
+      kindAt(image, column, row) !== "item"
+    );
+  };
+  let count = 0;
+  for (let along = FIRST; along <= LAST; along += STEP) {
+    if (BESIDE.every((far) => isArt(-far, along) && isArt(far, along))) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+/** Returns whether a place holds all of another, smaller one. */
+function covers(big: ItemPlace, small: ItemPlace): boolean {
+  return (
+    big !== small &&
+    big.x <= small.x &&
+    big.y <= small.y &&
+    big.x + big.w >= small.x + small.w &&
+    big.y + big.h >= small.y + small.h
+  );
+}
+
+/** Returns the smallest place that holds all the cells. */
+function around(cells: ReadonlyArray<{ x: number; y: number }>): ItemPlace {
+  const columns = cells.map((cell) => cell.x);
+  const rows = cells.map((cell) => cell.y);
+  const x = Math.min(...columns);
+  const y = Math.min(...rows);
+  return {
+    x,
+    y,
+    w: Math.max(...columns) - x + 1,
+    h: Math.max(...rows) - y + 1,
+  };
+}
+
+/**
+ * Returns the items in a picture of the tab, row by row. An item whose art touches none of its inner lines gives a
+ * place for each part, and each of them is on the item.
+ */
+export function findItems(
+  image: PixelImage,
+  placed: Grid,
+  quad: boolean,
+): ItemPlace[] {
+  const side = sideOf(quad);
+  const grid = onTheLines(image, placed, side);
+  const states = classifyCells(image, grid, side);
+  const cellOf = (index: number) => ({
+    x: index % side,
+    y: Math.floor(index / side),
+  });
+  // The cells of the group that each cell is in
+  const groups = states.map((state, index) =>
+    state === "empty" ? [] : [index],
+  );
+
+  const links = states.flatMap((_, index) => {
+    const { x, y } = cellOf(index);
+    const right = {
+      from: index,
+      to: index + 1,
+      down: false,
+      isIn: x + 1 < side,
+    };
+    const under = {
+      from: index,
+      to: index + side,
+      down: true,
+      isIn: y + 1 < side,
+    };
+    return [right, under].flatMap(({ from, to, down, isIn }) => {
+      if (!isIn || !groups[from].length || !groups[to].length) return [];
+      const strength = countCrossings(image, grid, { x, y }, down);
+      return strength > 0 ? [{ from, to, strength }] : [];
+    });
+  });
+  // The strongest first: where the art of two items meets, it does so at fewer places than inside an item
+  links.sort((a, b) => b.strength - a.strength);
+  for (const { from, to } of links) {
+    if (groups[from] === groups[to]) continue;
+    const joined = [...groups[from], ...groups[to]];
+    const place = around(joined.map(cellOf));
+    if (place.h > (MAX_HEIGHTS.at(place.w) ?? 0)) continue;
+    // A cell of another item inside the place would be cut off from it
+    const cuts = groups.some(
+      (group, index) =>
+        group.length > 1 &&
+        !joined.includes(index) &&
+        covers(place, { ...cellOf(index), w: 1, h: 1 }),
+    );
+    if (cuts) continue;
+    for (const index of joined) groups[index] = joined;
+  }
+
+  // Something over the stash, such as an item's description, has no background of an item
+  const places = [...new Set(groups)]
+    .filter((group) => group.some((index) => states[index] === "filled"))
+    .map((group) => around(group.map(cellOf)));
+  return places
+    .filter((place) => !places.some((other) => covers(other, place)))
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+}
