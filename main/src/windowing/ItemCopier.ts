@@ -56,8 +56,9 @@ export class ItemCopier {
       const { x, y } = screen.getCursorScreenPoint();
       if (x !== cursor.x || y !== cursor.y) text = null;
     }
-    await this.mouse.free();
     this.overlay.assertOverlayActive();
+    // After the focus, so that the game does not see the mouse go to its new place
+    await this.mouse.free();
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::item-copied",
       payload: { id, text, x: cursor.x, y: cursor.y },

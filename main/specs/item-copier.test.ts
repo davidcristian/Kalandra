@@ -61,7 +61,7 @@ describe("ItemCopier", () => {
     expect(steps).toEqual(["hold", "game"]);
     await wait(1);
 
-    expect(steps).toEqual(["hold", "game", "copy", "free", "overlay"]);
+    expect(steps).toEqual(["hold", "game", "copy", "overlay", "free"]);
     expect(server.sent).toEqual([
       {
         name: "MAIN->OVERLAY::item-copied",
@@ -127,7 +127,7 @@ describe("ItemCopier", () => {
     await ask("a");
     await wait(HOVER_MS);
 
-    expect(steps).toEqual(["hold", "game", "free", "overlay"]);
+    expect(steps).toEqual(["hold", "game", "overlay", "free"]);
     expect(server.sent[0].payload).toMatchObject({ id: "a", text: null });
   });
 });
