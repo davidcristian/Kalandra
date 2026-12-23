@@ -14,7 +14,8 @@ Press the overlay key (`Shift + Space` by default), click the cog icon, and on t
 
 1. Open the Favours window, move the mouse away from the items and press `F6`, or click the price tags above the XP bar.
 2. Click **Pricing Mode** above the window. Each item gets a box, and your clicks no longer reach the game.
-3. Click an item. The mouse stays in place for a moment, while Kalandra copies the item.
+3. Click an item, and keep the mouse still for a moment while Kalandra copies it. A warning sign means that the mouse left the
+   item or that the price could not be loaded: click it to try again.
 
 The favours that you cannot afford yet can be priced too. Click the round arrow on an item to price it again. After you reroll the
 favours, press the hotkey twice. Click **Exit Pricing** or press `Esc` to stop, and the cross to hide the prices.

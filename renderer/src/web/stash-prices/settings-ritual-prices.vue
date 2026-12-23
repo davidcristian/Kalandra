@@ -1,6 +1,9 @@
 <template>
   <div class="max-w-md p-2">
     <ui-checkbox v-model="enabled">{{ t(":enabled") }}</ui-checkbox>
+    <div class="mt-1 italic text-gray-500">
+      {{ t("price_overlay.keep_still") }}
+    </div>
   </div>
 </template>
 

@@ -19,9 +19,12 @@
     <ui-checkbox class="mb-4" v-model="showButton">{{
       t("screen_reading.show_button")
     }}</ui-checkbox>
-    <ui-checkbox class="mb-4" v-model="alternativePricing">{{
+    <ui-checkbox class="mb-1" v-model="alternativePricing">{{
       t("price_overlay.alternative")
     }}</ui-checkbox>
+    <div class="mb-4 italic text-gray-500">
+      {{ t("price_overlay.keep_still") }}
+    </div>
     <div class="mb-1">{{ t("stash_prices.budget") }}</div>
     <input
       v-model.lazy.number="searchBudget"

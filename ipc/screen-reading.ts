@@ -57,10 +57,18 @@ interface IpcCopyItem {
   payload: { id: string };
 }
 
-/** The text that the game copied for a `copy-item`, or null, and where the cursor was, in CSS pixels of the screen. */
+/** The area that the cursor was in during a copy, in CSS pixels of the screen. */
+export interface CursorArea {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** The text that the game copied for a `copy-item`, or null, and where the cursor was. */
 interface IpcItemCopied {
   name: "MAIN->OVERLAY::item-copied";
-  payload: { id: string; text: string | null; x: number; y: number };
+  payload: { id: string; text: string | null; area: CursorArea };
 }
 
 /** The line of `Client.txt` that names the area the player was in when main opened the log. */
