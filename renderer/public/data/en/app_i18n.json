@@ -362,7 +362,7 @@
     "reliability_medium": "medium reliability",
     "reliability_low": "low reliability",
     "too_few_listings": "too few listings",
-    "suggested_detail": "From the cheapest listing of {0} sellers, with {1} left out as likely price fixing. These are asking prices, not sales."
+    "suggested_detail": "Where a quarter of {0} sellers ask as much or less. Older listings count more, since no one bought them. Left out as likely price fixing: {1}. These are asking prices, not sales."
   },
   "rate_limit": {
     "title": "Rate limiting",

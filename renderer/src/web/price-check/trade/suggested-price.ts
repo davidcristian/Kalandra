@@ -11,6 +11,8 @@ export interface PricedListing {
   accountName: string;
   isMine: boolean;
   isInstantBuyout: boolean;
+  /** When the trade site listed it at this price, in milliseconds since 1970. */
+  listedAt: number;
 }
 
 export type Reliability = "high" | "medium" | "low";
@@ -40,6 +42,9 @@ export interface SuggestedPrice {
 /** A listing that is not instant buyout and costs less than this share of the median is likely price fixing. */
 const PRICE_FIXING_SHARE = 0.4;
 const MIN_SELLERS = 3;
+const HOUR = 60 * 60 * 1000;
+/** Shares of the listings' weight, from the cheapest on: the start of the range, the price and the end of the range. */
+const SHARES = { low: 0.1, price: 0.25, high: 0.5 };
 
 /** Returns the value of a listing price in Divine Orbs, or undefined when the price file has no rate for it. */
 export function inDivines(
@@ -51,41 +56,41 @@ export function inDivines(
   return rate ? rate.primaryValue * price.amount : undefined;
 }
 
-/** Returns null when fewer than three sellers remain after the cleaning. */
+/**
+ * Returns the price where a quarter of the sellers, by weight, ask as much or less, or null for fewer than three sellers
+ * after the cleaning. An older listing weighs more, since no one bought it at its price.
+ */
 export function suggestPrice(
   listings: readonly PricedListing[],
+  now = Date.now(),
 ): SuggestedPrice | null {
-  const bySeller = new Map<string, PricedListing & { priceDivines: number }>();
+  const cheapest = new Map<string, Ask>();
   for (const listing of listings) {
     const price = listing.priceDivines;
     if (listing.isMine || price === undefined || price <= 0) continue;
-    const cheapest = bySeller.get(listing.accountName);
-    if (!cheapest || price < cheapest.priceDivines) {
-      bySeller.set(listing.accountName, { ...listing, priceDivines: price });
-    }
+    const other = cheapest.get(listing.accountName);
+    if (other && other.price <= price) continue;
+    cheapest.set(listing.accountName, {
+      price,
+      // A time that cannot be read counts as new
+      age: Math.max(0, now - listing.listedAt) || 0,
+      isInstantBuyout: listing.isInstantBuyout,
+    });
   }
 
-  const sellers = [...bySeller.values()].sort(
-    (a, b) => a.priceDivines - b.priceDivines,
+  const sellers = [...cheapest.values()].sort((a, b) => a.price - b.price);
+  const median = sellers.at(Math.floor(sellers.length / 2))?.price ?? 0;
+  const kept = sellers.filter(
+    ({ isInstantBuyout, price }) =>
+      isInstantBuyout || price >= median * PRICE_FIXING_SHARE,
   );
-  const median = percentile(
-    sellers.map((seller) => seller.priceDivines),
-    0.5,
-  );
-  const keptSellers = sellers.filter(
-    (seller) =>
-      seller.isInstantBuyout ||
-      seller.priceDivines >= median * PRICE_FIXING_SHARE,
-  );
-  const kept = keptSellers.map((seller) => seller.priceDivines);
   if (kept.length < MIN_SELLERS) return null;
 
-  // A comparable item that anyone can buy at once caps what a buyer pays
-  const price =
-    keptSellers.find((seller) => seller.isInstantBuyout)?.priceDivines ??
-    kept[0];
-  const low = kept[0];
-  const high = Math.max(percentile(kept, 0.25), price);
+  const priceAt = weightedPrices(kept);
+  // Never the cheapest seller alone
+  const price = Math.max(priceAt(SHARES.price), kept[1].price);
+  const low = Math.min(priceAt(SHARES.low), price);
+  const high = Math.max(priceAt(SHARES.high), price);
   return {
     price,
     low,
@@ -96,7 +101,29 @@ export function suggestPrice(
   };
 }
 
-/** Writes the price and range in Divine Orbs when the whole range is above one, else in the core currency. */
+/** The cheapest listing of one seller. */
+interface Ask {
+  price: number;
+  age: number;
+  isInstantBuyout: boolean;
+}
+
+/** Returns a function that gives the price up to which the asks have this share of the weight. */
+function weightedPrices(asks: readonly Ask[]): (share: number) => number {
+  // What is old depends on the item: one that sells within the hour has no listing from yesterday
+  const ages = asks.map(({ age }) => age).sort((a, b) => a - b);
+  const typicalAge = ages[Math.floor(ages.length / 2)];
+  const halfWeightAge = Math.min(Math.max(typicalAge, HOUR / 4), 12 * HOUR);
+  const weights = asks.map(({ age }) => age / (age + halfWeightAge));
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  return (share) => {
+    let sum = 0;
+    const at = weights.findIndex((weight) => (sum += weight) >= total * share);
+    return asks[Math.max(at, 0)].price;
+  };
+}
+
+/** Writes the price and each end of the range in Divine Orbs from about one on, and in the core currency below. */
 export function suggestedPriceText(
   suggested: Pick<SuggestedPrice, "price" | "low" | "high">,
 ): {
@@ -104,32 +131,30 @@ export function suggestedPriceText(
   range: string;
 } {
   const { autoCurrency, xchgRateCurrency } = usePoeninja();
-  const range = autoCurrency([suggested.low, suggested.high]);
-  const price = autoCurrency(
-    [suggested.price, suggested.price],
-    range.currency !== "div",
-  );
-  const abbrev =
-    range.currency === "div"
-      ? DivCurrency.abbrev
-      : (xchgRateCurrency.value?.abbrev ?? "");
+  const inOrbs = (divines: number) => {
+    const { min, currency } = autoCurrency(divines);
+    const abbrev =
+      currency === "div"
+        ? DivCurrency.abbrev
+        : (xchgRateCurrency.value?.abbrev ?? "");
+    return { amount: displayRounding(min), abbrev };
+  };
+  const price = inOrbs(suggested.price);
+  const low = inOrbs(suggested.low);
+  const high = inOrbs(suggested.high);
+  const highText = `${high.amount} ${high.abbrev}`;
+  const lowText =
+    low.abbrev === high.abbrev ? low.amount : `${low.amount} ${low.abbrev}`;
+  const isOnePrice = low.abbrev === high.abbrev && low.amount === high.amount;
   return {
-    price: `${displayRounding(price.min)} ${abbrev}`,
-    range: `${displayRounding(range.min)} ~ ${displayRounding(range.max)} ${abbrev}`,
+    price: `${price.amount} ${price.abbrev}`,
+    range: isOnePrice ? highText : `${lowText} ~ ${highText}`,
   };
 }
 
+/** The limits come from a simulated market, where the number of sellers counts far more than how close they are. */
 function reliability(sellers: number, spread: number): Reliability {
-  if (sellers >= 8 && spread <= 1.5) return "high";
-  if (sellers >= 4 && spread <= 2.5) return "medium";
+  if (sellers >= 15 && spread <= 1.25) return "high";
+  if (sellers >= 8 && spread <= 3) return "medium";
   return "low";
-}
-
-/** Returns the value at share `p` of a list sorted from low to high, between its two nearest values. */
-function percentile(sorted: readonly number[], p: number): number {
-  if (sorted.length === 0) return 0;
-  const position = (sorted.length - 1) * p;
-  const below = Math.floor(position);
-  const above = Math.min(below + 1, sorted.length - 1);
-  return sorted[below] + (sorted[above] - sorted[below]) * (position - below);
 }

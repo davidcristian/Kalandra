@@ -26,10 +26,11 @@ on you or mana per kill, stay off, so the search finds items that sell for the s
 
 ## What the line shows
 
-For example: **Estimated value:** `~ 5 ex (5 ~ 8 ex)` **high reliability**, after a yellow exclamation mark.
+For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.
 
-- The price after `~`, in your primary base currency, or in Divine Orbs when the whole range is above one Divine Orb.
-- The range in brackets: from the cheapest comparable listing up to where the cheapest quarter of sellers ask.
+- The price after `~`, in Divine Orbs from about one Divine Orb on, and in your primary base currency below.
+- The range in brackets, from a price for a quick sale to one to try when you can wait. Each end has its own currency, such as
+  `40 ex ~ 1.8 div`, and one price shows when both ends are the same.
 - The reliability: **high reliability**, **medium reliability** or **low reliability**.
 - **too few listings** when fewer than three sellers are left to count.
 
@@ -45,18 +46,30 @@ out as likely price fixing.
 3. It leaves out a listing that you cannot buy at once and that asks for less than 40% of the median price. Such a
    listing is often price fixing: a low price whose seller does not reply to buyers. A listing you can buy at once
    always counts, since anyone can buy it at that price. The default listing type, **Instant**, shows only those.
-4. The estimated value is the cheapest listing left that you can buy at once. Anyone can buy a comparable item at
-   that price now, so a buyer pays no more for yours. The range runs from the cheapest listing left to the 25th
-   percentile of the prices: with 20 sellers, about the fifth cheapest.
+4. It gives each seller a weight from the age of the listing. A listing that is still there after a day shows that no one
+   paid its price. One from a few minutes ago can come from a seller who asks too little, and is sold soon, so it counts
+   little. What is old depends on the item: a listing of the middle age among the sellers has half of the full weight, and one
+   of 12 hours or more has at least half.
+5. The estimated value is the price where a quarter of the weight asks as much or less, and never the price of the cheapest
+   seller alone. One or a few cheap new listings therefore change it little.
+6. The range runs from the price at a tenth of the weight to the price at half of it.
+
+For example, an amulet is listed at 9 Divine Orbs for 5 hours, at 20, 20 and 22 for an hour or less, at 30 for 10 hours, and by
+more than ten sellers from 35 up. Its estimated value is 35, with the range 30 ~ 45.
 
 | Reliability | When |
 | --- | --- |
-| **high** | 8 or more sellers, and the top of the range is at most 1.5 times its bottom |
-| **medium** | 4 or more sellers, and the top of the range is at most 2.5 times its bottom |
+| **high** | 15 or more sellers, and the top of the range is at most 1.25 times its bottom |
+| **medium** | 8 or more sellers, and the top of the range is at most 3 times its bottom |
 | **low** | 3 or more sellers otherwise |
+
+These numbers were chosen with a simulated market, where the real value of an item is known. With 20 listings, the estimated
+value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly too high.
 
 ## Limits
 
+- The age of a listing is the time that the trade site gives for it, which the **Listed** column shows.
+- An item with few sellers can take days to sell at the estimated value, or need a lower price.
 - Listings are asking prices, not sales. An item can stay listed at its price for weeks without selling.
 - The price is for the items your filters match. With fewer stat filters on, the listings include worse items and
   the price goes down; with more, the search can find too few. Change the filters and search again to compare.

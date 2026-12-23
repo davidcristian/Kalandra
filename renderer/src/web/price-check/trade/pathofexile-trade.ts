@@ -536,6 +536,7 @@ export interface PricingResult {
   normalizedPrice?: string;
   normalizedPriceCurrency?: CoreCurrency;
   priceDivines?: number;
+  listedAt: number;
   isMine: boolean;
   hasNote: boolean;
   isInstantBuyout: boolean;
@@ -1181,6 +1182,7 @@ export async function requestResults(
             ?.map((s) => s.gemSockets)
             .filter((sockets) => sockets != null)
             .toSorted((a, b) => b.length - a.length)[0]?.length,
+      listedAt: Date.parse(result.listing.indexed),
       relativeDate:
         DateTime.fromISO(result.listing.indexed).toRelative({
           style: "short",
