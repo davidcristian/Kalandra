@@ -8,6 +8,8 @@ import type { createSearchQueue } from "./search-queue";
 
 export interface PictureSources {
   leagueId: () => string | undefined;
+  /** Returns the end of the price file's first download, or null when nothing is left to wait for. */
+  priceFile: () => Promise<unknown> | null;
   /** Returns the price of an item that needs no search, or undefined. */
   withoutSearch: (item: ParsedItem, league: string) => ListingPrice | undefined;
   queue: ReturnType<typeof createSearchQueue<ParsedItem>>;
@@ -16,6 +18,7 @@ export interface PictureSources {
 /** Creates the pricer of the clicked items: the click copies the item, and its text gives the price. */
 export function createPicturePricer({
   leagueId,
+  priceFile,
   withoutSearch,
   queue,
 }: PictureSources) {
@@ -36,6 +39,13 @@ export function createPicturePricer({
     if (price?.status === "searching") return { status: "pricing" };
     if (queue.isQueued(item)) return { status: "queued" };
     return price;
+  }
+
+  /** Prices an item from the price file, or searches one that is not in it. */
+  function price(id: string, item: ParsedItem, league: string) {
+    const known = withoutSearch(item, league);
+    set(id, known ?? item);
+    if (!known) queue.ask(item);
   }
 
   /** The price of each clicked item; one without an entry can be clicked. */
@@ -84,9 +94,15 @@ export function createPicturePricer({
         set(id, { status: "cannot-read", reason: item.error });
         return;
       }
-      const price = withoutSearch(item.value, league);
-      set(id, price ?? item.value);
-      if (!price) queue.ask(item.value);
+      const loading = priceFile();
+      if (!loading) {
+        price(id, item.value, league);
+        return;
+      }
+      void loading.then(() => {
+        // Another picture or click can have replaced it meanwhile
+        if (state.clicked.get(id) === known) price(id, item.value, league);
+      }); // The wait ends without a file too
     },
     /** Drops the items that wait for their search, which can then be clicked again. */
     dropQueue() {
