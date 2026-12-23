@@ -10,10 +10,12 @@ import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
 import { init as initI18n } from "@/web/i18n";
 import { PRICE_HOST } from "@/web/background/price-source";
+import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import {
   PricingResult,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import SuggestedPriceLine from "@/web/price-check/trade/SuggestedPrice.vue";
 import {
   PricedListing,
@@ -111,6 +113,9 @@ describe("requestResults prices", () => {
     });
     await init("en");
     fetches = [];
+    // One fetch is allowed every 5 seconds, so a limiter left from the last test would delay this one
+    RATE_LIMIT_RULES.FETCH.clear();
+    RATE_LIMIT_RULES.FETCH.add(new RateLimiter(1, 5));
     const priceFile = priceFileWithGreaterChaosOrb();
     const listings = savedListings();
     vi.mocked(Host.proxy).mockImplementation(async (input) => {
