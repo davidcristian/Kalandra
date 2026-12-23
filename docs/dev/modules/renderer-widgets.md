@@ -150,7 +150,7 @@ text, since the game data has no text for them
 `web/background/` and `web/client-log/`.
 
 **Tests.** `npx vitest run` in `renderer/`. `specs/web/overlay-window.client.test.ts` mounts `OverlayWindow.vue`
-with Vue's client renderer on fake nodes, a stub registry that draws each widget as an empty element, and a fake
+with Vue's client renderer on the fake nodes of `specs/fake-page.ts`, a stub registry that draws each widget as an empty element, and a fake
 `Host`. It checks the `render-state` the page sends and the widgets it draws for a shown widget without a blur flag,
 an `invisible-on-blur` widget and a `hide-on-blur` widget as the overlay gains and loses focus, the stash layer and
 the widgets while Alt hides the overlay, and the `save-config` it sends when the window loses focus and when the
