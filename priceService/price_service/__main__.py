@@ -9,11 +9,14 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from .history import PriceHistory
 from .ninja import HttpGet, NinjaClient, urllib_get
 from .service import run_cycle, run_schedule
 from .transform import load_categories
 
 DEFAULT_CONTACT = "https://github.com/davidcristian/Kalandra/issues"
+
+log = logging.getLogger(__name__)
 
 
 class SettingsError(ValueError):
@@ -25,6 +28,7 @@ class Settings:
     """The values the service reads from its environment variables."""
 
     output: Path
+    history: Path | None
     namespace_map: Path
     interval_seconds: float
     delay_seconds: float
@@ -50,8 +54,10 @@ def read_settings(environ: Mapping[str, str]) -> Settings:
     """Reads the settings from environment variables, with the default of each one that is missing."""
     # compose.yaml passes an empty PRICE_CONTACT when the shell and .env do not set it
     contact = environ.get("PRICE_CONTACT") or DEFAULT_CONTACT
+    history = environ.get("PRICE_HISTORY_DIR")
     return Settings(
         output=Path(environ.get("PRICE_OUTPUT_DIR", "/srv/prices")),
+        history=Path(history) if history else None,
         namespace_map=Path(environ.get("PRICE_NAMESPACE_MAP", "/app/namespaceMap.json")),
         interval_seconds=read_number(environ, "PRICE_INTERVAL_MINUTES", "60", zero_allowed=False) * 60,
         delay_seconds=read_number(environ, "PRICE_REQUEST_DELAY_SECONDS", "1", zero_allowed=True),
@@ -78,9 +84,11 @@ def main(
     categories = load_categories(settings.namespace_map.read_text("utf-8"))
     client = NinjaClient(get, user_agent=settings.user_agent, delay_seconds=settings.delay_seconds, sleep=sleep)
 
+    history = None if settings.history is None else PriceHistory(settings.history)
+    log.info("history folder: %s", settings.history or "none, PRICE_HISTORY_DIR is not set")
     settings.output.mkdir(parents=True, exist_ok=True)
     run_schedule(
-        lambda: run_cycle(client, categories, settings.output),
+        lambda: run_cycle(client, categories, settings.output, history=history),
         settings.interval_seconds,
         once=args.once,
         sleep=sleep,

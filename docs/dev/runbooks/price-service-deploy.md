@@ -17,8 +17,8 @@ service runs a cycle at once, which sends up to 277 requests to poe.ninja
 
 | Service | Image | Does |
 | --- | --- | --- |
-| `prices` | built from `priceService/Dockerfile` on the `python` 3.12 slim image, with the repo root as the build context | runs `python -m price_service` as the user `prices` and writes to the `prices` volume at `/srv/prices`; restarts unless stopped |
-| `web` | `nginx`, the stable line on Alpine | serves the volume read only under `/prices/` with `priceService/nginx.conf`, and publishes port 8080 on the host's loopback interface only |
+| `prices` | built from `priceService/Dockerfile` on the `python` 3.12 slim image, with the repo root as the build context | runs `python -m price_service` as the user `prices` writes to the `prices` volume at `/srv/prices` and keeps a copy of each file in the `history` volume at `/srv/history`; restarts unless stopped |
+| `web` | `nginx`, the stable line on Alpine | serves the `prices` volume read only under `/prices/` with `priceService/nginx.conf`, and publishes port 8080 on the host's loopback interface only |
 | `tunnel` (profile `tunnel`) | `cloudflare/cloudflared` | connects out to Cloudflare Tunnel with `TUNNEL_TOKEN`, so the machine opens no port to the internet |
 
 `nginx.conf` sends every file as `application/json`, compresses files of 1024 bytes or more with gzip, adds
@@ -56,7 +56,7 @@ docker compose --profile tunnel up -d --build
 `--build` rebuilds the `prices` image. The build copies only `price_service/` and
 `renderer/public/data/namespaceMap.json` into the Python image. `Dockerfile.dockerignore` excludes every other path
 from the build context. So a change to either path reaches the service only through this command. The `prices`
-volume keeps the files across rebuilds, and `web` serves the last cycle's files while the new container runs its
+and `history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs its
 first cycle.
 
 ### Update an image
@@ -93,6 +93,30 @@ the same version. To move to a new version:
 5. `curl -s -D - -o /dev/null https://kalandra.ashoal.com/prices/index.json` prints the response headers:
    `cache-control: public, max-age=300`, and Cloudflare's `cf-cache-status` reads `HIT` or `MISS`. `DYNAMIC` means
    Cloudflare does not cache the file: check the cache rule from setup step 3.
+
+6. After the first cycle, `docker compose exec prices sh -c 'ls /srv/history/*'` lists one `<UTC time>.json.gz` per
+   league, and one more after each cycle. `docker compose logs prices` has the line
+   `INFO history folder: /srv/history` from the start of the service.
+
+## Back up the history
+
+The `history` volume is the only copy of the past price files, and nothing deletes from it
+([ADR-0015](../adr/ADR-0015-price-history.md)). Make a backup on another machine, from Git Bash, Linux or macOS
+(Windows PowerShell 5 damages binary output):
+
+```sh
+ssh <machine> "docker exec kalandra-prices-prices-1 tar -C /srv/history --exclude='.*.tmp' -cf - ." > kalandra-history.tar
+tar -tf kalandra-history.tar | tail -3
+```
+
+The second command lists the last files of the archive, and fails when the archive is cut short. The service can keep
+running. To put the copies back, with those already in the volume left as they are:
+
+```sh
+ssh <machine> "docker exec -i kalandra-prices-prices-1 tar -C /srv/history --skip-old-files -xf -" < kalandra-history.tar
+```
+
+`docker compose exec prices df -h /srv/history` shows the free space.
 
 ## When it fails
 
@@ -149,6 +173,18 @@ an earlier cycle, so that category's prices are one cycle older. It needs action
 rates the app cannot read, and its file leaves them out. If it repeats in every cycle, poe.ninja's format changed:
 save the new response under `priceService/tests/fixtures/ninja/` and check `exchange_core` in `transform.py`.
 
+### The history has gaps
+
+`docker compose logs prices | grep 'no history copy'` shows one line per copy that was not stored. The live files are
+written all the same.
+
+- `<n> MB free, needs 1024`: the disk is nearly full. Make the disk larger, or remove Docker images that nothing uses
+  (`docker image prune`). As a last step, make a backup, check it, and only then delete the oldest copies by hand. The
+  next cycle stores its copies again.
+- `Permission denied`: the folder does not belong to the user `prices`. Docker gives a new volume the owner that the
+  image sets, so this means that something else created the volume. Run
+  `docker compose exec -u root prices chown -R prices /srv/history`.
+
 ### The app shows no prices
 
 1. Request the league's file: `curl -s -o /dev/null -w '%{http_code}\n' https://kalandra.ashoal.com/prices/<file>`,
@@ -172,6 +208,7 @@ So a fixed file reaches an app in use at its next load, with no action on the ap
 ## Stop it
 
 `docker compose --profile tunnel down` stops and removes the three containers and their network, and keeps the
-`prices` volume. Cloudflare serves its cached copies for at most five more minutes. After that, until the next `up`,
+`prices` and `history` volumes. Cloudflare serves its cached copies for at most five more minutes. After that, until the next `up`,
 every load of a price file fails: an app that already loaded prices keeps them, and an app that starts or changes
-league shows no prices. `docker compose --profile tunnel down -v` also deletes the volume and every price file in it.
+league shows no prices. Never add `-v`: it also deletes both volumes, and the
+history cannot be built again.

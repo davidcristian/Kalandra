@@ -1,3 +1,4 @@
+import gzip
 import json
 import logging
 import tempfile
@@ -35,6 +36,7 @@ class ReadSettingsTest(unittest.TestCase):
             read_settings({}),
             Settings(
                 output=Path("/srv/prices"),
+                history=None,
                 namespace_map=Path("/app/namespaceMap.json"),
                 interval_seconds=3600.0,
                 delay_seconds=1.0,
@@ -46,6 +48,7 @@ class ReadSettingsTest(unittest.TestCase):
     def test_reads_each_variable(self) -> None:
         environ = {
             "PRICE_OUTPUT_DIR": "/data/prices",
+            "PRICE_HISTORY_DIR": "/data/history",
             "PRICE_NAMESPACE_MAP": "/data/namespaceMap.json",
             "PRICE_INTERVAL_MINUTES": "1.5",
             "PRICE_REQUEST_DELAY_SECONDS": "0.25",
@@ -56,6 +59,7 @@ class ReadSettingsTest(unittest.TestCase):
             read_settings(environ),
             Settings(
                 output=Path("/data/prices"),
+                history=Path("/data/history"),
                 namespace_map=Path("/data/namespaceMap.json"),
                 interval_seconds=90.0,
                 delay_seconds=0.25,
@@ -84,6 +88,9 @@ class ReadSettingsTest(unittest.TestCase):
 
     def test_accepts_no_pause_between_requests(self) -> None:
         self.assertEqual(read_settings({"PRICE_REQUEST_DELAY_SECONDS": "0"}).delay_seconds, 0.0)
+
+    def test_an_empty_history_folder_keeps_no_history(self) -> None:
+        self.assertIsNone(read_settings({"PRICE_HISTORY_DIR": ""}).history)
 
     def test_an_empty_contact_sends_the_default_contact(self) -> None:
         self.assertEqual(
@@ -125,6 +132,17 @@ class MainTest(unittest.TestCase):
         user_agents = {headers["User-Agent"] for _, headers in self.get.calls}
         self.assertEqual(user_agents, {"kalandra-price-service/1 (+mailto:prices@example.com)"})
         self.assertEqual(logging.getLogger().level, logging.ERROR)
+
+    def test_keeps_a_copy_of_each_league_file_in_the_history_folder(self) -> None:
+        history = self.output.parent / "history"
+        environ = {**self.environ, "PRICE_HISTORY_DIR": str(history)}
+        main(["--once"], environ, get=self.get, sleep=lambda _: None)
+        copies = {
+            f"{path.parent.name}.json": gzip.decompress(path.read_bytes()) for path in history.glob("*/*.json.gz")
+        }
+        live = {path.name: path.read_bytes() for path in self.output.iterdir() if path.name != "index.json"}
+        self.assertEqual(copies, live)
+        self.assertEqual(len(copies), 6)
 
     def test_without_once_waits_the_interval_after_each_cycle(self) -> None:
         sleep = FakeSleep(stop_at=2 * (REQUESTS_PER_CYCLE + 1))

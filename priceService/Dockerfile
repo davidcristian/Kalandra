@@ -3,8 +3,8 @@
 FROM python:3.12.15-slim-trixie
 
 RUN useradd --system --uid 10001 --no-create-home prices \
-    && mkdir -p /srv/prices \
-    && chown prices /srv/prices
+    && mkdir -p /srv/prices /srv/history \
+    && chown prices /srv/prices /srv/history
 
 WORKDIR /app
 COPY priceService/price_service ./price_service
@@ -12,6 +12,7 @@ COPY renderer/public/data/namespaceMap.json ./namespaceMap.json
 
 ENV PYTHONUNBUFFERED=1 \
     PRICE_OUTPUT_DIR=/srv/prices \
+    PRICE_HISTORY_DIR=/srv/history \
     PRICE_NAMESPACE_MAP=/app/namespaceMap.json
 
 USER prices

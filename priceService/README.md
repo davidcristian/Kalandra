@@ -43,6 +43,6 @@ before a live run, and never run it in a loop.
 ## Configure
 
 The service reads environment variables once, at start. The variables and their defaults are listed in
-[the module doc](../docs/dev/modules/price-service.md#environment). In Docker, the image sets `PRICE_OUTPUT_DIR` and
-`PRICE_NAMESPACE_MAP`, and `compose.yaml` takes `PRICE_CONTACT` and `TUNNEL_TOKEN` from the shell or from
+[the module doc](../docs/dev/modules/price-service.md#environment). In Docker, the image sets `PRICE_OUTPUT_DIR`,
+`PRICE_HISTORY_DIR` and `PRICE_NAMESPACE_MAP`, and `compose.yaml` takes `PRICE_CONTACT` and `TUNNEL_TOKEN` from the shell or from
 `priceService/.env`, which git ignores.

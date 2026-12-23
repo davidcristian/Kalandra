@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .files import write_atomic
+from .history import PriceHistory
 from .ninja import NinjaClient, NinjaError, StopCycleError
 from .transform import (
     INDEX_FILE,
@@ -65,8 +66,9 @@ def run_cycle(
     categories: list[Category],
     output: Path,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    history: PriceHistory | None = None,
 ) -> Json:
-    """Writes a price file per league and an index.json; a failed league keeps its old file.
+    """Writes a price file per league, its history copy and an index.json; a failed league keeps its old file.
 
     When two leagues give the same file name, the first in poe.ninja's list keeps it and the other is skipped.
     """
@@ -76,7 +78,8 @@ def run_cycle(
     for league in client.leagues():
         try:
             name = claim_file_name(league, claimed)
-            write_atomic(output, name, build_league(client, categories, league).encode())
+            data = build_league(client, categories, league).encode()
+            write_atomic(output, name, data)
         # ValueError includes SnapshotError and FileNameTakenError. A value that the conversion to divines makes too
         # large for a float raises OverflowError, an ArithmeticError, or makes price_file raise ValueError
         except (NinjaError, ValueError, ArithmeticError) as error:
@@ -84,6 +87,8 @@ def run_cycle(
             failed.append(league)
             continue
         written.append({"id": league, "file": name})
+        if history is not None:
+            history.keep(name, data, now())
     index: Json = {"generatedAt": now().isoformat(timespec="seconds"), "leagues": written, "failed": failed}
     write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2).encode())
     log.info("wrote %d leagues, %d failed", len(written), len(failed))
