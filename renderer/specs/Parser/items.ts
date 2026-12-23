@@ -1672,7 +1672,7 @@ export const KeystoneRuneLine = itemWithLine(
 export const RandomKeystoneLine = itemWithLine(
   UniqueItem,
   "{ Unique Modifier — Mana }\n40% increased Mana Regeneration Rate\n--------",
-  "{ Unique Modifier }\nEldritch Battery(Ancestral Bond-Zealot's Oath)\n--------",
+  "{ Unique Modifier }\nEldritch Battery(Ancestral Bond-Emergency Aid)\n--------",
 );
 // #endregion SharedStatTexts
 

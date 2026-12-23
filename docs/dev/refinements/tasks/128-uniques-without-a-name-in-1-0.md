@@ -1,9 +1,9 @@
 # Five uniques of game version 1.0 have no name in the item data
 
-**Status:** open
+**Status:** done 2026-12-23
 **Area:** data
 **Origin:** [renderer/public/data/en/items.ndjson](../../../../renderer/public/data/en/items.ndjson)
-**Verified:** 2026-12-22
+**Verified:** 2026-12-23
 
 Exiled Exchange 2's data for game version 1.0 has 14 unique records without `name` and `refName`.
 Five have the names Kalandra gave them before, such as Reverie. The other nine are left out, since
@@ -20,3 +20,6 @@ Done looks like: each unique has its name in every language, from a build of the
 ## History
 
 - 2026-12-22: Found when the data for game version 1.0 was taken.
+- 2026-12-23: The data for game version 1.0.1 names them: Molten Tenet, Pledge of Absolution, Horns of Brynden, The
+  Biting Gale and Vow of Naoma. The drop groups name none of them, and
+  [129](129-upstream-changes-not-taken-for-1-0.md) has the drops of version 1.0.

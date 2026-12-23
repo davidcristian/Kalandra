@@ -1,9 +1,9 @@
 # Traditional Chinese stat refs and the random keystone stat still differ from English
 
-**Status:** open
+**Status:** done 2026-12-23
 **Area:** data
 **Origin:** [renderer/specs/data/stat-refs.test.ts](../../../../renderer/specs/data/stat-refs.test.ts)
-**Verified:** 2026-12-22
+**Verified:** 2026-12-23
 
 Every language's `stats.ndjson` has the refs of the English file except Traditional Chinese. Its
 file lacks 34 English refs, such as `#% Chance to Block` and some `Grants Skill:` and `Bonded:`
@@ -28,3 +28,5 @@ these records alone.
   only the records that the English stat list changes.
 - 2026-12-22: The data for game version 1.0 changed the missing refs from 25 to 34 and removed the
   two that English does not have.
+- 2026-12-23: The data for game version 1.0.1 has every English ref in Traditional Chinese and the keystone names in
+  each language, and `stat-refs.test.ts` lists no exception.

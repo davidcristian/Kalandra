@@ -14,7 +14,6 @@ export default {
   RARITY: 'Редкость: ',
   ITEM_CLASS: 'Класс предмета: ',
   ITEM_LEVEL: 'Уровень предмета: ',
-  CORPSE_LEVEL: 'Труп Уровень: ',
   TALISMAN_TIER: 'Уровень талисмана: ',
   GEM_LEVEL: 'Уровень: ',
   STACK_SIZE: 'Размер стопки: ',
@@ -30,8 +29,7 @@ export default {
   ARMOUR: 'Броня: ',
   EVASION: 'Уклонение: ',
   ENERGY_SHIELD: 'Энергетический щит: ',
-  // [Manual]
-  RUNIC_WARD: 'Runic Ward: ',
+  RUNIC_WARD: 'Рунический барьер: ',
   BLOCK_CHANCE: 'Шанс блока: ',
   CORRUPTED: 'Осквернено ',
   INFLUENCE_SHAPER: 'Предмет Создателя',
@@ -48,12 +46,6 @@ export default {
   VOIDSTONE_HELP: 'Поместите этот предмет в ваш Атлас, чтобы повысить уровень всех карт.',
   CANNOT_USE_ITEM: 'Вы не можете использовать этот предмет, его параметры не будут учтены',
   AREA_LEVEL: 'Уровень области: ',
-  HEIST_WINGS_REVEALED: 'Крыльев обнаружено: ',
-  HEIST_TARGET: 'Предмет кражи: ',
-  HEIST_BLUEPRINT_ENCHANTS: 'Зачарованное вооружение',
-  HEIST_BLUEPRINT_TRINKETS: 'Воровские украшения или валюта',
-  HEIST_BLUEPRINT_GEMS: 'Необычные камни',
-  HEIST_BLUEPRINT_REPLICAS: 'Копии или экспериментальные предметы',
   MIRRORED: 'Отражено',
   PREFIX_MODIFIER: 'Префикс',
   SUFFIX_MODIFIER: 'Суффикс',
@@ -62,31 +54,27 @@ export default {
   FRACTURED_MODIFIER: 'Расколотое',
   DESECRATED_MODIFIER: 'Очернённое',
   UNSCALABLE_VALUE: ' — Неизменяемое значение',
-  CORRUPTED_IMPLICIT: 'Осквернённое собственное свойство',
-  INCURSION_OPEN: 'Открытые комнаты:',
-  INCURSION_OBSTRUCTED: 'Отделённые комнаты:',
+  CORRUPTED_IMPLICIT: 'Улучшение от осквернения',
   ELDRITCH_MOD_R1: 'Мелкий',
   ELDRITCH_MOD_R2: 'Крупный',
   ELDRITCH_MOD_R3: 'Великий',
   ELDRITCH_MOD_R4: 'Превосходный',
   ELDRITCH_MOD_R5: 'Первоклассный',
   ELDRITCH_MOD_R6: 'Безупречный',
-  SENTINEL_CHARGE: 'Заряд: ',
   FOIL_UNIQUE: 'Особый уникальный предмет',
   UNMODIFIABLE: 'Неизменяемый',
-  REQUIREMENTS: 'Требования',
   CHARM_SLOTS: 'Ячейки оберегов: ',
   BASE_SPIRIT: 'Дух: ',
   PRICE_NOTE: 'Примечание: ',
-  WAYSTONE_TIER: 'Уровень путевого камня: ',
   TIMELESS_RADIUS: 'Радиус: ',
   REQUIRES: 'Требуется: ',
   TIMELESS_SMALL_PASSIVES: 'Малые пассивные умения в радиусе также дают: {0}',
   TIMELESS_NOTABLE_PASSIVES: 'Значимые пассивные умения в радиусе также дают: {0}',
   GRANTS_SKILL: 'Дарует умение: ',
   RELOAD_SPEED: 'Время перезарядки: ',
-  FRACTURED_ITEM: 'Расколотый предмет',
   SANCTIFIED: 'Освящено',
+  ITEM_UNIDENTIFIED: 'Неопознано',
+  TIER: 'Ранг',
   HYPHEN: '-',
   WAYSTONE_REVIVES: 'Доступно возрождений: ',
   WAYSTONE_PACK_SIZE: 'Размер групп монстров: ',
@@ -94,26 +82,14 @@ export default {
   WAYSTONE_RARE_MONSTERS: 'Редкие монстры: ',
   WAYSTONE_DROP_CHANCE: 'Шанс выпадения путевого камня: ',
   WAYSTONE_RARITY: 'Редкость предметов: ',
-  WAYSTONE_GOLD: 'Выпадение золота: ',
+  WAYSTONE_TIER: 'Уровень путевого камня',
+  MARTIAL_WEAPON: 'Боевое оружие',
   DOUBLE_CORRUPTED: 'Дважды осквернено',
-  UNIQUE_MODIFIER: 'Уникальное свойство ',
   VAAL_UNIQUE_MODIFIER: 'Уникальное свойство ваал',
   TRIAL_COUNT: 'Число испытаний: ',
   ULTIMATUM_VICTORIOUS: 'Победный',
   ULTIMATUM_COWARDLY: 'Трусливый',
   ULTIMATUM_DEADLY: 'Смертельный',
-  // [Array]
-  SHAPER_MODS: ['of Shaping', 'The Shaper\'s'],
-  // [Array]
-  ELDER_MODS: ['of the Elder', 'The Elder\'s'],
-  // [Array]
-  CRUSADER_MODS: ['Crusader\'s', 'of the Crusade'],
-  // [Array]
-  HUNTER_MODS: ['Hunter\'s', 'of the Hunt'],
-  // [Array]
-  REDEEMER_MODS: ['Redeemer\'s', 'of Redemption'],
-  // [Array]
-  WARLORD_MODS: ['Warlord\'s', 'of the Conquest'],
   // [Array]
   DELVE_MODS: ['Subterranean', 'of the Underground'],
   // [Array]
@@ -122,8 +98,6 @@ export default {
   INCURSION_MODS: ['Guatelitzi\'s', 'Xopec\'s', 'Topotante\'s', 'Tacati\'s', 'Matatl\'s', 'of Matatl', 'Citaqualotl\'s', 'of Citaqualotl', 'of Tacati', 'of Guatelitzi', 'of Puhuarte'],
   ITEM_SUPERIOR: /^(.*) высокого качества$/,
   ITEM_EXCEPTIONAL: /^Образцовое (.*)$/,
-  // [Manual]
-  ITEM_RUNEFORGED: /^Runeforged (.*)$/,
   MAP_BLIGHTED: /^Заражённая (.*)$/,
   MAP_BLIGHT_RAVAGED: /^Разорённая Скверной (.*)$/,
   ITEM_SYNTHESISED: /^Синтезированное (.*)$/,
@@ -138,27 +112,10 @@ export default {
   METAMORPH_HEART: /^.* Heart$/,
   // [Manual]
   METAMORPH_LIVER: /^.* Liver$/,
-  QUALITY_ANOMALOUS: /^Аномальный: (.*)$/,
-  QUALITY_DIVERGENT: /^Искривлённый: (.*)$/,
-  QUALITY_PHANTASMAL: /^Фантомный: (.*)$/,
   MODIFIER_LINE: /^(?<type>[^"]+)(?:\s+"(?<name>[^"]*)")?(?:\s*\(Уровень: (?<tier>\d+)\))?(?:\s*\(Ранг: (?<rank>\d+)\))?$/,
   MODIFIER_INCREASED: /^(.*)% увеличение$/,
   EATER_IMPLICIT: /^Собственное свойство Пожирателя миров \((?<rank>.+)\)$/,
   EXARCH_IMPLICIT: /^Собственное свойство Пламенного экзарха \((?<rank>.+)\)$/,
-  // [Manual]
-  CHAT_SYSTEM: /^: (?<body>.+)$/,
-  // [Manual]
-  CHAT_TRADE: /^\$(?:<(?<guild_tag>.+?)> )?(?<char_name>.+?): (?<body>.+)$/,
-  // [Manual]
-  CHAT_GLOBAL: /^#(?:<(?<guild_tag>.+?)> )?(?<char_name>.+?): (?<body>.+)$/,
-  // [Manual]
-  CHAT_PARTY: /^%(?:<(?<guild_tag>.+?)> )?(?<char_name>.+?): (?<body>.+)$/,
-  // [Manual]
-  CHAT_GUILD: /^&(?:<(?<guild_tag>.+?)> )?(?<char_name>.+?): (?<body>.+)$/,
-  CHAT_WHISPER_TO: /^@Кому (?<char_name>.+?): (?<body>.+)$/,
-  CHAT_WHISPER_FROM: /^@От кого (?:<(?<guild_tag>.+?)> )?(?<char_name>.+?): (?<body>.+)$/,
-  // [Manual]
-  CHAT_WEBTRADE_GEM: /^level (?<gem_lvl>\d+) (?<gem_qual>\d+)% (?<gem_name>.+)$/,
   // [Override]
   LOG_LEVEL_UP: /^(?<char_name>.*) \((?<char_class>.*)\) достигает (?<level>\d+) уровня$/,
   // [Manual]

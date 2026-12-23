@@ -1,9 +1,9 @@
 # This copy of dataParser produces older data than the app ships
 
-**Status:** open
+**Status:** done 2026-12-23
 **Area:** dataparser
 **Origin:** [dataParser/src/services/nd_builder_service.py](../../../../dataParser/src/services/nd_builder_service.py)
-**Verified:** 2026-10-27
+**Verified:** 2026-12-23
 
 Exiled Exchange 2 developed the data tool in a private repo, so the committed data can be newer
 than this copy ([AGENTS.md](../../../../AGENTS.md#what-this-is)). On 2026-10-18 the committed
@@ -54,3 +54,6 @@ committed files; or record that the data is maintained another way. Step 5 of
   differ, since the export has newer text and the French committed text has a backslash. Open until
   the maintainer's data update; the unread fields are
   [114](114-unread-augment-socket-bound-field.md).
+- 2026-12-23: The tool now builds the item and stat data of game version 1.0.1, and the app uses its output. It writes the
+  stat groups, `socketBound`, values in tenths and the signs as the data for version 1.0 had them. The client strings
+  are still behind: [132](132-client-strings-behind-the-app.md).

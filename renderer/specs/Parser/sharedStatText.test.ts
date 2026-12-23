@@ -36,7 +36,18 @@ describe("stat lookup by a text that stats share", () => {
 
   it("returns the one stat whose advanced text it is", () => {
     const matches = STAT_BY_MATCH_STR(
-      "Iron Reflexes(Ancestral Bond-Zealot's Oath)",
+      "Iron Reflexes(Ancestral Bond-Emergency Aid)",
+    );
+
+    expect(matches.map(({ stat }) => stat.ref)).toEqual([RANDOM_KEYSTONE]);
+    expect(matches[0].matcher.value).toBe(21);
+  });
+
+  it("returns the random keystone stat for its text in another language", async () => {
+    await init("de");
+
+    const matches = STAT_BY_MATCH_STR(
+      "Eiserne Reflexe(Band der Ahnen-Soforthilfe)",
     );
 
     expect(matches.map(({ stat }) => stat.ref)).toEqual([RANDOM_KEYSTONE]);
