@@ -148,10 +148,11 @@ export interface Config {
   tipsFrequency: TipsFrequency;
   readClientLog: boolean;
   screenReading: ScreenReadingConfig;
+  showReferral: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 52,
+  configVersion: 53,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -225,6 +226,7 @@ export const defaultConfig = (): Config => ({
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false,
   screenReading: screenReadingDefault(),
+  showReferral: true,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -769,6 +771,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 52) {
     addControllerButtons(config);
     config.configVersion = 52;
+  }
+
+  if (config.configVersion < 53) {
+    config.showReferral ??= true;
+    config.configVersion = 53;
   }
 
   return config as Config;
