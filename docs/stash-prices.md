@@ -80,7 +80,8 @@ per key press, so Kalandra never looks at the game by itself. For each press, on
 
 - It takes one picture of the game window alone, the window named as **PoE window title** on the General page says, and
   ends the capture at once. Holding the key counts as one press, and so does a second press within a second.
-- It finds the grid by the lines between the cells, which shows a normal or a quad tab, in a folder or not. Then it reads
+- It finds the grid by the lines between the cells, which shows a normal or a quad tab, in a folder or not, with
+  mouse and keyboard or the controller layout. Then it reads
   4 pixels near the corners of each cell: a cell under an item has a navy background, or a red one for an item your
   character cannot use, and an empty cell is dark gray.
 - When at least 90% of the cells under the items it read from the trade site look filled, and 90% of all cells look as
@@ -109,7 +110,8 @@ marks without a look at the game, where the settings place them.
 
 **Grid correction**: Kalandra places the grid of the tab from the height of the game window. A tab in a folder is a
 little lower than one outside, and on Windows the hotkey finds which one yours is. On Linux and macOS, Kalandra places
-the grid for a tab in a folder: for one outside, set **Top** to -3.26 percent there. When the marks do not lie on the
+the grid for a tab in a folder: for one outside, set **Top** to -3.26 percent there. For the
+controller layout, set **Left** to 20.02, **Top** to 1 and **Cell size** to 0.14 percent. When the marks do not lie on the
 items, point at the last line about the marks in the widget: its tooltip says where the grid starts and how wide a cell
 is, in pixels of the game window. Compare that with a screenshot of the game, and set the difference on the **Stash
 prices** page, in pixels of the game window or in percent of its height, which stays right when you change the

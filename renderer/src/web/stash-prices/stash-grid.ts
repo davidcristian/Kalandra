@@ -8,15 +8,30 @@ export const GRID_CELL = 52.5 / 1080;
 /** The height of the row of a folder's tabs, which moves the grid down, from two 2560 x 1440 screenshots. */
 export const FOLDER_ROW = 47 / 1440;
 
+// The same with the controller layout, from two 2560 x 1440 screenshots of a quad tab
+const CONTROLLER_LEFT = 311 / 1440;
+const CONTROLLER_TOP = 229 / 1440;
+const CONTROLLER_CELL = 72 / 1440;
+const CONTROLLER_FOLDER_ROW = 5 / 1440;
+
 /** The cells on each side of a normal tab and of a quad tab, which has the same size. */
 export const NORMAL_SIDE = 12;
 export const QUAD_SIDE = 24;
 
-/** What places a tab's grid: its kind, and whether it is in a folder. */
+/** What places a tab's grid: its kind, whether it is in a folder, and whether the game shows its controller layout. */
 export interface TabLayout {
   quad: boolean;
   folder: boolean;
+  controller: boolean;
 }
+
+/** The places a grid can be at, for either kind of tab. */
+export const GRID_PLACES: readonly Omit<TabLayout, "quad">[] = [
+  { controller: false, folder: true },
+  { controller: false, folder: false },
+  { controller: true, folder: true },
+  { controller: true, folder: false },
+];
 
 export type GridUnit = "px" | "%";
 
@@ -67,6 +82,13 @@ export function needsQuad(
   );
 }
 
+/** Returns how much lower the grid of a tab in a folder is, in cells of a normal tab. */
+export function folderCells(controller: boolean): number {
+  return controller
+    ? CONTROLLER_FOLDER_ROW / CONTROLLER_CELL
+    : FOLDER_ROW / GRID_CELL;
+}
+
 /** Returns the tab's grid in CSS pixels of the overlay, which covers the game window's client area. */
 export function stashGrid(
   view: Viewport,
@@ -79,11 +101,19 @@ export function stashGrid(
       ? (view.height * amount) / 100
       : amount / view.dpr;
   };
-  const cell = Math.max(1, view.height * GRID_CELL + toCss(correction.cell));
+  const place = layout.controller
+    ? {
+        left: CONTROLLER_LEFT,
+        top: CONTROLLER_TOP,
+        cell: CONTROLLER_CELL,
+        row: CONTROLLER_FOLDER_ROW,
+      }
+    : { left: GRID_LEFT, top: GRID_TOP, cell: GRID_CELL, row: FOLDER_ROW };
+  const cell = Math.max(1, view.height * place.cell + toCss(correction.cell));
   return {
-    left: view.height * GRID_LEFT + toCss(correction.left),
+    left: view.height * place.left + toCss(correction.left),
     top:
-      view.height * (layout.folder ? GRID_TOP : GRID_TOP - FOLDER_ROW) +
+      view.height * (layout.folder ? place.top : place.top - place.row) +
       toCss(correction.top),
     cell: layout.quad ? cell / 2 : cell,
   };

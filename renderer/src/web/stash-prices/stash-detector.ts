@@ -28,6 +28,8 @@ export interface DetectorState {
   quad: boolean;
   /** Whether the tab is in a folder, as the last frame with a grid shows it; true before one did. */
   folder: boolean;
+  /** Whether the game shows its controller layout, as the last frame with a grid shows it; false before one did. */
+  controller: boolean;
   /** The tab's grid in CSS pixels of the overlay. */
   grid: Grid;
 }
@@ -57,15 +59,17 @@ export function createStashDetector(sources: DetectorSources) {
     open: false,
     quad: false,
     folder: true,
+    controller: false,
     grid: { left: 0, top: 0, cell: 0 },
   });
   let lastQuad: boolean | null = null;
   let tabName = "";
   let quadTab = false;
 
-  function place({ quad, folder }: TabLayout) {
+  function place({ quad, folder, controller }: TabLayout) {
     lastQuad = quad;
     state.folder = folder;
+    state.controller = controller;
     update();
   }
 
@@ -76,8 +80,11 @@ export function createStashDetector(sources: DetectorSources) {
     const mapping = frameMapping(frame.size, view);
     const inFrame = (layout: TabLayout) =>
       gridInFrame(stashGrid(view, layout, gridCorrection), mapping);
-    // The grid of a tab in a folder reaches lowest, so its area holds the other one too
-    const area = sampleArea(frame.size, inFrame({ quad: false, folder: true }));
+    // This grid reaches furthest right and down, so its area holds the others too
+    const area = sampleArea(
+      frame.size,
+      inFrame({ quad: false, folder: true, controller: true }),
+    );
     const gridOf = (layout: TabLayout) =>
       scaleGrid(inFrame(layout), area.scale);
     const image = frame.read(area);

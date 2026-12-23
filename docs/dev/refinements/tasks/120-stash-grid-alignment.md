@@ -24,4 +24,5 @@ hotkey places the grid of a tab in a folder. A setting for it is part of this de
 
 - 2026-10-28: Left for later by the stash detection, which places the grid from estimates.
 - 2026-12-22: The capture now tells a tab in a folder from one outside it.
+- 2026-12-23: The places of the controller layout were added, also from screenshots at 16:9.
 - 2026-12-23: The detector now reads one picture per key press, so the search has to work on that one.

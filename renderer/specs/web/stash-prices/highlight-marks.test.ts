@@ -46,6 +46,7 @@ function input(
     open: true,
     quad: false,
     folder: true,
+    controller: false,
     grid: GRID,
     listings,
     prices,
@@ -204,14 +205,19 @@ describe("the view over the stash", () => {
     });
   });
 
-  it.each([false, true])(
-    "keeps the bar at one place for a tab in a folder and outside one, quad: %s",
-    (quad) => {
+  it.each([
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ])(
+    "keeps the bar at one place for a tab in a folder and outside one, quad: %s, controller: %s",
+    (quad, controller) => {
       const view = { width: 2560, height: 1440, dpr: 1 };
       const none = { unit: "px" as const, left: 0, top: 0, cell: 0 };
       const [inFolder, outside] = [true, false].map((folder) => {
-        const grid = stashGrid(view, { quad, folder }, none);
-        return highlightView(input([], { quad, folder, grid })).bar;
+        const grid = stashGrid(view, { quad, folder, controller }, none);
+        return highlightView(input([], { quad, folder, controller, grid })).bar;
       });
 
       expect(outside?.top).toBeCloseTo(inFolder?.top ?? 0);

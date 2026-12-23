@@ -1,9 +1,22 @@
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
-import type { Grid, TabLayout } from "@/web/stash-prices/stash-grid";
+import {
+  type Grid,
+  GRID_PLACES,
+  type TabLayout,
+} from "@/web/stash-prices/stash-grid";
 
 /** The two kinds of tab in a folder, the layouts that a frame is compared with first. */
-export const NORMAL_TAB: TabLayout = { quad: false, folder: true };
-export const QUAD_TAB: TabLayout = { quad: true, folder: true };
+export const NORMAL_TAB: TabLayout = {
+  quad: false,
+  folder: true,
+  controller: false,
+};
+export const QUAD_TAB: TabLayout = { ...NORMAL_TAB, quad: true };
+
+/** Every layout of a tab. */
+export const LAYOUTS: TabLayout[] = [false, true].flatMap((quad) =>
+  GRID_PLACES.map((place) => ({ quad, ...place })),
+);
 
 type Rgb = readonly [number, number, number];
 

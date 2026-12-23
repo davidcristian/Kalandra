@@ -99,8 +99,12 @@ describe("the grid of a tab outside a folder", () => {
     "is 47 pixels higher at 2560 x 1440 (quad: %s)",
     (quad) => {
       const view: Viewport = { width: 2560, height: 1440, dpr: 1 };
-      const inFolder = stashGrid(view, { quad, folder: true }, NONE);
-      const outside = stashGrid(view, { quad, folder: false }, NONE);
+      const inFolder = stashGrid(view, { ...NORMAL_TAB, quad }, NONE);
+      const outside = stashGrid(
+        view,
+        { ...NORMAL_TAB, quad, folder: false },
+        NONE,
+      );
 
       expect(Math.round(inFolder.top)).toBe(215);
       expect(Math.round(outside.top)).toBe(168);
@@ -108,6 +112,26 @@ describe("the grid of a tab outside a folder", () => {
         ...inFolder,
         top: expect.closeTo(inFolder.top - 47, 6) as number,
       });
+    },
+  );
+});
+
+describe("the grid of the controller layout", () => {
+  // The first grid lines in four screenshots of a 2560 x 1440 game: x 311, and y 229 in a folder and y 224 outside one
+  it.each([false, true])(
+    "is further right with larger cells, and 5 pixels lower in a folder (quad: %s)",
+    (quad) => {
+      const view: Viewport = { width: 2560, height: 1440, dpr: 1 };
+      const at = (folder: boolean) =>
+        stashGrid(view, { quad, folder, controller: true }, NONE);
+      const cell = quad ? 36 : 72;
+
+      expect(at(true).left).toBeCloseTo(311);
+      expect(at(true).top).toBeCloseTo(229);
+      expect(at(true).cell).toBeCloseTo(cell);
+      expect(at(false).left).toBeCloseTo(311);
+      expect(at(false).top).toBeCloseTo(224);
+      expect(at(false).cell).toBeCloseTo(cell);
     },
   );
 });

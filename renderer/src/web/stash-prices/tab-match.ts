@@ -4,7 +4,13 @@ import {
   type PixelImage,
 } from "./cell-classifier";
 import type { StashListing } from "./stash-listings";
-import { type Grid, needsQuad, sideOf, type TabLayout } from "./stash-grid";
+import {
+  type Grid,
+  GRID_PLACES,
+  needsQuad,
+  sideOf,
+  type TabLayout,
+} from "./stash-grid";
 
 type Place = Pick<StashListing, "x" | "y" | "w" | "h">;
 
@@ -91,7 +97,7 @@ export function showsTab(
 }
 
 /**
- * Compares an image of the game window with the listings of the tab, in a folder and not: as a quad tab, and also as
+ * Compares an image of the game window with the listings of the tab at each of `GRID_PLACES`: as a quad tab, and also as
  * a normal tab when the listings fit one. With the layout `shown` by the grid's lines, it compares only that one.
  * Returns one reading per layout.
  */
@@ -103,14 +109,12 @@ export function readLayouts(
 ): LayoutReading[] {
   const kinds = needsQuad(listings) ? [true] : [false, true];
   const layouts = kinds
-    .flatMap((quad) => [
-      { quad, folder: true },
-      { quad, folder: false },
-    ])
+    .flatMap((quad) => GRID_PLACES.map((place) => ({ quad, ...place })))
     .filter(
-      ({ quad, folder }) =>
+      ({ quad, folder, controller }) =>
         shown === null ||
         (folder === shown.folder &&
+          controller === shown.controller &&
           (quad === shown.quad || kinds.length === 1)),
     );
   return layouts.map((layout) => {

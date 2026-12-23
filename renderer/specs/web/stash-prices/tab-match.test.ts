@@ -8,12 +8,15 @@ import {
   readLayouts,
   showsTab,
 } from "@/web/stash-prices/tab-match";
-import { type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
+import { LAYOUTS, type SyntheticItem, SyntheticFrame } from "./synthetic-stash";
 
 const NORMAL: Grid = { left: 17, top: 126.5, cell: 52.5 };
 const QUAD: Grid = { ...NORMAL, cell: NORMAL.cell / 2 };
 /** The grids above are of a tab outside a folder; the row of a folder's tabs moves them down. */
-const gridOf = ({ quad, folder }: TabLayout) => {
+const gridOf = ({ quad, folder, controller }: TabLayout) => {
+  if (controller) {
+    return { left: 233, top: folder ? 172 : 168, cell: quad ? 27 : 54 };
+  }
   const grid = quad ? QUAD : NORMAL;
   return folder ? { ...grid, top: grid.top + 35.25 } : grid;
 };
@@ -36,7 +39,7 @@ function matchTab(...args: Parameters<typeof readLayouts>) {
 }
 
 function frameOf(grid: Grid, side: number, items: SyntheticItem[], seed = 1) {
-  return new SyntheticFrame(700, 800, seed)
+  return new SyntheticFrame(900, 830, seed)
     .gameWorld()
     .stash(grid, side, items);
 }
@@ -142,16 +145,16 @@ describe("matchTab", () => {
     expect(matchTab(frame, () => shifted, TAB).seen).toBe(false);
   });
 
-  it.each([
-    { quad: false, folder: true },
-    { quad: false, folder: false },
-    { quad: true, folder: true },
-    { quad: true, folder: false },
-  ])("tells a tab in a folder from one outside: %o", (layout) => {
+  // The controller layout's two places are 4 pixels apart, which only the lines of the grid tell
+  it.each(LAYOUTS)("tells the layouts of a tab apart: %o", (layout) => {
     const frame = frameOf(gridOf(layout), layout.quad ? 24 : 12, TAB);
 
+    expect(
+      matchTab(frame, gridOf, TAB, layout.controller ? layout : null),
+    ).toMatchObject({ ...layout, seen: true });
     expect(matchTab(frame, gridOf, TAB)).toMatchObject({
-      ...layout,
+      quad: layout.quad,
+      controller: layout.controller,
       seen: true,
     });
   });
@@ -180,14 +183,14 @@ describe("matchTab", () => {
 
   it("compares only the layout that the lines of the grid show, and a quad tab when the listings need one", () => {
     const frame = frameOf(NORMAL, 12, TAB);
-    const shown = { quad: false, folder: false };
+    const shown = { quad: false, folder: false, controller: false };
     const far = [...TAB, { x: 20, y: 22, w: 2, h: 2 }];
 
     expect(readLayouts(frame, gridOf, TAB, shown)).toEqual([
       expect.objectContaining({ ...shown, seen: true }),
     ]);
     expect(readLayouts(frame, gridOf, far, shown)).toEqual([
-      expect.objectContaining({ quad: true, folder: false, seen: false }),
+      expect.objectContaining({ ...shown, quad: true, seen: false }),
     ]);
   });
 
