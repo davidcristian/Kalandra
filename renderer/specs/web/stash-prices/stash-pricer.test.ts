@@ -254,14 +254,14 @@ describe("the stash pricer", () => {
     const price = present(priceOf("hammer"));
     expect(price).toMatchObject({
       status: "priced",
-      reliability: "high",
+      reliability: "medium",
       source: "listings",
     });
     if (price.status !== "priced") throw new Error("Not priced");
-    // The cheapest of the 20 is 10 Exalted Orbs, and the 25th percentile of the 20 is 14.75
-    expect(price.value).toBeCloseTo(10 * EXALTED);
-    expect(price.low).toBeCloseTo(10 * EXALTED);
-    expect(price.high).toBeCloseTo(14.75 * EXALTED);
+    // The 20 are of the same age: the 5th is the price, in a range from the 2nd to the 10th
+    expect(price.value).toBeCloseTo(14 * EXALTED);
+    expect(price.low).toBeCloseTo(11 * EXALTED);
+    expect(price.high).toBeCloseTo(31 * EXALTED);
   });
 
   it("prices the newest listing first and sends at most one search every 15 seconds", async () => {

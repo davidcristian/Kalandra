@@ -162,8 +162,8 @@ describe("requestResults prices", () => {
     expect(byId("2fa2f1ee71").priceDivines).toBe(3);
     expect(byId("65c7c4e8e6").priceDivines).toBeUndefined();
     expect(suggestPrice(results)).toEqual({
-      price: 0.001846,
-      low: 0.001846,
+      price: 0.002835,
+      low: 0.002835,
       high: 0.002835,
       reliability: "medium",
       sellers: 14,
@@ -171,7 +171,7 @@ describe("requestResults prices", () => {
     });
   });
 
-  it("writes the estimated value in Exalted Orbs, or in Divine Orbs when the whole range is above one", () => {
+  it("writes the estimated value in Exalted Orbs, and each part from about one Divine Orb on in those", () => {
     const suggested = (price: number, low: number, high: number) => {
       const value: SuggestedPrice = {
         price,
@@ -189,9 +189,9 @@ describe("requestResults prices", () => {
       range: "2 . 7 ~ 11 ex",
     });
     expect(suggested(3, 2, 4)).toEqual({ price: "3 div", range: "2 ~ 4 div" });
-    expect(suggested(1.2, 0.5, 2)).toEqual({
-      price: "650 ex",
-      range: "271 ~ 1083 ex",
-    });
+    // Each value has its own currency, and one close to a Divine Orb is one
+    const cheapest = suggested(0.99, 0.5, 2);
+    expect(cheapest).toEqual({ price: "1 div", range: "271 ex ~ 2 div" });
+    expect(suggested(3, 3, 3)).toEqual({ price: "3 div", range: "3 div" });
   });
 });

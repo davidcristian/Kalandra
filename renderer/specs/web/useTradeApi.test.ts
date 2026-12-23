@@ -162,6 +162,7 @@ describe("useTradeApi", () => {
 function listingOf(id: string): PricingResult {
   return {
     id,
+    listedAt: 0,
     relativeDate: "",
     priceAmount: 1,
     priceCurrency: "exalted",

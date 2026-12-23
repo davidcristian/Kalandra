@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   inDivines,
   PricedListing,
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
 
+const HOUR = 60 * 60 * 1000;
+const NOW = Date.parse("2026-12-23T12:00:00Z");
+const hoursAgo = (hours: number) => ({ listedAt: NOW - hours * HOUR });
+
+/** A listing that has been up for a day. */
 function listing(
   priceDivines: number | undefined,
   accountName: string,
@@ -15,6 +20,7 @@ function listing(
     accountName,
     isMine: false,
     isInstantBuyout: true,
+    ...hoursAgo(24),
     ...change,
   };
 }
@@ -45,14 +51,103 @@ describe("inDivines", () => {
 });
 
 describe("suggestPrice", () => {
-  it("takes the cheapest seller as the price and the range up to the 25th percentile", () => {
-    expect(suggestPrice(sellers(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))).toEqual({
-      price: 1,
-      low: 1,
-      high: 3.5,
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NOW });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** One listing for each price and its hours, each from its own seller. */
+  const aged = (...asks: [price: number, hours: number][]) =>
+    asks.map(([price, hours], i) =>
+      listing(price, `aged-${i}`, hoursAgo(hours)),
+    );
+
+  /** The cheapest listings of a real amulet. */
+  const AMULET = aged(
+    [9, 5],
+    [20, 1],
+    [20, 0.6],
+    [22, 0.2],
+    [30, 10],
+    [35, 4],
+    [35, 12],
+    [40, 9],
+    [40, 5],
+    [42, 0.3],
+    [44, 1],
+    [45, 6],
+    [49, 8],
+    [49, 19],
+    [50, 4],
+    [50, 11],
+    [55, 24],
+    [60, 4],
+  );
+
+  it("takes the 25% point of sellers with the same age, in a range from 10% to 50%", () => {
+    const prices = Array.from({ length: 20 }, (_, i) => i + 1);
+
+    expect(suggestPrice(sellers(...prices))).toEqual({
+      price: 5,
+      low: 2,
+      high: 10,
       reliability: "low",
-      sellers: 11,
+      sellers: 20,
       leftOut: 0,
+    });
+  });
+
+  it("gives a new listing little weight, so desperate sellers do not set the price", () => {
+    const desperate = aged([10, 1], [11, 2], [12, 0.5]).map((ask) => ({
+      ...ask,
+      accountName: `desperate-${ask.priceDivines}`,
+    }));
+
+    expect(suggestPrice(AMULET)).toMatchObject({
+      price: 35,
+      low: 30,
+      high: 45,
+      reliability: "medium",
+    });
+    expect(suggestPrice([...desperate, ...AMULET])?.price).toBe(35);
+  });
+
+  it("lowers the price for cheap listings that no one bought", () => {
+    const unsold = [10, 11, 12].map((price) =>
+      listing(price, `unsold-${price}`, hoursAgo(72)),
+    );
+
+    expect(suggestPrice([...unsold, ...AMULET])?.price).toBeLessThan(25);
+  });
+
+  it("compares the ages with those of the same item", () => {
+    const soldWithinHours = aged([10, 0.5], [10, 0.5], [11, 1], [30, 10]);
+
+    expect(suggestPrice(soldWithinHours)?.price).toBe(10);
+  });
+
+  it("counts an age from days on much like one of 12 hours", () => {
+    const old = aged([10, 60], [11, 60], [20, 2000], [20, 2000], [20, 2000]);
+
+    expect(suggestPrice(old)?.price).toBe(11);
+  });
+
+  it("never takes the cheapest seller alone", () => {
+    const listings = aged([1, 90], [10, 1], [12, 1]);
+
+    expect(suggestPrice(listings)).toMatchObject({ price: 10, low: 1 });
+  });
+
+  it("counts a listing with an unreadable time as new", () => {
+    const unknown = listing(1, "unknown", { listedAt: NaN });
+
+    expect(suggestPrice([unknown, ...sellers(10, 10, 10)])).toMatchObject({
+      price: 10,
+      low: 10,
+      sellers: 4,
     });
   });
 
@@ -66,8 +161,9 @@ describe("suggestPrice", () => {
     ];
 
     expect(suggestPrice(listings)).toMatchObject({
-      price: 2,
-      high: 3,
+      price: 4,
+      low: 2,
+      high: 4,
       sellers: 3,
     });
   });
@@ -80,37 +176,24 @@ describe("suggestPrice", () => {
       ...sellers(2, 2, 2),
     ];
 
-    expect(suggestPrice(listings)).toMatchObject({ price: 2, sellers: 3 });
+    expect(suggestPrice(listings)).toMatchObject({ low: 2, sellers: 3 });
   });
 
   it("leaves out a cheap listing that is not instant buyout, but keeps a cheap instant one", () => {
-    const fixer = listing(1, "fixer", { isInstantBuyout: false });
-    const instant = listing(1, "instant");
+    const fixer = listing(3.9, "fixer", { isInstantBuyout: false });
+    const atLimit = listing(4, "fixer", { isInstantBuyout: false });
+    const instant = listing(3.9, "instant");
     const rest = sellers(10, 10, 10, 10);
 
     expect(suggestPrice([fixer, ...rest])).toMatchObject({
-      price: 10,
+      low: 10,
       sellers: 4,
       leftOut: 1,
     });
+    expect(suggestPrice([atLimit, ...rest])?.leftOut).toBe(0);
     expect(suggestPrice([instant, ...rest])).toMatchObject({
-      price: 1,
+      low: 3.9,
       sellers: 5,
-      leftOut: 0,
-    });
-  });
-
-  it("keeps a listing that is not instant buyout at 40% of the median, and prices at the cheapest instant one", () => {
-    const listings = [
-      listing(4, "online", { isInstantBuyout: false }),
-      ...sellers(10, 10),
-    ];
-
-    expect(suggestPrice(listings)).toMatchObject({
-      price: 10,
-      low: 4,
-      high: 10,
-      sellers: 3,
       leftOut: 0,
     });
   });
@@ -123,20 +206,25 @@ describe("suggestPrice", () => {
     expect(suggestPrice([fixer, ...sellers(10, 10)])).toBeNull();
   });
 
-  it("rates high from 8 sellers whose range top is at most 1.5 times its bottom", () => {
-    const tight = sellers(10, 15, 15, 15, 15, 15, 15, 15);
-    const wider = sellers(10, 15.1, 15.1, 15.1, 15.1, 15.1, 15.1, 15.1);
+  it("rates the reliability from the number of sellers and the range", () => {
+    const rate = (count: number, high: number) =>
+      suggestPrice(
+        sellers(
+          ...Array.from({ length: count }, (_, i) =>
+            i < Math.ceil(count / 2) - 1 ? 10 : high,
+          ),
+        ),
+      )?.reliability;
 
-    expect(suggestPrice(tight)?.reliability).toBe("high");
-    expect(suggestPrice(wider)?.reliability).toBe("medium");
-    expect(suggestPrice(tight.slice(1))?.reliability).toBe("medium");
-  });
-
-  it("rates medium from 4 sellers whose range top is at most 2.5 times its bottom", () => {
-    expect(suggestPrice(sellers(10, 30, 30, 30))?.reliability).toBe("medium");
-    expect(suggestPrice(sellers(10, 30.2, 30.2, 30.2))?.reliability).toBe(
+    expect([rate(15, 12.5), rate(15, 12.6), rate(14, 12.5)]).toEqual([
+      "high",
+      "medium",
+      "medium",
+    ]);
+    expect([rate(8, 30), rate(8, 30.1), rate(7, 10)]).toEqual([
+      "medium",
       "low",
-    );
-    expect(suggestPrice(sellers(10, 10, 10))?.reliability).toBe("low");
+      "low",
+    ]);
   });
 });
