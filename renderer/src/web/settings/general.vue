@@ -114,6 +114,12 @@
     <div class="italic text-gray-500 mb-4">
       {{ t(":client_log_explain") }}
     </div>
+    <ui-checkbox class="mb-1" v-model="controllerEnabled">{{
+      t(":bind_controller")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4">
+      {{ t(":bind_controller_explain") }}
+    </div>
     <div class="mb-4" :class="{ 'p-2 bg-slate-800 rounded': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{
         t(":enable_alphas")
@@ -208,6 +214,10 @@ export default defineComponent({
       ),
       windowTitle: configModelValue(() => props.config, "windowTitle"),
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
+      controllerEnabled: configModelValue(
+        () => props.config.controller,
+        "enabled",
+      ),
       readClientLog: configModelValue(() => props.config, "readClientLog"),
       libraryAlpha: alphaModelValue(() => props.config, "library"),
     };

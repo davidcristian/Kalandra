@@ -102,6 +102,7 @@ afterEach(() => {
 async function registerOnFocus(actions: ShortcutAction[]) {
   shortcuts.updateActions({
     shortcuts: actions,
+    controllerActions: [],
     stashScroll: false,
     logKeys: false,
     restoreClipboard: false,

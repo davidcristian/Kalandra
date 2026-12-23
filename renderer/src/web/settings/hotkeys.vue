@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="p-2" :class="hasController ? 'max-w-xl' : 'max-w-md'">
     <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
@@ -38,10 +38,16 @@ import {
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
+import { bindingModel, type BindingSlot } from "../controller/bindings";
+import { useControllerFields } from "../controller/controller-fields";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
+
+const hasController = useControllerFields();
+const buttonsOf = (slot: BindingSlot) =>
+  bindingModel(() => props.config.controller, slot);
 
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = requireWidget<PriceCheckWidget>(
@@ -62,10 +68,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
             modKey: _configModelValue(priceCheckWidget, "hotkeyHold"),
             nonModKey: _configModelValue(priceCheckWidget, "hotkey"),
           },
+          buttons: buttonsOf("price-check"),
         },
         {
           translationKey: "price_check.hotkey_locked",
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
+          buttons: buttonsOf("price-check-locked"),
         },
       ],
     },
@@ -73,10 +81,12 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "settings.overlay",
       config: _configModelValue(props.config, "overlayKey"),
       required: true,
+      buttons: buttonsOf("overlay"),
     },
     {
       translationKey: ["map_check.name", "item.info"],
       config: _configModelValue(itemCheckWidget, "hotkey"),
+      buttons: buttonsOf("item-check"),
     },
   ];
 });

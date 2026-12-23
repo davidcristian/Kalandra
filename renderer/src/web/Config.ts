@@ -19,7 +19,12 @@ import { addKeysWithoutStep, repairSavedConfig } from "./config-repair";
 import { addMissingWidgets, addNewWidget } from "./missing-widgets";
 import { warnIfNewerConfig } from "./newer-config";
 import * as removed from "./removed-widgets";
-import { shortcutActions } from "./shortcut-actions";
+import { hotkeyActions } from "./shortcut-actions";
+import {
+  addControllerConfig,
+  type ControllerConfig,
+  controllerDefault,
+} from "./controller/bindings";
 import {
   addWaystoneMarks,
   nameDefaultMarksByRef,
@@ -128,6 +133,7 @@ export interface Config {
   commands: Array<{
     text: string;
     hotkey: string | null;
+    buttons?: number[];
     send: boolean;
   }>;
   clientLog: string | null;
@@ -148,11 +154,12 @@ export interface Config {
   tipsFrequency: TipsFrequency;
   readClientLog: boolean;
   screenReading: ScreenReadingConfig;
+  controller: ControllerConfig;
   showReferral: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 53,
+  configVersion: 54,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -226,6 +233,7 @@ export const defaultConfig = (): Config => ({
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false,
   screenReading: screenReadingDefault(),
+  controller: controllerDefault(),
   showReferral: true,
 });
 
@@ -778,6 +786,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 53;
   }
 
+  if (config.configVersion < 54) {
+    addControllerConfig(config);
+    config.configVersion = 54;
+  }
+
   return config as Config;
 }
 
@@ -786,9 +799,11 @@ function getConfigForHost(): HostConfig {
   const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
   const library = AppConfig("library") as LibraryWidget;
   const stashPrices = AppConfig("stash-prices") as StashPricesWidget;
+  const hotkeys = hotkeyActions(config);
 
   return {
-    shortcuts: shortcutActions(config),
+    shortcuts: hotkeys.shortcuts,
+    controllerActions: hotkeys.controller,
     restoreClipboard: config.restoreClipboard,
     clientLog: config.clientLog,
     gameConfig: config.gameConfig,

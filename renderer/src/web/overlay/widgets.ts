@@ -77,6 +77,9 @@ export interface StopwatchWidget extends Widget {
   anchor: Anchor;
   toggleKey: string | null;
   resetKey: string | null;
+  /** The controller buttons of the two hotkeys, by their numbers in the Gamepad API. */
+  toggleButtons?: number[];
+  resetButtons?: number[];
 }
 
 export interface ImageStripWidget extends Widget {

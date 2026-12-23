@@ -2,7 +2,7 @@ import { computed } from "vue";
 import type { HotkeyFailure } from "@ipc/hotkeys";
 import type { Config } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
-import { shortcutActions } from "@/web/shortcut-actions";
+import { hotkeyActions, shortcutActions } from "@/web/shortcut-actions";
 import { settingsDraft } from "./draft";
 
 const UNREGISTERED_HINTS: Record<HotkeyFailure, string> = {
@@ -20,6 +20,19 @@ export function duplicateHotkeys(config: Config): Set<string> {
     used.add(shortcut);
   }
   return duplicates;
+}
+
+const draftDuplicateButtons = computed(() => {
+  const draft = settingsDraft.copy.value;
+  const all = draft
+    ? hotkeyActions(draft).controller.map(({ buttons }) => String(buttons))
+    : [];
+  return new Set(all.filter((buttons, at) => all.indexOf(buttons) !== at));
+});
+
+/** Returns whether another action in the config the Settings window edits has the same controller buttons. */
+export function isDuplicateButtons(buttons: readonly number[]): boolean {
+  return draftDuplicateButtons.value.has(String(buttons));
 }
 
 const draftDuplicates = computed(() => {

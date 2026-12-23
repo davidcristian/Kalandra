@@ -8,7 +8,10 @@ import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard, NoItemTextError } from "./HostClipboard";
 import { logKeyPresses } from "./key-log";
 import type { HostConfig, ShortcutAction } from "../../../ipc/types";
-import type { UnregisteredHotkey } from "../../../ipc/hotkeys";
+import type {
+  ControllerAction,
+  UnregisteredHotkey,
+} from "../../../ipc/hotkeys";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
@@ -20,13 +23,18 @@ type UiohookKeyT = keyof typeof UiohookKey;
 /** The settings that `updateActions()` reads, by their names in `HostConfig`. */
 export type ShortcutSettings = Pick<
   HostConfig,
-  "shortcuts" | "stashScroll" | "logKeys" | "restoreClipboard"
+  | "shortcuts"
+  | "controllerActions"
+  | "stashScroll"
+  | "logKeys"
+  | "restoreClipboard"
 >;
 
 export class Shortcuts {
   /** Called with the target of each `trigger-event` hotkey; false leaves that press out. */
   onTrigger: (target: string) => boolean = () => true;
   private actions: ShortcutAction[] = [];
+  private controllerActions: ControllerAction[] = [];
   private unregistered: UnregisteredHotkey[] = [];
   private taken: string[] = [];
   private stashScroll = false;
@@ -62,6 +70,13 @@ export class Shortcuts {
       }
     });
 
+    this.server.onEventAnyClient(
+      "OVERLAY->MAIN::controller-press",
+      ({ buttons }) => {
+        this.handleControllerPress(buttons);
+      },
+    );
+
     logKeyPresses(this.logger, this.poeWindow, () => this.logKeys);
 
     uIOhook.on("wheel", (e) => {
@@ -82,6 +97,7 @@ export class Shortcuts {
   }
 
   updateActions(settings: ShortcutSettings) {
+    this.controllerActions = settings.controllerActions;
     this.stashScroll = settings.stashScroll;
     this.logKeys = settings.logKeys;
     this.clipboard.updateOptions(settings.restoreClipboard);
@@ -136,58 +152,12 @@ export class Shortcuts {
               });
           }
 
-          if (entry.action.type === "toggle-overlay") {
-            this.areaTracker.removeListeners();
-            this.overlay.toggleActiveState();
-          } else if (entry.action.type === "paste-in-chat") {
-            const { text, send } = entry.action;
-            void typeInChat(text, send, this.clipboard);
-          } else if (entry.action.type === "trigger-event") {
-            if (!this.onTrigger(entry.action.target)) return;
-            this.server.sendEventTo("broadcast", {
-              name: "MAIN->CLIENT::widget-action",
-              payload: { target: entry.action.target },
-            });
-          } else if (entry.action.type === "stash-search") {
-            void stashSearch(entry.action.text, this.clipboard, this.overlay);
-          } else if (entry.action.type === "copy-item") {
-            const { action } = entry;
-
-            this.overlay.coverGame();
-            const pressPosition = screen.getCursorScreenPoint();
-            const modKeys = entry.shortcut.split(" + ").filter(isModKey);
-
-            this.clipboard
-              .readItemText(() => {
-                pressKeysToCopyItemText(
-                  entry.keepModKeys ? modKeys : undefined,
-                  this.gameConfig.showModsKey,
-                );
-              })
-              .then((clipboard) => {
-                this.areaTracker.removeListeners();
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::item-text",
-                  payload: {
-                    target: action.target,
-                    clipboard,
-                    position: pressPosition,
-                    focusOverlay: Boolean(action.focusOverlay),
-                  },
-                });
-                if (action.focusOverlay && this.overlay.wasUsedRecently) {
-                  this.overlay.assertOverlayActive();
-                }
-              })
-              .catch((error: unknown) => {
-                if (error instanceof NoItemTextError) return;
-                const message =
-                  error instanceof Error ? error.message : String(error);
-                this.logger.write(
-                  `error [Shortcuts] Failed to copy the item text: ${message}`,
-                );
-              });
-          }
+          this.run(
+            entry.action,
+            entry.keepModKeys
+              ? entry.shortcut.split(" + ").filter(isModKey)
+              : [],
+          );
         },
       );
 
@@ -204,13 +174,77 @@ export class Shortcuts {
     }
   }
 
+  /** Does what a hotkey or controller buttons stand for. `heldModKeys` are the hotkey's keys that stay down. */
+  private run(action: ShortcutAction["action"], heldModKeys: string[]) {
+    if (action.type === "toggle-overlay") {
+      this.areaTracker.removeListeners();
+      this.overlay.toggleActiveState();
+    } else if (action.type === "paste-in-chat") {
+      const { text, send } = action;
+      void typeInChat(text, send, this.clipboard);
+    } else if (action.type === "trigger-event") {
+      if (!this.onTrigger(action.target)) return;
+      this.server.sendEventTo("broadcast", {
+        name: "MAIN->CLIENT::widget-action",
+        payload: { target: action.target },
+      });
+    } else if (action.type === "stash-search") {
+      void stashSearch(action.text, this.clipboard, this.overlay);
+    } else if (action.type === "copy-item") {
+      this.overlay.coverGame();
+      const pressPosition = screen.getCursorScreenPoint();
+
+      this.clipboard
+        .readItemText(() => {
+          pressKeysToCopyItemText(heldModKeys, this.gameConfig.showModsKey);
+        })
+        .then((clipboard) => {
+          this.areaTracker.removeListeners();
+          this.server.sendEventTo("last-active", {
+            name: "MAIN->CLIENT::item-text",
+            payload: {
+              target: action.target,
+              clipboard,
+              position: pressPosition,
+              focusOverlay: Boolean(action.focusOverlay),
+            },
+          });
+          if (action.focusOverlay && this.overlay.wasUsedRecently) {
+            this.overlay.assertOverlayActive();
+          }
+        })
+        .catch((error: unknown) => {
+          if (error instanceof NoItemTextError) return;
+          const message =
+            error instanceof Error ? error.message : String(error);
+          this.logger.write(
+            `error [Shortcuts] Failed to copy the item text: ${message}`,
+          );
+        });
+    }
+  }
+
+  /** Runs the action of controller buttons as its hotkey would, and none for buttons that two actions share. */
+  private handleControllerPress(buttons: number[]) {
+    const pressed = String(buttons);
+    const [entry, other] = this.controllerActions.filter(
+      (candidate) => String(candidate.buttons) === pressed,
+    );
+    if (!entry || other) return;
+    // The overlay key also works over the overlay, where the game is not active
+    const closesOverlay =
+      entry.action.type === "toggle-overlay" && this.overlay.isInteractable;
+    if (!this.poeWindow.isActive && !closesOverlay) return;
+    this.run(entry.action, []);
+  }
+
   private unregister() {
     globalShortcut.unregisterAll();
   }
 }
 
 function pressKeysToCopyItemText(
-  pressedModKeys: string[] = [],
+  pressedModKeys: string[],
   showModsKey: string,
 ) {
   let keys = mergeTwoHotkeys("Ctrl + C", showModsKey).split(" + ");

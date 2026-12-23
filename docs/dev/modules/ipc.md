@@ -47,7 +47,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->OVERLAY::text-read` | `id`, `result`: the `lines` of an image or an `error` | `TextReader` | `readText()` in `expedition-prices/read-text.ts` |
 | `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
-| `OVERLAY->MAIN::controller-press` | none | `useScreenReader()` | `passControllerPress()` ([stash-detection.md](stash-detection.md)) |
+| `OVERLAY->MAIN::controller-press` | `buttons`, of one of the `controllerActions` | `startControllerActions()` ([renderer-controller.md](renderer-controller.md)) | `Shortcuts` |
 | `MAIN->OVERLAY::close-reading` | `by`: `escape` or `mouse` | `ReadingInput` | `useScreenReader()` |
 | `MAIN->OVERLAY::reading-button` | `button`, its place in `buttons` | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
@@ -65,6 +65,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `restoreClipboard`, `stashScroll`, `logKeys` | the setting of the same name | `Shortcuts.updateActions()` |
 | `initialDelay` | the price check widget's `initialDelay` | `Shortcuts.updateDelay()`, the first clipboard poll |
 | `overlayKey`, `windowTitle`, `hideOverlayOnBlur` | the setting of the same name | `OverlayWindow.updateOpts()`; `overlayKey` also `AppTray` |
+| `controllerActions` | `ControllerAction[]`: the `buttons` and the `action` of each binding | `Shortcuts.updateActions()` |
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
 | `gameConfig` | `gameConfig` (`null` for the default path) | `GameConfig.readConfig()` |
 | `libraryAlpha` | `enableAlphas` with `library` in `alphas` | `FileWriter.restart()` |

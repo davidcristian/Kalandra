@@ -115,6 +115,7 @@ const CONFIG: HostConfig = {
   clientLog: "D:/Games/Path of Exile 2/logs/Client.txt",
   gameConfig:
     "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
+  controllerActions: [],
   stashScroll: false,
   overlayKey: "Alt + Q",
   logKeys: false,

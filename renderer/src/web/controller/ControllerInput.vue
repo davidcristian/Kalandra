@@ -1,8 +1,12 @@
 <template>
   <div class="flex gap-x-1">
     <button
-      class="flex-1 rounded bg-gray-900 px-1 text-center font-poe"
-      :class="{ 'text-red-400': !recording && modelValue.length === 0 }"
+      class="flex-1 min-w-0 truncate rounded bg-gray-900 px-1 text-center font-poe"
+      :class="{
+        'text-red-400': !recording && (modelValue.length === 0 || isDuplicate),
+        'ring-1 ring-red-400': isDuplicate,
+      }"
+      :title="isDuplicate ? t('controller.duplicate') : text"
       @click="toggle"
     >
       {{ text }}
@@ -10,7 +14,7 @@
     <button
       v-if="modelValue.length > 0"
       class="rounded bg-gray-900 px-2"
-      :title="t('screen_reading.clear_controller')"
+      :title="t('controller.clear')"
       @click="clear"
     >
       <i class="fas fa-times" />
@@ -21,8 +25,9 @@
 <script lang="ts">
 import { computed, defineComponent, onUnmounted, PropType, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { recordPress } from "./controller";
-import { controllerText } from "./key-names";
+import { isDuplicateButtons } from "@/web/settings/hotkey-conflicts";
+import { buttonsText } from "./binding-text";
+import { recordPress } from "./buttons";
 
 /** Sets controller buttons: a click, and then the buttons on the controller, together. */
 export default defineComponent({
@@ -38,36 +43,34 @@ export default defineComponent({
     const recording = ref(false);
     let stopRecording = () => {};
 
-    function stop() {
-      stopRecording();
-      recording.value = false;
-    }
-
     function start() {
       recording.value = true;
       stopRecording = recordPress((buttons) => {
         recording.value = false;
-        ctx.emit("update:modelValue", buttons);
+        if (buttons) ctx.emit("update:modelValue", buttons);
       });
     }
 
-    onUnmounted(stop);
+    onUnmounted(() => {
+      stopRecording();
+    });
 
     return {
       t,
       recording,
+      isDuplicate: computed(() => isDuplicateButtons(props.modelValue)),
       text: computed(() => {
-        if (recording.value) return t("screen_reading.press_controller");
+        if (recording.value) return t("controller.press");
         return props.modelValue.length > 0
-          ? controllerText(props.modelValue, t)
-          : t("screen_reading.no_controller");
+          ? buttonsText(props.modelValue, t)
+          : t("controller.not_set");
       }),
       toggle() {
-        if (recording.value) stop();
+        if (recording.value) stopRecording();
         else start();
       },
       clear() {
-        stop();
+        stopRecording();
         ctx.emit("update:modelValue", []);
       },
     };

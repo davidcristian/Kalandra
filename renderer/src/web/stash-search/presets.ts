@@ -15,6 +15,8 @@ export interface StashSearchEntry {
   name: string;
   text: string;
   hotkey: string | null;
+  /** The controller buttons of the hotkey, by their numbers in the Gamepad API. */
+  buttons?: number[];
   /** Set until the user edits the text; the entry then searches the preset's game text. */
   preset?: StashSearchPreset;
 }

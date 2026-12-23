@@ -1,5 +1,6 @@
 <template>
-  <div class="max-w-md p-2">
+  <div class="p-2" :class="hasController ? 'max-w-xl' : 'max-w-md'">
+    <binding-labels v-if="commands.length > 0" />
     <div class="flex flex-col gap-y-4 mb-4">
       <div
         class="flex flex-col gap-y-1"
@@ -17,7 +18,9 @@
           <button @click="removeCommand(idx)" class="ml-auto text-gray-500">
             {{ t("Remove") }}
           </button>
-          <hotkey-input v-model="command.hotkey" class="w-48" />
+          <binding-input v-model="command.buttons">
+            <hotkey-input v-model="command.hotkey" />
+          </binding-input>
         </div>
       </div>
     </div>
@@ -36,16 +39,20 @@ import { useI18n } from "vue-i18n";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { configProp } from "./utils";
 import HotkeyInput from "./HotkeyInput.vue";
+import BindingInput from "../controller/BindingInput.vue";
+import BindingLabels from "../controller/BindingLabels.vue";
+import { useControllerFields } from "../controller/controller-fields";
 
 export default defineComponent({
   name: "settings.chat",
-  components: { HotkeyInput, UiToggle },
+  components: { HotkeyInput, BindingInput, BindingLabels, UiToggle },
   props: configProp(),
   setup(props) {
     const { t } = useI18n();
 
     return {
       t,
+      hasController: useControllerFields(),
       commands: computed(() => props.config.commands),
       addComand() {
         props.config.commands.push({

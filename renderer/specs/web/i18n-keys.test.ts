@@ -21,10 +21,10 @@ const EXPRESSION_KEYS = [
 
 // Key prefixes that src/ completes at run time, as in t(`tips.tip_${n}`)
 const COMPUTED_PREFIXES = [
+  "controller.button_",
   "filters.tag_",
   "item.mod_",
   "item_category.",
-  "screen_reading.button_",
   "tips.tip_",
 ];
 

@@ -1,6 +1,6 @@
 import { present } from "@specs/present";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { shortcutActions } from "@/web/shortcut-actions";
+import { hotkeyActions, shortcutActions } from "@/web/shortcut-actions";
 import { findWidget } from "@/web/settings/utils";
 import type { ItemCheckWidget } from "@/web/item-check/widget";
 import type { LibraryWidget } from "@/web/library/widget";
@@ -195,4 +195,60 @@ describe("the hotkeys the renderer sends to main", () => {
       expect(shortcutActions(config)).toHaveLength(3);
     },
   );
+});
+
+describe("the controller buttons the renderer sends to main", () => {
+  /** A config with buttons on a hotkey without a key, one with a key, and each kind the user adds. */
+  function withButtons(enabled: boolean) {
+    const config = hotkeyConfig();
+    config.controller = {
+      enabled,
+      bindings: { "overlay": [4, 5], "open-wiki": [6], "open-poedb": [] },
+    };
+    config.commands = [
+      { text: "/hideout", hotkey: "F5", buttons: [7], send: true },
+      { text: "/exit", hotkey: null, send: true },
+    ];
+    const entries = [
+      { id: 1, name: "", text: "rune", hotkey: null, buttons: [8] },
+    ];
+    config.widgets.push(
+      widgetEntry(5, "stash-search", { enableHotkeys: true, entries }),
+      widgetEntry(6, "stash-search", { enableHotkeys: false, entries }),
+      widgetEntry(7, "timer", {
+        toggleKey: null,
+        resetKey: null,
+        toggleButtons: [9],
+        resetButtons: [10],
+      }),
+    );
+    return config;
+  }
+
+  it("has the action of each hotkey that has buttons, with or without a key", () => {
+    expect(hotkeyActions(withButtons(true)).controller).toEqual([
+      { buttons: [4, 5], action: { type: "toggle-overlay" } },
+      { buttons: [6], action: { type: "copy-item", target: "open-wiki" } },
+      {
+        buttons: [7],
+        action: { type: "paste-in-chat", text: "/hideout", send: true },
+      },
+      { buttons: [8], action: { type: "stash-search", text: "rune" } },
+      {
+        buttons: [9],
+        action: { type: "trigger-event", target: "stopwatch-start-stop:7" },
+      },
+      {
+        buttons: [10],
+        action: { type: "trigger-event", target: "stopwatch-reset:7" },
+      },
+    ]);
+  });
+
+  it("is empty while the setting is off, and leaves the keys as they are", () => {
+    const off = hotkeyActions(withButtons(false));
+
+    expect(off.controller).toEqual([]);
+    expect(off.shortcuts).toEqual(hotkeyActions(withButtons(true)).shortcuts);
+  });
 });

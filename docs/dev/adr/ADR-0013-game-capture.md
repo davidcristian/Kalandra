@@ -25,11 +25,11 @@ within 5 seconds, and denies every other request. A key held down repeats its ev
 after the last one is no new press. Nothing else starts a reading: no timer, no line of the log, no click. Another use
 of the capture needs a new decision. Reason: the rule above, and a check in main that no change of the page can remove.
 
-**1a. A press of the controller buttons counts as a press of the key.** `screenReading.controllerButtons`, none by default,
-are read by the overlay page with the Gamepad API, since the operating system has no hotkeys for them. The page tells main,
-which allows a capture only while the game is active and under the same limit as for the key. Main cannot check that
-the buttons were pressed, so there the page is trusted. Reason: a press of a button is a manual press too, and reading a
-controller in main needs native code for each kind of controller.
+**1a. A press of the controller buttons counts as a press of the key.** The overlay page reads the buttons of
+`Config.controller` with the Gamepad API, since the operating system has no hotkeys for them. The page tells main, which
+allows a capture only while the game is active and under the same limit as for the key. Main cannot check that the buttons
+were pressed, so there the page is trusted. Reason: a press of a button is a manual press too, and reading a controller in
+main needs native code for each kind of controller.
 
 **2. The picture is copied once, and the capture ends.** `captureFrame()` in
 `renderer/src/web/screen-reading/game-frame.ts` copies one frame onto a canvas and stops every track before it returns.

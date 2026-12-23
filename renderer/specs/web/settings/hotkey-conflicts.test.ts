@@ -6,6 +6,7 @@ import { settingsDraft } from "@/web/settings/draft";
 import {
   duplicateHotkeys,
   hotkeyHint,
+  isDuplicateButtons,
   isDuplicateInDraft,
 } from "@/web/settings/hotkey-conflicts";
 import { hotkeyConfig, widgetEntry } from "../hotkey-config";
@@ -141,5 +142,20 @@ describe("the hint of a hotkey field", () => {
 
     Host.unregisteredHotkeys.value = [];
     expect(hotkeyHint("F6")).toBeUndefined();
+  });
+});
+
+describe("the duplicate mark of a controller field", () => {
+  it("marks the buttons that two actions of the edited config have, and no combination that only contains them", () => {
+    openDraft((config) => {
+      config.controller = {
+        enabled: true,
+        bindings: { "overlay": [4], "open-wiki": [4], "open-poedb": [4, 5] },
+      };
+    });
+
+    expect(isDuplicateButtons([4])).toBe(true);
+    expect(isDuplicateButtons([4, 5])).toBe(false);
+    expect(isDuplicateButtons([])).toBe(false);
   });
 });

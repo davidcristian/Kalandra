@@ -2,8 +2,6 @@
 export interface ScreenReadingConfig {
   /** The hotkey that reads the game window once. */
   key: string | null;
-  /** The controller buttons that do the same when all are down, by their numbers in the Gamepad API; none by default. */
-  controllerButtons: number[];
   /** The hotkey that searches every gem without a price, which only `SEARCH_ON_CLICK` uses. */
   searchKey: string | null;
   /** Whether the note that names the hotkey is left out when the player enters a hideout. */
@@ -15,7 +13,6 @@ export interface ScreenReadingConfig {
 export function screenReadingDefault(): ScreenReadingConfig {
   return {
     key: "F6",
-    controllerButtons: [],
     searchKey: null,
     hideStashNote: false,
     hideRemnantNote: false,
@@ -24,7 +21,7 @@ export function screenReadingDefault(): ScreenReadingConfig {
 
 /** The parts of a saved config that `addScreenReading` reads and changes. */
 interface SavedConfig {
-  screenReading?: Omit<ScreenReadingConfig, "controllerButtons">;
+  screenReading?: ScreenReadingConfig;
   widgets: Array<Record<string, unknown>>;
 }
 
@@ -50,9 +47,9 @@ export function addScreenReading(config: SavedConfig): void {
   }
 }
 
-/** Adds the setting of version 52, no controller buttons, to a saved config. */
+/** Adds the setting of version 52, no controller buttons, which version 54 moves to `controller`. */
 export function addControllerButtons(config: {
-  screenReading: Partial<ScreenReadingConfig>;
+  screenReading: ScreenReadingConfig & { controllerButtons?: number[] };
 }): void {
   config.screenReading.controllerButtons ??= [];
 }

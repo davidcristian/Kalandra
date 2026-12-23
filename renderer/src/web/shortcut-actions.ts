@@ -1,5 +1,7 @@
+import type { ControllerAction } from "@ipc/hotkeys";
 import type { ShortcutAction } from "@ipc/types";
 import type { Config } from "./Config";
+import { type BindingSlot, boundButtons } from "./controller/bindings";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import { entrySearchText } from "./stash-search/presets";
@@ -17,106 +19,119 @@ function widgetOfType<T extends widget.Widget | undefined>(
   return config.widgets.find((w) => w.wmType === type) as T;
 }
 
+/** The actions that main runs, by what starts them. */
+export interface HotkeyActions {
+  shortcuts: ShortcutAction[];
+  controller: ControllerAction[];
+}
+
 /** Returns an action for each hotkey that is set in the config, for main to register. */
 export function shortcutActions(config: Config): ShortcutAction[] {
-  const actions: ShortcutAction[] = [];
+  return hotkeyActions(config).shortcuts;
+}
+
+/** Returns an action for each hotkey and for each set of controller buttons in the config. */
+export function hotkeyActions(config: Config): HotkeyActions {
+  const shortcuts: ShortcutAction[] = [];
+  const controller: ControllerAction[] = [];
+
+  /** Adds an action for its key and its buttons, of the ones that are set. */
+  function add(
+    shortcut: string | null,
+    bound: BindingSlot | number[] | undefined,
+    action: ShortcutAction["action"],
+    keepModKeys?: true,
+  ) {
+    if (shortcut) {
+      shortcuts.push({ shortcut, action, ...(keepModKeys && { keepModKeys }) });
+    }
+    const buttons =
+      typeof bound === "string"
+        ? boundButtons(config.controller, bound)
+        : bound;
+    if (config.controller.enabled && buttons?.length) {
+      controller.push({ buttons, action });
+    }
+  }
 
   const priceCheck = widgetOfType<widget.PriceCheckWidget>(
     config,
     "price-check",
   );
-  if (priceCheck.hotkey) {
-    actions.push({
-      shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
-      action: { type: "copy-item", target: "price-check", focusOverlay: false },
-      keepModKeys: true,
-    });
-  }
-  if (priceCheck.hotkeyLocked) {
-    actions.push({
-      shortcut: priceCheck.hotkeyLocked,
-      action: { type: "copy-item", target: "price-check", focusOverlay: true },
-    });
-  }
-  actions.push({
-    shortcut: config.overlayKey,
-    action: { type: "toggle-overlay" },
+  add(
+    priceCheck.hotkey && `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
+    "price-check",
+    { type: "copy-item", target: "price-check", focusOverlay: false },
+    true,
+  );
+  add(priceCheck.hotkeyLocked, "price-check-locked", {
+    type: "copy-item",
+    target: "price-check",
+    focusOverlay: true,
   });
+  add(config.overlayKey, "overlay", { type: "toggle-overlay" });
   const itemCheck = widgetOfType<ItemCheckWidget>(config, "item-check");
-  if (itemCheck.wikiKey) {
-    actions.push({
-      shortcut: itemCheck.wikiKey,
-      action: { type: "copy-item", target: "open-wiki" },
+  add(itemCheck.wikiKey, "open-wiki", {
+    type: "copy-item",
+    target: "open-wiki",
+  });
+  if (offersCraftOfExile(config.language)) {
+    add(itemCheck.craftOfExileKey, "open-craft-of-exile", {
+      type: "copy-item",
+      target: "open-craft-of-exile",
     });
   }
-  if (itemCheck.craftOfExileKey && offersCraftOfExile(config.language)) {
-    actions.push({
-      shortcut: itemCheck.craftOfExileKey,
-      action: { type: "copy-item", target: "open-craft-of-exile" },
-    });
-  }
-  if (itemCheck.poedbKey) {
-    actions.push({
-      shortcut: itemCheck.poedbKey,
-      action: { type: "copy-item", target: "open-poedb" },
-    });
-  }
-  if (itemCheck.stashSearchKey) {
-    actions.push({
-      shortcut: itemCheck.stashSearchKey,
-      action: { type: "copy-item", target: "search-similar" },
-    });
-  }
-  if (itemCheck.samePricedKey) {
-    actions.push({
-      shortcut: itemCheck.samePricedKey,
-      action: { type: "copy-item", target: "search-same-priced" },
-    });
-  }
-  if (itemCheck.hotkey) {
-    actions.push({
-      shortcut: itemCheck.hotkey,
-      action: { type: "copy-item", target: "item-check", focusOverlay: true },
-    });
-  }
+  add(itemCheck.poedbKey, "open-poedb", {
+    type: "copy-item",
+    target: "open-poedb",
+  });
+  add(itemCheck.stashSearchKey, "search-similar", {
+    type: "copy-item",
+    target: "search-similar",
+  });
+  add(itemCheck.samePricedKey, "search-same-priced", {
+    type: "copy-item",
+    target: "search-same-priced",
+  });
+  add(itemCheck.hotkey, "item-check", {
+    type: "copy-item",
+    target: "item-check",
+    focusOverlay: true,
+  });
   const library = widgetOfType<LibraryWidget>(config, "library");
-  if (library.logItemKey) {
-    actions.push({
-      shortcut: library.logItemKey,
-      keepModKeys: true,
-      action: { type: "copy-item", target: "log-item" },
-    });
-  }
+  add(
+    library.logItemKey,
+    "log-item",
+    { type: "copy-item", target: "log-item" },
+    true,
+  );
   const stashPrices = widgetOfType<StashPricesWidget | undefined>(
     config,
     "stash-prices",
   );
   const { key, searchKey } = config.screenReading;
-  if (key && (priceCheck.expeditionPrices || stashPrices?.enabled)) {
-    actions.push({
-      shortcut: key,
-      keepModKeys: true,
-      action: { type: "trigger-event", target: READ_SCREEN_TARGET },
-    });
+  if (priceCheck.expeditionPrices || stashPrices?.enabled) {
+    add(
+      key,
+      "read-screen",
+      { type: "trigger-event", target: READ_SCREEN_TARGET },
+      true,
+    );
   }
-  if (SEARCH_ON_CLICK && searchKey && priceCheck.expeditionPrices) {
-    actions.push({
-      shortcut: searchKey,
-      keepModKeys: true,
-      action: { type: "trigger-event", target: SEARCH_REWARDS_TARGET },
-    });
+  if (SEARCH_ON_CLICK && priceCheck.expeditionPrices) {
+    add(
+      searchKey,
+      "search-rewards",
+      { type: "trigger-event", target: SEARCH_REWARDS_TARGET },
+      true,
+    );
   }
   for (const command of config.commands) {
-    if (command.hotkey) {
-      actions.push({
-        shortcut: command.hotkey,
-        action: {
-          type: "paste-in-chat",
-          text: command.text,
-          send: command.send,
-        },
-      });
-    }
+    add(command.hotkey, command.buttons, {
+      type: "paste-in-chat",
+      text: command.text,
+      send: command.send,
+    });
   }
   for (const widget of config.widgets) {
     if (widget.wmType === "stash-search") {
@@ -124,37 +139,32 @@ export function shortcutActions(config: Config): ShortcutAction[] {
       if (!stashSearch.enableHotkeys) continue;
 
       for (const entry of stashSearch.entries) {
-        if (entry.hotkey) {
-          actions.push({
-            shortcut: entry.hotkey,
-            action: { type: "stash-search", text: entrySearchText(entry) },
-          });
-        }
+        // The text of a preset comes from the game data, which can still load
+        if (!entry.hotkey && !entry.buttons?.length) continue;
+        add(entry.hotkey, entry.buttons, {
+          type: "stash-search",
+          text: entrySearchText(entry),
+        });
       }
     } else if (widget.wmType === "timer") {
       const stopwatch = widget as widget.StopwatchWidget;
-      if (stopwatch.toggleKey) {
-        actions.push({
-          shortcut: stopwatch.toggleKey,
-          keepModKeys: true,
-          action: {
-            type: "trigger-event",
-            target: `stopwatch-start-stop:${widget.wmId}`,
-          },
-        });
-      }
-      if (stopwatch.resetKey) {
-        actions.push({
-          shortcut: stopwatch.resetKey,
-          keepModKeys: true,
-          action: {
-            type: "trigger-event",
-            target: `stopwatch-reset:${widget.wmId}`,
-          },
-        });
-      }
+      add(
+        stopwatch.toggleKey,
+        stopwatch.toggleButtons,
+        {
+          type: "trigger-event",
+          target: `stopwatch-start-stop:${widget.wmId}`,
+        },
+        true,
+      );
+      add(
+        stopwatch.resetKey,
+        stopwatch.resetButtons,
+        { type: "trigger-event", target: `stopwatch-reset:${widget.wmId}` },
+        true,
+      );
     }
   }
 
-  return actions;
+  return { shortcuts, controller };
 }

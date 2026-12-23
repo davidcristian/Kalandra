@@ -8,7 +8,7 @@
 import { computed, defineComponent } from "vue";
 import { AppConfig } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
-import { readKeyText } from "@/web/screen-reading/key-names";
+import { readKeyText } from "@/web/controller/binding-text";
 import { useStashDetector } from "./use-stash-detector";
 
 export default defineComponent({
@@ -19,7 +19,7 @@ export default defineComponent({
     return {
       state,
       text: computed(() => {
-        const key = readKeyText(AppConfig().screenReading, t);
+        const key = readKeyText(AppConfig(), t);
         if (key === "") return t(":marks_no_key");
         return t(state.open ? ":marks_shown" : ":marks_hidden", { key });
       }),

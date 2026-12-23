@@ -173,9 +173,9 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     readClientLog: false,
     hideOverlayOnBlur: false,
     showReferral: true,
+    controller: { enabled: false, bindings: {} },
     screenReading: {
       key: "F6",
-      controllerButtons: [],
       searchKey: null,
       hideStashNote: false,
       hideRemnantNote: false,

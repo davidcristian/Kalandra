@@ -1,20 +1,32 @@
 <template>
-  <div class="flex flex-col gap-4 p-2 max-w-md">
+  <div
+    class="flex flex-col gap-4 p-2"
+    :class="hasController ? 'max-w-xl' : 'max-w-md'"
+  >
+    <binding-labels />
     <div class="flex">
       <label class="flex-1">{{ t("item.open_on_wiki") }}</label>
-      <hotkey-input v-model="wikiKey" class="w-48" />
+      <binding-input v-model="buttons['open-wiki'].value">
+        <hotkey-input v-model="wikiKey" />
+      </binding-input>
     </div>
     <div class="flex">
       <label class="flex-1">{{ t("item.open_on_poedb") }}</label>
-      <hotkey-input v-model="poedbKey" class="w-48" />
+      <binding-input v-model="buttons['open-poedb'].value">
+        <hotkey-input v-model="poedbKey" />
+      </binding-input>
     </div>
     <div v-if="showCraftOfExile" class="flex">
       <label class="flex-1">{{ t("item.open_on_craftofexile") }}</label>
-      <hotkey-input v-model="craftOfExileKey" class="w-48" />
+      <binding-input v-model="buttons['open-craft-of-exile'].value">
+        <hotkey-input v-model="craftOfExileKey" />
+      </binding-input>
     </div>
     <div class="flex">
       <label class="flex-1">{{ t("item.find_in_stash") }}</label>
-      <hotkey-input v-model="stashSearchKey" class="w-48" />
+      <binding-input v-model="buttons['search-similar'].value">
+        <hotkey-input v-model="stashSearchKey" />
+      </binding-input>
     </div>
     <div class="flex">
       <label class="flex-1">{{ t("item.find_same_price") }}</label>
@@ -22,7 +34,9 @@
         <option value="price">{{ t("item.price") }}</option>
         <option value="both">{{ t("item.price_and_item") }}</option>
       </select>
-      <hotkey-input v-model="samePricedKey" class="w-48" />
+      <binding-input v-model="buttons['search-same-priced'].value">
+        <hotkey-input v-model="samePricedKey" />
+      </binding-input>
     </div>
   </div>
 </template>
@@ -45,8 +59,23 @@ import type { ItemCheckWidget } from "./widget.js";
 import { offersCraftOfExile } from "./craft-of-exile";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import BindingInput from "../controller/BindingInput.vue";
+import BindingLabels from "../controller/BindingLabels.vue";
+import { bindingModel, type BindingSlot } from "../controller/bindings";
+import { useControllerFields } from "../controller/controller-fields";
 
 const props = defineProps(configProp());
+
+const hasController = useControllerFields();
+const buttonsOf = (slot: BindingSlot) =>
+  bindingModel(() => props.config.controller, slot);
+const buttons = {
+  "open-wiki": buttonsOf("open-wiki"),
+  "open-poedb": buttonsOf("open-poedb"),
+  "open-craft-of-exile": buttonsOf("open-craft-of-exile"),
+  "search-similar": buttonsOf("search-similar"),
+  "search-same-priced": buttonsOf("search-same-priced"),
+};
 
 const showCraftOfExile = computed(() =>
   offersCraftOfExile(props.config.language),

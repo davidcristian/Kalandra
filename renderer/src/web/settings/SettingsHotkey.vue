@@ -4,41 +4,41 @@
       >{{ label }}
       <span v-if="schema.required" :class="$style.required">*</span></label
     >
-    <HotkeyInput
-      v-if="'value' in schema.config"
-      v-model="schema.config.value"
-      class="w-48"
-      :required="schema.required"
-    />
-    <div
-      v-else
-      :class="[
-        $style.splitKey,
-        { [$style.unset]: !schema.config.modKey.value },
-      ]"
-      class="w-48"
-    >
-      <button
-        :class="{ [$style.active]: schema.config.modKey.value === 'Ctrl' }"
-        @click="schema.config.modKey.value = 'Ctrl'"
-      >
-        Ctrl
-      </button>
-      <button
-        :class="{ [$style.active]: schema.config.modKey.value === 'Alt' }"
-        @click="schema.config.modKey.value = 'Alt'"
-      >
-        Alt
-      </button>
-      <span>+</span>
+    <BindingInput v-model="buttons">
       <HotkeyInput
-        v-model="schema.config.nonModKey.value"
-        class="w-20"
+        v-if="'value' in schema.config"
+        v-model="schema.config.value"
         :required="schema.required"
-        :shortcut="`${schema.config.modKey.value} + ${schema.config.nonModKey.value}`"
-        no-mod-keys
       />
-    </div>
+      <div
+        v-else
+        :class="[
+          $style.splitKey,
+          { [$style.unset]: !schema.config.modKey.value },
+        ]"
+      >
+        <button
+          :class="{ [$style.active]: schema.config.modKey.value === 'Ctrl' }"
+          @click="schema.config.modKey.value = 'Ctrl'"
+        >
+          Ctrl
+        </button>
+        <button
+          :class="{ [$style.active]: schema.config.modKey.value === 'Alt' }"
+          @click="schema.config.modKey.value = 'Alt'"
+        >
+          Alt
+        </button>
+        <span>+</span>
+        <HotkeyInput
+          v-model="schema.config.nonModKey.value"
+          class="w-20"
+          :required="schema.required"
+          :shortcut="`${schema.config.modKey.value} + ${schema.config.nonModKey.value}`"
+          no-mod-keys
+        />
+      </div>
+    </BindingInput>
   </div>
 </template>
 
@@ -47,6 +47,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
+import BindingInput from "../controller/BindingInput.vue";
 
 export interface HotkeySchema {
   /** A list of keys labels a hotkey that several features share, as their names joined by " / ". */
@@ -58,6 +59,8 @@ export interface HotkeySchema {
         readonly nonModKey: { value: string | null };
       };
   readonly required?: boolean;
+  /** The controller buttons of the hotkey. */
+  readonly buttons: { value: number[] | undefined };
 }
 
 const props = defineProps<{
@@ -65,6 +68,13 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+
+const buttons = computed({
+  get: () => props.schema.buttons.value,
+  set: (value) => {
+    props.schema.buttons.value = value;
+  },
+});
 
 const label = computed(() =>
   [props.schema.translationKey]

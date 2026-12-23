@@ -748,7 +748,6 @@ describe("upgradeConfig", () => {
 
       expect(upgraded.screenReading).toEqual({
         key,
-        controllerButtons: [],
         searchKey: null,
         hideStashNote: false,
         hideRemnantNote: false,
@@ -757,15 +756,36 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    ["none", [], { enabled: false, bindings: {} }],
+    ["some", [5], { enabled: true, bindings: { "read-screen": [5] } }],
+  ])(
+    "moves the controller buttons of a version 53 config with %s",
+    (_, controllerButtons, controller) => {
+      const config = asSaved(actual.defaultConfig());
+      const { screenReading } = asSaved(config);
+      config.configVersion = 53;
+      Object.assign(config.screenReading, { controllerButtons });
+      Reflect.deleteProperty(config, "controller");
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.controller).toEqual(controller);
+      expect(upgraded.screenReading).toEqual(screenReading);
+    },
+  );
+
   it("gives a version 51 config no controller buttons, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 51;
     Object.assign(config.screenReading, { key: "F9", hideStashNote: true });
-    Reflect.deleteProperty(config.screenReading, "controllerButtons");
+    Reflect.deleteProperty(config, "controller");
 
-    expect(upgrade(config).screenReading).toEqual({
+    const upgraded = upgrade(config);
+
+    expect(upgraded.controller).toEqual({ enabled: false, bindings: {} });
+    expect(upgraded.screenReading).toEqual({
       key: "F9",
-      controllerButtons: [],
       searchKey: null,
       hideStashNote: true,
       hideRemnantNote: false,
