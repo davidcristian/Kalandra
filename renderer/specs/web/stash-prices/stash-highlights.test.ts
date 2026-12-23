@@ -617,7 +617,11 @@ describe("the highlights over the stash", () => {
       expect(mode.isCopying()).toBe(true);
       await focus(false);
       await focus(true);
-      mode.copied({ id: "item-0-0", text: null, x: 0, y: 0 });
+      mode.copied({
+        id: "item-0-0",
+        text: null,
+        area: { left: 0, top: 0, right: 0, bottom: 0 },
+      });
       expect(mode.isCopying()).toBe(false);
       expect(view.value.boxes).not.toEqual([]);
 
@@ -645,7 +649,7 @@ describe("the highlights over the stash", () => {
       expect(copies()).toEqual(["item-0-0"]);
     });
 
-    it("prices the copied text only when the cursor was still on the item", async () => {
+    it("prices the copied text only when the cursor stayed on the item during the copy", async () => {
       await setupPicture();
       Object.assign(window, { screenX: 100, screenY: 50 });
       const { usePricingMode } = await import(
@@ -655,15 +659,20 @@ describe("the highlights over the stash", () => {
       const x = 100 + GRID.left + 3.5 * GRID.cell;
       const y = 50 + GRID.top + 2.5 * GRID.cell;
       const id = "item-3-0";
-      copied({ id, text: "a bow", x, y });
-      copied({ id, text: "a ring", x: x + 2 * GRID.cell, y });
-      copied({ id, text: "a belt", x, y: y + GRID.cell });
-      copied({ id: "item-8-8", text: "gone", x, y });
+      const area = { left: x, top: y, right: x + 1, bottom: y + 1 };
+      copied({ id, text: "a bow", area });
+      const others = [
+        { ...area, left: x - GRID.cell },
+        { ...area, top: y - 3 * GRID.cell },
+        { ...area, right: x + 2 * GRID.cell },
+        { ...area, bottom: y + GRID.cell },
+      ];
+      for (const area of others) copied({ id, text: "a ring", area });
+      copied({ id: "item-8-8", text: "gone", area });
 
       expect(clicked.calls).toEqual([
         "item-3-0 is a bow",
-        "item-3-0 is nothing",
-        "item-3-0 is nothing",
+        ...others.map(() => "item-3-0 is nothing"),
       ]);
     });
 

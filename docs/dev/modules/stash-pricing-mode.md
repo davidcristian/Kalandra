@@ -54,17 +54,13 @@ picked the item up, although `ButtonShield` covered the button.
    `ReadingInput` in main gives this click to the page, once the button goes up ([stash-detection.md](stash-detection.md)).
 2. A click on an item sends `OVERLAY->MAIN::copy-item`. The rest of the tab takes clicks and does nothing, since a click on the
    overlay's background can close it.
-3. `ItemCopier` in main keeps the mouse at its place (`CursorHold`), gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
+3. `ItemCopier` in main gives the game the focus, waits 100 ms (`HOVER_MS`) for it to see the cursor, presses the copy keys
    once through `Shortcuts.copyItemText()`, and gives the overlay the focus back. One copy runs at a time.
    `isCopying()` keeps `OverlayWindow.vue` from hiding its widgets for that moment.
-   `CursorHold` runs `CURSOR_SCRIPT` in PowerShell, from the start of the mode until 5 minutes without a use. A low level
-   hook of the script drops the moves, clicks and wheel of the mouse, for 2 seconds at most, so a second click does not reach the
-   game either. Once the overlay has the focus, the mouse goes in one step to where the moves would have led. It sends nothing to
-   the game. Windows waits for the hook at each move, so its thread waits for messages and never sleeps: on 2026-12-23, 150
-   moves in 150 ms ended on the same pixel as without a hold, and with a sleep of 2 ms they took 2 seconds and ended 450 pixels short.
-   Where PowerShell cannot run it, the copy goes on without it, and `ItemCopier` drops the text when the mouse moved.
-4. `MAIN->OVERLAY::item-copied` has the text, or null, and where the cursor was. `copied()` drops the text when the cursor
-   had left the item, since it would be another item's.
+   It reads the place of the cursor every 5 ms meanwhile. Nothing keeps the mouse still, and a second click in that moment reaches
+   the game: only a hook on the mouse could stop both.
+4. `MAIN->OVERLAY::item-copied` has the text, or null, and the area the cursor was in. `copied()` drops the text when
+   that area is not inside the item, since it can be another item's, and the box shows a warning sign.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue. The file loads
    when the items show, and a click waits up to 5 seconds for its first download, so an item in it is never searched.
 

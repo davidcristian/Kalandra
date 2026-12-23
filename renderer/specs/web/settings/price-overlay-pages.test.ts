@@ -94,6 +94,19 @@ describe("the Ritual prices page", () => {
   });
 });
 
+it.each([
+  ["Price overlay", PriceOverlay, "alternativePricing", /Use alternative/],
+  ["Ritual prices", RitualPrices, "enabled", /Enable Ritual/],
+])(
+  "says under the setting of the %s page that a click needs a still mouse",
+  async (_, page, field, setting) => {
+    const { html } = await render(page, field);
+    expect(html.split(setting)[1]).toMatch(
+      /^[^<]*(<[^>]*>\s*)*Keep the mouse still for a moment/,
+    );
+  },
+);
+
 describe("the Estimated value page", () => {
   it("turns the stash prices off with the estimated value", async () => {
     const { html, model } = await render<Estimate>(

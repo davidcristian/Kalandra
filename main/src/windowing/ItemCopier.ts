@@ -1,8 +1,32 @@
 import { screen } from "electron";
+import type { CursorArea } from "../../../ipc/screen-reading";
 import type { ServerEvents } from "../server";
 
 /** The time the game gets to see the cursor over the item, once it has the focus. */
 export const HOVER_MS = 100;
+/** How often the place of the cursor is read during a copy. */
+const LOOK_MS = 5;
+
+/** Follows the cursor until `end()`, which returns the area it was in. */
+function followCursor() {
+  const { x, y } = screen.getCursorScreenPoint();
+  const area: CursorArea = { left: x, top: y, right: x, bottom: y };
+  const look = () => {
+    const { x, y } = screen.getCursorScreenPoint();
+    area.left = Math.min(area.left, x);
+    area.top = Math.min(area.top, y);
+    area.right = Math.max(area.right, x);
+    area.bottom = Math.max(area.bottom, y);
+  };
+  const timer = setInterval(look, LOOK_MS);
+  return {
+    end: () => {
+      clearInterval(timer);
+      look();
+      return area;
+    },
+  };
+}
 
 /** The overlay window, as far as this file uses it. */
 interface Overlay {
@@ -10,17 +34,10 @@ interface Overlay {
   assertOverlayActive: () => void;
 }
 
-/** Keeps the mouse at its place, as far as this file uses it. */
-interface Mouse {
-  prepare: () => void;
-  hold: () => Promise<void>;
-  free: () => Promise<void>;
-}
-
 /**
  * Copies the item under the cursor for each item that the user clicks in the overlay, one copy per click. The overlay
- * has the focus before and after the copy, so the game never gets the click. The mouse stays at its place meanwhile, and
- * a text is dropped when it moved anyway, since it can be that of another item.
+ * has the focus before and after the copy, so the game never gets the click. The page
+ * gets the area the cursor was in with the text, which is that of another item when the cursor left the clicked one.
  */
 export class ItemCopier {
   private last: Promise<void> = Promise.resolve();
@@ -33,12 +50,7 @@ export class ItemCopier {
     private readonly overlay: Overlay,
     /** Presses the copy keys and returns the text, or null for none, whose reason it logs. */
     private readonly copyItemText: () => Promise<string | null>,
-    private readonly mouse: Mouse,
   ) {
-    this.server.onEventAnyClient(
-      "OVERLAY->MAIN::focus-overlay",
-      this.mouse.prepare,
-    );
     this.server.onEventAnyClient("OVERLAY->MAIN::copy-item", ({ id }) => {
       this.last = this.last.then(async () => {
         await this.copy(id);
@@ -48,20 +60,16 @@ export class ItemCopier {
 
   private async copy(id: string) {
     let text: string | null = null;
-    await this.mouse.hold();
-    const cursor = screen.getCursorScreenPoint();
+    const cursor = followCursor();
     if (this.overlay.focusGameFor("the copy of an item")) {
       await new Promise((resolve) => setTimeout(resolve, HOVER_MS));
       text = await this.copyItemText();
-      const { x, y } = screen.getCursorScreenPoint();
-      if (x !== cursor.x || y !== cursor.y) text = null;
     }
+    const area = cursor.end();
     this.overlay.assertOverlayActive();
-    // After the focus, so that the game does not see the mouse go to its new place
-    await this.mouse.free();
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::item-copied",
-      payload: { id, text, x: cursor.x, y: cursor.y },
+      payload: { id, text, area },
     });
   }
 }

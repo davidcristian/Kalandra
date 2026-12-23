@@ -1,5 +1,6 @@
 import { createGlobalState } from "@vueuse/core";
 import { shallowRef, watch } from "vue";
+import type { CursorArea } from "@ipc/screen-reading";
 import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
 import { itemRect } from "./highlight-marks";
@@ -64,21 +65,25 @@ export const usePricingMode = createGlobalState(() => {
     if (isOn.value && findItem(id) && pricer.reprice(id)) copy(id);
   }
 
-  /** Prices the item that the game copied, unless the cursor had left it. */
+  /** Prices the item that the game copied, unless the cursor left it during the copy. */
   function copied(result: {
     id: string;
     text: string | null;
-    x: number;
-    y: number;
+    area: CursorArea;
   }) {
     copies = Math.max(0, copies - 1);
     const item = findItem(result.id);
     if (!item) return;
     const { left, top, width, height } = itemRect(item, detector.state.grid);
-    const x = result.x - window.screenX - left;
-    const y = result.y - window.screenY - top;
-    const isOver = x >= 0 && y >= 0 && x <= width && y <= height;
-    pricer.copied(result.id, isOver ? result.text : null);
+    const x = window.screenX + left;
+    const y = window.screenY + top;
+    const { area } = result;
+    const hasStayed =
+      area.left >= x &&
+      area.top >= y &&
+      area.right <= x + width &&
+      area.bottom <= y + height;
+    pricer.copied(result.id, hasStayed ? result.text : null);
   }
 
   /** Whether the game has the focus only for a moment, to copy an item. */

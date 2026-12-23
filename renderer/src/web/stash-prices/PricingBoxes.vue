@@ -32,7 +32,7 @@ import type { BoxState, PricingBox } from "./pricing-mode";
 
 const ICONS: Partial<Record<BoxState, string>> = {
   offer: "fas fa-scale-balanced",
-  failed: "fas fa-redo",
+  failed: "fas fa-exclamation-triangle",
   waiting: "fas fa-hourglass-half",
   searching: "fas fa-spinner fa-spin",
 };
@@ -77,6 +77,10 @@ export default defineComponent({
   @apply absolute flex items-center justify-center;
   @apply border border-blue-300/80 text-blue-200;
   pointer-events: auto;
+}
+
+.failed {
+  @apply border-2 border-orange-400 text-orange-400;
 }
 
 .valuable {
