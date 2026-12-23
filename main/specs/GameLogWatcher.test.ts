@@ -119,6 +119,49 @@ afterEach(async () => {
   await fs.rm(folder, { recursive: true, force: true });
 });
 
+describe("the last area of the log", () => {
+  const line = (text: string) =>
+    `2026/12/22 03:18:28 99978937 2caa05ff [DEBUG Client 18016] ${text}`;
+  const HIDEOUT = line(
+    'Generating level 65 area "HideoutDreadnought" with seed 1',
+  );
+  const MAP = line('Generating level 79 area "MapWharf" with seed 2');
+  const START = line("[STARTUP] Game Start");
+  const CHAT = line('#Someone: Generating level 1 area "G1_1"');
+
+  it.each([
+    ["the last of two areas", [HIDEOUT, MAP], MAP],
+    [
+      "an area before other lines",
+      [HIDEOUT, CHAT, line("[WINDOW] x")],
+      HIDEOUT,
+    ],
+    ["no area from before the game started", [HIDEOUT, START], null],
+    ["an area since the game started", [MAP, START, HIDEOUT], HIDEOUT],
+    ["no area of a log without one", [CHAT], null],
+    ["no area of an empty log", [], null],
+    [
+      "an area before 2 MB of chat",
+      [HIDEOUT, ...Array<string>(30_000).fill(CHAT)],
+      HIDEOUT,
+    ],
+  ])("sends %s, once", async (_, lines, area) => {
+    await fs.writeFile(file, lines.map((text) => `${text}\r\n`).join(""));
+
+    await watcher.restart(file, true);
+    await watcher.restart(file, true);
+
+    expect(
+      server.sent.filter(({ name }) => name.endsWith("last-area")),
+    ).toEqual(
+      area === null
+        ? []
+        : [{ name: "MAIN->CLIENT::last-area", payload: { line: area } }],
+    );
+    expect(server.gameLogLines()).toEqual([]);
+  });
+});
+
 describe("GameLogWatcher.restart", () => {
   it("follows the file again after reading is turned off and on with the same path", async () => {
     await fs.writeFile(file, "an old line\n");

@@ -1258,6 +1258,23 @@ describe("clientLog", () => {
     expect(playerLevel.value).toBe(42);
   });
 
+  it("takes the area from before the log was followed only while no newer line names one, and sends nothing", () => {
+    const { area, handleLine, handleLastArea } = createClientLog();
+    const enter = (name: string) =>
+      `2026/12/22 03:18:28 99978937 2caa05ff [DEBUG Client 18016] Generating level 65 area "${name}" with seed 1`;
+    vi.mocked(Host.sendEvent).mockClear();
+
+    handleLastArea("not a line of the log");
+    expect(area.value).toBeNull();
+    handleLastArea(enter("HideoutDreadnought"));
+    expect(area.value).toBe("hideoutdreadnought");
+    expect(Host.sendEvent).not.toHaveBeenCalled();
+
+    handleLine(enter("MapWharf"));
+    handleLastArea(enter("HideoutDreadnought"));
+    expect(area.value).toBe("mapwharf");
+  });
+
   it("keeps the last area in lowercase and forgets it when the game starts again", () => {
     const { area, handleLine } = createClientLog();
     expect(area.value).toBeNull();
