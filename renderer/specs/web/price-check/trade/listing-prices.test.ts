@@ -171,7 +171,7 @@ describe("requestResults prices", () => {
     });
   });
 
-  it("writes the suggested price in Exalted Orbs, or in Divine Orbs when the whole range is above one", () => {
+  it("writes the estimated value in Exalted Orbs, or in Divine Orbs when the whole range is above one", () => {
     const suggested = (price: number, low: number, high: number) => {
       const value: SuggestedPrice = {
         price,

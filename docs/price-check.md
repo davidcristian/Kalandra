@@ -3,8 +3,8 @@ title: Price check
 ---
 
 A price check reads the item under your cursor in Path of Exile 2 and opens a window with a price estimate, filters
-built from the item's stats, and matching listings from the official trade site with an experimental [suggested
-price](/suggested-price). The window opens next to the game's side panel on the side of the screen where the item is:
+built from the item's stats, and matching listings from the official trade site with an experimental [estimated
+value](/suggested-price). The window opens next to the game's side panel on the side of the screen where the item is:
 beside the inventory for an item on the right, beside the stash for an item on the left. It does not cover that panel.
 
 ![Price check of rare boots](/reference-images/RareCheck.png)
@@ -102,7 +102,7 @@ the filters Kalandra hid as less useful, such as the one that leaves Trarthan Ca
 ## Search
 
 The window searches the trade site by itself for a unique, unidentified or veiled item, a charm, an item without a
-trade site category, such as currency or a relic, and, with the [suggested price](/suggested-price) on, a normal,
+trade site category, such as currency or a relic, and, with the [estimated value](/suggested-price) on, a normal,
 magic or rare item. The two toggles under **Perform an auto search, when pressing** turn this off for each hotkey.
 
 For any other item, choose the filters, then click **Search**, press `Enter` in a value field, or move the cursor from
@@ -228,7 +228,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **League**, **Refresh** and **or Private League** | a league from the list | The league to search and estimate. **Refresh** loads the list again. For a private league, enter its name: see [Private leagues](/private-leagues). |
 | **Account name** | empty | Your account name, so your own listings show **You**. |
 | **Price the rewards of Expedition Remnants (Windows)** | off | Turns on the [Expedition prices](/expedition-prices) and shows their hotkeys. |
-| **Show a suggested price (experimental)** | on | Shows the [suggested price](/suggested-price) line over the listings, searches at once for a normal, magic or rare item and ticks the valuable stats of a rare. Under it, **Price a stash tab in the background**, off by default, turns on [stash prices](/stash-prices), and unchecking the suggested price turns it off. |
+| **Show an estimated value (experimental)** | on | Shows the [estimated value](/suggested-price) line over the listings, searches at once for a normal, magic or rare item and ticks the valuable stats of a rare. Under it, **Price a stash tab in the background**, off by default, turns on [stash prices](/stash-prices), and unchecking the estimated value turns it off. |
 | **Show seller** | **No** | Adds a **Seller** column with the **Account name** or the **Last character name**. |
 | **Fill stat values** | 10% | How far from the item's value the minimum (or maximum) starts, from 0 to 50. **Exact value** sets 0. An exact search takes at most 2% ([Filters](#filters)). |
 | **Primary base currency:** | Exalted Orb | Exalted Orb or Chaos Orb, for estimates, the title bar rate and prices in brackets. With Chaos Orb, these show in Exalted Orbs while one Divine Orb costs fewer than 5 Chaos Orbs. |

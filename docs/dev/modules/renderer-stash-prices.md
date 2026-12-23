@@ -129,7 +129,7 @@ are the only code that sends trade requests without a key press, under the rules
 - `PricingPanel.vue`, the pricing block, shows only while the tab has listings: `progressText()` in `pricing-text.ts`
   ("Priced N of M." with the seconds to the next search when `nextSearchAt` is set), the counts of too few listings,
   unreadable and failed, the text of a pricer status that waits or fails (`pricingStatusText()`), and the 8 most
-  valuable priced listings: the name, the price as `suggestedPriceText()` writes the suggested price line, and its
+  valuable priced listings: the name, the price as `suggestedPriceText()` writes the estimated value line, and its
   reliability with the colors of `RELIABILITY_TEXT` in `suggested-price.ts`, or "estimate" for the price file.
 
 ### The marks over the stash (`highlight-marks.ts`)
@@ -170,12 +170,12 @@ are the only code that sends trade requests without a key press, under the rules
 
 ### The settings page
 
-`StashPricesOption.vue` is the switch under **Show a suggested price** on the Price check page, since the pricer
-prices with the suggested price. Its **Price a stash tab in the background** checkbox calls `setStashPricesEnabled()`
+`StashPricesOption.vue` is the switch under **Show an estimated value** on the Price check page, since the pricer
+prices with the estimated value. Its **Price a stash tab in the background** checkbox calls `setStashPricesEnabled()`
 in `widget.ts`, which sets `enabled` and removes `menu::skip` with `enableWidget()`, or adds it and hides the widget
-with `disableWidget()`. While the suggested price is off, the checkbox is disabled and its setter keeps `enabled`
-false. The page's suggested price checkbox uses `suggestedPriceModel()` from `widget.ts`, which turns stash prices off
-when it turns off. Stash prices needs no runtime check of the suggested price, because only these two checkboxes change
+with `disableWidget()`. While the estimated value is off, the checkbox is disabled and its setter keeps `enabled`
+false. The page's estimated value checkbox uses `suggestedPriceModel()` from `widget.ts`, which turns stash prices off
+when it turns off. Stash prices needs no runtime check of the estimated value, because only these two checkboxes change
 either setting.
 
 `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
@@ -229,7 +229,7 @@ lines, and the settings changes.
 `stash-prices-widget.test.ts` runs `useStashReader()` on the test config with the fake site, and renders the panel in
 English for each status. It also checks that `useStashPricer()` follows the reader's listings and stops with it, and
 renders the pricing block: the progress, the next search, the most valuable first, and the text of each pricer status.
-`stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the suggested price
+`stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the estimated value
 is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings
 page and checks its on and off line, the limits of the number fields, the account name warning, the two highlight
 buttons, the threshold's currencies, the quad tab setting and the alignment view.

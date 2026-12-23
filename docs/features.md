@@ -12,12 +12,12 @@ Hover an item in the game and press `Ctrl + D`. Kalandra builds a search for the
 stats and lists the matching items with their prices. For a rare item, it waits until you tick the stats that matter
 and press **Search**. For currency it lists bulk offers with their stock.
 
-For items in its price file, such as currency and uniques, the window also shows an estimated price and, when the file
+For items in its price file, such as currency and uniques, the window also shows the price from that file and, when the file
 has one, its trend over the last 7 days. Kalandra reads that price from its own price service at
 `kalandra.ashoal.com`, which builds the price files from poe.ninja once an hour. Kalandra does not request prices from
 poe.ninja itself.
 
-An experimental [suggested price](/suggested-price), on by default, works out a price, a range and how reliable they
+An experimental [estimated value](/suggested-price), on by default, works out a price, a range and how reliable they
 are from the listings themselves, which also covers rare, magic and normal items.
 
 To price check item text copied anywhere else, paste it into the **Price check (Ctrl + V)** box in the main button
@@ -105,7 +105,7 @@ Details: [XP tracker](/xp-tracker).
 
 ## Item search
 
-Finds an item by name, without holding it, and shows its estimated price from the price file. Click the magnifier icon
+Finds an item by name, without holding it, and shows its price from the price file. Click the magnifier icon
 in the main button bar, choose **Skill Gems**, **Uniques** or **Base Items** and type a name. **Select** adds a result
 to a row at the top of the widget, and a click on an item in that row opens its price check.
 

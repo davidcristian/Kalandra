@@ -252,9 +252,9 @@ describe("the stash prices widget", () => {
       },
     );
 
-    // Without a core currency from a price file, the suggested price text writes Divine Orbs
+    // Without a core currency from a price file, the estimated value text writes Divine Orbs
     expect(text).toContain(
-      "Priced 4 of 5, next search in 12 s. | Not priced: 1 with too few listings, 1 unreadable, 0 failed. | Most valuable: | Phoenix Brand | ~ 2 div | high reliability | Collector's Corsair Cap of Curvation | ~ 0 . 5 div | estimate",
+      "Priced 4 of 5, next search in 12 s. | Not priced: 1 with too few listings, 1 unreadable, 0 failed. | Most valuable: | Phoenix Brand | ~ 2 div | high reliability | Collector's Corsair Cap of Curvation | ~ 0 . 5 div | price file",
     );
   });
 

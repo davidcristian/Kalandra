@@ -19,7 +19,7 @@ import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp, requireWidget } from "../settings/utils";
 import { setStashPricesEnabled, type StashPricesWidget } from "./widget";
 
-/** The switch of stash prices, shown under the suggested price setting of the price check page. */
+/** The switch of stash prices, shown under the estimated value setting of the price check page. */
 export default defineComponent({
   components: { UiCheckbox },
   props: configProp(),

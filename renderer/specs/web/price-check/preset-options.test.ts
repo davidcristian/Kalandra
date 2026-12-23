@@ -47,7 +47,7 @@ describe("presetOptions", () => {
     expect(optionsWith(config).useEn).toBe(useEn);
   });
 
-  it("turns on the valuable stat filters only with the suggested price", () => {
+  it("turns on the valuable stat filters only with the estimated value", () => {
     defaultConfigMock({
       widgets: [priceCheckWidgetMock({ suggestedPrice: false })],
     });

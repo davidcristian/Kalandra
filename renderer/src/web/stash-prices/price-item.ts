@@ -39,7 +39,7 @@ export type ListingPrice =
 /** The reason for an item that the price file does not price and that the trade site lists only in bulk. */
 export const NO_ESTIMATE = "stash_prices.no_estimate";
 
-// The price check reads the 20 cheapest listings first, two fetches, and its suggested price counts those
+// The price check reads the 20 cheapest listings first, two fetches, and its estimated value counts those
 const COMPARED = 20;
 const FETCH_SIZE = 10;
 
@@ -90,7 +90,7 @@ export interface SearchRequest {
 
 /**
  * Searches the item with the price check's default filters and its list of valuable stats, fetches the 20 cheapest
- * listings and suggests a price from them, as the suggested price line does. Returns why it stopped when
+ * listings and estimates a value from them, as the estimated value line does. Returns why it stopped when
  * `holdFetch` holds a fetch, and throws the trade site's errors.
  */
 export async function searchPrice(
