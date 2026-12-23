@@ -25,25 +25,24 @@ lines; a constant that is off becomes one with the measured numbers.
 
 ## Steps
 
-1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Price check page, check
-   **Price a stash tab in the background** under **Show an estimated value** and Save. Pass: the tags icon appears; it
+1. **Turning it on.** Before the setting is on, the main button bar has no tags icon. On the Stash prices page, check
+   **Enable stash prices** and Save. Pass: the tags icon appears; it
    shows the widget at the top left under the bar; the widget hides when the game gets the focus and shows again with
-   the overlay key. The Stash prices page says it is on and shows its three sections, Show the marks, Marks over
-   the stash and Set up the tab, without text cut off. Uncheck the estimated value and Save: the tags icon goes, the
-   switch is grayed out, and the Stash prices page says it is off.
+   the overlay key. The Stash prices page shows its settings without text cut off. Uncheck the estimated value and Save: the tags icon goes, the
+   switch is grayed out, and the Stash prices page says that it requires the estimated value.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
    a stack of 20 or more of one currency, a gem, an uncut gem, a waystone and an Expedition Logbook. Restart Kalandra.
-   Pass: within a minute of the league list loading, the widget says `The tab is read.`, `Items in the tab:` counts the
-   items, and `Searches in the last 6 hours:` shows a number. Then move one item without a price from another public
-   tab into this one and click **Check now** every minute: pass when it appears within two checks, and record the time.
+   Pass: within a minute of the league list loading, the widget says `Up to date`, `Items:` counts the
+   items, and `Searches in 6 hours:` shows a number. Then move one item without a price from another public
+   tab into this one and click **Refresh** every minute: pass when it appears within two checks, and record the time.
    Move one out: it leaves at the next check. Settings, Debug has no `[stash-prices]` line.
-3. **Pricing.** Pass: `Priced N of M, next search in S s.` counts down once a second and N grows by at most one
-   search every 15 seconds. The unique, the currency stack and the gem get **price file** prices for the whole stack;
+3. **Pricing.** Pass: `N of M priced, next in Ss` counts down once a second and N grows by at most one
+   search every 15 seconds. The unique, the currency stack and the gem get **market price** prices for the whole stack;
    the Logbook counts as unreadable. **Most valuable** fits the widget. Price check three of the items with Ctrl + D
    in the stash: the price check's estimated value or estimate matches the widget's within what the listings changed
    in between. In the developer tools' Network tab, save the `/api/trade2/fetch/` response of the gem and of the
    currency stack for [refinement 119](../../refinements/tasks/119-stash-prices-gem-and-currency-fixtures.md).
-4. **The hotkey.** Enter the hideout: a note at the right edge names the key and goes after about 8 seconds. Open the
+4. **The hotkey.** Check **Remind me of the hotkey in my hideout**. Enter the hideout: a note at the right edge names the key and goes after about 8 seconds. Open the
    stash on the tab and press the key: the marks show within half a second. Press it again: they go. Do it in Windowed
    mode too, with the tab in a folder and outside one, with an item highlighted by the stash search, an item under the
    cursor, an item the character cannot use, another brightness setting, and HDR on a screen that has it. Show the marks and
@@ -51,14 +50,14 @@ lines; a constant that is off becomes one with the measured numbers.
    whether Windows draws a border for a moment.
 5. **Another tab.** Press the key with another tab open, with no stash open, and with a currency tab open: no marks, and
    the note says why. Take half of the items out of the tab and press the key at once: the note says that this does not
-   look like the tab. Press it again after two minutes: the marks show. Check **Do not show the note when I enter my
-   hideout**: the note stays away. With **Find the grid of the tab in the game window (Windows)** off, the key shows the
+   look like the tab. Press it again after two minutes: the marks show. Uncheck **Remind me of the hotkey in my
+   hideout**: the note stays away. With **Detect tab automatically (Windows)** off, the key shows the
    marks over any tab.
 6. **The marks and the bar.** With the tab open and some items priced, take a screenshot. Pass: each mark lies on its
    item's cells within 3 pixels; a yellow frame with a price on each valuable item, a red fill with a trash icon on
    each trash item, a dashed gray frame on the unreadable ones, and a thin blue one on the item a search prices.
-   Turning **Valuable** or **Trash** off removes those marks; a **Trash threshold** of 1 Divine Orb makes more items
-   trash. The bar under the grid reads `Priced N of M.`, covers no button you need, and grows when its text wraps.
+   Turning **Valuable** or **Trash** off removes those marks; a **Trash is worth less than** of 1 Divine Orb makes more items
+   trash. The bar under the grid reads `N of M priced`, covers no button you need, and grows when its text wraps.
    On a quad tab, the marks lie on the items; record whether the price of a 1 x 1 item fits its cell. Holding Alt
    hides the marks: record whether that is what you want in the stash.
 7. **No click on a mark.** With the game active, click an item under a mark: the game picks it up. With the overlay
@@ -66,13 +65,13 @@ lines; a constant that is off becomes one with the measured numbers.
 8. **The window stays shown.** Tick "Fully hide overlay when it loses focus instead of making it transparent." in
    Settings, General, and Save. With the game active and the tab open, the marks show; with the stash closed and no
    widget shown, the overlay window hides.
-9. **The grid alignment view.** Turn on **Grid alignment view**. Pass: the lines show over the game with the stash
+9. **The grid alignment view.** Turn on **Show grid**. Pass: the lines show over the game with the stash
    closed, and with the tab open they lie on the cell borders within 3 pixels, as does the widget line's tooltip
-   against the screenshot. If not, set the **Grid correction** until they do, and record both and the resolution.
+   against the screenshot. If not, set the **Adjust position** until they do, and record both and the resolution.
    Name a tab that does not exist in **Stash tab name**, so there are no listings, and open in turn a normal and a quad
    tab, each in a folder and outside one, empty and with items, and press the key each time: the lines change to its cells.
-   Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn **Find the grid of the tab** off,
-   check **The tab is a quad tab** and Save: 24 x 24 cells show.
+   Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn **Detect tab automatically** off,
+   check **Quad tab** and Save: 24 x 24 cells show.
    Then press the key over a quad tab with more than 160 items, of an account with more than 100 listings: the marks show.
 10. **A controller.** Turn on **Enable binding controller buttons** and set two buttons for the hotkey. With the controller layout, open a normal and a
    quad tab, each in a folder and outside one, and press them: the marks or the alignment view lie on the cells within 3

@@ -1,6 +1,5 @@
 <template>
   <div>
-    <div class="text-lg mb-1">{{ t(":marks") }}</div>
     <div class="flex items-center mb-4">
       <span class="flex-1">{{ t(":highlight") }}</span>
       <div class="flex gap-px">

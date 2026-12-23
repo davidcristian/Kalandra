@@ -30,7 +30,7 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
 6. **Hiding during a search.** Click while gems still wait, then read the panel again: the gems that were searched have
    their price at once, and the others are searched.
 7. **The note.** Enter a logbook: the note names the key, stays while you price a panel, and goes at `Esc`. It does not
-   show in a map, or with **Do not show the note in an Expedition logbook** checked.
+   show in a map, or with **Remind me of the hotkey in logbooks** unchecked.
 8. **Nothing there.** Press the key in a map without a panel: the note says so. Do it with the inventory and the character
    panel open: no price shows.
 9. **Towns.** Press the key in a town with stash prices off: nothing shows.

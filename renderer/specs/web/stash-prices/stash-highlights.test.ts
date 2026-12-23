@@ -320,13 +320,11 @@ describe("the highlights over the stash", () => {
 
     const html = await layerHtml();
 
-    expect(html).toContain(
-      "The trade site lists no item without a price in the tab Q1 in the Standard league.",
-    );
-    expect(html).not.toContain("Priced 0 of 0");
+    expect(html).toContain("No unpriced items in Q1 (Standard).");
+    expect(html).not.toContain("0 of 0 priced");
 
     useStashReader().state.status = "checking";
-    expect(await layerHtml()).toContain("Reading the tab.");
+    expect(await layerHtml()).toContain("Refreshing...");
   });
 
   it("draws the price on a valuable item, a trash icon on a trash item and the progress bar with the status", async () => {
@@ -351,9 +349,7 @@ describe("the highlights over the stash", () => {
       "left:174.5px;top:231.5px;width:105px;height:157.5px;",
     );
     expect(html).toContain('class="fas fa-trash"');
-    expect(html).toContain(
-      "Priced 3 of 4. Pricing paused by the trade site&#39;s rate limit.",
-    );
+    expect(html).toContain("3 of 4 priced · Rate limited by the trade site");
     expect(html).toContain("width:75.0%");
     // The bar starts at its height under the grid and grows with a wait reason that wraps
     expect(html).toContain(
@@ -373,9 +369,9 @@ describe("the highlights over the stash", () => {
       { status: "waiting", nextSearchAt: Date.now() + 12_000 },
     );
 
-    expect(await layerHtml()).toContain("Priced 0 of 2, next search in 12 s.");
+    expect(await layerHtml()).toContain("0 of 2 priced, next in 12s");
     vi.advanceTimersByTime(4_500);
-    expect(await layerHtml()).toContain("Priced 0 of 2, next search in 8 s.");
+    expect(await layerHtml()).toContain("0 of 2 priced, next in 8s");
   });
 
   describe("the pricing mode", () => {
@@ -473,9 +469,7 @@ describe("the highlights over the stash", () => {
       expect(view.value.marks.map(({ id }) => id)).not.toContain("item-9-9");
       const html = await layerHtml();
       expect(html).toContain("Pricing Mode");
-      expect(html).toContain(
-        "Priced 3 of 9. Pricing paused while your own price checks wait",
-      );
+      expect(html).toContain("3 of 9 priced · Waiting for your price check");
       expect(html).not.toContain("fa-scale-balanced");
     });
 
@@ -694,7 +688,7 @@ describe("the highlights over the stash", () => {
       "left:17px;top:126.5px;width:630px;height:630px;background-size:26.25px 26.25px;",
     );
     expect(html).not.toContain("div<");
-    expect(html).not.toContain("Priced");
+    expect(html).not.toContain(" priced");
   });
 
   it.each([

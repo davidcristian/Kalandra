@@ -8,7 +8,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 ## Public contract
 
 - `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on.
-  `ExpeditionPricesOption.vue` is its checkbox on the Price check page, with the hotkeys under it. `HostConfig.expeditionPrices`
+  `settings-expedition-prices.vue` is its page, under Price overlay. `HostConfig.expeditionPrices`
   lets main grant the picture (`GameCapture`) and read text (`TextReader`).
 - `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()` and `searchRow(row)`. `rows` has the place of
   each whole row in CSS pixels of the overlay, its `price` (null without one), `each` when the price is for one item,

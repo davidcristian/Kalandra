@@ -1,5 +1,5 @@
 <template>
-  <div class="ml-6 mb-4">
+  <div class="mb-4">
     <ui-checkbox
       class="mb-1"
       :class="{ 'opacity-50': !suggestedPrice }"
@@ -7,7 +7,9 @@
       v-model="enabled"
       >{{ t(":enabled") }}</ui-checkbox
     >
-    <div class="italic text-gray-500">{{ t(":enabled_note") }}</div>
+    <div v-if="!suggestedPrice" class="text-orange-400">
+      {{ t(":needs_estimate") }}
+    </div>
   </div>
 </template>
 
@@ -19,7 +21,7 @@ import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp, requireWidget } from "../settings/utils";
 import { setStashPricesEnabled, type StashPricesWidget } from "./widget";
 
-/** The switch of stash prices, shown under the estimated value setting of the price check page. */
+/** The switch of stash prices, which need the estimated value. */
 export default defineComponent({
   components: { UiCheckbox },
   props: configProp(),

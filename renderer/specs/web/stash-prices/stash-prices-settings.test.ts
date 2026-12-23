@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { createSSRApp, type ComponentPublicInstance } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { present } from "@specs/present";
@@ -14,12 +22,11 @@ import {
 
 type Page = ComponentPublicInstance & {
   intervalMinutes: number | string;
-  searchBudget: number | string;
-  quadTab: boolean;
 };
 
 type Detection = ComponentPublicInstance & {
   captureEnabled: boolean;
+  quadTab: boolean;
   gridUnit: "px" | "%";
   gridLeft: number | string;
   gridTop: number | string;
@@ -57,6 +64,11 @@ function stashPricesOf(config: Config): StashPricesWidget {
   return requireWidget<StashPricesWidget>("stash-prices", config);
 }
 
+/** Runs the page on an operating system. Only the app on Windows can take a picture of the game window. */
+function runOn(system: string) {
+  vi.stubGlobal("navigator", { userAgent: `${system} Electron` });
+}
+
 /** Renders the Stash prices page of `config`, and returns its HTML and the page component. */
 async function renderPage(config: Config) {
   let page: Page | undefined;
@@ -66,7 +78,7 @@ async function renderPage(config: Config) {
   const app = createSSRApp(SettingsStashPrices, { config }).use(plugin);
   app.mixin({
     created(this: ComponentPublicInstance) {
-      if ("searchBudget" in this) page = this as Page;
+      if ("intervalMinutes" in this) page = this as Page;
       if ("gridLeft" in this) detection = this as Detection;
       if ("toggles" in this) highlights = this as Highlights;
     },
@@ -81,76 +93,70 @@ async function renderPage(config: Config) {
 }
 
 describe("the Stash prices settings page", () => {
-  it("says whether stash prices is on and where the switch is", async () => {
-    const config = configWith("Seller05#0005");
-
-    const off = await renderPage(config);
-    expect(off.html).toContain(
-      "Off. Turn it on under Show an estimated value on the Price check page.",
-    );
-
-    stashPricesOf(config).enabled = true;
-    const on = await renderPage(config);
-    expect(on.html).toContain(
-      "On. Turn it off under Show an estimated value on the Price check page.",
-    );
+  beforeEach(() => {
+    runOn("Linux");
   });
 
-  it("keeps the interval at 5 minutes or more and the budget between 0 and 600", async () => {
+  it("has the switch of the stash prices, which needs the estimated value", async () => {
+    const { html } = await renderPage(configWith("Seller05#0005"));
+
+    expect(html).toContain("Enable stash prices");
+    expect(html).toContain("Requires Estimated value.");
+  });
+
+  it("keeps the interval at 5 minutes or more", async () => {
     const config = configWith("Seller05#0005");
     const { page } = await renderPage(config);
 
     page.intervalMinutes = 2;
-    page.searchBudget = 700;
     expect(stashPricesOf(config)).toMatchObject({
       intervalMinutes: 5,
-      searchBudget: 600,
     });
 
     // An emptied number field gives an empty text
     page.intervalMinutes = "";
-    page.searchBudget = -3;
     expect(stashPricesOf(config)).toMatchObject({
       intervalMinutes: 10,
-      searchBudget: 0,
     });
   });
 
-  it("names the tab in the steps that set it up", async () => {
-    const config = configWith("Seller05#0005");
-    stashPricesOf(config).tabName = "dump";
+  it("asks for the account name only while it is empty", async () => {
+    const text = "Set your account name on the Price check page.";
 
-    const { html } = await renderPage(config);
-
-    expect(html).toContain("make a premium stash tab public and name it dump.");
-    expect(html).not.toContain("The account name on the Price check page");
-  });
-
-  it("says that the tab is a quad one, off by default", async () => {
-    const config = configWith("Seller05#0005");
-    const { html, page } = await renderPage(config);
-
-    expect(html).toContain("The tab is a quad tab (24 x 24 cells)");
-    expect(page.quadTab).toBe(false);
-    page.quadTab = true;
-    expect(stashPricesOf(config).quadTab).toBe(true);
-  });
-
-  it("says that the tab is not read without an account name", async () => {
-    const { html } = await renderPage(configWith(" "));
-
-    expect(html).toContain(
-      "The account name on the Price check page is empty, so the tab is not read.",
+    expect((await renderPage(configWith(" "))).html).toContain(text);
+    expect((await renderPage(configWith("Seller05#0005"))).html).not.toContain(
+      text,
     );
+  });
+
+  it("asks for the kind of the tab only while the picture does not show it", async () => {
+    const config = configWith("Seller05#0005");
+    const { html, detection } = await renderPage(config);
+    expect(html).toContain("Quad tab");
+    expect(detection.quadTab).toBe(false);
+    detection.quadTab = true;
+    expect(stashPricesOf(config).quadTab).toBe(true);
+
+    runOn("Windows NT 10.0");
+    expect((await renderPage(config)).html).not.toContain("Quad tab");
+  });
+
+  it("has the settings of the trade site's tab only while it reads that tab", async () => {
+    runOn("Windows NT 10.0");
+    const config = configWith("Seller05#0005");
+    expect((await renderPage(config)).html).toContain("Stash tab name");
+
+    config.alternativePricing = true;
+    const { html } = await renderPage(config);
+    expect(html).not.toContain("Stash tab name");
+    expect(html).not.toContain("Refresh at most every");
   });
 
   it("sets the capture and the grid correction, each correction from -1000 to 1000", async () => {
     const config = configWith("Seller05#0005");
     const { html, detection } = await renderPage(config);
 
-    expect(html).toContain(
-      "Find the grid of the tab in the game window (Windows)",
-    );
+    expect(html).toContain("Detect tab automatically (Windows)");
     detection.captureEnabled = false;
     detection.gridUnit = "%";
     detection.gridLeft = 1.5;
@@ -198,7 +204,7 @@ describe("the Stash prices settings page", () => {
     const config = configWith("Seller05#0005");
     const { html, detection } = await renderPage(config);
 
-    expect(html).toMatch(/Cell size[\s\S]*Grid alignment view/);
+    expect(html).toMatch(/Cell size[\s\S]*Show grid/);
     detection.alignmentView = true;
     expect(stashPricesOf(config).alignmentView).toBe(true);
   });

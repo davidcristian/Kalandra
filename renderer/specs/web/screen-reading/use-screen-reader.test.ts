@@ -611,7 +611,13 @@ describe("entering an area", () => {
   });
 
   const reading = (changes: Partial<Config["screenReading"]>): Setup => ({
-    config: { screenReading: { ...screenReadingDefault(), ...changes } },
+    config: {
+      screenReading: {
+        ...screenReadingDefault(),
+        hideStashNote: false,
+        ...changes,
+      },
+    },
   });
 
   it.each<[string, Setup, string | undefined]>([
@@ -622,7 +628,11 @@ describe("entering an area", () => {
     ["G_Endgame_Town", {}, undefined],
     ["HideoutShrine", { stash: { enabled: false } }, undefined],
     ["ExpeditionLogBook_Reef", { rewards: false }, undefined],
-    ["HideoutShrine", reading({ hideStashNote: true }), undefined],
+    [
+      "HideoutShrine",
+      { config: { screenReading: screenReadingDefault() } },
+      undefined,
+    ],
     ["HideoutShrine", reading({ hideRemnantNote: true }), "press_stash"],
     ["ExpeditionLogBook_Reef", reading({ hideRemnantNote: true }), undefined],
     [
@@ -636,7 +646,11 @@ describe("entering an area", () => {
       "HideoutShrine",
       {
         config: {
-          screenReading: { ...screenReadingDefault(), key: null },
+          screenReading: {
+            ...screenReadingDefault(),
+            key: null,
+            hideStashNote: false,
+          },
           controller: { enabled: true, bindings: { "read-screen": [10] } },
         },
       },

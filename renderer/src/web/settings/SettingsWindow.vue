@@ -55,7 +55,10 @@
               @click="item.select"
               :class="[
                 $style['menu-item'],
-                { [$style['active']]: item.isSelected },
+                {
+                  [$style['active']]: item.isSelected,
+                  [$style['sub-item']]: item.isSub,
+                },
               ]"
             >
               {{ item.name }}
@@ -77,6 +80,7 @@
               :is="selectedComponent"
               :config="configClone"
               :configWidget="configWidget"
+              @open-page="openPage"
             />
           </div>
           <div
@@ -125,11 +129,14 @@ import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
+import SettingsPriceOverlay from "../screen-reading/settings-price-overlay.vue";
+import SettingsEstimatedValue from "../price-check/settings-estimated-value.vue";
+import SettingsExpeditionPrices from "../expedition-prices/settings-expedition-prices.vue";
 import SettingsStashPrices from "../stash-prices/settings-stash-prices.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 import { settingsDraft } from "./draft";
 import { saveSettings } from "./save-settings";
-import { menuPages, type SettingsPage } from "./menu";
+import { isSubPage, menuPages, type SettingsPage } from "./menu";
 
 const PAGES: Record<SettingsPage, Component> = {
   "hotkeys": SettingsHotkeys,
@@ -145,7 +152,10 @@ const PAGES: Record<SettingsPage, Component> = {
   "stash-search": SettingsStashSearch,
   "stopwatch": SettingsStopwatch,
   "library": SettingsLibrary,
+  "price-overlay": SettingsPriceOverlay,
+  "estimated-value": SettingsEstimatedValue,
   "stash-prices": SettingsStashPrices,
+  "expedition-prices": SettingsExpeditionPrices,
 };
 
 function shuffle<T>(array: T[]): T[] {
@@ -238,7 +248,7 @@ export default defineComponent({
           const _wmId = Number(flagStr.split("=")[1]);
           const _widget = wm.widgets.value.find((w) => w.wmId === _wmId);
           selectedWmId.value = _wmId;
-          selectedComponent.value = menuByType(_widget?.wmType)[0][0];
+          selectedComponent.value = PAGES[menuPages(_widget?.wmType)[0][0]];
           wm.setFlag(props.config.wmId, flagStr, false);
         }
       },
@@ -284,13 +294,14 @@ export default defineComponent({
 
     const menuItems = computed(() =>
       flatJoin(
-        menuByType(configWidget.value?.wmType).map((group) =>
-          group.map((component) => ({
-            name: t(component.name ?? ""),
+        menuPages(configWidget.value?.wmType).map((group) =>
+          group.map((page) => ({
+            name: t(PAGES[page].name ?? ""),
             select() {
-              selectedComponent.value = component;
+              selectedComponent.value = PAGES[page];
             },
-            isSelected: selectedComponent.value === component,
+            isSelected: selectedComponent.value === PAGES[page],
+            isSub: isSubPage(page, group),
             type: "menu-item" as const,
           })),
         ),
@@ -309,6 +320,11 @@ export default defineComponent({
       },
       quit,
       hideReferral,
+      /** Opens a page of the whole menu, since the menu of one widget may not list it. */
+      openPage(page: SettingsPage) {
+        selectedWmId.value = null;
+        selectedComponent.value = PAGES[page];
+      },
       menuItems,
       selectedComponent,
       configClone,
@@ -336,10 +352,6 @@ export default defineComponent({
     };
   },
 });
-
-function menuByType(type?: string) {
-  return menuPages(type).map((group) => group.map((page) => PAGES[page]));
-}
 
 function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   const out: Array<T | J> = [];
@@ -386,6 +398,10 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
     @apply text-gray-400;
     @apply bg-gray-800;
   }
+}
+
+.sub-item {
+  @apply pl-5;
 }
 
 .quit-btn {
