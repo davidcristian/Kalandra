@@ -131,6 +131,7 @@ export interface Config {
   overlayKey: string;
   overlayBackground: string;
   overlayBackgroundClose: boolean;
+  alwaysShowOverlay: boolean;
   hideOverlayOnBlur: boolean;
   restoreClipboard: boolean;
   commands: Array<{
@@ -166,11 +167,12 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 59,
+  configVersion: 60,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
   overlayAlwaysClose: false,
+  alwaysShowOverlay: false,
   hideOverlayOnBlur: false,
   restoreClipboard: false,
   showAttachNotification: true,
@@ -825,6 +827,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 59;
   }
 
+  if (config.configVersion < 60) {
+    config.alwaysShowOverlay ??= false;
+    config.configVersion = 60;
+  }
+
   return config as Config;
 }
 
@@ -849,6 +856,7 @@ function getConfigForHost(): HostConfig {
     libraryAlpha: config.enableAlphas && config.alphas.includes("library"),
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
+    alwaysShowOverlay: config.alwaysShowOverlay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
     stashCapture:
       (stashPrices.enabled && stashPrices.captureEnabled) ||

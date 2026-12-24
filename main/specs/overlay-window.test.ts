@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IpcEvent } from "../../ipc/types";
 import { Logger } from "../src/RemoteLogger";
 import { GameWindow } from "../src/windowing/GameWindow";
+import type { OverlayBrowserWindow } from "../src/windowing/OverlayBrowserWindow";
 import {
   OverlayWindow,
   type OverlaySettings,
@@ -156,8 +157,14 @@ function createOverlay() {
 function settings(
   windowTitle: string,
   hideOverlayOnBlur: boolean,
+  alwaysShowOverlay = false,
 ): OverlaySettings {
-  return { overlayKey: "Shift + Space", windowTitle, hideOverlayOnBlur };
+  return {
+    overlayKey: "Shift + Space",
+    windowTitle,
+    alwaysShowOverlay,
+    hideOverlayOnBlur,
+  };
 }
 
 // The fakes reject at once, so the window has handled each rejection after the pending promise callbacks
@@ -394,6 +401,18 @@ describe("OverlayWindow", () => {
     expect(desktop.attached).toHaveLength(1);
     expect(desktop.attached[0].title).toBe("Path of Exile 2");
     expect(desktop.attached[0].window).toBeDefined();
+  });
+
+  it("keeps its window in view with the setting for it, and hides it again without", () => {
+    const { overlay } = createOverlay();
+    const staysVisible = () =>
+      (desktop.attached[0].window as OverlayBrowserWindow).staysVisible;
+
+    overlay.updateOpts(settings("Path of Exile 2", false, true));
+    expect(staysVisible()).toBe(true);
+
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    expect(staysVisible()).toBe(false);
   });
 
   it("shows an error when the game runs with administrator rights, and tells the page when it attaches", () => {

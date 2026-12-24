@@ -14,14 +14,14 @@ old one and keep that file, so a saved config must survive every update: this is
 `renderer/src/web/Config.ts`:
 
 - `Config` is the type of the whole config. Its fields: `configVersion`, `leagueId?`, `overlayKey`,
-  `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `hideOverlayOnBlur`, `restoreClipboard`,
+  `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `alwaysShowOverlay`, `hideOverlayOnBlur`, `restoreClipboard`,
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`, `gameConfig`,
   `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `enableAlphas`, `alphas` (the experimental features turned on: `library`),
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
-- `defaultConfig()` returns a new default config with `configVersion` 51. Among its defaults: `overlayKey` is
+- `defaultConfig()` returns a new default config with `configVersion` 60. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
-  `stashScroll` is true, and `restoreClipboard`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
+  `stashScroll` is true, and `restoreClipboard`, `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
   `commands` has six entries: `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`,
   `/tradewith @last` and `/hideout @last` with no hotkey. `widgets` has one `initInstance()` of each single
   instance widget and the `defaultInstances()` of each multi instance one, in the order of
@@ -81,7 +81,7 @@ old one and keep that file, so a saved config must survive every update: this is
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
   `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
-  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, and `< 59` sets `ritualPrices` to false.
+  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, and `< 60` `alwaysShowOverlay` to false.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows

@@ -20,7 +20,7 @@ import { watchPage } from "./page-watch";
 /** The settings that `updateOpts()` reads, by their names in `HostConfig`. */
 export type OverlaySettings = Pick<
   HostConfig,
-  "overlayKey" | "windowTitle" | "hideOverlayOnBlur"
+  "overlayKey" | "windowTitle" | "alwaysShowOverlay" | "hideOverlayOnBlur"
 >;
 
 export class OverlayWindow {
@@ -194,6 +194,7 @@ export class OverlayWindow {
     this.overlayKey = settings.overlayKey;
     this.poeWindow.attach(this.window, settings.windowTitle);
     this.hideOverlayOnBlur = settings.hideOverlayOnBlur;
+    if (this.window) this.window.staysVisible = settings.alwaysShowOverlay;
   }
 
   private handleExtraCommands = (

@@ -25,6 +25,8 @@
 - With the overlay open, switching to another program and back to the game opens the overlay again as it
   was, such as Settings with its unsaved changes (`takeBack` in `main/src/windowing/OverlayFocus.ts`). A click
   on the game window to come back leaves no mouse button held in the game.
+- With "Always show the overlay, even when the game is not active" on, the overlay stays in view over another
+  program, clicks reach that program, and the overlay takes clicks again after the return to the game.
 - The overlay disappears and comes back at once, without the Windows animation. While it is hidden, clicks reach the
   program under it, and choosing Kalandra in Alt + Tab opens the game (`main/src/windowing/OverlayBrowserWindow.ts`).
 - Widgets hide by their flags as focus moves (`renderer/src/web/overlay/OverlayWindow.vue`). The

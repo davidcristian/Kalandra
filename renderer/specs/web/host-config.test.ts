@@ -61,6 +61,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.logKeys = true;
     config.windowTitle = "Path of Exile 2 (window)";
     config.readClientLog = true;
+    config.alwaysShowOverlay = true;
     config.hideOverlayOnBlur = true;
     config.enableAlphas = true;
     config.alphas = ["library"];
@@ -85,6 +86,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       libraryAlpha: true,
       libraryOutputPath: "D:\\Library",
       initialDelay: 120,
+      alwaysShowOverlay: true,
       hideOverlayOnBlur: true,
       stashCapture: false,
       expeditionPrices: true,

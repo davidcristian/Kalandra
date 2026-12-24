@@ -90,6 +90,9 @@
     <ui-checkbox class="mb-4" v-model="overlayAlwaysClose">{{
       t(":overlay_always_close")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="alwaysShowOverlay">{{
+      t(":always_show_overlay")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-1" v-model="hideOverlayOnBlur">{{
       t(":hide_overlay_on_blur")
     }}</ui-checkbox>
@@ -201,6 +204,10 @@ export default defineComponent({
       overlayAlwaysClose: configModelValue(
         () => props.config,
         "overlayAlwaysClose",
+      ),
+      alwaysShowOverlay: configModelValue(
+        () => props.config,
+        "alwaysShowOverlay",
       ),
       hideOverlayOnBlur: configModelValue(
         () => props.config,
