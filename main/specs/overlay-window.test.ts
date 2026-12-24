@@ -412,14 +412,57 @@ describe("OverlayWindow", () => {
     const { overlay } = createOverlay();
     overlay.updateOpts(settings("Path of Exile 2", false));
 
-    overlay.assertOverlayActive();
     OverlayController.events.emit("focus");
+    OverlayController.events.emit("blur");
 
-    expect(game.isActive).toBe(true);
-    expect(overlay.isInteractable).toBe(false);
     expect(
       sent("MAIN->OVERLAY::focus-change").map((event) => event.payload),
-    ).toEqual([{ game: true, overlay: false }]);
+    ).toEqual([
+      { game: true, overlay: false },
+      { game: false, overlay: false },
+    ]);
+    expect(desktop.focus).toEqual([]);
+  });
+
+  it("opens the overlay again when the user comes back to the game from another program", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", true));
+    OverlayController.events.emit("focus");
+    overlay.assertOverlayActive();
+
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "overlay"]);
+    expect(overlay.focus).toEqual({ game: false, overlay: true });
+    expect(sent("MAIN->OVERLAY::focus-change").at(-1)?.payload).toEqual({
+      game: false,
+      overlay: true,
+    });
+  });
+
+  it("leaves the overlay closed when the user closed it before going to another program", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    overlay.assertOverlayActive();
+    overlay.assertGameActive();
+    OverlayController.events.emit("blur");
+
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "game"]);
+    expect(overlay.focus).toEqual({ game: true, overlay: false });
+  });
+
+  it("closes the overlay when the game takes the focus again right after", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", false));
+    overlay.assertOverlayActive();
+
+    OverlayController.events.emit("focus");
+    OverlayController.events.emit("focus");
+
+    expect(desktop.focus).toEqual(["overlay", "overlay"]);
+    expect(overlay.focus).toEqual({ game: true, overlay: false });
   });
 
   it("names the current focus of the game window and the overlay", () => {

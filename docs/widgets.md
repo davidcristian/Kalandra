@@ -19,6 +19,8 @@ To return to the game, do one of these:
 - Click the empty area of the overlay. This works while `Clicking on the background focuses the game` is checked in
   Settings, `General`, which is the default.
 
+If you go to another program without closing the overlay, it opens again as you left it when you come back to the game.
+
 ## The main button bar
 
 The main button bar is the widget in the top left corner of the overlay.

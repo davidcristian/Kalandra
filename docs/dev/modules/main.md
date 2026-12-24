@@ -145,7 +145,7 @@ The entry, the server and the app services, in `main/src/`:
   frameless window. `loadAppPage(address)` loads `http://localhost:<port>/index.html`, or the Vite dev server in
   development, or with `--no-overlay` opens `pageUrl()` in the browser. A load or a link that fails logs
   `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()` and `toggleActiveState()` move the focus
-  between the overlay and the game, and `isInteractable` is true while the overlay has it. `focusGameFor(action)` calls
+  between the overlay and the game, and `isInteractable` is true while the overlay has it, also while the user is in another program: when the game then gets the focus, `OverlayFocus.takeBack()` gives it to the overlay again, at most once a second. `focusGameFor(action)` calls
   `assertGameActive()`, returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
   While the overlay has focus the hotkeys are not registered, so the window's `before-input-event` handler checks each
   key press with `overlayKeyCommand()`: `Escape` and `Ctrl + W` return to the game, and the overlay key toggles the
