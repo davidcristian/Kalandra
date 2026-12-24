@@ -13,6 +13,7 @@ import {
   Map8ModDropChance,
   RareEmerald,
   RareMap,
+  RareRubyRing,
   RareWand,
   WandRareItem,
 } from "@specs/Parser/items";
@@ -252,6 +253,52 @@ describe("enableValuableFilters", () => {
   it("searches a rare wand by the damage it gains, and not by its other modifiers", () => {
     expect(defaultSearch(parsed(RareWand.rawText), true).ticked).toEqual([
       "Gain #% of Damage as Extra Lightning Damage",
+    ]);
+  });
+
+  it.each([
+    { chaosTier: 3, physicalTier: 4, damage: ["#% increased Chaos Damage"] },
+    { chaosTier: 4, physicalTier: 3, damage: [PHYSICAL] },
+    { chaosTier: 4, physicalTier: 4, damage: ["#% increased Chaos Damage"] },
+  ])(
+    "searches a rare with Chaos Damage of tier $chaosTier and attack damage of tier $physicalTier by the better one",
+    ({ chaosTier, physicalTier, damage }) => {
+      const ring = RareRubyRing.rawText
+        .replace('"Darkened" (Tier: 3)', `"Darkened" (Tier: ${chaosTier})`)
+        .replace('"Annealed" (Tier: 4)', `"Annealed" (Tier: ${physicalTier})`);
+
+      expect(tickedExplicits(parsed(ring), true).toSorted()).toEqual(
+        [...damage, "#% increased Rarity of Items found"].toSorted(),
+      );
+    },
+  );
+
+  it.each([
+    ["28(24-28)% increased Fire Damage", "#% increased Fire Damage"],
+    ["28(24-28)% increased Chaos Damage", "#% increased Chaos Damage"],
+  ])(
+    "keeps the attack damage beside %s of the same type",
+    (line, increased) => {
+      const type = increased.includes("Fire") ? "Fire damage" : "Chaos Damage";
+      const ring = RareRubyRing.rawText
+        .replace("28(24-28)% increased Chaos Damage", line)
+        .replace("Physical Damage to Attacks", `${type} to Attacks`);
+
+      expect(tickedExplicits(parsed(ring), true)).toEqual(
+        expect.arrayContaining([increased, `Adds # to # ${type} to Attacks`]),
+      );
+    },
+  );
+
+  it("keeps only the better one of Cast Speed and attack damage", () => {
+    const ring = RareRubyRing.rawText.replace(
+      "28(24-28)% increased Chaos Damage",
+      "20(17-20)% increased Cast Speed",
+    );
+
+    expect(tickedExplicits(parsed(ring), true).toSorted()).toEqual([
+      "#% increased Cast Speed",
+      "#% increased Rarity of Items found",
     ]);
   });
 
