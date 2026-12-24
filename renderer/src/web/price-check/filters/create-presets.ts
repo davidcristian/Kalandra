@@ -7,6 +7,7 @@ import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import type { FilterPreset } from "./interfaces";
 import { hasCraftingValue, likelyFinishedItem } from "./common";
 import { createUniquePresets, PRESET_UNIQUES } from "./create-unique-filters";
+import { enableBaseItemLevel } from "./value-filters";
 
 export function createPresets(
   item: ParsedItem,
@@ -61,6 +62,9 @@ export function createPresets(
     filters: createFilters(item, { ...opts, exact: false }),
     stats: initUiModFilters(item, opts),
   };
+  if (opts.valuableSelected) {
+    enableBaseItemLevel(pseudoPreset.filters, pseudoPreset.stats, item);
+  }
 
   if (likelyFinishedItem(item) || !hasCraftingValue(item)) {
     return { active: pseudoPreset.id, presets: [pseudoPreset] };

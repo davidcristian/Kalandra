@@ -8,6 +8,7 @@ import {
   HypnoticKnuckle,
   MagicGoldRing,
   MagicJewel,
+  MagicWarlordCuirass,
 } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
@@ -16,6 +17,7 @@ const PHYSICAL = "Adds # to # Physical Damage to Attacks";
 const CRIT_BONUS = "#% increased Critical Damage Bonus";
 const MANA_ON_KILL = "Gain # Mana per enemy killed";
 const MAGIC = "Rarity: Magic";
+const ARMOUR_FOR_ELEMENTAL = "#% of Armour also applies to Elemental Damage";
 
 function parsed(text: string): ParsedItem {
   return parseClipboard(text)._unsafeUnwrap();
@@ -49,6 +51,7 @@ function defaultSearch(item: ParsedItem, valuableSelected: boolean) {
   return {
     ticked: stats.filter((stat) => !stat.disabled).map((stat) => stat.statRef),
     rarity: query.filters.type_filters?.filters.rarity?.option,
+    itemLevel: query.filters.type_filters?.filters.ilvl?.min,
   };
 }
 
@@ -100,6 +103,35 @@ describe("enableValuableFilters", () => {
       ticked: ["#% total Elemental Resistance"],
       rarity: "nonunique",
     });
+  });
+
+  it("searches the suffix that makes a magic armour valuable, and not its implicit with the same text", () => {
+    const armour = parsed(MagicWarlordCuirass.rawText);
+    const ticked = activeStats(armour, true).filter((stat) => !stat.disabled);
+
+    expect(ticked.map(({ statRef, tag }) => [statRef, tag])).toEqual([
+      ["Armour: #", "property"],
+      [ARMOUR_FOR_ELEMENTAL, "explicit"],
+      [MAGIC, "pseudo"],
+    ]);
+    expect(defaultSearch(armour, true).itemLevel).toBeUndefined();
+  });
+
+  it("searches a magic crafting base without a valuable stat from its item level up", () => {
+    const thornsOnly = (level: number) =>
+      parsed(
+        MagicWarlordCuirass.rawText
+          .replace("Item Level: 81", `Item Level: ${level}`)
+          .replace(/\{ Suffix[^]*$/, ""),
+      );
+
+    expect(defaultSearch(thornsOnly(81), true)).toEqual({
+      ticked: ["Armour: #", MAGIC],
+      rarity: "magic",
+      itemLevel: 81,
+    });
+    expect(defaultSearch(thornsOnly(81), false).itemLevel).toBeUndefined();
+    expect(defaultSearch(thornsOnly(78), true).itemLevel).toBeUndefined();
   });
 
   it("takes a magic item as a crafting base from 3 levels below the highest useful item level", () => {
