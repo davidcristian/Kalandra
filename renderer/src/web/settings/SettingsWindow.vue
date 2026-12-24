@@ -17,7 +17,10 @@
         </div>
       </div>
     </div>
-    <div :class="[$style.below, { invisible: podiumVisible }]">
+    <div
+      :class="[$style.below, { invisible: podiumVisible }]"
+      :style="slideStyle"
+    >
       <referral-box
         v-if="configClone?.showReferral"
         @hide="hideReferral(configClone)"
@@ -41,6 +44,7 @@
     <div
       :class="$style.window"
       class="grow layout-column"
+      :style="slideStyle"
       :onMouseenter="hidePodium"
     >
       <AppTitleBar @close="cancel" :title="t('settings.title')" />
@@ -311,8 +315,14 @@ export default defineComponent({
       ),
     );
 
+    // The saved setting, since the window would slide in again when the user unticks the box
+    const slideStyle = computed(() =>
+      AppConfig().disableSettingsAnimation ? { animation: "none" } : undefined,
+    );
+
     return {
       t,
+      slideStyle,
       save() {
         if (!configClone.value) return;
         saveSettings(configClone.value, () => wm.hide(props.config.wmId));

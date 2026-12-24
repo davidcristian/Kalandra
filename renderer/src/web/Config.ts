@@ -132,6 +132,7 @@ export interface Config {
   overlayBackground: string;
   overlayBackgroundClose: boolean;
   alwaysShowOverlay: boolean;
+  disableSettingsAnimation: boolean;
   hideOverlayOnBlur: boolean;
   restoreClipboard: boolean;
   commands: Array<{
@@ -167,12 +168,13 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 60,
+  configVersion: 61,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
   overlayAlwaysClose: false,
   alwaysShowOverlay: false,
+  disableSettingsAnimation: false,
   hideOverlayOnBlur: false,
   restoreClipboard: false,
   showAttachNotification: true,
@@ -830,6 +832,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 60) {
     config.alwaysShowOverlay ??= false;
     config.configVersion = 60;
+  }
+
+  if (config.configVersion < 61) {
+    config.disableSettingsAnimation ??= false;
+    config.configVersion = 61;
   }
 
   return config as Config;

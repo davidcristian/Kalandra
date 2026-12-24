@@ -24,6 +24,26 @@ afterEach(() => {
 });
 
 describe("the Settings window", () => {
+  it.each([
+    { disabled: true, unmoving: 2 },
+    { disabled: false, unmoving: 0 },
+  ])(
+    "stops the slide of $unmoving parts with the setting that disables it: $disabled",
+    async ({ disabled, unmoving }) => {
+      setupTests();
+      AppConfig().disableSettingsAnimation = disabled;
+      vi.stubGlobal("document", { documentElement: { lang: "" } });
+      const app = createSSRApp(SettingsWindow, {
+        config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
+      }).use(await init("en"));
+      app.provide("wm", { widgets: shallowRef([]) });
+
+      const html = await renderToString(app);
+
+      expect(html.match(/animation:\s*none/g) ?? []).toHaveLength(unmoving);
+    },
+  );
+
   it("opens the page that a button of another page names, with it selected in the menu", async () => {
     setupTests();
     const config = hotkeyConfig();

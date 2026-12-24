@@ -431,6 +431,7 @@
     "bind_controller_explain": "Adds a controller field beside each hotkey.",
     "read_client_log": "Allow reading of Client.txt file",
     "client_log_explain": "Client.txt log file contains debugging info and chat logs. This is used to detect zone changes and player level ups.",
+    "disable_settings_animation": "Disable the settings window sliding animation",
     "always_show_overlay": "Always show the overlay, even when the game is not active",
     "hide_overlay_on_blur": "Fully hide overlay when it loses focus instead of making it transparent.",
     "hide_overlay_on_blur_hint": "This may gain performance improvements on some systems, but may induce flickering."
