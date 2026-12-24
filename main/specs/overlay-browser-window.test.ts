@@ -134,6 +134,40 @@ describe("OverlayBrowserWindow", () => {
     expect(desktop).toMatchObject({ open: false, opacity: 1 });
   });
 
+  it.each(["win32", "linux", "darwin"] as const)(
+    "stays in view on %s with staysVisible, and takes clicks again after the return",
+    (platform) => {
+      const window = openWindow(platform);
+      window.staysVisible = true;
+
+      window.hide();
+      window.setIgnoreMouseEvents(false);
+      window.emit("focus");
+      expect(desktop).toMatchObject({
+        open: true,
+        opacity: 1,
+        clicksPass: true,
+        gameFocused: 1,
+      });
+      expect(window.isVisible()).toBe(false);
+
+      window.showInactive();
+      window.setIgnoreMouseEvents(false);
+      expect(window.isVisible()).toBe(true);
+      expect(desktop).toMatchObject({ clicksPass: false, timesOpened: 1 });
+    },
+  );
+
+  it("closes with the game also with staysVisible", () => {
+    const window = openWindow("win32");
+    window.staysVisible = true;
+    window.hide();
+
+    OverlayController.events.emit("detach");
+
+    expect(desktop.open).toBe(false);
+  });
+
   it.each(["linux", "darwin"] as const)("closes on %s", (platform) => {
     const window = openWindow(platform);
 

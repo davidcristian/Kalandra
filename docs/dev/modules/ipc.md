@@ -67,7 +67,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `shortcuts` | every hotkey in the config, as the `ShortcutAction`s of `shortcutActions()` in `shortcut-actions.ts` | `Shortcuts.updateActions()` |
 | `restoreClipboard`, `stashScroll`, `logKeys` | the setting of the same name | `Shortcuts.updateActions()` |
 | `initialDelay` | the price check widget's `initialDelay` | `Shortcuts.updateDelay()`, the first clipboard poll |
-| `overlayKey`, `windowTitle`, `hideOverlayOnBlur` | the setting of the same name | `OverlayWindow.updateOpts()`; `overlayKey` also `AppTray` |
+| `overlayKey`, `windowTitle`, `alwaysShowOverlay`, `hideOverlayOnBlur` | the setting of the same name | `OverlayWindow.updateOpts()`; `overlayKey` also `AppTray` |
 | `controllerActions` | `ControllerAction[]`: the `buttons` and the `action` of each binding | `Shortcuts.updateActions()` |
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
 | `gameConfig` | `gameConfig` (`null` for the default path) | `GameConfig.readConfig()` |

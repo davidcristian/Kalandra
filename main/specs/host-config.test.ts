@@ -8,11 +8,13 @@ import { FakeServer } from "./fake-server";
 class FakeOverlay {
   overlayKey = "";
   windowTitle = "";
+  alwaysShowOverlay = false;
   hideOverlayOnBlur = false;
 
   updateOpts(settings: OverlaySettings) {
     this.overlayKey = settings.overlayKey;
     this.windowTitle = settings.windowTitle;
+    this.alwaysShowOverlay = settings.alwaysShowOverlay;
     this.hideOverlayOnBlur = settings.hideOverlayOnBlur;
   }
 }
@@ -124,6 +126,7 @@ const CONFIG: HostConfig = {
   libraryAlpha: false,
   libraryOutputPath: "D:/Library",
   initialDelay: 120,
+  alwaysShowOverlay: false,
   hideOverlayOnBlur: false,
   stashCapture: false,
   expeditionPrices: false,
@@ -140,6 +143,7 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
   logKeys: (services) => services.shortcuts.logKeys,
   readClientLog: (services) => services.gameLogWatcher.readLog,
   libraryAlpha: (services) => services.fileWriter.enabled,
+  alwaysShowOverlay: (services) => services.overlay.alwaysShowOverlay,
   hideOverlayOnBlur: (services) => services.overlay.hideOverlayOnBlur,
   stashCapture: (services) =>
     services.gameCapture.enabled && !services.textReader.enabled,

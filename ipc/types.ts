@@ -12,6 +12,7 @@ export interface HostConfig {
   libraryAlpha: boolean;
   libraryOutputPath: string | null;
   initialDelay: number;
+  alwaysShowOverlay: boolean;
   hideOverlayOnBlur: boolean;
   stashCapture: boolean;
   expeditionPrices: boolean;
