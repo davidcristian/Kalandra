@@ -175,6 +175,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     tipsFrequency: TipsFrequency.Always,
     readClientLog: false,
     alwaysShowOverlay: false,
+    disableSettingsAnimation: false,
     hideOverlayOnBlur: false,
     showReferral: true,
     controller: { enabled: false, bindings: {} },
