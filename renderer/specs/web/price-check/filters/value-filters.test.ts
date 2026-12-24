@@ -6,6 +6,7 @@ import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
 import { createTestCreateOptions } from "@specs/helper";
 import {
   HypnoticKnuckle,
+  MagicEmerald,
   MagicGoldRing,
   MagicJewel,
   MagicWarlordCuirass,
@@ -155,6 +156,29 @@ describe("enableValuableFilters", () => {
     expect(corrupted.isCorrupted).toBe(true);
     expect(tickedExplicits(corrupted, true)).toEqual([]);
     expect(defaultSearch(corrupted, true).rarity).toBe("nonunique");
+  });
+
+  it("searches a magic jewel by all its modifiers, also those that are not valuable on other items", () => {
+    const jewel = parsed(MagicEmerald.rawText);
+
+    expect(defaultSearch(jewel, true)).toEqual({
+      ticked: ["#% increased Projectile Damage", "#% increased Attack Speed"],
+      rarity: "magic",
+      itemLevel: undefined,
+    });
+    expect(tickedExplicits(jewel, false)).toEqual([]);
+  });
+
+  it("searches a corrupted magic jewel by its modifiers too, and a rare jewel only by the valuable ones", () => {
+    const corrupted = parsed(`${MagicEmerald.rawText}--------\nCorrupted\n`);
+    const rare = parsed(
+      MagicEmerald.rawText
+        .replace("Rarity: Magic", "Rarity: Rare")
+        .replace("Archer's Emerald of Alacrity", "Woe Eye\nEmerald"),
+    );
+
+    expect(tickedExplicits(corrupted, true)).toHaveLength(2);
+    expect(tickedExplicits(rare, true)).toEqual(["#% increased Attack Speed"]);
   });
 
   it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {
