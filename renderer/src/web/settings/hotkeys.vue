@@ -3,7 +3,7 @@
     <div class="mb-2 bg-gray-700 rounded px-2 py-1 leading-none">
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
-    <div :class="hasController ? 'max-w-xl' : 'max-w-md'">
+    <div :class="hasController ? 'max-w-[37.5rem]' : 'max-w-md'">
       <ui-checkbox class="mb-1" v-model="controllerEnabled">{{
         t("settings.bind_controller")
       }}</ui-checkbox>
@@ -13,7 +13,7 @@
       <div class="flex flex-col gap-4 mb-8">
         <HotkeysGeneric :hotkeys="hotkeys" />
       </div>
-      <div class="mb-8 flex">
+      <div class="mb-8 flex max-w-md">
         <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
         <div class="flex gap-x-4">
           <ui-radio v-model="stashScroll" :value="true" class="font-poe"
