@@ -10,7 +10,9 @@ import {
   MagicGoldRing,
   MagicJewel,
   MagicWarlordCuirass,
+  Map8ModDropChance,
   RareEmerald,
+  RareMap,
 } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
@@ -195,6 +197,54 @@ describe("enableValuableFilters", () => {
       "#% increased Damage with Bows",
     );
     expect(tickedExplicits(gloves, true)).toEqual([PHYSICAL, CRIT_BONUS]);
+  });
+
+  it("searches a rare waystone by its bonuses, and not by its revives or modifiers", () => {
+    const { presets, active } = createPresets(
+      parsed(Map8ModDropChance.rawText),
+      { ...createTestCreateOptions(), valuableSelected: true },
+    );
+    const { filters, stats } = present(
+      presets.find((preset) => preset.id === active),
+    );
+    const { query } = createTradeRequest(
+      filters,
+      stats,
+      parsed(Map8ModDropChance.rawText),
+    );
+
+    expect(
+      stats.filter((stat) => !stat.disabled).map((stat) => stat.statRef),
+    ).toEqual([
+      "# Modifiers",
+      "Monster Pack Size: #",
+      "Waystone Drop Chance: #%",
+      "Monster Rarity: #%",
+      "Monster Effectiveness: #%",
+    ]);
+    expect(query.filters.map_filters?.filters).toMatchObject({
+      map_packsize: { min: 26 },
+      map_rare_monsters: { min: 43 },
+      map_magic_monsters: { min: 39 },
+      map_bonus: { min: 125 },
+    });
+  });
+
+  it("leaves the bonuses of a waystone off without the estimated value, and of a magic waystone", () => {
+    const magic = RareMap.rawText
+      .replace("Rarity: Rare\nDesolate Route\n", "Rarity: Magic\n")
+      .replace(
+        /\{ Prefix Modifier "Painful[^{]*\{ Suffix Modifier "of Splitting[^{]*/,
+        "",
+      );
+    const ticked = (text: string, valuableSelected: boolean) =>
+      activeStats(parsed(text), valuableSelected).filter(
+        (stat) => !stat.disabled,
+      );
+
+    expect(ticked(RareMap.rawText, true)).toHaveLength(3);
+    expect(ticked(RareMap.rawText, false)).toEqual([]);
+    expect(ticked(magic, true)).toEqual([]);
   });
 
   it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {

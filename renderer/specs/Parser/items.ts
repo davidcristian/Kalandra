@@ -911,6 +911,50 @@ Map8Mod.mapEffectiveness = 26;
 Map8Mod.sectionCount = 6;
 // #endregion Map8Mod
 
+// #region Map8ModDropChance
+export const Map8ModDropChance = new TestItem(`Item Class: Waystones
+Rarity: Rare
+Destiny Determination
+Waystone (Tier 15)
+--------
+Monster Level: 79
+Revives Available: 0 (augmented)
+Pack Size: +26% (augmented)
+Monster Rarity: +43% (augmented)
+Monster Effectiveness: +39% (augmented)
+Waystone Drop Chance: +125% (augmented)
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Puncturing" (Tier: 1) }
+Monsters have 20(15-20)% chance to inflict Bleeding on Hit
+{ Prefix Modifier "Painful" (Tier: 1) }
+18(15-19)% increased Monster Damage
+{ Prefix Modifier "Destructive" (Tier: 1) }
+Monsters have 212(200-240)% increased Critical Hit Chance
+Monsters have +21(21-25)% Critical Damage Bonus
+{ Prefix Modifier "Impacting" (Tier: 1) }
+Monsters have 92(90-100)% increased Stun Buildup
+{ Suffix Modifier "of the Unwavering" (Tier: 1) }
+Monsters have 72(70-79)% increased Ailment Threshold
+Monsters have 68(60-69)% increased Stun Threshold
+{ Suffix Modifier "of Enduring" (Tier: 1) }
+Monsters are Armoured
+{ Suffix Modifier "of Exposure" (Tier: 1) }
+-6(-8--6)% maximum Player Resistances
+{ Suffix Modifier "of Shocking" (Tier: 1) }
+Area has patches of Shocked Ground — Unscalable Value
+--------
+Can be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.
+--------
+Corrupted
+`);
+Map8ModDropChance.category = ItemCategory.Map;
+Map8ModDropChance.rarity = ItemRarity.Rare;
+Map8ModDropChance.mapTier = 15;
+Map8ModDropChance.isCorrupted = true;
+// #endregion Map8ModDropChance
+
 // #region FracturedItem
 export const FracturedItem = new TestItem(`Item Class: Bows
 Rarity: Rare
