@@ -1,7 +1,7 @@
 import { stat } from "@/assets/data";
 import { itemIsModifiable, ItemRarity, ParsedItem } from "@/parser";
 import { maxUsefulItemLevel } from "./common";
-import { FilterTag, StatFilter } from "./interfaces";
+import { FilterTag, ItemFilters, StatFilter } from "./interfaces";
 
 const EXPLICIT_TAGS = new Set([
   FilterTag.Explicit,
@@ -50,8 +50,17 @@ const VALUABLE_STATS = new Set([
   stat("#% increased Attack Speed"),
   stat("#% increased Cast Speed"),
   stat("# to Spirit"),
+  stat("#% of Armour also applies to Elemental Damage"),
   stat("#% increased Rarity of Items found"),
 ]);
+
+function isValuable(filter: StatFilter): boolean {
+  return (
+    !filter.hidden &&
+    EXPLICIT_TAGS.has(filter.tag) &&
+    VALUABLE_STATS.has(filter.statRef)
+  );
+}
 
 /** Returns true for a magic item whose item level lets it roll nearly every modifier, so buyers craft on it. */
 function isMagicCraftingBase(item: ParsedItem): boolean {
@@ -91,12 +100,19 @@ export function enableValuableFilters(
   }
   if (isMagicBase) filters.push(magicRarityFilter());
   for (const filter of filters) {
-    if (
-      !filter.hidden &&
-      EXPLICIT_TAGS.has(filter.tag) &&
-      VALUABLE_STATS.has(filter.statRef)
-    ) {
-      filter.disabled = false;
-    }
+    if (isValuable(filter)) filter.disabled = false;
   }
+}
+
+/**
+ * Turns on the item level of a magic crafting base without a valuable stat, whose search would otherwise match
+ * cheap bases of any level.
+ */
+export function enableBaseItemLevel(
+  filters: ItemFilters,
+  stats: StatFilter[],
+  item: ParsedItem,
+): void {
+  if (filters.itemLevel && isMagicCraftingBase(item) && !stats.some(isValuable))
+    filters.itemLevel.disabled = false;
 }

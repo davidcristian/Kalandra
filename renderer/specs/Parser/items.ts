@@ -1865,3 +1865,27 @@ MagicGoldRing.category = ItemCategory.Ring;
 MagicGoldRing.rarity = ItemRarity.Magic;
 MagicGoldRing.itemLevel = 82;
 // #endregion MagicGoldRing
+
+// #region MagicWarlordCuirass
+export const MagicWarlordCuirass = new TestItem(`Item Class: Body Armours
+Rarity: Magic
+Jagged Warlord Cuirass of Thermokryptance
+--------
+Armour: 496
+--------
+Requires: Level 80, 121 (unmet) Str
+--------
+Item Level: 81
+--------
+{ Implicit Modifier — Armour, Elemental }
++23(15-25)% of Armour also applies to Elemental Damage
+--------
+{ Prefix Modifier "Jagged" (Tier: 1) — Damage, Physical }
+144(101-151) to 185(152-220) Physical Thorns damage
+{ Suffix Modifier "of Thermokryptance" (Tier: 1) — Armour, Elemental }
++45(44-50)% of Armour also applies to Elemental Damage
+`);
+MagicWarlordCuirass.category = ItemCategory.BodyArmour;
+MagicWarlordCuirass.rarity = ItemRarity.Magic;
+MagicWarlordCuirass.itemLevel = 81;
+// #endregion MagicWarlordCuirass
