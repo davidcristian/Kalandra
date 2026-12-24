@@ -33,6 +33,9 @@ a Waystone does not get the filter, since its item level does not matter.
 A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
 For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows.
 
+A rare Waystone is searched by its bonuses: pack size, drop chance, monster rarity, monster effectiveness and item rarity.
+Its modifiers stay off. If that finds too few listings, turn off the bonuses you care about least.
+
 ## What the line shows
 
 For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.
