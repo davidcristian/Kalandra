@@ -93,7 +93,7 @@ Four lines from `main/src/shortcuts/` apply to every key below:
     the game nor the overlay has the focus. Ticked, main also hides the window while the game has
     the focus and no widget is shown (`syncWindowVisibility` in
     `main/src/windowing/OverlayWindow.ts`). Unticked, the default, the window stays open over
-    the game and draws nothing.
+    the game and draws nothing. Neither change is animated, and clicks pass the hidden overlay.
   - With Record all key presses ticked, type in another program, such as a text editor, and in the
     overlay's Item search: Settings, Debug shows no `Keydown` line for those keys. Keys pressed in
     the game do show.

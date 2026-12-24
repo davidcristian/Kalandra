@@ -11,6 +11,7 @@ import { FakeServer } from "./fake-server";
 vi.mock("electron", () => {
   const scale = (value: number) => value * 1.5;
   return {
+    BrowserWindow: Object,
     screen: {
       dipToScreenPoint: (p: { x: number; y: number }) => ({
         x: scale(p.x),

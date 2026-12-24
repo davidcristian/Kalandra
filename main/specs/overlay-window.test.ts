@@ -554,7 +554,8 @@ describe("OverlayWindow", () => {
       expect(shown.visible).toBe(true);
     });
 
-    it("hides the window while the page has nothing to show", async () => {
+    it("really hides the window on Windows while the page has nothing to show", async () => {
+      Object.defineProperty(process, "platform", { value: "win32" });
       const { overlay, shown } = createOverlay();
       overlay.updateOpts(settings("Path of Exile 2", true));
       OverlayController.events.emit("focus");

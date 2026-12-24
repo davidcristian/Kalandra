@@ -37,6 +37,7 @@ const desktop = vi.hoisted(() => {
 });
 
 vi.mock("electron", () => ({
+  BrowserWindow: Object,
   clipboard: {
     readText: async () => desktop.clipboard,
     writeText: async (text: string) => {

@@ -14,7 +14,11 @@ import { FakeServer } from "./fake-server";
 vi.mock("electron", async () => {
   const os = await import("node:os");
   const { globalShortcut } = await import("./fake-global-shortcut");
-  return { app: { getPath: () => os.tmpdir() }, globalShortcut };
+  return {
+    app: { getPath: () => os.tmpdir() },
+    BrowserWindow: Object,
+    globalShortcut,
+  };
 });
 
 vi.mock("uiohook-napi", async () => {
