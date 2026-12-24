@@ -1908,3 +1908,25 @@ MagicEmerald.category = ItemCategory.Jewel;
 MagicEmerald.rarity = ItemRarity.Magic;
 MagicEmerald.itemLevel = 79;
 // #endregion MagicEmerald
+
+// #region RareEmerald
+export const RareEmerald = new TestItem(`Item Class: Jewels
+Rarity: Rare
+Plague Bloom
+Emerald
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Perforating" (Tier: 1) — Damage, Attack }
+10(9-12)% increased Damage with Bows
+{ Suffix Modifier "of Alacrity" (Tier: 1) — Attack, Speed }
+3(2-4)% increased Attack Speed
+{ Suffix Modifier "of the Woodland" (Tier: 1) — Charm }
+11(8-12)% increased Charm Effect Duration
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+RareEmerald.category = ItemCategory.Jewel;
+RareEmerald.rarity = ItemRarity.Rare;
+RareEmerald.itemLevel = 80;
+// #endregion RareEmerald

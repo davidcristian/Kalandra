@@ -10,6 +10,7 @@ import {
   MagicGoldRing,
   MagicJewel,
   MagicWarlordCuirass,
+  RareEmerald,
 } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
@@ -169,16 +170,31 @@ describe("enableValuableFilters", () => {
     expect(tickedExplicits(jewel, false)).toEqual([]);
   });
 
-  it("searches a corrupted magic jewel by its modifiers too, and a rare jewel only by the valuable ones", () => {
+  it("searches a corrupted magic jewel by its modifiers too", () => {
     const corrupted = parsed(`${MagicEmerald.rawText}--------\nCorrupted\n`);
-    const rare = parsed(
-      MagicEmerald.rawText
-        .replace("Rarity: Magic", "Rarity: Rare")
-        .replace("Archer's Emerald of Alacrity", "Woe Eye\nEmerald"),
-    );
 
     expect(tickedExplicits(corrupted, true)).toHaveLength(2);
-    expect(tickedExplicits(rare, true)).toEqual(["#% increased Attack Speed"]);
+  });
+
+  it("searches a rare jewel by its damage and speed, and not by its other modifiers", () => {
+    expect(tickedExplicits(parsed(RareEmerald.rawText), true)).toEqual([
+      "#% increased Damage with Bows",
+      "#% increased Attack Speed",
+    ]);
+  });
+
+  it("counts the damage of a jewel as valuable on no other item", () => {
+    const gloves = parsed(
+      HypnoticKnuckle.rawText.replace(
+        "Gain 15(15-20) Mana per enemy killed",
+        "10(9-12)% increased Damage with Bows",
+      ),
+    );
+
+    expect(activeStats(gloves, true).map((stat) => stat.statRef)).toContain(
+      "#% increased Damage with Bows",
+    );
+    expect(tickedExplicits(gloves, true)).toEqual([PHYSICAL, CRIT_BONUS]);
   });
 
   it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {

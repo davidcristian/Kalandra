@@ -31,6 +31,7 @@ filter instead, so the search leaves out cheap bases of a lower level. A tablet 
 a Waystone does not get the filter, since its item level does not matter.
 
 A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
+For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows.
 
 ## What the line shows
 

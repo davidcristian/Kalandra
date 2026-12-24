@@ -1,0 +1,36 @@
+import { stat } from "@/assets/data";
+
+// The damage, speed and critical hit modifiers of a jewel in the game's modifier table, without those that
+// VALUABLE_STATS has for every item
+export const VALUABLE_JEWEL_STATS = new Set([
+  stat("#% increased Attack Damage"),
+  stat("#% increased Global Physical Damage"),
+  stat("#% increased Melee Damage"),
+  stat("#% increased Projectile Damage"),
+  stat("#% increased Damage with Bows"),
+  stat("#% increased Damage with Crossbows"),
+  stat("#% increased Damage with Daggers"),
+  stat("#% increased Damage with Maces"),
+  stat("#% increased Damage with Quarterstaves"),
+  stat("#% increased Damage with Spears"),
+  stat("#% increased Damage with Swords"),
+  stat("#% increased Damage with Unarmed Attacks"),
+  stat("#% increased Damage with Warcries"),
+  stat("#% increased Damage with Hits against Rare and Unique Enemies"),
+  stat("#% increased Hazard Damage"),
+  stat("#% increased Totem Damage"),
+  stat("#% increased Trap Damage"),
+  stat("Companions deal #% increased Damage"),
+  stat("Empowered Attacks deal #% increased Damage"),
+  stat("Herald Skills deal #% increased Damage"),
+  stat("Minions deal #% increased Damage"),
+  stat("Triggered Spells deal #% increased Spell Damage"),
+  stat("#% increased Attack Speed with Bows"),
+  stat("#% increased Attack Speed with Crossbows"),
+  stat("#% increased Attack Speed with Quarterstaves"),
+  stat("#% increased Attack Speed with Spears"),
+  stat("Minions have #% increased Attack and Cast Speed"),
+  stat("#% increased Critical Damage Bonus with Spears"),
+  stat("Minions have #% increased Critical Damage Bonus"),
+  stat("Minions have #% increased Critical Hit Chance"),
+]);
