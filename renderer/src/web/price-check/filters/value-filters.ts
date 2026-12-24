@@ -8,6 +8,7 @@ import {
 import { maxUsefulItemLevel } from "./common";
 import { FilterTag, ItemFilters, StatFilter } from "./interfaces";
 import { VALUABLE_JEWEL_STATS } from "./jewel-stats";
+import { mismatchedDamage } from "./mismatched-damage";
 import { isWaystoneBonus } from "./waystone-modifiers";
 
 const EXPLICIT_TAGS = new Set([
@@ -120,7 +121,8 @@ export function magicRarityFilter(): StatFilter {
 
 /**
  * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
- * searches the magic base among magic items only. Turns on every shown modifier of a magic jewel and every bonus of a
+ * searches the magic base among magic items only. Of two kinds of damage on a rare item that builds do not use together,
+ * only the better one turns on. Turns on every shown modifier of a magic jewel and every bonus of a
  * rare waystone. A rare item that then has no filter on would be searched among all of its kind, so its modifiers of the
  * best tier turn on.
  */
@@ -139,8 +141,13 @@ export function enableValuableFilters(
     return;
   }
   if (isMagicBase) filters.push(magicRarityFilter());
+  const valuable = filters.filter((filter) => isValuable(filter, item));
+  const leftOut = isMagicBase ? [] : mismatchedDamage(valuable);
   for (const filter of filters) {
-    if (isValuable(filter, item) || isWaystoneBonus(filter)) {
+    if (
+      (valuable.includes(filter) && !leftOut.includes(filter)) ||
+      isWaystoneBonus(filter)
+    ) {
       filter.disabled = false;
     }
   }

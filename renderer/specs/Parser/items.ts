@@ -2004,3 +2004,32 @@ RareWand.category = ItemCategory.Wand;
 RareWand.rarity = ItemRarity.Rare;
 RareWand.itemLevel = 81;
 // #endregion RareWand
+
+// #region RareRubyRing
+export const RareRubyRing = new TestItem(`Item Class: Rings
+Rarity: Rare
+Morbid Knot
+Ruby Ring
+--------
+Requires: Level 43
+--------
+Item Level: 83
+--------
+{ Implicit Modifier — Elemental, Fire, Resistance }
++26(20-30)% to Fire Resistance
+--------
+{ Prefix Modifier "Darkened" (Tier: 3) — Damage, Chaos }
+28(24-28)% increased Chaos Damage
+{ Prefix Modifier "Virile" (Tier: 1) — Life }
++131(120-139) to maximum Life
+{ Prefix Modifier "Annealed" (Tier: 4) — Damage, Physical, Attack }
+Adds 8(6-10) to 15(12-17) Physical Damage to Attacks
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+16(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Furnace" (Tier: 4) — Elemental, Fire, Resistance }
++30(26-30)% to Fire Resistance
+`);
+RareRubyRing.category = ItemCategory.Ring;
+RareRubyRing.rarity = ItemRarity.Rare;
+RareRubyRing.itemLevel = 83;
+// #endregion RareRubyRing
