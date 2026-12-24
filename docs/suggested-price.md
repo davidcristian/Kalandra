@@ -37,9 +37,10 @@ For a rare jewel, every damage, speed and critical hit modifier also counts as v
 
 For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.
 
-- The price after `~`, in Divine Orbs from about one Divine Orb on, and in your primary base currency below.
+- The price after `~`, in the most valuable of Divine, Chaos and Exalted Orbs that it is worth about one of. With Chaos Orb
+  as your primary base currency, a price below one Chaos Orb stays in Chaos Orbs.
 - The range in brackets, from a price for a quick sale to one to try when you can wait. Each end has its own currency, such as
-  `40 ex ~ 1.8 div`, and one price shows when both ends are the same.
+  `4 c ~ 1.8 div`, and one price shows when both ends are the same.
 - The reliability: **high reliability**, **medium reliability** or **low reliability**.
 - **too few listings** when fewer than three sellers are left to count.
 

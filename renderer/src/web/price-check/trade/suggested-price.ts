@@ -127,16 +127,28 @@ function weightedPrices(asks: readonly Ask[]): (share: number) => number {
   };
 }
 
-/** Writes the price and each end of the range in Divine Orbs from about one on, and in the core currency below. */
+// From this share of a Chaos Orb on, a value is written as one
+const ONE_CHAOS = 0.95;
+
+/**
+ * Writes the price and each end of the range in the most valuable of Divine, Chaos and Exalted Orbs that it is worth
+ * about one of, and never in Exalted Orbs when the core currency is the Chaos Orb.
+ */
 export function suggestedPriceText(
   suggested: Pick<SuggestedPrice, "price" | "low" | "high">,
 ): {
   price: string;
   range: string;
 } {
-  const { autoCurrency, xchgRateCurrency } = usePoeninja();
+  const { autoCurrency, findPriceByQuery, xchgRateCurrency } = usePoeninja();
+  const oneChaos = findPriceByQuery({ ns: "ITEM", name: "Chaos Orb" });
   const inOrbs = (divines: number) => {
     const { min, currency } = autoCurrency(divines);
+    const chaos = divines / (oneChaos?.primaryValue ?? NaN);
+    // Early in a league a Chaos Orb can be worth less than an Exalted Orb
+    if (currency === "exalted" && chaos >= ONE_CHAOS && chaos < min) {
+      return { amount: displayRounding(Math.max(1, chaos)), abbrev: "c" };
+    }
     const abbrev =
       currency === "div"
         ? DivCurrency.abbrev

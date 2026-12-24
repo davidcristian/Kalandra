@@ -211,19 +211,19 @@ describe("requestResults prices", () => {
     expect(await line(10000)).toContain("medium reliability");
   });
 
-  it("writes the estimated value in Exalted Orbs, and each part from about one Divine Orb on in those", () => {
-    const suggested = (price: number, low: number, high: number) => {
-      const value: SuggestedPrice = {
-        price,
-        low,
-        high,
-        reliability: "low",
-        sellers: 2,
-        leftOut: 0,
-      };
-      return suggestedPriceText(value);
+  const suggested = (price: number, low: number, high: number) => {
+    const value: SuggestedPrice = {
+      price,
+      low,
+      high,
+      reliability: "low",
+      sellers: 2,
+      leftOut: 0,
     };
+    return suggestedPriceText(value);
+  };
 
+  it("writes each part of the estimated value in the most valuable orb that it is worth about one of", () => {
     expect(suggested(0.01, 0.005, 0.02)).toEqual({
       price: "5 . 4 ex",
       range: "2 . 7 ~ 11 ex",
@@ -231,7 +231,13 @@ describe("requestResults prices", () => {
     expect(suggested(3, 2, 4)).toEqual({ price: "3 div", range: "2 ~ 4 div" });
     // Each value has its own currency, and one close to a Divine Orb is one
     const cheapest = suggested(0.99, 0.5, 2);
-    expect(cheapest).toEqual({ price: "1 div", range: "271 ex ~ 2 div" });
+    expect(cheapest).toEqual({ price: "1 div", range: "4 . 3 c ~ 2 div" });
     expect(suggested(3, 3, 3)).toEqual({ price: "3 div", range: "3 div" });
+    // One Chaos Orb is 0.1173 Divine Orbs
+    expect(suggested(0.1173, 0.1115, 0.3)).toEqual({
+      price: "1 c",
+      range: "1 ~ 2 . 6 c",
+    });
+    expect(suggested(0.111, 0.111, 0.111).price).toBe("60 ex");
   });
 });
