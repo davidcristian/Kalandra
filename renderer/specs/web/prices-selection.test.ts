@@ -11,6 +11,7 @@ import { Host } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { DivCurrency, usePoeninja } from "@/web/background/Prices";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
+import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { HeldRequests, settle } from "./held-requests";
 
 vi.mock("@/web/background/Leagues", async () => {
@@ -160,6 +161,31 @@ describe("usePoeninja with Chaos Orb as the core currency", () => {
     expect(prices.comparePrice(price, "<", prices.autoCurrency(0.6))).toBe(
       true,
     );
+  });
+});
+
+describe("suggestedPriceText", () => {
+  const text = (price: number) =>
+    suggestedPriceText({ price, low: price, high: price }).price;
+
+  it("writes less than one Chaos Orb in Chaos Orbs while that is the core currency", async () => {
+    usePoeninja();
+    widget.coreCurrency = "chaos";
+    servePriceFile(PRICE_FILE);
+    await selectLeague("Fixture League H");
+
+    expect(text(0.05)).toBe("0 . 4 c");
+    expect(text(0.5)).toBe("4 . 3 c");
+  });
+
+  it("writes Exalted Orbs while a Chaos Orb is worth less than one", async () => {
+    usePoeninja();
+    servePriceFile(
+      PRICE_FILE.replace('"primaryValue":0.1173', '"primaryValue":0.0005'),
+    );
+    await selectLeague("Fixture League I");
+
+    expect(text(0.01)).toBe("5 . 4 ex");
   });
 });
 
