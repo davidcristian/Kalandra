@@ -7,6 +7,7 @@ import {
 } from "@/parser";
 import { maxUsefulItemLevel } from "./common";
 import { FilterTag, ItemFilters, StatFilter } from "./interfaces";
+import { VALUABLE_JEWEL_STATS } from "./jewel-stats";
 
 const EXPLICIT_TAGS = new Set([
   FilterTag.Explicit,
@@ -63,8 +64,13 @@ function isShownExplicit(filter: StatFilter): boolean {
   return !filter.hidden && EXPLICIT_TAGS.has(filter.tag);
 }
 
-function isValuable(filter: StatFilter): boolean {
-  return isShownExplicit(filter) && VALUABLE_STATS.has(filter.statRef);
+function isValuable(filter: StatFilter, item: ParsedItem): boolean {
+  return (
+    isShownExplicit(filter) &&
+    (VALUABLE_STATS.has(filter.statRef) ||
+      (item.category === ItemCategory.Jewel &&
+        VALUABLE_JEWEL_STATS.has(filter.statRef)))
+  );
 }
 
 /** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
@@ -118,7 +124,7 @@ export function enableValuableFilters(
   }
   if (isMagicBase) filters.push(magicRarityFilter());
   for (const filter of filters) {
-    if (isValuable(filter)) filter.disabled = false;
+    if (isValuable(filter, item)) filter.disabled = false;
   }
 }
 
@@ -131,6 +137,10 @@ export function enableBaseItemLevel(
   stats: StatFilter[],
   item: ParsedItem,
 ): void {
-  if (filters.itemLevel && isMagicCraftingBase(item) && !stats.some(isValuable))
+  if (
+    filters.itemLevel &&
+    isMagicCraftingBase(item) &&
+    !stats.some((filter) => isValuable(filter, item))
+  )
     filters.itemLevel.disabled = false;
 }
