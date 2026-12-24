@@ -49,6 +49,11 @@ const VALUABLE_STATS = new Set([
   stat("#% increased Lightning Damage"),
   stat("#% increased Chaos Damage"),
   stat("#% increased Elemental Damage with Attacks"),
+  stat("Gain #% of Damage as Extra Fire Damage"),
+  stat("Gain #% of Damage as Extra Cold Damage"),
+  stat("Gain #% of Damage as Extra Lightning Damage"),
+  stat("Gain #% of Damage as Extra Chaos Damage"),
+  stat("Gain #% of Damage as Extra Physical Damage"),
   stat("Adds # to # Physical Damage to Attacks"),
   stat("Adds # to # Fire damage to Attacks"),
   stat("Adds # to # Cold damage to Attacks"),
@@ -71,6 +76,14 @@ function isValuable(filter: StatFilter, item: ParsedItem): boolean {
     (VALUABLE_STATS.has(filter.statRef) ||
       (item.category === ItemCategory.Jewel &&
         VALUABLE_JEWEL_STATS.has(filter.statRef)))
+  );
+}
+
+/** Returns true for a shown filter that a modifier of the best tier adds to. */
+function isBestTier(filter: StatFilter): boolean {
+  return (
+    !filter.hidden &&
+    filter.sources.some((source) => source.modifier.info.tier === 1)
   );
 }
 
@@ -108,7 +121,8 @@ export function magicRarityFilter(): StatFilter {
 /**
  * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
  * searches the magic base among magic items only. Turns on every shown modifier of a magic jewel and every bonus of a
- * rare waystone.
+ * rare waystone. A rare item that then has no filter on would be searched among all of its kind, so its modifiers of the
+ * best tier turn on.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
@@ -128,6 +142,14 @@ export function enableValuableFilters(
   for (const filter of filters) {
     if (isValuable(filter, item) || isWaystoneBonus(filter)) {
       filter.disabled = false;
+    }
+  }
+  // The skill that a wand or staff grants names its base and says nothing about its modifiers
+  if (
+    filters.every(({ disabled, tag }) => disabled || tag === FilterTag.Skill)
+  ) {
+    for (const filter of filters) {
+      if (isBestTier(filter)) filter.disabled = false;
     }
   }
 }
