@@ -34,22 +34,6 @@
       >{{ logs }}</pre
     >
     <loading-animation />
-    <div
-      v-if="showEditingNotification"
-      class="widget-default-style p-6 bg-blue-600 mx-auto text-center text-base mt-6"
-      style="
-        min-width: 30rem;
-        z-index: 998;
-        width: fit-content;
-        position: absolute;
-        left: 0;
-        right: 0;
-      "
-    >
-      <i18n-t keypath="reopen_settings">
-        <span class="bg-blue-800 rounded px-1">{{ overlayKey }}</span>
-      </i18n-t>
-    </div>
   </div>
 </template>
 
@@ -64,7 +48,6 @@ import {
   onMounted,
   nextTick,
 } from "vue";
-import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
@@ -101,13 +84,6 @@ export default defineComponent({
 
     const active = shallowRef(!Host.isElectron);
     const hideUI = shallowRef(false);
-    const showEditingNotification = shallowRef(false);
-
-    watch(active, (active) => {
-      if (active) {
-        showEditingNotification.value = false;
-      }
-    });
 
     const widgets = computed<Widget[]>({
       get() {
@@ -305,7 +281,6 @@ export default defineComponent({
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
       if (active.value) return true;
-      if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
       if (stashHighlights.value || expeditionPrices.value) return true;
       if (screenNote.value || openButton.value) return true;
@@ -343,8 +318,7 @@ export default defineComponent({
 
     watch(
       topmostOrExclusiveWidget,
-      (widget, wasWidget) => {
-        showEditingNotification.value = widget.wmType === "settings";
+      (_widget, wasWidget) => {
         // saveConfig skips saves while an exclusive widget is shown, so save when one closes
         if (
           wasWidget &&
@@ -405,12 +379,6 @@ export default defineComponent({
       return !!visibilityState.value.find((_) => _.wmId === wmId)?.isVisible;
     }
 
-    document.addEventListener("click", (e) => {
-      if (e.target instanceof HTMLInputElement && e.target.type === "file") {
-        showEditingNotification.value = true;
-      }
-    });
-
     function sliceLastLines(text: string, numLines: number) {
       let lfIndex = text.length - 1;
       for (let i = 0; i < numLines; i++) {
@@ -420,23 +388,16 @@ export default defineComponent({
       return text.slice(lfIndex + 1);
     }
 
-    const { t } = useI18n();
-
     return {
-      t,
       poePanelWidth,
       overlayBackground,
       widgets: computed(() => AppConfig().widgets),
       handleBackgroundClick,
       isVisible,
-      overlayKey: computed(() => AppConfig().overlayKey),
       get showLogs() {
         return !active.value && AppConfig().logKeys;
       },
       logs: computed(() => sliceLastLines(Host.logs.value, 11)),
-      showEditingNotification: computed(
-        () => !active.value && showEditingNotification.value,
-      ),
       registry,
       stashHighlights,
       expeditionPrices,

@@ -22,6 +22,9 @@
   (`main/src/windowing/overlay-keys.ts`).
 - Holding Alt alone hides the overlay after 275 ms, or 85 ms while it has focus
   (`main/src/windowing/OverlayVisibility.ts`).
+- With the overlay open, switching to another program and back to the game opens the overlay again as it
+  was, such as Settings with its unsaved changes (`takeBack` in `main/src/windowing/OverlayFocus.ts`). A click
+  on the game window to come back leaves no mouse button held in the game.
 - Widgets hide by their flags as focus moves (`renderer/src/web/overlay/OverlayWindow.vue`). The
   price check and Item info (`hide-on-blur`) close when the game gets focus. Widgets with
   `invisible-on-blur`, such as Stash search and Item search, are drawn only while the overlay has
@@ -56,3 +59,4 @@ key log from Settings, Debug, with Record all key presses on.
 - 2026-10-18: Filed from the claims about focus that the writers of the user pages and of the
   developer docs could not settle without the overlay over the game.
 - 2026-10-26: Added the claim about the outline of a hotkey field whose key another program holds.
+- 2026-12-24: Added the claim that the overlay opens again when the user comes back to the game.

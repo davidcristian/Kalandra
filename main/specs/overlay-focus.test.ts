@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECK_MS, OverlayFocus } from "../src/windowing/OverlayFocus";
+import {
+  CHECK_MS,
+  OverlayFocus,
+  TAKE_BACK_GAP_MS,
+} from "../src/windowing/OverlayFocus";
 
 /** The desktop, whose game keeps the focus for the first `refusals` tries of the overlay. */
 const desktop = vi.hoisted(() => ({
@@ -88,6 +92,16 @@ describe("OverlayFocus", () => {
     desktop.gameHasFocus = true;
     await vi.runAllTimersAsync();
     expect(desktop.steps).toHaveLength(2);
+  });
+
+  it("takes the focus back once in a while, and leaves it to a game that gets it again at once", async () => {
+    expect(focus.takeBack()).toBe(true);
+    await vi.advanceTimersByTimeAsync(TAKE_BACK_GAP_MS - 1);
+    expect(focus.takeBack()).toBe(false);
+    expect(desktop.steps.filter((step) => step === "overlay")).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(focus.takeBack()).toBe(true);
   });
 
   it("sends no input outside Windows", () => {

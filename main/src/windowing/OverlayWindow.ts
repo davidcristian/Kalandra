@@ -250,6 +250,11 @@ export class OverlayWindow {
 
   private handlePoeWindowActiveChange = (isActive: boolean) => {
     if (isActive && this.isInteractable) {
+      // The user left the overlay open for another program and is back, so it opens again as they left it
+      if (this.overlayFocus.takeBack()) {
+        this.poeWindow.isActive = false;
+        return;
+      }
       this.isInteractable = false;
     }
     this.server.sendEventTo("broadcast", {
