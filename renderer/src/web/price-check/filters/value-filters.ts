@@ -1,5 +1,10 @@
 import { stat } from "@/assets/data";
-import { itemIsModifiable, ItemRarity, ParsedItem } from "@/parser";
+import {
+  ItemCategory,
+  itemIsModifiable,
+  ItemRarity,
+  ParsedItem,
+} from "@/parser";
 import { maxUsefulItemLevel } from "./common";
 import { FilterTag, ItemFilters, StatFilter } from "./interfaces";
 
@@ -54,11 +59,18 @@ const VALUABLE_STATS = new Set([
   stat("#% increased Rarity of Items found"),
 ]);
 
+function isShownExplicit(filter: StatFilter): boolean {
+  return !filter.hidden && EXPLICIT_TAGS.has(filter.tag);
+}
+
 function isValuable(filter: StatFilter): boolean {
+  return isShownExplicit(filter) && VALUABLE_STATS.has(filter.statRef);
+}
+
+/** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
+function isMagicJewel(item: ParsedItem): boolean {
   return (
-    !filter.hidden &&
-    EXPLICIT_TAGS.has(filter.tag) &&
-    VALUABLE_STATS.has(filter.statRef)
+    item.rarity === ItemRarity.Magic && item.category === ItemCategory.Jewel
   );
 }
 
@@ -88,13 +100,19 @@ export function magicRarityFilter(): StatFilter {
 
 /**
  * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
- * searches the magic base among magic items only.
+ * searches the magic base among magic items only. Turns on every shown modifier of a magic jewel.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
   item: ParsedItem,
 ): void {
   const isMagicBase = isMagicCraftingBase(item);
+  if (isMagicJewel(item)) {
+    for (const filter of filters) {
+      if (isShownExplicit(filter)) filter.disabled = false;
+    }
+    return;
+  }
   if (item.isVeiled || (item.rarity !== ItemRarity.Rare && !isMagicBase)) {
     return;
   }

@@ -1889,3 +1889,22 @@ MagicWarlordCuirass.category = ItemCategory.BodyArmour;
 MagicWarlordCuirass.rarity = ItemRarity.Magic;
 MagicWarlordCuirass.itemLevel = 81;
 // #endregion MagicWarlordCuirass
+
+// #region MagicEmerald
+export const MagicEmerald = new TestItem(`Item Class: Jewels
+Rarity: Magic
+Archer's Emerald of Alacrity
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Archer's" (Tier: 1) — Damage }
+10(8-12)% increased Projectile Damage
+{ Suffix Modifier "of Alacrity" (Tier: 1) — Attack, Speed }
+4(2-4)% increased Attack Speed
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+MagicEmerald.category = ItemCategory.Jewel;
+MagicEmerald.rarity = ItemRarity.Magic;
+MagicEmerald.itemLevel = 79;
+// #endregion MagicEmerald

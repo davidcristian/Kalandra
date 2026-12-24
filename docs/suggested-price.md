@@ -27,8 +27,10 @@ on you or mana per kill, stay off, so the search finds items that sell for the s
 A magic item with a high item level sells as a base to craft on. For one you can still modify, at item level 79 or more (78 for
 a wand or a staff), it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
 rare items. Turn that filter off to search every rarity. If the item has none of these stats, it turns on the item level
-filter instead, so the search leaves out cheap bases of a lower level. A jewel is always searched among magic jewels, and a tablet or
+filter instead, so the search leaves out cheap bases of a lower level. A tablet or
 a Waystone does not get the filter, since its item level does not matter.
+
+A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
 
 ## What the line shows
 
