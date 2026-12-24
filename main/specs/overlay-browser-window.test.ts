@@ -1,0 +1,144 @@
+import { OverlayController } from "electron-overlay-window";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { OverlayBrowserWindow } from "../src/windowing/OverlayBrowserWindow";
+
+// Stands in for Windows: whether the window is open, what the user sees of it and whether clicks pass through it
+const desktop = vi.hoisted(() => ({
+  open: false,
+  opacity: 1,
+  clicksPass: false,
+  timesOpened: 0,
+  gameFocused: 0,
+}));
+
+vi.mock("electron", async () => {
+  const { EventEmitter } = await import("node:events");
+  return {
+    BrowserWindow: class extends EventEmitter {
+      hide() {
+        desktop.open = false;
+      }
+
+      showInactive() {
+        desktop.open = true;
+        desktop.timesOpened++;
+      }
+
+      isVisible() {
+        return desktop.open;
+      }
+
+      setOpacity(opacity: number) {
+        desktop.opacity = opacity;
+      }
+
+      setIgnoreMouseEvents(ignore: boolean) {
+        desktop.clicksPass = ignore;
+      }
+    },
+  };
+});
+
+vi.mock("electron-overlay-window", async () => {
+  const { EventEmitter } = await import("node:events");
+  return {
+    OverlayController: {
+      events: new EventEmitter(),
+      focusTarget: () => {
+        desktop.gameFocused++;
+      },
+    },
+  };
+});
+
+const PLATFORM = process.platform;
+
+function openWindow(platform: NodeJS.Platform) {
+  Object.defineProperty(process, "platform", { value: platform });
+  const window = new OverlayBrowserWindow({});
+  window.showInactive();
+  window.setIgnoreMouseEvents(false);
+  return window;
+}
+
+beforeEach(() => {
+  Object.assign(desktop, {
+    open: false,
+    opacity: 1,
+    clicksPass: false,
+    timesOpened: 0,
+    gameFocused: 0,
+  });
+});
+
+afterEach(() => {
+  Object.defineProperty(process, "platform", { value: PLATFORM });
+  OverlayController.events.removeAllListeners();
+});
+
+describe("OverlayBrowserWindow", () => {
+  it("comes back on Windows without opening again, which Windows would animate", () => {
+    const window = openWindow("win32");
+
+    window.hide();
+    expect(window.isVisible()).toBe(false);
+    expect(desktop).toMatchObject({ open: true, opacity: 0 });
+
+    window.showInactive();
+    expect(window.isVisible()).toBe(true);
+    expect(desktop).toMatchObject({ opacity: 1, timesOpened: 1 });
+  });
+
+  it("lets clicks through while it is transparent, also after a request for them", () => {
+    const window = openWindow("win32");
+
+    window.hide();
+    expect(desktop.clicksPass).toBe(true);
+    window.setIgnoreMouseEvents(false);
+    expect(desktop.clicksPass).toBe(true);
+
+    window.showInactive();
+    window.setIgnoreMouseEvents(false);
+    expect(desktop.clicksPass).toBe(false);
+  });
+
+  it("gives the focus to the game when the user chooses the transparent window", () => {
+    const window = openWindow("win32");
+    window.emit("focus");
+    expect(desktop.gameFocused).toBe(0);
+
+    window.hide();
+    window.emit("focus");
+
+    expect(desktop.gameFocused).toBe(1);
+  });
+
+  it("closes when the game does, and opens fully drawn with the next game", () => {
+    const window = openWindow("win32");
+    window.hide();
+
+    OverlayController.events.emit("detach");
+    expect(desktop.open).toBe(false);
+
+    window.showInactive();
+    expect(window.isVisible()).toBe(true);
+    expect(desktop).toMatchObject({ open: true, opacity: 1 });
+  });
+
+  it("stays closed when it is hidden while closed", () => {
+    const window = openWindow("win32");
+    window.hideFully();
+
+    window.hide();
+
+    expect(desktop).toMatchObject({ open: false, opacity: 1 });
+  });
+
+  it.each(["linux", "darwin"] as const)("closes on %s", (platform) => {
+    const window = openWindow(platform);
+
+    window.hide();
+
+    expect(desktop).toMatchObject({ open: false, opacity: 1 });
+  });
+});

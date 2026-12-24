@@ -18,6 +18,7 @@ vi.mock("electron", async () => {
   const { globalShortcut } = await import("./fake-global-shortcut");
   return {
     app: { getPath: () => os.tmpdir() },
+    BrowserWindow: Object,
     globalShortcut,
     clipboard: {
       readText: async () => {

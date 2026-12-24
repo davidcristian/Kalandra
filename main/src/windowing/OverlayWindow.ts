@@ -1,5 +1,5 @@
 import path from "path";
-import { BrowserWindow, dialog, shell, Menu } from "electron";
+import { dialog, shell, Menu } from "electron";
 import {
   OverlayController,
   OVERLAY_WINDOW_OPTS,
@@ -11,6 +11,7 @@ import type { ServerEvents } from "../server";
 import { type Logger, logRejection } from "../RemoteLogger";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
+import { OverlayBrowserWindow } from "./OverlayBrowserWindow";
 import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
@@ -25,7 +26,7 @@ export type OverlaySettings = Pick<
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
-  private window?: BrowserWindow;
+  private window?: OverlayBrowserWindow;
   private placement?: OverlayPlacement;
   private overlayKey: string = "Shift + Space";
   private shouldShowOverlay = true;
@@ -59,7 +60,7 @@ export class OverlayWindow {
       this.syncWindowVisibility();
     });
 
-    this.window = new BrowserWindow({
+    this.window = new OverlayBrowserWindow({
       icon: path.join(__dirname, process.env.STATIC, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
       // Electron rounds a frameless window's corners on Linux too, which would clip the overlay's corners there.
@@ -273,7 +274,7 @@ export class OverlayWindow {
     ) {
       this.showOverlay();
     } else if (this.window.isVisible()) {
-      this.window.hide();
+      this.window.hideFully();
     }
   }
 

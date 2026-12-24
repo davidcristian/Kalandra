@@ -7,7 +7,7 @@ import { hook, Key } from "./fake-hook";
 import { FakeServer } from "./fake-server";
 
 // OverlayWindow uses none of Electron with --no-overlay
-vi.mock("electron", () => ({}));
+vi.mock("electron", () => ({ BrowserWindow: Object }));
 
 vi.mock("uiohook-napi", async () => {
   const { hook, Key } = await import("./fake-hook");
