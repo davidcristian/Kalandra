@@ -20,9 +20,10 @@ public stash tab of yours with the estimated value. It is off by default, and un
 off too.
 
 For a rare item, it also turns on the filters of the stats that set most of an item's price, at any tier: skill
-levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental and attack damage, Attack and Cast
+levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental and attack damage, damage gained as extra damage, Attack and Cast
 Speed, Spirit, the part of Armour that also applies to Elemental Damage, and Rarity of Items found. Stats that add little to the price, such as stun threshold, ailment durations
 on you or mana per kill, stay off, so the search finds items that sell for the same reasons as yours.
+If no filter would be on, it turns on the modifiers of tier 1, so a rare item is not compared with all others of its kind.
 
 A magic item with a high item level sells as a base to craft on. For one you can still modify, at item level 79 or more (78 for
 a wand or a staff), it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished

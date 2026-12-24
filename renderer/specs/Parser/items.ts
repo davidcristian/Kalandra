@@ -1974,3 +1974,33 @@ RareEmerald.category = ItemCategory.Jewel;
 RareEmerald.rarity = ItemRarity.Rare;
 RareEmerald.itemLevel = 80;
 // #endregion RareEmerald
+
+// #region RareWand
+export const RareWand = new TestItem(`Item Class: Wands
+Rarity: Rare
+Maelström Call
+Dueling Wand
+--------
+Requires: Level 63, 108 Int
+--------
+Sockets: S
+--------
+Item Level: 81
+--------
+Grants Skill: Level 18 Spellslinger
+--------
+{ Prefix Modifier "Mazarine" (Tier: 2) — Mana }
++148(125-149) to maximum Mana
+{ Prefix Modifier "Electrifying" (Tier: 2) — Damage, Elemental, Lightning }
+Gain 25(25-27)% of Damage as Extra Lightning Damage
+{ Suffix Modifier "of Hording" (Tier: 1) — Elemental }
++2 to maximum number of Elemental Infusions
+{ Suffix Modifier "of Rot" (Tier: 2) }
+33(31-37)% increased Decay inflicted
+{ Suffix Modifier "of the Arctic" (Tier: 1) — Elemental, Cold, Ailment }
+74(71-80)% increased Freeze Buildup
+`);
+RareWand.category = ItemCategory.Wand;
+RareWand.rarity = ItemRarity.Rare;
+RareWand.itemLevel = 81;
+// #endregion RareWand

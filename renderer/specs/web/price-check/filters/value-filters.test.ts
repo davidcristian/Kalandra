@@ -13,6 +13,8 @@ import {
   Map8ModDropChance,
   RareEmerald,
   RareMap,
+  RareWand,
+  WandRareItem,
 } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
@@ -245,6 +247,39 @@ describe("enableValuableFilters", () => {
     expect(ticked(RareMap.rawText, true)).toHaveLength(3);
     expect(ticked(RareMap.rawText, false)).toEqual([]);
     expect(ticked(magic, true)).toEqual([]);
+  });
+
+  it("searches a rare wand by the damage it gains, and not by its other modifiers", () => {
+    expect(defaultSearch(parsed(RareWand.rawText), true).ticked).toEqual([
+      "Gain #% of Damage as Extra Lightning Damage",
+    ]);
+  });
+
+  it("searches a rare without a valuable stat by its modifiers of the best tier", () => {
+    const wand = parsed(
+      RareWand.rawText.replace(/\{ Prefix Modifier "Electrifying[^{]*/, ""),
+    );
+
+    expect(defaultSearch(wand, true).ticked).toEqual([
+      "# to maximum number of Elemental Infusions",
+      "#% increased Freeze Buildup",
+    ]);
+    expect(defaultSearch(wand, false).ticked).toEqual([]);
+  });
+
+  it("does the same when the only filter on is the skill that the base grants", () => {
+    const wand = parsed(
+      WandRareItem.rawText.replace(
+        /\{ Prefix Modifier "Malignant[^]*(?=\{ Suffix Modifier "of the Hearth)/,
+        "",
+      ),
+    );
+
+    expect(defaultSearch(wand, true).ticked).toEqual([
+      "Grants Skill: Level # Chaos Bolt",
+      "#% increased Mana Regeneration Rate",
+      "#% increased Light Radius",
+    ]);
   });
 
   it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {
