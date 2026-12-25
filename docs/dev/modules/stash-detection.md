@@ -28,7 +28,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ### The hotkey in the page (`renderer/src/web/screen-reading/`)
 
-- `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds for the first frame, copies it and stops
+- `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds in all for its start and its first frame, copies it and stops
   every track, also after a failure. `readGameWindow()` is that with the page's video element and `OffscreenCanvas`, and
   returns a `GameFrame`: its `size`, and `read(area)`, which draws the top left part at `scale` without smoothing.
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets

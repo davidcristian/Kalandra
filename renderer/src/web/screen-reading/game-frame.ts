@@ -31,9 +31,30 @@ export interface CaptureEnvironment<
   copyFrame: (video: Video, size: Size) => GameFrame["read"];
 }
 
-/** The time between two looks for the first frame, and the longest wait for it. */
+/** The time between two looks for the first frame, and the longest wait for it from the key press on. */
 export const POLL_MS = 20;
 export const FIRST_FRAME_MS = 3000;
+
+const NO_PICTURE = "Windows gave no picture of the game window";
+
+/** Settles as `work` does, or fails at `deadline`: Windows can start a capture that never gives a frame. */
+async function before<T>(deadline: number, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(NO_PICTURE));
+    }, deadline - Date.now());
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function end(stream: StreamLike) {
+  for (const track of stream.getTracks()) track.stop();
+}
 
 /**
  * Copies one frame of the game window, and ends the capture before it returns: the game's rules allow one reading of
@@ -43,20 +64,25 @@ export async function captureFrame<
   Video extends VideoLike,
   Stream extends StreamLike,
 >(env: CaptureEnvironment<Video, Stream>): Promise<GameFrame> {
-  const stream = await env.getDisplayMedia({ video: true, audio: false });
+  const deadline = Date.now() + FIRST_FRAME_MS;
+  const asked = env.getDisplayMedia({ video: true, audio: false });
+  const stream = await before(deadline, asked).catch((error: unknown) => {
+    // A capture that starts after the deadline ends at once, and one that failed has nothing to end
+    asked.then(end, () => {});
+    throw error;
+  });
   try {
-    const video = await env.play(stream);
-    const deadline = Date.now() + FIRST_FRAME_MS;
+    const video = await before(deadline, env.play(stream));
     while (video.videoWidth === 0 || video.videoHeight === 0) {
       if (Date.now() >= deadline) {
-        throw new Error("Windows gave no picture of the game window");
+        throw new Error(NO_PICTURE);
       }
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
     const size = { width: video.videoWidth, height: video.videoHeight };
     return { size, read: env.copyFrame(video, size) };
   } finally {
-    for (const track of stream.getTracks()) track.stop();
+    end(stream);
   }
 }
 
