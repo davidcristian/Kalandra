@@ -36,7 +36,7 @@ value setting: [how to set it up](https://davidcristian.github.io/Kalandra/stash
 ### Expedition prices
 
 Open an Expedition Remnant and press a hotkey: Kalandra shows a price beside each reward in the list, so you see which
-one is worth making. It works on Windows with the English game client, and is off by default:
+one is worth making. It works on Windows, and is off by default:
 [how to turn it on](https://davidcristian.github.io/Kalandra/expedition-prices).
 
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](./docs/reference-images/ExpeditionPrices.png)

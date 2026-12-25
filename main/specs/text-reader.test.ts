@@ -10,7 +10,7 @@ import {
   ProgramTimeout,
   startLineProgram,
 } from "../src/windowing/line-program";
-import { TEXT_SCRIPT } from "../src/windowing/text-script";
+import { textScript } from "../src/windowing/text-script";
 import { FakeServer } from "./fake-server";
 
 const PLATFORM = process.platform;
@@ -37,8 +37,11 @@ class FakePowerShell {
   started = 0;
   /** The programs that run now. */
   running = 0;
+  /** The script of the last program. */
+  script = "";
 
-  start = (): LineProgram => {
+  start = (_: string, args: readonly string[]): LineProgram => {
+    this.script = args.at(-1) ?? "";
     this.started++;
     this.running++;
     let ended = false;
@@ -70,7 +73,7 @@ function createReader() {
   const logger = new FakeLogger();
   const shell = new FakePowerShell();
   const reader = new TextReader(server, logger, shell.start);
-  reader.update(true);
+  reader.update(true, "en");
   const answers = () =>
     server.sent.flatMap((event) =>
       event.name === "MAIN->OVERLAY::text-read" ? [event.payload] : [],
@@ -110,18 +113,27 @@ describe("TextReader", () => {
     expect(shell).toMatchObject({ started: 1, running: 1 });
 
     await ask(1);
-    reader.update(true);
+    reader.update(true, "en");
     await ask(2);
     expect(shell).toMatchObject({ started: 1, running: 1 });
 
-    reader.update(false);
+    reader.update(false, "en");
     expect(shell).toMatchObject({ started: 1, running: 0 });
+  });
+
+  it("starts another PowerShell for another language", async () => {
+    const { reader, shell, ask } = createReader();
+    reader.update(true, "ru");
+    await ask(1);
+
+    expect(shell).toMatchObject({ started: 2, running: 1 });
+    expect(shell.script).toBe(textScript("ru"));
   });
 
   it("logs nothing when the setting goes off during a reading", async () => {
     const { reader, logger, ask } = createReader();
     const answer = ask(1);
-    reader.update(false);
+    reader.update(false, "en");
 
     expect(await answer).toEqual([
       { id: 1, result: { error: "the Expedition prices are off" } },
@@ -131,20 +143,20 @@ describe("TextReader", () => {
 
   it("reads nothing while the setting is off, or outside Windows", async () => {
     const { reader, shell, ask } = createReader();
-    reader.update(false);
+    reader.update(false, "en");
     expect(await ask(1)).toEqual([
       { id: 1, result: { error: "the Expedition prices are off" } },
     ]);
 
-    reader.update(true);
+    reader.update(true, "en");
     onPlatform("linux");
     expect(await ask(2)).toEqual([
       { id: 2, result: { error: "only Windows reads text" } },
     ]);
     expect(shell.inputs).toEqual([]);
 
-    reader.update(false);
-    reader.update(true);
+    reader.update(false, "en");
+    reader.update(true, "en");
     expect(shell).toMatchObject({ started: 2, running: 0 });
   });
 
@@ -264,8 +276,48 @@ describe("powerShellPath", () => {
   });
 });
 
-describe("TEXT_SCRIPT", () => {
-  it("has no double quote, which the Windows command line would change", () => {
-    expect(TEXT_SCRIPT).not.toContain('"');
+describe("textScript", () => {
+  const LANGUAGES = [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "pt",
+    "ru",
+    "ja",
+    "ko",
+    "cmn-Hant",
+  ];
+  const tags = (language: string) =>
+    /foreach \(\$tag in ([^)]*)\)/
+      .exec(textScript(language))?.[1]
+      .replaceAll("'", "")
+      .split(", ");
+
+  it.each(LANGUAGES)(
+    "has no double quote, which the Windows command line would change: %s",
+    (language) => {
+      expect(textScript(language)).not.toContain('"');
+    },
+  );
+
+  it("asks for the recognizer of the language first, and for others with its alphabet", () => {
+    expect(tags("en")).toEqual(["en-US", "en-GB", "de", "es", "fr", "pt"]);
+    expect(tags("fr")).toEqual(["fr", "en-US", "en-GB", "de", "es", "pt"]);
+    expect(textScript("fr")).toContain("-and $true");
   });
+
+  it.each([
+    ["ru", "ru", "Russian"],
+    ["ja", "ja", "Japanese"],
+    ["ko", "ko", "Korean"],
+    ["cmn-Hant", "zh-Hant", "Traditional Chinese"],
+  ])(
+    "asks for no other recognizer for an alphabet of its own: %s",
+    (language, tag, name) => {
+      expect(tags(language)).toEqual([tag]);
+      expect(textScript(language)).toContain("-and $false");
+      expect(textScript(language)).toContain(`installed for ${name}'`);
+    },
+  );
 });

@@ -365,11 +365,6 @@ describe("the hotkey that reads the game window", () => {
       "G_Endgame_Town",
     ],
     [
-      "the language is not English in a map",
-      { config: { language: "de" } },
-      "MapWharf",
-    ],
-    [
       "the system is not Windows, in a map",
       { userAgent: "(X11; Linux) Electron" },
       "MapWharf",
@@ -392,6 +387,14 @@ describe("the hotkey that reads the game window", () => {
 
     expect(marks.open).toBe(true);
     expect(game.readings).toBe(0);
+  });
+
+  it("reads the panel in another language", async () => {
+    const { rows } = await start({ config: { language: "de" } });
+    await enter("MapWharf");
+    await press(PANEL);
+
+    expect(rows.value).toHaveLength(5);
   });
 
   it("hides the prices when Expedition prices turns off", async () => {

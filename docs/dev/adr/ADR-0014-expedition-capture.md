@@ -14,7 +14,7 @@ for them and writes none to `Client.txt`, so the pixels of the game window are t
 the stash, and in every other known area for the panel. Without the area it is for the panel first, and for the stash
 when no row names an item. Reason: one key to learn, and the areas do not overlap.
 
-**2. It is off by default.** It works on Windows, with the setting on and the app language English. The same key hides the
+**2. It is off by default.** It works on Windows, with the setting on. The same key hides the
 prices when the picture shows the same rows, and prices the new ones when the list scrolled. Reason: the user decides,
 and after a scroll one press is enough.
 
@@ -41,7 +41,9 @@ the lineage ones, and a panel can list a dozen, so the user chose to search them
 ## Consequences
 
 - A press while the list still scrolls can read a row that the panel cuts off, so the user presses again.
-- Only an English client works: the reader asks for English, and only the English panel was seen.
+- It works in each language of the app: the game writes a row by its text `RemnantRecipieAutoDescription`, which differs
+  by language, and Windows reads another alphabet than Latin only with that language's recognition installed. On
+  2026-12-25 a German panel of 7 rows was read without an error. The other languages were not seen in the game.
 - On 2026-12-22 the finder, the reader and the names ran on 38 captures of the panel, 31 at 998 to 2160 lines and
   7 at 720 lines, all from the fork named under Related. From 998 lines up, every name of
   an item was read except in rows cut off by the panel, and no name or number was wrong. At 720 lines 40 of 66 rows

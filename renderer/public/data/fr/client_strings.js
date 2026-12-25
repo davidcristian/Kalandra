@@ -18,6 +18,7 @@ export default {
   TALISMAN_TIER: 'Palier de Talisman: ',
   GEM_LEVEL: 'Niveau: ',
   STACK_SIZE: 'Taille de l\'ensemble: ',
+  EXPEDITION_REWARD: '{0}x {1}',
   SOCKETS: 'Châsses: ',
   QUALITY: 'Qualité: ',
   PHYSICAL_DAMAGE: 'Dégâts Physiques: ',

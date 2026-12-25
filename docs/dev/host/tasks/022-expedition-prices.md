@@ -1,7 +1,7 @@
 # Expedition prices show beside the rewards of a stone in the game
 
 **Status:** never attempted
-**Needs:** Path of Exile 2 on Windows in English, and an area with an Expedition Remnant
+**Needs:** Path of Exile 2 on Windows, and an area with an Expedition Remnant
 **Origin:** [docs/expedition-prices.md](../../../expedition-prices.md)
 **Verified:** 2026-12-22
 
@@ -36,6 +36,8 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
 9. **Towns.** Press the key in a town with stash prices off: nothing shows.
 10. **A controller.** With the keys on controller buttons, price a panel, move through its rows for 20 seconds, scroll and
     press again. Pass: every whole row has one price that stays, and one press prices the new rows.
+11. **Another language.** Set the game and the app to it, and price a panel with a stack, a gem with a level and an uncut gem
+    with a level. Pass: each has the price of the same reward in English. Not done in any language but English.
 
 ## History
 

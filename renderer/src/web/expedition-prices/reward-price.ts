@@ -12,14 +12,19 @@ import {
   type RewardText,
 } from "./reward-names";
 
-/** Returns the index of every item, unique and gem of the loaded game data. */
+let loaded: { from: typeof ITEM_NS_NAMES; index: RewardIndex } | null = null;
+
+/** Returns the index of every item, unique and gem of the loaded game data, built again after a change of language. */
 export function gameDataIndex(): RewardIndex {
+  if (loaded?.from === ITEM_NS_NAMES) return loaded.index;
   const names = {
     ITEM: ITEM_NS_NAMES,
     UNIQUE: UNIQUE_NS_NAMES,
     GEM: GEM_NS_NAMES,
   };
-  return buildRewardIndex((namespace) => names[namespace]());
+  const index = buildRewardIndex((namespace) => names[namespace]());
+  loaded = { from: ITEM_NS_NAMES, index };
+  return index;
 }
 
 /** Returns the price file's query for a reward, or null for one that no item of the game data matches. */
@@ -29,8 +34,12 @@ export function rewardQuery(
 ): DbQuery | null {
   const found = findRewardName(index, reward);
   if (!found) return null;
-  const item = ITEM_BY_TRANSLATED(found.namespace, found.name)?.[0];
-  if (!item) return null;
+  const [item, ...others] =
+    ITEM_BY_TRANSLATED(found.namespace, found.name) ?? [];
+  // Two runes have the same name in Korean, and nothing in the panel's text tells them apart
+  if (!item || others.some(({ refName }) => refName !== item.refName)) {
+    return null;
+  }
   if (item.unique) {
     return {
       ns: found.namespace,

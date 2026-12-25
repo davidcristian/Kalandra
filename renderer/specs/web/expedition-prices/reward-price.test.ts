@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
-import { init } from "@/assets/data";
+import { CLIENT_STRINGS, init, ITEM_BY_REF, loadForLang } from "@/assets/data";
 import type { DbQuery } from "@/web/background/Prices";
 import {
   parseReward,
@@ -41,11 +41,18 @@ describe("rewardQuery", () => {
     ["Unique Belt", null],
     ["5x Random Currency", null],
   ])("asks the price file for %s", (line, query) => {
-    expect(rewardQuery(index, parseReward(line))).toEqual(query);
+    expect(
+      rewardQuery(index, parseReward(line, CLIENT_STRINGS.EXPEDITION_REWARD)),
+    ).toEqual(query);
   });
 
   it("asks for a unique with its base, as the price file lists it", () => {
-    expect(rewardQuery(index, parseReward("1x Redbeak"))).toEqual({
+    expect(
+      rewardQuery(
+        index,
+        parseReward("1x Redbeak", CLIENT_STRINGS.EXPEDITION_REWARD),
+      ),
+    ).toEqual({
       ns: "UNIQUE",
       name: "Redbeak",
       variant: "Shortsword",
@@ -64,7 +71,13 @@ describe("rewardValue", () => {
     ["1x Chaos Orb", null],
     ["Unique Belt", null],
   ])("values %s", (line, value) => {
-    expect(rewardValue(index, parseReward(line), priceOf)).toEqual(value);
+    expect(
+      rewardValue(
+        index,
+        parseReward(line, CLIENT_STRINGS.EXPEDITION_REWARD),
+        priceOf,
+      ),
+    ).toEqual(value);
   });
 });
 
@@ -89,5 +102,54 @@ describe("priceText", () => {
 
     expect(priceText(0.4, noChaos)).toBe("100 ex");
     expect(priceText(0.4, () => undefined)).toBe("0\u200A.\u200A4 div");
+  });
+});
+
+describe("a reward in each language of the app", () => {
+  // Names with a level, with brackets, and of few signs in some languages
+  const REWARDS = [
+    "Divine Orb",
+    "Chaos Orb",
+    "Greater Chaos Orb",
+    "Rune of Renown",
+    "Thaumaturgic Flux (Level 16)",
+    "Uncut Skill Gem (Level 19)",
+  ];
+
+  it.each(["de", "fr", "es", "pt", "ru", "ja", "ko", "cmn-Hant", "en"])(
+    "is found by the text that the game writes: %s",
+    async (language) => {
+      // One after another in one run, as when the user changes the language
+      await loadForLang(language);
+      const found = REWARDS.map((refName) => {
+        const name = ITEM_BY_REF("ITEM", refName)?.[0].name ?? "";
+        const line = CLIENT_STRINGS.EXPEDITION_REWARD.replace(
+          "{0}",
+          "3",
+        ).replace("{1}", name);
+        const reward = parseReward(line, CLIENT_STRINGS.EXPEDITION_REWARD);
+        return {
+          quantity: reward.quantity,
+          name: rewardQuery(gameDataIndex(), reward)?.name,
+        };
+      });
+
+      expect(found).toEqual(REWARDS.map((name) => ({ quantity: 3, name })));
+    },
+  );
+
+  it("has no price when two items have its name, as two runes in Korean", async () => {
+    await loadForLang("ko");
+    const [salvaging, disintegration] = [
+      "Warding Rune of Salvaging",
+      "Warding Rune of Disintegration",
+    ].map((refName) => ITEM_BY_REF("ITEM", refName)?.[0].name ?? "");
+    const reward = parseReward(
+      `1x ${salvaging}`,
+      CLIENT_STRINGS.EXPEDITION_REWARD,
+    );
+
+    expect(salvaging).toBe(disintegration);
+    expect(rewardQuery(gameDataIndex(), reward)).toBeNull();
   });
 });

@@ -6,7 +6,9 @@ When you click an Expedition Remnant, the game opens the **Runeshape Combination
 the runes it takes. With Expedition prices on, press a hotkey while that panel is open and Kalandra shows a price beside
 each reward. It is off until you turn it on.
 
-It works on Windows, with the game and the app **Language** in English, with mouse and keyboard or a controller.
+It works on Windows, with mouse and keyboard or a controller, in every language of the app. Set **Language** on the General
+page to the language of your game. English and German were checked with pictures of the game. For Russian, Japanese,
+Korean and Traditional Chinese, Windows needs the [text recognition of that language](#when-no-prices-show).
 
 ## Turn it on
 
@@ -93,9 +95,9 @@ Windows can draw a yellow border around the game for a moment while Kalandra tak
 A message at the right edge says when the hotkey found no rewards or could not read the game window. The
 [Debug](/settings#debug) page has the reason of a failure too.
 
-- No message and no price: the setting is off, the app **Language** is not English, or the hotkey is empty or taken by another
+- No message and no price: the setting is off, or the hotkey is empty or taken by another
   program, which the settings mark in red.
-- `Windows has no language with text recognition installed`: add English in Windows Settings, Time & language,
+- `Windows has no text recognition installed for` a language: add that language in Windows Settings, Time & language,
   Language & region, with its optional text recognition feature.
 - `Permission denied`, with `Found no window named` on the Debug page: **PoE window title** on the General page is not the title of the game window,
   `Path of Exile 2` by default. When the game runs as administrator, start Kalandra as administrator too.

@@ -18,6 +18,7 @@ export default {
   TALISMAN_TIER: '魔符階級: ',
   GEM_LEVEL: '等級: ',
   STACK_SIZE: '堆疊數量: ',
+  EXPEDITION_REWARD: '{0}x {1}',
   SOCKETS: '插槽: ',
   QUALITY: '品質: ',
   PHYSICAL_DAMAGE: '物理傷害: ',
