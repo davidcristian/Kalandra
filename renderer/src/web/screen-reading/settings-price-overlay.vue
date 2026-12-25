@@ -1,14 +1,14 @@
 <template>
   <div class="p-2" :class="hasController ? 'w-[33rem]' : 'max-w-md'">
-    <ui-checkbox class="mb-4" v-model="priceOverlay">{{
-      t("price_overlay.enabled")
-    }}</ui-checkbox>
     <div class="mb-4 flex items-center gap-x-4 rounded bg-gray-900 p-2">
       <div class="flex-1">{{ t("price_overlay.league_account") }}</div>
       <button class="btn shrink-0" @click="$emit('open-page', 'price-check')">
         {{ t("price_overlay.open_price_check") }}
       </button>
     </div>
+    <ui-checkbox class="mb-4" v-model="priceOverlay">{{
+      t("price_overlay.enabled")
+    }}</ui-checkbox>
     <div class="flex items-center mb-4" :class="{ 'mt-6': hasController }">
       <label class="flex-1">{{ t("screen_reading.key") }}</label>
       <div class="relative">
