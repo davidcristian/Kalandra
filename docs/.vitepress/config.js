@@ -20,7 +20,7 @@ export default defineConfig({
     }
   },
   themeConfig: {
-    appVersion: '0.26.1',
+    appVersion: '0.27.0',
     github: {
       releasesUrl: 'https://github.com/davidcristian/Kalandra/releases'
     },
