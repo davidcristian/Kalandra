@@ -751,6 +751,7 @@ describe("upgradeConfig", () => {
         hideStashNote: false,
         hideRemnantNote: false,
         showButton: true,
+        buttonOnRight: false,
       });
       expect(stashPricesOf(upgraded)).not.toHaveProperty("toggleKey");
     },
@@ -812,6 +813,7 @@ describe("upgradeConfig", () => {
       hideStashNote: true,
       hideRemnantNote: false,
       showButton: true,
+      buttonOnRight: false,
     });
   });
 
@@ -869,6 +871,20 @@ describe("upgradeConfig", () => {
     Reflect.deleteProperty(config, "disableSettingsAnimation");
 
     expect(upgrade(config).disableSettingsAnimation).toBe(false);
+  });
+
+  it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 61;
+    Object.assign(config.screenReading, { key: "F9", showButton: false });
+    Reflect.deleteProperty(config.screenReading, "buttonOnRight");
+
+    expect(upgrade(config).screenReading).toEqual({
+      ...actual.defaultConfig().screenReading,
+      key: "F9",
+      showButton: false,
+      buttonOnRight: false,
+    });
   });
 
   it("shows the referral code to a version 52 config", () => {

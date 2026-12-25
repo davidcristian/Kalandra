@@ -187,7 +187,7 @@ export const useScreenReader = createGlobalState(() => {
       hasWork &&
       !isShowing &&
       !reading.value
-      ? openButton(viewport.value)
+      ? openButton(viewport.value, AppConfig().screenReading.buttonOnRight)
       : null;
   });
 

@@ -8,10 +8,15 @@ export interface ScreenReadingConfig {
   hideRemnantNote: boolean;
   /** Whether the overlay has a button that reads the game window as the hotkey does. */
   showButton: boolean;
+  /** Whether that button is right of the Ritual tribute and not left of it. */
+  buttonOnRight: boolean;
 }
 
 /** The settings of version 51, which `addScreenReading` adds. */
-type FirstScreenReading = Omit<ScreenReadingConfig, "showButton"> & {
+type FirstScreenReading = Omit<
+  ScreenReadingConfig,
+  "showButton" | "buttonOnRight"
+> & {
   searchKey?: string | null;
 };
 
@@ -21,6 +26,7 @@ export function screenReadingDefault(): ScreenReadingConfig {
     hideStashNote: true,
     hideRemnantNote: false,
     showButton: true,
+    buttonOnRight: false,
   };
 }
 
