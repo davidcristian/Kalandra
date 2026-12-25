@@ -131,6 +131,7 @@
         t(":alpha_library")
       }}</ui-checkbox>
     </div>
+    <import-settings />
   </div>
 </template>
 
@@ -139,6 +140,7 @@ import { defineComponent, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import ImportSettings from "./ImportSettings.vue";
 import type { WidgetMenu } from "@/web/overlay/widgets";
 import {
   alphaModelValue,
@@ -152,7 +154,7 @@ import { tradeHost } from "@/web/trade-host";
 
 export default defineComponent({
   name: "settings.general",
-  components: { UiRadio, UiCheckbox },
+  components: { ImportSettings, UiRadio, UiCheckbox },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("settings");

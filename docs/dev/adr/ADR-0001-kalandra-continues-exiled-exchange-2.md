@@ -23,9 +23,9 @@ reports to that repo, and auto updates come from its GitHub releases (`publish: 
 
 **2. Settings live in their own folder.** Electron names the app's `userData` folder after the package name,
 `kalandra`, so Kalandra keeps its settings in `%APPDATA%\kalandra\apt-data\` on Windows (`ConfigStore` in
-`main/src/host-files/ConfigStore.ts`). Reason: Kalandra installs beside Exiled Exchange 2, and neither app reads or
-writes the other's `config.json`. A user who wants the old settings copies `apt-data` from
-`%APPDATA%\exiled-exchange-2`, as the [download page](../../download.md) describes.
+`main/src/host-files/ConfigStore.ts`). Reason: Kalandra installs beside Exiled Exchange 2, and neither app
+writes the other's `config.json`. A user who wants the old settings imports them with the button in Settings, General
+([settings-import.md](../modules/settings-import.md)), as the [download page](../../download.md) describes.
 
 **3. Kalandra never merges Exiled Exchange 2.** The `upstream` remote is only read. A fix from there comes in by
 cherry-pick, one commit at a time, with its original author kept. Reason: one merge brings in every upstream commit

@@ -151,6 +151,14 @@ describe("startServer", () => {
     expect(fs.readFileSync(file, "utf8")).toBe(contents);
   });
 
+  it("looks for the settings of Exiled Exchange 2 at GET /config/import", async () => {
+    // main answers any path without a route of its own with 404 at once in development
+    vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
+    const reply = await get(port, "/config/import");
+    expect(reply).toEqual({ status: 200, body: '{"found":false}' });
+    vi.unstubAllEnvs();
+  });
+
   it("sends a new page the updater state current when it connects", async () => {
     updater.info = { state: "update-not-available", checkedAt: 1 };
 

@@ -65,7 +65,7 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function isJsonObject(text: string): boolean {
+export function isJsonObject(text: string): boolean {
   try {
     const value: unknown = JSON.parse(text);
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -74,10 +74,10 @@ function isJsonObject(text: string): boolean {
   }
 }
 
-/** Returns the name next to `file` that a config.json that is not JSON moves to, with the time in it. */
-function backupPath(file: string): string {
+/** Returns the name next to `file` that a copy or a config.json that is not JSON gets, with the time in it. */
+function backupPath(file: string, kind = "broken"): string {
   const time = new Date().toISOString().replace(/[:.]/g, "-");
-  return path.join(path.dirname(file), `config-broken-${time}.json`);
+  return path.join(path.dirname(file), `config-${kind}-${time}.json`);
 }
 
 export class ConfigStore {
@@ -131,6 +131,18 @@ export class ConfigStore {
         return { contents, problem: null };
       }
       return await this.moveAside();
+    });
+  }
+
+  /** Copies the saved config to a file beside it, which nothing deletes. Without a saved config there is no copy. */
+  async backUp(): Promise<void> {
+    await this.enqueue(async () => {
+      try {
+        const backup = backupPath(this.cfgPath, "before-import");
+        await fs.copyFile(this.cfgPath, backup);
+      } catch (err) {
+        if (!isMissingFile(err)) throw err;
+      }
     });
   }
 
