@@ -23,7 +23,7 @@
       t("price_overlay.alternative")
     }}</ui-checkbox>
     <div class="mb-4 italic text-gray-500">
-      {{ t("price_overlay.keep_still") }}
+      {{ t("price_overlay.alternative_note") }}
     </div>
     <div class="mb-1">{{ t("stash_prices.budget") }}</div>
     <input
