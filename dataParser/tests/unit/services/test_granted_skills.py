@@ -12,6 +12,7 @@ class FakeGameStore:
             "Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow",
             "Metadata/Items/Gem/SkillGemParry",
             "Metadata/Items/Gem/SkillGemShieldBlock",
+            "Metadata/Items/Gems/SkillGemShrapnelTrap",
         ]
         self.tables = {
             BASE_ITEM_TYPES: pd.DataFrame(
@@ -31,10 +32,11 @@ class FakeGameStore:
 
 
 ENGLISH = FakeGameStore(
-    ["Spear Throw", "Parry", "Raise Shield"], "Grants Skill: <underline>{{{0}}}"
+    ["Spear Throw", "Parry", "Raise Shield", "Shrapnel Trap"],
+    "Grants Skill: <underline>{{{0}}}",
 )
 GERMAN = FakeGameStore(
-    ["Speerwurf", "Parieren", "Schild heben"],
+    ["Speerwurf", "Parieren", "Schild heben", "Splitterfalle"],
     "Gewährt Fertigkeit: <underline>{{{0}}}",
 )
 
@@ -70,5 +72,12 @@ def test_granted_skill_stats_give_each_skill_its_english_ref_and_language_text()
             "matchers": [{"string": "Gewährt Fertigkeit: Speerwurf"}],
             "trade": {"ids": None},
             "id": "spear_throw",
+        },
+        {
+            "ref": "Grants Skill: Shrapnel Trap",
+            "better": 0,
+            "matchers": [{"string": "Gewährt Fertigkeit: Splitterfalle"}],
+            "trade": {"ids": None},
+            "id": "shrapnel_trap",
         },
     ]

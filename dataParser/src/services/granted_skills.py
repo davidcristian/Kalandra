@@ -13,6 +13,7 @@ GRANTED_SKILL_GEMS = (
     "Metadata/Items/Gem/SkillGemParry",
     "Metadata/Items/Gem/SkillGemShieldBlock",
     "Metadata/Items/Gem/SkillGemPlayerDefaultSpearThrow",
+    "Metadata/Items/Gems/SkillGemShrapnelTrap",
 )
 GRANTED_SKILL_TEXT = "ItemDisplayGrantedSkillNoScaling"
 MARKUP = re.compile(r"<[^>]*>|[{}]")
