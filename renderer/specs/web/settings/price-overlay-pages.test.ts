@@ -95,15 +95,28 @@ describe("the Ritual prices page", () => {
 });
 
 it.each([
-  ["Price overlay", PriceOverlay, "alternativePricing", /Use alternative/],
-  ["Ritual prices", RitualPrices, "enabled", /Enable Ritual/],
+  [
+    "Price overlay",
+    PriceOverlay,
+    "alternativePricing",
+    /Use alternative/,
+    "Prices only the stash items you click",
+  ],
+  [
+    "Ritual prices",
+    RitualPrices,
+    "enabled",
+    /Enable Ritual/,
+    "Keep the mouse still",
+  ],
 ])(
   "says under the setting of the %s page that a click needs a still mouse",
-  async (_, page, field, setting) => {
+  async (_, page, field, setting, start) => {
     const { html } = await render(page, field);
-    expect(html.split(setting)[1]).toMatch(
-      /^[^<]*(<[^>]*>\s*)*Keep the mouse still for a moment/,
-    );
+    const [note] =
+      /(?<=^[^<]*(<[^>]*>\s*)+)[^<\s][^<]*/.exec(html.split(setting)[1]) ?? [];
+    expect(note?.startsWith(start)).toBe(true);
+    expect(note).toContain("Keep the mouse still for a moment");
   },
 );
 

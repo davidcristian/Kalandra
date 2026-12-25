@@ -571,6 +571,7 @@
   "price_overlay": {
     "name": "Price overlay",
     "alternative": "Use alternative Stash / Expedition price checking",
+    "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",
     "league_account": "Select your league and enter your account name (not your character name) on the Price check page.",
     "open_price_check": "Open Price check"
