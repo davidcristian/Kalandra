@@ -69,10 +69,10 @@ const told = () =>
       event.name === "MAIN->OVERLAY::reading-button"
         ? `button ${event.payload.id}`
         : event.name === "MAIN->OVERLAY::close-reading"
-          ? `close by ${event.payload.by}`
+          ? CLOSE
           : event.name,
     );
-const CLOSE = "close by mouse";
+const CLOSE = "close";
 
 beforeEach(() => {
   onPlatform("linux");
@@ -159,14 +159,14 @@ describe("ReadingInput", () => {
     hook.press(Key.D);
     expect(told()).toEqual([]);
     hook.press(Key.Escape);
-    expect(told()).toEqual(["close by escape"]);
+    expect(told()).toEqual([CLOSE]);
 
     await show({ closeOnClick: false, buttons: [], closeOnWheel: "never" });
     hook.wheel(200, 200, 1, { ctrlKey: true });
     hook.down(900, 900);
     expect(told()).toEqual([]);
     hook.press(Key.Escape);
-    expect(told()).toEqual(["close by escape"]);
+    expect(told()).toEqual([CLOSE]);
   });
 
   it("listens to nothing while nothing is shown, and once however often the page sends what it shows", async () => {

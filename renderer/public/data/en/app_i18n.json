@@ -585,7 +585,7 @@
     "no_panel": "No Expedition rewards found. Open a Remnant and press {key}.",
     "nothing_found": "Nothing to price found.",
     "failed": "Could not read the screen: {error}",
-    "press_remnant": "Press {key} at a Remnant to show prices, Esc to dismiss",
+    "press_remnant": "Press {key} at a Remnant to show prices",
     "other_tab": "This is not {tab}, or its items changed. Try again in a minute.",
     "no_items": "No items found in {tab} yet. Try again in a minute.",
     "stash_reminder": "Remind me of the hotkey in my hideout",

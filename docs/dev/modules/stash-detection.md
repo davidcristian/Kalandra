@@ -41,9 +41,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   the click to the page only when `allowOnce()` allows it. It shows with `showButton` while a feature can show something in the
   area and nothing shows yet.
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
-- `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for the stash for 8 seconds (`NOTE_MS`) after
-  the player enters a hideout, what a press did not find or why it failed, also for 8 seconds, and else the key at a
-  Remnant, from the entry into a logbook to `Esc`. `OverlayWindow.vue` counts it in `render-state`.
+- `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
+  (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
+  find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false) and `showButton` (true, the `< 57` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
   else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the
@@ -54,7 +54,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 - `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels, each with an `id`),
   `closeOnClick` and `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
-  `close-reading` with `by` `escape` or `mouse`, and `reading-button` with the `id` once the left button goes down and up on a button. The list can
+  `close-reading`, and `reading-button` with the `id` once the left button goes down and up on a button. The list can
   change before a click arrives, so a place in it would name another item.
 - `buttons` has the button above the experience bar, or those beside the progress bar, or those of the gems ([stash-pricing-mode.md](stash-pricing-mode.md)).
 - The overlay lets every click through while the game is active. So `ButtonShield` covers each button with a nearly transparent

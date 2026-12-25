@@ -35,8 +35,11 @@ import { useControllerPrices } from "./use-controller-prices";
 import { useViewport } from "./viewport";
 import { readGameWindow } from "./game-frame";
 
-/** How long a note shows. The game took up to 2 seconds to load a hideout after its line in the log. */
-export const NOTE_MS = 8000;
+/** How long the hotkey's note shows. The game took up to 2 seconds to load a hideout after its line in the log. */
+export const REMINDER_MS = 5000;
+
+/** How long the note about a key press that showed nothing stays. */
+export const RESULT_MS = 8000;
 
 /** A short text at the right edge of the overlay. */
 export interface ScreenNote {
@@ -66,15 +69,7 @@ export const useScreenReader = createGlobalState(() => {
   const pricingMode = usePricingMode();
   const viewport = useViewport();
   const askedByController = useControllerPrices();
-  // The key for the stash, or what a key press did not find: these go by themselves
-  const shortNote = shallowRef<ScreenNote | null>(null);
-  // The note that names the key at a Remnant stays until Escape
-  const remnantNote = shallowRef(false);
-  const note = computed<ScreenNote | null>(
-    () =>
-      shortNote.value ??
-      (remnantNote.value ? { text: "screen_reading.press_remnant" } : null),
-  );
+  const note = shallowRef<ScreenNote | null>(null);
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
   const reading = shallowRef(false);
 
@@ -104,12 +99,12 @@ export const useScreenReader = createGlobalState(() => {
     };
   }
 
-  function showNote(next: ScreenNote) {
+  function showNote(next: ScreenNote, duration: number) {
     clearTimeout(noteTimer);
-    shortNote.value = next;
+    note.value = next;
     noteTimer = setTimeout(() => {
-      shortNote.value = null;
-    }, NOTE_MS);
+      note.value = null;
+    }, duration);
   }
 
   function close() {
@@ -167,15 +162,15 @@ export const useScreenReader = createGlobalState(() => {
       return;
     }
     reading.value = true;
-    shortNote.value = null;
+    note.value = null;
     try {
       const missing = await read();
       askedByController(byController);
-      if (missing) showNote(missing);
+      if (missing) showNote(missing, RESULT_MS);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       logToMain("warn", `Cannot read the game window: ${message}`);
-      showNote({ text: "screen_reading.failed", error: message });
+      showNote({ text: "screen_reading.failed", error: message }, RESULT_MS);
     } finally {
       reading.value = false;
     }
@@ -222,7 +217,7 @@ export const useScreenReader = createGlobalState(() => {
       };
     }
     const buttons = button.value ? [onScreen(button.value)] : [];
-    return remnantNote.value || buttons.length > 0
+    return buttons.length > 0
       ? { buttons, closeOnClick: false, closeOnWheel: "never" }
       : null;
   });
@@ -233,10 +228,7 @@ export const useScreenReader = createGlobalState(() => {
   Host.onEvent("MAIN->CLIENT::last-area", ({ line }) => {
     handleLastArea(line);
   });
-  Host.onEvent("MAIN->OVERLAY::close-reading", ({ by }) => {
-    close();
-    if (by === "escape") remnantNote.value = false;
-  });
+  Host.onEvent("MAIN->OVERLAY::close-reading", close);
   Host.onEvent("MAIN->OVERLAY::reading-button", ({ id }) => {
     if (id === OPEN_BUTTON) {
       void press(); // press() handles its own failure
@@ -257,25 +249,28 @@ export const useScreenReader = createGlobalState(() => {
   watch(rewardsOn, (on) => {
     if (on) return;
     expedition.hide();
-    remnantNote.value = false;
+    if (note.value?.text === "screen_reading.press_remnant") note.value = null;
   });
   watch(knownArea, (entered) => {
     close();
-    shortNote.value = null;
+    note.value = null;
     const settings = AppConfig().screenReading;
     const hasKey =
       settings.key !== null ||
       boundButtons(AppConfig().controller, "read-screen").length > 0;
-    remnantNote.value =
-      entered !== null &&
+    if (entered === null) return;
+    if (
       isLogbook(entered) &&
       hasKey &&
       rewardsOn() &&
-      !settings.hideRemnantNote;
-    if (entered === null || !isHideout(entered)) return;
+      !settings.hideRemnantNote
+    ) {
+      showNote({ text: "screen_reading.press_remnant" }, REMINDER_MS);
+    }
+    if (!isHideout(entered)) return;
     reader.enterHideout();
     if (hasKey && stash().enabled && !settings.hideStashNote) {
-      showNote({ text: "screen_reading.press_stash" });
+      showNote({ text: "screen_reading.press_stash" }, REMINDER_MS);
     }
   });
 

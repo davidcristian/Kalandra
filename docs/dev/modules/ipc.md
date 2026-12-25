@@ -48,7 +48,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
 | `OVERLAY->MAIN::controller-press` | `buttons`, of one of the `controllerActions` | `startControllerActions()` ([renderer-controller.md](renderer-controller.md)) | `Shortcuts` |
-| `MAIN->OVERLAY::close-reading` | `by`: `escape` or `mouse` | `ReadingInput` | `useScreenReader()` |
+| `MAIN->OVERLAY::close-reading` | none | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-overlay` | `byController` | `usePricingMode()`, `useControllerPrices()` | `OverlayWindow.assertOverlayActive()`, and `ItemCopier` for a controller |
 | `OVERLAY->MAIN::copy-item` | `id` of the clicked item, `at`: where main puts the mouse for a controller, or null | `usePricingMode()` | `ItemCopier` ([stash-pricing-mode.md](stash-pricing-mode.md)) |
 | `MAIN->OVERLAY::item-copied` | `id`, `text` or null, `x` and `y` of the cursor | `ItemCopier` | `useScreenReader()` |

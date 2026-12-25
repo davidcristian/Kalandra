@@ -58,8 +58,8 @@ press.
 listings, as [stash detection](../modules/stash-detection.md) says, and a note says why nothing shows. Reason: marks over
 another tab name wrong prices.
 
-**8. A note names the key.** With `Client.txt` read, the page shows it when the player enters a hideout, for 8 seconds,
-and in an Expedition logbook, until `Esc`. Each has a setting that leaves it out. Reason: the log is the one source that
+**8. A note names the key.** With `Client.txt` read, the page shows it for 5 seconds when the player enters a hideout
+or an Expedition logbook. Each has a setting that leaves it out. Reason: the log is the one source that
 the rules let Kalandra read without a key press, and it names those areas.
 
 **9. Without a capture, the key shows the marks where the settings place them.** That is on Linux and macOS, and with the

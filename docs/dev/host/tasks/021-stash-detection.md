@@ -42,7 +42,7 @@ lines; a constant that is off becomes one with the measured numbers.
    in the stash: the price check's estimated value or estimate matches the widget's within what the listings changed
    in between. In the developer tools' Network tab, save the `/api/trade2/fetch/` response of the gem and of the
    currency stack for [refinement 119](../../refinements/tasks/119-stash-prices-gem-and-currency-fixtures.md).
-4. **The hotkey.** Check **Remind me of the hotkey in my hideout**. Enter the hideout: a note at the right edge names the key and goes after about 8 seconds. Open the
+4. **The hotkey.** Check **Remind me of the hotkey in my hideout**. Enter the hideout: a note at the right edge names the key and goes after 5 seconds. Open the
    stash on the tab and press the key: the marks show within half a second. Press it again: they go. Do it in Windowed
    mode too, with the tab in a folder and outside one, with an item highlighted by the stash search, an item under the
    cursor, an item the character cannot use, another brightness setting, and HDR on a screen that has it. Show the marks and

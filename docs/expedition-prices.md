@@ -22,7 +22,7 @@ scrolled, press the hotkey again for the new rows. Pressing it over the same row
 **Without the keyboard**, click the price tags above the XP bar. To remove them, uncheck **Show button above
 the XP bar** on the **Price overlay** page.
 
-**In an Expedition logbook**, a message shows the hotkey until you press `Esc` or leave the logbook. Uncheck
+**In an Expedition logbook**, a message shows the hotkey for 5 seconds when you enter. Uncheck
 **Remind me of the hotkey in logbooks** to turn it off. It needs **Allow reading of Client.txt file** on the
 General page. The log does not name an Expedition in another map, so there the hotkey works without a message.
 

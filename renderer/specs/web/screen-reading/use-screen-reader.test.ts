@@ -445,7 +445,7 @@ describe("what main knows of the reading", () => {
     const { rows, marks } = await start();
     await enter("MapWharf");
     await press(PANEL);
-    await receive("MAIN->OVERLAY::close-reading", { by: "mouse" });
+    await receive("MAIN->OVERLAY::close-reading", undefined);
     expect(rows.value).toEqual([]);
     expect(lastShown()).toBeNull();
 
@@ -456,7 +456,7 @@ describe("what main knows of the reading", () => {
       closeOnClick: false,
       closeOnWheel: "ctrl",
     });
-    await receive("MAIN->OVERLAY::close-reading", { by: "mouse" });
+    await receive("MAIN->OVERLAY::close-reading", undefined);
     expect(marks.open).toBe(false);
   });
 
@@ -496,7 +496,7 @@ describe("what main knows of the reading", () => {
     });
     expect(states()).toEqual([["item-0-0", "failed"]]);
 
-    await receive("MAIN->OVERLAY::close-reading", { by: "escape" });
+    await receive("MAIN->OVERLAY::close-reading", undefined);
     await press(STASH);
     expect(states()).toEqual([]);
   });
@@ -565,35 +565,14 @@ describe("the button above the experience bar", () => {
 });
 
 describe("the note at a Remnant", () => {
-  const PRESS_REMNANT = "screen_reading.press_remnant";
-
-  it("stays through key presses and the mouse until Escape", async () => {
+  it("goes when the player presses the key", async () => {
     const { note, rows } = await start();
     await enter("ExpeditionLogBook_Reef");
-    expect(lastShown()).toEqual({
-      buttons: [],
-      closeOnClick: false,
-      closeOnWheel: "never",
-    });
-    await vi.advanceTimersByTimeAsync(600_000);
+    expect(note.value).not.toBeNull();
     await press(PANEL);
-    await receive("MAIN->OVERLAY::close-reading", { by: "mouse" });
-    expect(rows.value).toEqual([]);
-    expect(note.value?.text).toBe(PRESS_REMNANT);
 
-    await receive("MAIN->OVERLAY::close-reading", { by: "escape" });
+    expect(rows.value).not.toEqual([]);
     expect(note.value).toBeNull();
-    expect(lastShown()).toBeNull();
-  });
-
-  it("comes back after a note that goes by itself", async () => {
-    const { note } = await start();
-    await enter("ExpeditionLogBook_Reef");
-    await press(NOTHING);
-    expect(note.value?.text).toBe("screen_reading.no_panel");
-
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(note.value?.text).toBe(PRESS_REMNANT);
   });
 
   it("goes when the player leaves the logbook or turns the prices off", async () => {
@@ -691,13 +670,27 @@ describe("entering an area", () => {
     expect(game.readings).toBe(0);
   });
 
-  it("removes the note of the hideout after a few seconds", async () => {
+  it.each(["HideoutShrine", "ExpeditionLogBook_Reef"])(
+    "removes the note in %s after 5 seconds",
+    async (area) => {
+      const { note } = await start();
+      await enter(area);
+      await vi.advanceTimersByTimeAsync(4999);
+      expect(note.value).not.toBeNull();
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(note.value).toBeNull();
+    },
+  );
+
+  it("shows what a key press did not find for its whole time after the note", async () => {
     const { note } = await start();
-    await enter("HideoutShrine");
-    const { NOTE_MS } = await import("@/web/screen-reading/use-screen-reader");
-    await vi.advanceTimersByTimeAsync(NOTE_MS - 1);
-    expect(note.value).not.toBeNull();
-    await vi.advanceTimersByTimeAsync(1);
+    await enter("ExpeditionLogBook_Reef");
+    await vi.advanceTimersByTimeAsync(4000);
+    await press(NOTHING);
+    await vi.advanceTimersByTimeAsync(7000);
+    expect(note.value?.text).toBe("screen_reading.no_panel");
+    await vi.advanceTimersByTimeAsync(1000);
 
     expect(note.value).toBeNull();
   });

@@ -29,7 +29,7 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
    wait; the prices fill in from the top and match a price check of a gem. Do a price check during it: it is not slower.
 6. **Hiding during a search.** Click while gems still wait, then read the panel again: the gems that were searched have
    their price at once, and the others are searched.
-7. **The note.** Enter a logbook: the note names the key, stays while you price a panel, and goes at `Esc`. It does not
+7. **The note.** Enter a logbook: the note names the key, and goes after 5 seconds or when you press the key. It does not
    show in a map, or with **Remind me of the hotkey in logbooks** unchecked.
 8. **Nothing there.** Press the key in a map without a panel: the note says so. Do it with the inventory and the character
    panel open: no price shows.
