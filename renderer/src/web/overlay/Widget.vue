@@ -7,6 +7,7 @@
     >
       <slot :isEditing="isEditing" :isMoving="isMoving" :drag="drag" />
       <div
+        v-if="hideable || !readonly || removable || moveHandles !== 'none'"
         class="absolute px-1"
         :style="actionsPosition"
         style="background: rgba(0, 0, 0, 0.01)"

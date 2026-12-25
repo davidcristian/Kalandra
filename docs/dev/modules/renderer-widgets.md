@@ -50,7 +50,7 @@ that a saved config survives every update covers it ([config.md](config.md),
   percent of the screen), `moveHandles`, `readonly`, `removable`, `hideable` and `inlineEdit`. With `inlineEdit`
   false, "edit" opens the widget's page in the settings window.
 - [WidgetMenu.vue](../../../renderer/src/web/overlay/WidgetMenu.vue) shows a button for each widget without
-  `menu::skip`: only the hidden ones, unless "Show button for active widgets" (`alwaysShow`) is on. It shows no
+  `menu::skip`: only the hidden ones, unless "Keep active widget buttons visible" (`alwaysShow`) is on in the settings. It shows no
   button for the XP tracker while "Allow reading of Client.txt file" (`readClientLog`) is off. It offers the
   multi widgets under "add widget…". Its paste field ("Price check (Ctrl + V)") dispatches the pasted text to the
   price check as `MAIN->CLIENT::item-text` inside the renderer, with `Host.selfDispatch`.

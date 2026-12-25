@@ -36,15 +36,20 @@ function upgradedSaved(version: number): Config {
   return actual.upgradeConfig(JSON.parse(fs.readFileSync(file, "utf8")));
 }
 
-/** Renders the main button bar of the config and returns the title or icon of each widget button. */
-async function menuButtons(config: Config): Promise<string[]> {
+/** Returns the HTML of the main button bar of the config. */
+async function menuHtml(config: Config): Promise<string> {
   defaultConfigMock(config);
   const menu = registry.getWidgetComponent("menu");
   if (!menu) throw new Error("No component is registered for the menu");
   const app = createSSRApp(menu, { config: AppConfig<WidgetMenu>("menu") });
   app.use(plugin);
   app.provide("wm", { widgets: shallowRef(AppConfig().widgets) });
-  const html = await renderToString(app);
+  return await renderToString(app);
+}
+
+/** Returns the title or icon of each widget button of the main button bar. */
+async function menuButtons(config: Config): Promise<string[]> {
+  const html = await menuHtml(config);
   const buttons = html.matchAll(
     /<button class="[^"]*text-gray-100 p-2[^"]*">(.*?)<\/button>/g,
   );
@@ -78,6 +83,15 @@ describe("the main button bar", () => {
       "Map rolling",
       "Dump sorting",
     ]);
+  });
+
+  it("has no edit button and no empty panel beside it", async () => {
+    const html = await menuHtml(actual.defaultConfig());
+
+    expect(html).toContain("add widget");
+    expect(html).not.toMatch(/>\s*edit\s*</);
+    // The background of the panel beside a widget
+    expect(html).not.toContain("rgba(0, 0, 0, 0.01)");
   });
 
   it.each([28, 36])(

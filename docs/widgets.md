@@ -39,8 +39,8 @@ The main button bar is the widget in the top left corner of the overlay.
 - **`Price check (Ctrl + V)`.** Paste item text into this box to price check it, for example text that you copied
   from the game earlier and saved.
 
-A shown widget has no button in the bar, so to close it, use its `hide` button. To change this, click `edit` on
-the bar and turn on the `Show button for active widgets` switch. The bar then also has buttons for the shown
+A shown widget has no button in the bar, so to close it, use its `hide` button. To change this, turn on
+`Keep active widget buttons visible` in Settings, `General`. The bar then also has buttons for the shown
 widgets. The button of a shown widget has a lighter border, and clicking it hides the widget.
 
 ## Widget buttons
@@ -53,9 +53,8 @@ Hover over a widget to show its buttons. Not every widget has all four:
 | Stopwatch | `edit`, `move`, `delete` |
 | XP tracker, Library, Stash prices | `hide`, `edit`, `move` |
 | Item search | `hide`, `move` |
-| Main button bar | `edit` |
 | Item info, Map check | `hide`, `edit` |
-| Price check, Settings window | none |
+| Main button bar, Price check, Settings window | none |
 
 ### Move
 
@@ -78,7 +77,7 @@ window size changes.
 
 ### Edit
 
-Click `edit` to change a widget. Image strip, Notepad and the main button bar change in place: they show their
+Click `edit` to change a widget. Image strip and Notepad change in place: they show their
 fields in the widget, and you click `edit` again to finish. The other widgets open the Settings window, and a change
 applies when you click `Save`.
 

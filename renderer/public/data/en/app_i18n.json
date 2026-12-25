@@ -299,7 +299,7 @@
   },
   "widget_menu": {
     "add": "add widget…",
-    "always_show": "Show button for active widgets",
+    "always_show": "Keep active widget buttons visible",
     "price_check": "Price check (Ctrl + V)"
   },
   "stopwatch": {

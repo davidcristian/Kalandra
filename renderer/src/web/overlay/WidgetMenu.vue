@@ -4,7 +4,8 @@
     :hideable="false"
     :removable="false"
     move-handles="none"
-    v-slot="{ isEditing, drag }"
+    readonly
+    v-slot="{ drag }"
   >
     <div class="widget-default-style">
       <app-title-bar
@@ -55,12 +56,7 @@
           </template>
         </ui-popover>
       </div>
-      <div v-if="isEditing" class="text-gray-100 px-2 pb-1 whitespace-nowrap">
-        <ui-toggle v-model="config.alwaysShow">{{
-          t(":always_show")
-        }}</ui-toggle>
-      </div>
-      <div v-else class="px-1 pb-1">
+      <div class="px-1 pb-1">
         <textarea
           class="px-2 py-1.5 bg-gray-700 rounded resize-none block"
           rows="1"
@@ -77,7 +73,6 @@
 import { defineComponent, PropType, computed } from "vue";
 import { injectWidgetManager } from "@/web/overlay/injections";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
-import UiToggle from "@/web/ui/UiToggle.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import { Widget as IWidget, WidgetMenu, WidgetSpec } from "./interfaces";
 import { registry } from "./widget-registry";
@@ -107,7 +102,7 @@ export default defineComponent({
       };
     },
   } satisfies WidgetSpec,
-  components: { AppTitleBar, Widget, UiToggle, UiPopover },
+  components: { AppTitleBar, Widget, UiPopover },
   props: {
     config: {
       type: Object as PropType<WidgetMenu>,
