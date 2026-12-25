@@ -67,8 +67,8 @@ request's checks ([architecture.md](../architecture.md#ci) lists what each workf
    sets `{:` and `}` as the delimiters. Tailwind classes work in pages, because the Tailwind
    `content` list in `docs/package.json` includes `./*.md`.
 6. **Values from the config.** A page reads `themeConfig` values in a `<script setup>` block with
-   `useData()` from `vitepress`. `docs/download.md` builds its download links from `appVersion` this
-   way.
+   `useData()` from `vitepress`. `docs/download.md` builds its download links from `downloadVersion` and
+   `macVersion` this way, which the Docs workflow sets, and from `appVersion` in a local build.
 7. **Links to a developer doc** use the GitHub address,
    `https://github.com/davidcristian/Kalandra/blob/master/docs/dev/<path>`. A relative link or a
    `/dev/` link points at a page that is not built, so the build reports it as dead.
@@ -111,5 +111,5 @@ pages a short time later.
 - **An image works in a preview on Windows and not in CI.** The case of its path differs from the
   file name. Windows ignores the difference, and the Linux runner of the Docs job does not.
 - **A page is missing from the sidebar.** It has no entry in `themeConfig.sidebar`.
-- **The download links return 404.** `appVersion` names a release that is not published yet. See
-  [release.md](release.md).
+- **The download links name an old version.** The Docs run of the newest release failed or did not start. Start one by hand. It
+  fails in `Find the published versions` when no published release has the files.

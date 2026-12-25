@@ -96,6 +96,12 @@ five files that [the release runbook](../runbooks/release.md#the-five-version-pl
 - A file that is missing or is not UTF-8, a JSON file that does not parse, or a package file with no version string
   where npm writes one prints `versioncheck: <problem>` and exits with 2.
 
+### releasedversions.py
+
+The Docs workflow runs `python3 scripts/releasedversions.py <file>` on GitHub's list of releases before it builds the site.
+It prints `DOWNLOAD_VERSION=<version>`, the newest published version with the Windows and Linux files, and `MAC_VERSION=<version>`,
+the newest with the dmg. A file it cannot read, or no such release, exits with 2, so the site keeps its last deployment.
+
 ### allowscripts.py
 
 The pre-commit hook runs `python scripts/allowscripts.py` when a `package.json`, a `package-lock.json` or the script

@@ -9,6 +9,11 @@ on:
     paths:
       - 'docs/**'
       - '!docs/dev/**'
+  # The macOS workflow starts when a release is published and adds the last file when it ends. The `github-pages`
+  # environment deploys only from `master`, which a release event does not run on and this one does.
+  workflow_run:
+    workflows: [macOS]
+    types: [requested, completed]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +41,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
+      - name: Find the published versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 scripts/releasedversions.py "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/versions"
+          cat "$RUNNER_TEMP/versions"
+          cat "$RUNNER_TEMP/versions" >> "$GITHUB_ENV"
       - run: npm ci
         working-directory: ./docs
       - run: npm run build
