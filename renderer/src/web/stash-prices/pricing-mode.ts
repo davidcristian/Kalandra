@@ -1,7 +1,7 @@
 /** Returns what the pricing mode draws over the stash: a box around each item, and its own button. */
 
 import type { ReadingButton } from "@ipc/screen-reading";
-import { itemRect, type ItemMark, type Rect } from "./highlight-marks";
+import { isTrash, itemRect, type ItemMark, type Rect } from "./highlight-marks";
 import type { ListingPrice } from "./price-item";
 import type { Grid } from "./stash-grid";
 import type { ItemPlace } from "./picture-items";
@@ -56,9 +56,7 @@ function boxState(
 ): BoxState {
   switch (price?.status) {
     case "priced":
-      return threshold !== null && price.value < threshold
-        ? "trash"
-        : "valuable";
+      return isTrash(price, threshold) ? "trash" : "valuable";
     case "pricing":
       return "searching";
     case "failed":

@@ -102,6 +102,7 @@ describe("the mark of a listing", () => {
     [priced(0.5), "valuable"],
     [priced(0.1173), "valuable"],
     [priced(0.1), "trash"],
+    [{ ...priced(0.1), isAtLeast: true }, "valuable"],
     [{ status: "pricing" }, "pricing"],
     [{ status: "too-few" }, "unpriced"],
     [{ status: "cannot-read", reason: "stash_prices.unreadable" }, "unpriced"],

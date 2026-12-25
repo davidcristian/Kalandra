@@ -81,7 +81,8 @@ are the only code that sends trade requests without a key press, under the rules
   `stash_prices.no_estimate` for an item the price check would search in bulk. `searchPrice()` builds the price
   check's default filters with `createPresets`, `presetOptions()` and the list of valuable stats on, sends
   `createTradeRequest` through `requestTradeResultList`, fetches the 20 cheapest ids with `requestResults` (two
-  fetches), and returns `suggestPrice()` of them, or `too-few`.
+  fetches), and returns `suggestPrice()` of them, or `too-few`. A unique in the price file is searched too when `enableHighRolls()`
+  (`high-rolls.ts`) turns on the filters of its high rolls; with too few listings it keeps the file's price with `isAtLeast`, never `trash`.
 - `status` is `off`, `no-league`, `no-prices` (the price file is not loaded), `reading` (the reader checks),
   `price-check-open`, `busy`, `budget-reached`, `rate-limited`, `pricing`, `waiting` (for the next search), `done`
   or `error`. `useStashPricer()` in `use-stash-pricer.ts` is the app's one pricer: it reads the widget's config and

@@ -233,6 +233,48 @@ describe("the stash pricer", () => {
     });
   });
 
+  describe("a unique with high rolls", () => {
+    /** The saved amulet, whose Strength is the best, with the best flask roll too. */
+    function bestAmulet() {
+      const amulet = structuredClone(AMULET);
+      const [life, , charges] = amulet.item.explicitMods as string[];
+      const recovery = "30% increased [Flask] Life Recovery rate";
+      amulet.item.explicitMods = [life, recovery, charges];
+      return listing("amulet", amulet);
+    }
+
+    it("is compared with others that have such rolls", async () => {
+      site.offers = offers([800, 800, 800, 800]);
+      await show([bestAmulet()]);
+
+      const body = JSON.stringify(site.searches[0].body);
+      expect(body).toContain(
+        '"id":"explicit.stat_51994685","value":{"min":30},"disabled":false',
+      );
+      expect(body).toContain(
+        '"id":"explicit.stat_1102738251","value":{"min":0.22},"disabled":true',
+      );
+      const price = present(priceOf("amulet"));
+      expect(price).toMatchObject({ status: "priced", source: "listings" });
+      if (price.status !== "priced") throw new Error("Not priced");
+      expect(price.value).toBeCloseTo(800 * EXALTED);
+      expect(price.isAtLeast).toBeUndefined();
+    });
+
+    it("keeps the price of the file, as the least it is worth, when too few are listed", async () => {
+      site.offers = offers([800]);
+      await show([bestAmulet()]);
+
+      expect(site.searches).toHaveLength(1);
+      expect(priceOf("amulet")).toMatchObject({
+        status: "priced",
+        value: 0.5,
+        source: "price-file",
+        isAtLeast: true,
+      });
+    });
+  });
+
   it("searches a rare with the default filters and its valuable stats, and suggests a price from the 20 cheapest", async () => {
     site.offers = offers([
       10, 11, 12, 13, 14, 15, 16, 17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
