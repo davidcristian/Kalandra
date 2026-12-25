@@ -2065,3 +2065,30 @@ RareAmphoraTrap.category = ItemCategory.Trap;
 RareAmphoraTrap.rarity = ItemRarity.Rare;
 RareAmphoraTrap.itemLevel = 80;
 // #endregion RareAmphoraTrap
+
+// #region RareGoldAmulet
+export const RareGoldAmulet = new TestItem(`Item Class: Amulets
+Rarity: Rare
+Agony Medallion
+Gold Amulet
+--------
+Requires: Level 44
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
+12(12-20)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Collector's" (Tier: 2) }
+15(12-15)% increased Rarity of Items found
+{ Prefix Modifier "Countess'" (Tier: 1) }
++49(47-50) to Spirit
+{ Suffix Modifier "of Euphoria" (Tier: 2) — Mana }
+59(50-59)% increased Mana Regeneration Rate
+{ Suffix Modifier "of the Comet" (Tier: 6) — Attribute }
++11(11-13) to all Attributes
+`);
+RareGoldAmulet.category = ItemCategory.Amulet;
+RareGoldAmulet.rarity = ItemRarity.Rare;
+RareGoldAmulet.itemLevel = 81;
+// #endregion RareGoldAmulet

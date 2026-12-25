@@ -12,6 +12,7 @@ import {
   MagicWarlordCuirass,
   Map8ModDropChance,
   RareEmerald,
+  RareGoldAmulet,
   RareMap,
   RareRubyRing,
   RareWand,
@@ -300,6 +301,39 @@ describe("enableValuableFilters", () => {
       "#% increased Cast Speed",
       "#% increased Rarity of Items found",
     ]);
+  });
+
+  describe("the item rarity of the base", () => {
+    const RARITY = "#% increased Rarity of Items found";
+    const raritiesOn = (text: string, valuableSelected = true) =>
+      activeStats(parsed(text), valuableSelected)
+        .filter(({ statRef, disabled }) => statRef === RARITY && !disabled)
+        .map(({ tag }) => tag)
+        .toSorted();
+
+    it("is searched with the rarity that a modifier of a rare adds", () => {
+      expect(raritiesOn(RareGoldAmulet.rawText)).toEqual([
+        "explicit",
+        "implicit",
+      ]);
+      expect(raritiesOn(RareGoldAmulet.rawText, false)).toEqual([]);
+    });
+
+    it("stays off when no modifier adds to it, and on a magic item", () => {
+      const withoutModifier = RareGoldAmulet.rawText.replace(
+        /\{ Prefix Modifier "Collector's[^{]*/,
+        "",
+      );
+      const magic = RareGoldAmulet.rawText
+        .replace(
+          "Rarity: Rare\nAgony Medallion\nGold Amulet",
+          "Rarity: Magic\nCollector's Gold Amulet",
+        )
+        .replace(/\{ Prefix Modifier "Countess'[^]*/, "");
+
+      expect(raritiesOn(withoutModifier)).toEqual([]);
+      expect(raritiesOn(magic)).toEqual(["explicit"]);
+    });
   });
 
   it("searches a rare without a valuable stat by its modifiers of the best tier", () => {
