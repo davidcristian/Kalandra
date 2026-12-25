@@ -7,6 +7,7 @@ import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import type { FilterPreset } from "./interfaces";
 import { hasCraftingValue, likelyFinishedItem } from "./common";
 import { createUniquePresets, PRESET_UNIQUES } from "./create-unique-filters";
+import { totalResistanceOfBase } from "./base-item-resistance";
 import { enableBaseItemLevel } from "./value-filters";
 
 export function createPresets(
@@ -73,7 +74,11 @@ export function createPresets(
   const baseItemPreset: FilterPreset = {
     id: "filters.preset_base_item",
     filters: createFilters(item, { ...opts, exact: true }),
-    stats: createExactStatFilters(item, item.statsByType, opts),
+    stats: totalResistanceOfBase(
+      createExactStatFilters(item, item.statsByType, opts),
+      item,
+      opts.searchStatRange,
+    ),
   };
 
   return {

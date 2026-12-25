@@ -45,7 +45,7 @@ that the route needs ([main.md](main.md)).
   `PRESET_UNIQUES` gets `createUniquePresets`. Every other item gets "Pseudo" (`filters.preset_pseudo`), plus
   "Base item" (`filters.preset_base_item`) when `hasCraftingValue` is true and `likelyFinishedItem` is false.
   `hasCraftingValue` (`filters/common.ts`) skips the item level test for a category whose `maxUsefulItemLevel`
-  is 1: tablets, jewels and waystones.
+  is 1: tablets, jewels and waystones. `totalResistanceOfBase` (`filters/base-item-resistance.ts`) puts the total elemental resistance in place of a magic item's explicit ones in "Base item", but not of one with a chaos part.
 - `createFilters` (`create-item-filters.ts`) returns the `ItemFilters`: name, base type, rarity, sockets,
   quality, levels, the corrupted and other states, and the `trade` options (league, listing type, currency).
   A unique's base type is `uniqueBaseTradeName` in `filters/common.ts`, or the copied text without item data for it.
