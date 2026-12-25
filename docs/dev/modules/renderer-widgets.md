@@ -96,6 +96,16 @@ and each `Dump sorting` search but `Jewel` start with presets. `Jewel` and the `
 text, since the game data has no text for them
 ([refinement 072](../refinements/tasks/072-stash-search-presets-in-english.md)).
 
+## Title bars
+
+`dragTitleBar()` in `web/ui/drag-title-bar.ts` follows the cursor from a press on a title bar. A movement under 4 CSS
+pixels stays a click, and the click that ends a drag does not reach the bar's buttons. The Settings window
+(`settings/movable-panel.ts`) and the price check window (`price-check/window-area.ts`) keep their place in memory
+until Kalandra restarts, and a part of the title bar stays in view. When the overlay's size changes, the first comes back
+into view and the second goes back to its usual place. The menu has the title bar in place of the `move` button:
+`drag` in the slot of `Widget.vue` saves the `anchor` that `anchorAfterDrag()` returns, the corner nearest to a corner
+of the screen.
+
 ## Adding a widget
 
 1. Write the component in its own folder under `renderer/src/web/`, with a static

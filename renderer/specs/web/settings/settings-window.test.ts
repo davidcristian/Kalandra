@@ -13,6 +13,11 @@ import { hotkeyConfig } from "../hotkey-config";
 // PriceTrend.vue imports vue3-apexcharts, which reads window when it loads; no test draws a chart
 vi.mock("vue3-apexcharts", () => ({ default: {} }));
 
+const SCREEN = {
+  size: shallowRef({ width: 1920, height: 1080 }),
+  active: shallowRef(true),
+};
+
 type Window = ComponentPublicInstance & {
   menuItems: Array<{ name?: string; isSelected?: boolean }>;
   openPage: (page: SettingsPage) => void;
@@ -36,7 +41,7 @@ describe("the Settings window", () => {
       const app = createSSRApp(SettingsWindow, {
         config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
       }).use(await init("en"));
-      app.provide("wm", { widgets: shallowRef([]) });
+      app.provide("wm", { widgets: shallowRef([]), ...SCREEN });
 
       const html = await renderToString(app);
 
@@ -52,7 +57,7 @@ describe("the Settings window", () => {
     const app = createSSRApp(SettingsWindow, {
       config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
     }).use(await init("en"));
-    app.provide("wm", { widgets: shallowRef(config.widgets) });
+    app.provide("wm", { widgets: shallowRef(config.widgets), ...SCREEN });
     let settings: Window | undefined;
     app.mixin({
       created(this: ComponentPublicInstance) {

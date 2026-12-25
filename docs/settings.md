@@ -7,6 +7,9 @@ by default) and click the cog icon in the main button bar, the row of icons that
 its widgets. Click **Save** at the bottom of the window to apply your changes and store them in `config.json`
 ([where it is](/download#where-kalandra-keeps-your-settings)), or **Cancel** to close the window without them.
 
+Drag the title bar to move the window together with the panels under it. It stays there until Kalandra restarts, and comes
+back into view when the size or the scale of the screen changes.
+
 The menu on the left lists the pages in this order: Hotkeys, Chat, General, Price check with Estimated value, Price
 overlay with Stash prices, Expedition prices and Ritual prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
 
