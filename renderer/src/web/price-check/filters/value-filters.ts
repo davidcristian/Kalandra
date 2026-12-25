@@ -17,6 +17,8 @@ const EXPLICIT_TAGS = new Set([
   FilterTag.Desecrated,
 ]);
 
+const ITEM_RARITY = stat("#% increased Rarity of Items found");
+
 // The stats that set most of the price of a rare item or a magic crafting base, at any tier
 const VALUABLE_STATS = new Set([
   stat("# to Level of all Skills"),
@@ -64,7 +66,7 @@ const VALUABLE_STATS = new Set([
   stat("#% increased Cast Speed"),
   stat("# to Spirit"),
   stat("#% of Armour also applies to Elemental Damage"),
-  stat("#% increased Rarity of Items found"),
+  ITEM_RARITY,
 ]);
 
 function isShownExplicit(filter: StatFilter): boolean {
@@ -77,6 +79,20 @@ function isValuable(filter: StatFilter, item: ParsedItem): boolean {
     (VALUABLE_STATS.has(filter.statRef) ||
       (item.category === ItemCategory.Jewel &&
         VALUABLE_JEWEL_STATS.has(filter.statRef)))
+  );
+}
+
+/** Returns true for the item rarity of a rare item's base when a modifier adds more: a buyer pays for the total. */
+function isAddedToRarity(
+  filter: StatFilter,
+  valuable: StatFilter[],
+  item: ParsedItem,
+): boolean {
+  return (
+    item.rarity === ItemRarity.Rare &&
+    filter.tag === FilterTag.Implicit &&
+    filter.statRef === ITEM_RARITY &&
+    valuable.some(({ statRef }) => statRef === ITEM_RARITY)
   );
 }
 
@@ -122,9 +138,9 @@ export function magicRarityFilter(): StatFilter {
 /**
  * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
  * searches the magic base among magic items only. Of two kinds of damage on a rare item that builds do not use together,
- * only the better one turns on. Turns on every shown modifier of a magic jewel and every bonus of a
- * rare waystone. A rare item that then has no filter on would be searched among all of its kind, so its modifiers of the
- * best tier turn on.
+ * only the better one turns on. Item rarity on a rare item turns on for its base too. Turns on every shown modifier of a
+ * magic jewel and every bonus of a rare waystone. A rare item that then has no filter on would be searched among all of
+ * its kind, so its modifiers of the best tier turn on.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
@@ -146,6 +162,7 @@ export function enableValuableFilters(
   for (const filter of filters) {
     if (
       (valuable.includes(filter) && !leftOut.includes(filter)) ||
+      isAddedToRarity(filter, valuable, item) ||
       isWaystoneBonus(filter)
     ) {
       filter.disabled = false;
