@@ -182,6 +182,7 @@ describe("the stash prices widget", () => {
     return (await panelHtml(...args))
       .replace(/<[^>]*>/g, "\n")
       .replaceAll("&#39;", "'")
+      .replaceAll("&quot;", '"')
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean)
@@ -196,11 +197,22 @@ describe("the stash prices widget", () => {
     );
   });
 
-  it("says what to check when a check found no item in the tab", async () => {
+  it("says what to check when the site has no item of the account", async () => {
     const text = await panelText({ tabName: "Q1" }, { status: "waiting" });
 
-    expect(text).toMatch(
-      /No unpriced items in Q1 \(.+\)\. The tab must be public.+ \| Up to date/,
+    expect(text).toContain(
+      "No unpriced items found for Seller05#0005 in Standard. Check the account name, and that the tab is public. New items take a few minutes to appear. | Up to date",
+    );
+  });
+
+  it("names the tabs that have the items when the user's tab has none", async () => {
+    const text = await panelText(
+      { tabName: "Q1" },
+      { status: "waiting", tabs: ["7", "Dump"] },
+    );
+
+    expect(text).toContain(
+      'No unpriced items in "Q1". Yours are in: "7", "Dump" | Up to date',
     );
   });
 

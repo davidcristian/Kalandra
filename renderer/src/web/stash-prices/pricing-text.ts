@@ -45,15 +45,24 @@ export function listingNames(
   );
 }
 
-/** Returns the line that says what to check when a check of the tab found no item, or null. */
+/** The most tab names in the line about an empty tab, since an account can have hundreds. */
+const MAX_TABS = 5;
+
+/** Returns the line that says why a check of the tab found no item, or null. */
 export function emptyTabText(
-  state: Pick<ReaderState, "status" | "listings">,
-  tab: string,
-  league: string | undefined,
+  state: Pick<ReaderState, "status" | "listings" | "tabs">,
+  { tab, league, account }: { tab: string; league: string; account: string },
   t: Translate,
 ): string | null {
   if (state.status !== "waiting" || state.listings.length > 0) return null;
-  return t("stash_prices.no_items", { tab, league: league ?? "" });
+  if (state.tabs.length > 0) {
+    const tabs = state.tabs.slice(0, MAX_TABS).map((name) => `"${name}"`);
+    if (state.tabs.length > MAX_TABS) tabs.push("...");
+    return t("stash_prices.no_items_in_tab", { tab, tabs: tabs.join(", ") });
+  }
+  return account.includes("#")
+    ? t("stash_prices.no_items", { account, league })
+    : t("stash_prices.no_account_number", {});
 }
 
 /** Returns the progress line: the items priced so far, and the seconds to the next search when one is set. */

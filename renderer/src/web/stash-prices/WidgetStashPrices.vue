@@ -45,9 +45,10 @@ import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { overlayPrices } from "@/web/screen-reading/price-overlay";
 import { usesPicture } from "./picture-mode";
-import { emptyTabText, READER_TEXT } from "./pricing-text";
+import { READER_TEXT } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
 import { longSearchCount } from "./stash-requests";
+import { useEmptyTabText } from "./use-empty-tab-text";
 import { useStashReader } from "./use-stash-reader";
 import { stashPricesDefault, type StashPricesWidget } from "./widget";
 
@@ -105,14 +106,7 @@ export default defineComponent({
       onlyNewest: computed(
         () => state.total !== null && state.total > state.read,
       ),
-      noItems: computed(() =>
-        emptyTabText(
-          state,
-          props.config.tabName,
-          leagues.selectedId.value,
-          (key, values) => t(key, values),
-        ),
-      ),
+      noItems: useEmptyTabText(),
       statusText: computed(() =>
         usesPicture()
           ? t(":status_picture")

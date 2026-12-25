@@ -42,6 +42,8 @@ const ALLOWED = new Set([
   "div ⇒",
   "px",
   "Σ",
+  // An example of an account name
+  "Name#1234",
   // Example paths of the game's and the app's files
   "...?/Grinding Gear Games/Path of Exile 2/logs/Client.txt",
   "...?/My Games/Path of Exile 2/poe2_production_Config.ini",
