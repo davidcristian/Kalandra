@@ -2119,3 +2119,41 @@ RareGoldRing.category = ItemCategory.Ring;
 RareGoldRing.rarity = ItemRarity.Rare;
 RareGoldRing.itemLevel = 80;
 // #endregion RareGoldRing
+
+// #region Greentusk
+export const Greentusk = new TestItem(`Item Class: One Hand Swords
+Rarity: Unique
+Greentusk
+Sanctuary Sword
+--------
+Physical Damage: 20-32 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.62 (augmented)
+--------
+Requires: Level 10, 11 Str, 15 Dex
+--------
+Item Level: 66
+--------
+{ Implicit Modifier }
+Parried lasts for an additional +2(1-2) seconds
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+Adds 10(8-12) to 15(14-20) Physical Damage
+{ Unique Modifier — Attack, Speed }
+12(10-15)% increased Attack Speed
+{ Unique Modifier — Attribute }
++13(10-20) to Dexterity
+{ Unique Modifier }
+Engage applies Parried on Hit while in Off-hand
+Hits do not remove the Parried Debuff while in your Main Hand
+All Hits count as Consuming the Parried Debuff while in your Main Hand — Unscalable Value
+--------
+"By the green tusks of Gorthir were the Eternal dogs repelled,
+sent scurrying back to Sarn with their tails between their legs...
+or else left to feed the soil they dared sully with their conquest."
+- Thane Rigwald
+`);
+Greentusk.category = ItemCategory.OneHandedSword;
+Greentusk.rarity = ItemRarity.Unique;
+Greentusk.itemLevel = 66;
+// #endregion Greentusk
