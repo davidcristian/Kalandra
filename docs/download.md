@@ -100,16 +100,17 @@ that file and rename it to `config.json`.
 
 ## Moving from Exiled Exchange 2
 
-Kalandra installs beside Exiled Exchange 2 and keeps its settings in its own folder. To copy your Exiled Exchange 2
-settings on Windows:
+Kalandra installs beside Exiled Exchange 2 and keeps its settings in its own folder. To bring your settings over, with
+your widgets, their searches and your images:
 
-1. Download the Windows installer above and install Kalandra.
-2. Start Kalandra once, so that it creates the folder `%APPDATA%\kalandra`. Then quit it: right-click its tray icon
-   and click **Quit**.
-3. Quit Exiled Exchange 2.
-4. Copy the `apt-data` folder from `%APPDATA%\exiled-exchange-2` to `%APPDATA%\kalandra`, replacing the one there if
-   it exists. Your settings are then in `%APPDATA%\kalandra\apt-data\config.json`.
-5. Start Kalandra.
+1. Quit Exiled Exchange 2, so that the two do not use the same hotkeys.
+2. In Kalandra, open Settings, **General** and click **Import settings from Exiled Exchange 2** at the end of the page. The
+   button shows only when Kalandra finds those settings on your computer.
+3. Click **Save** to use them, or **Cancel** to keep yours.
+
+The import replaces all your Kalandra settings. Kalandra first saves a copy of them as
+`config-before-import-<date and time>.json` in [its settings folder](#where-kalandra-keeps-your-settings). To go back, quit
+Kalandra and rename that file to `config.json`. The files of Exiled Exchange 2 do not change.
 
 ## Moving from Awakened PoE Trade (Path of Exile 1)
 

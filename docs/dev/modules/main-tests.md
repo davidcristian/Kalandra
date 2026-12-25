@@ -104,6 +104,7 @@ replaces it with `vi.mock("electron", ...)`.
 
 - `file-uploads.test.ts` posts images and other files to the `/uploads/` routes, images of 16,000,000 bytes and one
   byte more, and an image while a file holds the place of the uploads folder.
+- `settings-import.test.ts` imports settings from a temporary folder ([settings-import.md](settings-import.md)).
 - `ConfigStore.test.ts` saves configs in a temporary folder through fakes that write slowly, stop partway through a
   write or fail the rename as Windows does for a file another program has open, with a fake wait between rename
   retries that returns at once and adds up the delays. It also saves in development,

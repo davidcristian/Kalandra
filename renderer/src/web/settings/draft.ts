@@ -16,6 +16,10 @@ export function createSettingsDraft() {
       live = config;
       copy.value = reactive(draft);
     },
+    /** Edits another config in place of the open copy. The live config stays until Save. */
+    replace(config: Config) {
+      if (live !== null) copy.value = reactive(config);
+    },
     /** Writes the value into the live config too, so the open window uses the new language and trade site. */
     preview<K extends PreviewKey>(key: K, value: Config[K]) {
       if (live === null) return;

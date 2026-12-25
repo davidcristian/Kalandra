@@ -122,6 +122,8 @@ vi.mock("@/web/background/IPC", () => ({
     sendEvent: vi.fn(),
     getConfig: vi.fn(async () => null),
     importFile: vi.fn(async (file: File) => file.name),
+    hasImportSource: vi.fn(async () => false),
+    importSettings: vi.fn(async () => "{}"),
     logs: { value: "" },
     version: { value: "0.0.00000" },
     updateInfo: { value: { state: "initial" } },

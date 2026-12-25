@@ -18,6 +18,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("the settings import of Host", () => {
+  it("asks main for the settings, and rejects with the status of a failure", async () => {
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      expect(url).toBe("/config/import");
+      const body =
+        init?.method === "POST" ? { contents: "{}" } : { found: true };
+      return new Response(JSON.stringify(body));
+    });
+    expect(await Host.hasImportSource()).toBe(true);
+    expect(await Host.importSettings()).toBe("{}");
+
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
+    await expect(Host.hasImportSource()).rejects.toThrow("500");
+    await expect(Host.importSettings()).rejects.toThrow("500");
+  });
+});
+
 describe("Host.importFile", () => {
   it("sends a file name with # and spaces whole, so main reads its extension", async () => {
     vi.stubGlobal("fetch", pathFetch);

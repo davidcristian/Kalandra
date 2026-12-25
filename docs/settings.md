@@ -101,6 +101,7 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **PoE window title** (Restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker and removes it from the menu. |
 | **Enable experimental features** | Off | Shows the **Item Data Collection** checkbox. Checking it adds the Library widget, which writes items to a CSV file, to the main button bar. [Item data](/item-data) documents it. |
+| **Import settings from Exiled Exchange 2** | | Loads the settings of Exiled Exchange 2 into this window, when it has some on this computer. **Save** uses them. See [Moving from Exiled Exchange 2](/download#moving-from-exiled-exchange-2). |
 
 When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:
 

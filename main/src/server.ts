@@ -9,7 +9,9 @@ import { EventEmitter } from "events";
 import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
+import { IMPORT_ROUTE } from "../../ipc/settings-import";
 import { ConfigStore } from "./host-files/ConfigStore";
+import { addSettingsImportRoutes } from "./host-files/settings-import";
 import {
   type ListenAddress,
   listenWithFallback,
@@ -48,6 +50,7 @@ const overlayClients = new WeakSet<WebSocket>();
 function hasOwnRoute(url: string): boolean {
   return (
     url === "/config" ||
+    url === IMPORT_ROUTE ||
     url.startsWith("/uploads/") ||
     url.startsWith("/proxy/")
   );
@@ -177,6 +180,9 @@ export async function startServer(
   overlay: Pick<OverlayWindow, "focus">,
 ): Promise<ListenAddress> {
   const configStore = new ConfigStore(eventPipe, logger);
+  addSettingsImportRoutes(httpRoutes, logger, async () => {
+    await configStore.backUp();
+  });
 
   websocketServer.on("connection", (socket, req: IncomingMessage) => {
     lastActiveClient = socket;

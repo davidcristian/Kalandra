@@ -5,6 +5,11 @@ import type {
   HostState,
 } from "@ipc/types";
 import type { ConfigProblem } from "@ipc/config-problem";
+import {
+  IMPORT_ROUTE,
+  type ImportedSettings,
+  type ImportSource,
+} from "@ipc/settings-import";
 import type { UnregisteredHotkey } from "@ipc/hotkeys";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
@@ -132,6 +137,20 @@ class HostTransport {
     this.updateInfo.value = config.updater;
     this.configProblem.value = config.configProblem;
     return config.contents;
+  }
+
+  /** Returns whether Exiled Exchange 2 has settings on this computer. */
+  async hasImportSource(): Promise<boolean> {
+    const response = await fetch(IMPORT_ROUTE);
+    if (!response.ok) throw new Error(`main answered ${response.status}`);
+    return ((await response.json()) as ImportSource).found;
+  }
+
+  /** Returns the text of the settings of Exiled Exchange 2. main saves a copy of the current ones first. */
+  async importSettings(): Promise<string> {
+    const response = await fetch(IMPORT_ROUTE, { method: "POST" });
+    if (!response.ok) throw new Error(`main answered ${response.status}`);
+    return ((await response.json()) as ImportedSettings).contents;
   }
 
   async importFile(file: File): Promise<string> {

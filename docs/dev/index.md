@@ -45,6 +45,7 @@ contract, its invariants, its dependencies and its tests:
 | Document | What it covers |
 | --- | --- |
 | [config.md](modules/config.md) | `Config.ts` and `ConfigStore.ts`: the `Config` type, `defaultConfig()` and its defaults, `upgradeConfig()`, how the file is loaded and saved, and the next upgrade step |
+| [settings-import.md](modules/settings-import.md) | The import of the settings of Exiled Exchange 2: its route, the copy of the current settings, and how a config of the other app is converted |
 | [dataparser.md](modules/dataparser.md) | `dataParser/`, the Python game data generator: its flags, its inputs, the image modes, the three files it writes per language, and its tests |
 | [ipc.md](modules/ipc.md) | `ipc/`: every `IpcEvent` with its payload, sender and handler, each `HostConfig` field, the `ShortcutAction` types, and the key tables in `KeyToCode.ts` |
 | [main.md](modules/main.md) | `main/`, the Electron main process: the entry, the server and the proxy, the logger, updater and tray, the hotkeys and the clipboard, the overlay window, and the files under `apt-data` |
