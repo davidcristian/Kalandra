@@ -9,7 +9,11 @@ const desktop = vi.hoisted(() => ({
   clicksPass: false,
   timesOpened: 0,
   gameFocused: 0,
+  opacityCalls: 0,
+  release: "",
 }));
+
+vi.mock("node:os", () => ({ release: () => desktop.release }));
 
 vi.mock("electron", async () => {
   const { EventEmitter } = await import("node:events");
@@ -30,6 +34,7 @@ vi.mock("electron", async () => {
 
       setOpacity(opacity: number) {
         desktop.opacity = opacity;
+        desktop.opacityCalls++;
       }
 
       setIgnoreMouseEvents(ignore: boolean) {
@@ -68,6 +73,8 @@ beforeEach(() => {
     clicksPass: false,
     timesOpened: 0,
     gameFocused: 0,
+    opacityCalls: 0,
+    release: "10.0.26300",
   });
 });
 
@@ -166,6 +173,36 @@ describe("OverlayBrowserWindow", () => {
     OverlayController.events.emit("detach");
 
     expect(desktop.open).toBe(false);
+  });
+
+  it.each([
+    ["10.0.19045", 0],
+    ["10.0.22000", 1],
+  ])("closes on Windows %s only below version 11", (version, opacityCalls) => {
+    desktop.release = version;
+    const window = openWindow("win32");
+
+    window.hide();
+
+    expect(window.isVisible()).toBe(false);
+    expect(desktop.open).toBe(version !== "10.0.19045");
+    expect(desktop.opacityCalls).toBe(opacityCalls);
+    window.showInactive();
+    expect(window.isVisible()).toBe(true);
+    expect(desktop).toMatchObject({ open: true, opacity: 1 });
+  });
+
+  it("never sets the opacity on Windows 10, also with staysVisible", () => {
+    desktop.release = "10.0.19045";
+    const window = openWindow("win32");
+    window.staysVisible = true;
+
+    window.hide();
+    expect(desktop.open).toBe(true);
+    window.showInactive();
+
+    expect(window.isVisible()).toBe(true);
+    expect(desktop.opacityCalls).toBe(0);
   });
 
   it.each(["linux", "darwin"] as const)("closes on %s", (platform) => {

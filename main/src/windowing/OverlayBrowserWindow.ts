@@ -1,9 +1,22 @@
+import { release } from "node:os";
 import { BrowserWindow } from "electron";
 import { OverlayController } from "electron-overlay-window";
 
+/** Windows 11 reports the version 10.0 too, with a build number from here on. */
+const WINDOWS_11_BUILD = 22000;
+
+/**
+ * Returns whether the overlay can turn transparent and back. On Windows 10 a user's overlay kept its last picture after
+ * that, and no hotkey showed it again.
+ */
+function canTurnTransparent(): boolean {
+  const build = Number(release().split(".")[2]);
+  return process.platform === "win32" && build >= WINDOWS_11_BUILD;
+}
+
 /**
  * The overlay's window. While the user is in another program, it stays open and lets clicks through: transparent on
- * Windows, which animates each window that it shows for about 200 ms, or as it was with `staysVisible`.
+ * Windows 11, which animates each window that it shows for about 200 ms, or as it was with `staysVisible`.
  */
 export class OverlayBrowserWindow extends BrowserWindow {
   staysVisible = false;
@@ -22,7 +35,7 @@ export class OverlayBrowserWindow extends BrowserWindow {
   }
 
   hide() {
-    if (process.platform !== "win32" && !this.staysVisible) {
+    if (!this.staysVisible && !canTurnTransparent()) {
       super.hide();
     } else if (this.isVisible()) {
       this.isAway = true;
@@ -39,7 +52,7 @@ export class OverlayBrowserWindow extends BrowserWindow {
   showInactive() {
     if (this.isAway) {
       this.isAway = false;
-      this.setOpacity(1);
+      if (canTurnTransparent()) this.setOpacity(1);
     }
     if (!super.isVisible()) super.showInactive();
   }
