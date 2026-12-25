@@ -77,8 +77,8 @@ The filters set what the trade search looks for. Kalandra turns some on by defau
 - The stats button (for example **4 of 8, stats**) counts the stat filters that are on and hides or shows the stat
   list. It reads **Stats ignored** when none is on. A Waystone with eight or more modifiers has a filter for their number.
 - **Pseudo** and **Base item** tabs appear above the stats for an item that has value as a crafting base, for
-  example a magic jewel, or one with extra sockets, more than 20% quality or a high item level (not for a jewel or
-  waystone). **Pseudo** is the default. **Base item** searches for the exact base type and its modifiers.
+  example a magic jewel, or one with extra sockets, more than 20% quality or a high item level (not for a jewel or waystone). **Pseudo** is the default. **Base item** searches for the exact base type and its modifiers,
+  and for a magic item's total Elemental Resistance in place of a single one, which moves to **Hidden**.
 
 Each stat row has:
 
