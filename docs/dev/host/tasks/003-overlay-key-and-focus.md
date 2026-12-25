@@ -27,7 +27,9 @@
   on the game window to come back leaves no mouse button held in the game.
 - With "Always show the overlay, even when the game is not active" on, the overlay stays in view over another
   program, clicks reach that program, and the overlay takes clicks again after the return to the game.
-- The overlay disappears and comes back at once, without the Windows animation. While it is hidden, clicks reach the
+- On Windows 10, the overlay shows again and takes every hotkey after Alt + Tab to another program and back, both when it was
+  open and when it was closed. Windows fades it in there.
+- On Windows 11, the overlay disappears and comes back at once, without the Windows animation. While it is hidden, clicks reach the
   program under it, and choosing Kalandra in Alt + Tab opens the game (`main/src/windowing/OverlayBrowserWindow.ts`).
 - With a taskbar that does not hide by itself, the taskbar shows over the game as soon as another program has the
   focus, also with "Always show the overlay, even when the game is not active" on.
