@@ -10,7 +10,7 @@ const MAX_CORRECTIONS = 3;
 
 /**
  * Keeps the overlay window over the game window on Windows. `electron-overlay-window` places it only when the game
- * window attaches, moves or resizes, but a display scale change or a drag of its edge resizes the overlay alone.
+ * window attaches, moves or resizes, but a display scale change resizes the overlay alone.
  */
 export class OverlayPlacement {
   private timer?: NodeJS.Timeout;

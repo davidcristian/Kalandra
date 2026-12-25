@@ -66,6 +66,8 @@ export class OverlayWindow {
       // Electron rounds a frameless window's corners on Linux too, which would clip the overlay's corners there.
       // macOS keeps the default, since false there makes the window not fullscreenable.
       roundedCorners: process.platform !== "linux",
+      // Each edge of a resizable window is a handle that the user can drag. macOS keeps the library's default
+      resizable: process.platform === "darwin",
       width: 800,
       height: 600,
       webPreferences: {

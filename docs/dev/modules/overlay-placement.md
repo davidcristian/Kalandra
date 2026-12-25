@@ -40,8 +40,9 @@ So the library and `coverGame()` call it twice: the first `setBounds()` moves th
 ## Why the overlay needs a check
 
 - The library places the overlay only when the game window attaches, moves or resizes. Windows resizes the overlay
-  alone when the scale of its display changes, and a user can drag the edge of the active overlay, whose window is
-  resizable. The game window sends no event then, so before the check the overlay kept the wrong size.
+  alone when the scale of its display changes. The game window sends no event then, so before the check the overlay
+  kept the wrong size. A user cannot resize it: `resizable` is false outside macOS, since each edge of a resizable
+  window is a handle 8 pixels wide.
 - An overlay of 5120 x 2160 DIPs over a 5120 x 2160 pixel game at 150% is 1.5 times too large. The price check window for
   an item on the right starts at pixel 4993, so 127 of its 690 pixels are on the screen. For an item on the left it
   starts at pixel 1997 in place of 1331. At 3840 x 2160 the same error leaves the whole window on the screen.
