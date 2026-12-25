@@ -1,15 +1,12 @@
 <template>
   <Widget
     :config="config"
-    v-slot="{ isEditing, isMoving }"
-    move-handles="top-bottom"
+    :title="config.wmTitle || t('widget.untitled')"
+    v-slot="{ isEditing }"
   >
-    <div class="widget-default-style p-1" style="min-width: 5rem">
-      <div v-if="!isEditing" class="text-gray-100 m-1 leading-4 text-center">
-        {{ config.wmTitle || t("widget.untitled") }}
-      </div>
+    <div class="widget-default-style p-1" style="min-width: 8rem">
       <input
-        v-else
+        v-if="isEditing"
         class="leading-4 rounded text-gray-100 p-1 bg-gray-700 w-full mb-1"
         :placeholder="t('widget.title')"
         v-model="config.wmTitle"
@@ -27,7 +24,7 @@
           <div :class="$style.card">
             <FullscreenImage
               :src="img.url"
-              :disabled="isEditing || isMoving"
+              :disabled="isEditing"
               class="rounded overflow-hidden"
             />
             <button

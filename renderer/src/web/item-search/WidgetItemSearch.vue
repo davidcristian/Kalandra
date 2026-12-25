@@ -1,10 +1,5 @@
 <template>
-  <Widget
-    :config="config"
-    :move-handles="['tl', 'bl']"
-    :removable="false"
-    readonly
-  >
+  <Widget :config="config" :title="t(':name')" :removable="false" readonly>
     <div
       class="widget-default-style flex flex-col p-1 gap-1"
       style="min-width: 24rem"

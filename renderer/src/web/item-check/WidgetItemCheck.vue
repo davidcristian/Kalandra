@@ -1,7 +1,6 @@
 <template>
   <Widget
     :config="{ ...config, anchor }"
-    move-handles="none"
     :removable="false"
     :inline-edit="false"
   >

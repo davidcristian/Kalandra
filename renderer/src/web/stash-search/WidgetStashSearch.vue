@@ -1,14 +1,15 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
+  <Widget
+    :config="config"
+    :title="config.wmTitle || t('widget.untitled')"
+    :inline-edit="false"
+  >
     <div
       class="widget-default-style p-1 flex flex-col overflow-y-auto min-h-0"
       style="min-width: 5rem"
     >
-      <div class="text-gray-100 p-1 flex items-center justify-between gap-4">
-        <span class="truncate">{{
-          config.wmTitle || t("widget.untitled")
-        }}</span>
-        <ui-toggle v-if="hasHotkeys" v-model="config.enableHotkeys">{{
+      <div v-if="hasHotkeys" class="text-gray-100 p-1 flex justify-end">
+        <ui-toggle v-model="config.enableHotkeys">{{
           t("stash_search.enable_keys")
         }}</ui-toggle>
       </div>

@@ -3,7 +3,7 @@
     :config="config"
     :removable="false"
     :inline-edit="false"
-    move-handles="corners"
+    :title="t(':name')"
   >
     <div :class="$style.panel">
       <div class="font-semibold mb-1">

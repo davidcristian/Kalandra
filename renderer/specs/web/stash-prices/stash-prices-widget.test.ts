@@ -192,7 +192,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({}, { status: "checking" });
 
     expect(text).toMatch(
-      /^Tab: kalandra \| Items: 0 \| Last refresh: never \| Next refresh: .+ \| Searches in 6 hours: \? \/ 400 \| Refreshing\.\.\. \| Press F6 in your stash to show prices \| Refresh/,
+      /^Stash prices \| Tab: kalandra \| Items: 0 \| Last refresh: never \| Next refresh: .+ \| Searches in 6 hours: \? \/ 400 \| Refreshing\.\.\. \| Press F6 in your stash to show prices \| Refresh/,
     );
   });
 

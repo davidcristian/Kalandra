@@ -278,7 +278,6 @@
     "untitled": "Untitled",
     "hide": "hide",
     "edit": "edit",
-    "move": "move",
     "delete": "delete"
   },
   "updates": {
@@ -324,6 +323,7 @@
     "import_failed": "Could not add the file. Kalandra adds PNG, JPEG, GIF, WebP, AVIF, BMP and ICO images up to about 16 MB."
   },
   "item_search": {
+    "name": "Item search",
     "input": "Search by name…",
     "reset": "Reset items",
     "heist_target": "Type of Item:",

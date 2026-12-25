@@ -45,32 +45,23 @@ widgets. The button of a shown widget has a lighter border, and clicking it hide
 
 ## Widget buttons
 
-Hover over a widget to show its buttons. Not every widget has all four:
+Hover over a widget to show its buttons. Not every widget has all three:
 
 | Widget | Buttons |
 | --- | --- |
-| Stash search, Image strip, Notepad | `hide`, `edit`, `move`, `delete` |
-| Stopwatch | `edit`, `move`, `delete` |
-| XP tracker, Library, Stash prices | `hide`, `edit`, `move` |
-| Item search | `hide`, `move` |
-| Item info, Map check | `hide`, `edit` |
+| Stash search, Image strip, Notepad | `hide`, `edit`, `delete` |
+| Stopwatch | `edit`, `delete` |
+| XP tracker, Library, Stash prices, Item info, Map check | `hide`, `edit` |
+| Item search | `hide` |
 | Main button bar, Price check, Settings window | none |
 
 ### Move
 
-Click `move` to start moving the widget. A white square marks its anchor, the point of the widget that stays in
-place when the widget changes size. Drag the white square to move the widget. The dark squares on the corners or
-edges are other anchor points: drag one to move the widget by that point, and it becomes the new anchor. Click
-`move` again to stop moving.
+Drag a widget by its title bar to move it. It stays whole on the screen. The main button bar, the
+[Settings window](/settings) and the [price check](/price-check#title-bar) window move the same way. Item info and Map check have no title bar,
+since they open beside the item.
 
-![A stopwatch with its buttons, with the mouse over move](/reference-images/StopwatchMove.png)
-
-![A stopwatch in move mode with the white square in its center](/reference-images/stopwatchbox.png)
-
-![A stash search widget in move mode with dark squares on its corners](/reference-images/otherMove.png)
-
-The main button bar has a title bar in place of the `move` button: drag it to move the bar. You can also drag the
-[Settings window](/settings) and the [price check](/price-check#title-bar) window by their title bars.
+The XP tracker and the stopwatch can stay on screen over the game, and their title bar shows only while the overlay is open.
 
 Kalandra stores the position of a widget and of the bar as a share of the game window's width and height, so a widget keeps its place when the
 window size changes.

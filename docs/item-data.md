@@ -30,7 +30,7 @@ Library widget. Turning Item Data Collection off ends a running session.
 Hover the Library widget and click **edit** to open its settings page, named **Library**. Click **Save** after a
 change.
 
-![The hide, edit and move buttons that show when you hover a widget](/reference-images/editWidget.png)
+![The buttons that show when you hover a widget](/reference-images/editWidget.png)
 
 - **Log item to csv**: the key that logs the item under the cursor. It has no default.
 - **Output Folder**: the folder for the CSV files. When it is empty, Kalandra uses the `apt-data\csv-data` folder of

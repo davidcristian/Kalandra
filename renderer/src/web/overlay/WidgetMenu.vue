@@ -3,17 +3,10 @@
     :config="config"
     :hideable="false"
     :removable="false"
-    move-handles="none"
     readonly
-    v-slot="{ drag }"
+    title="Kalandra"
   >
     <div class="widget-default-style">
-      <app-title-bar
-        class="cursor-move rounded-t"
-        title="Kalandra"
-        :closable="false"
-        @mousedown="drag"
-      />
       <div class="p-1 flex gap-1 items-center text-base">
         <template v-for="widget in widgets" :key="widget.wmId">
           <button
@@ -72,7 +65,6 @@
 <script lang="ts">
 import { defineComponent, PropType, computed } from "vue";
 import { injectWidgetManager } from "@/web/overlay/injections";
-import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import { Widget as IWidget, WidgetMenu, WidgetSpec } from "./interfaces";
 import { registry } from "./widget-registry";
@@ -102,7 +94,7 @@ export default defineComponent({
       };
     },
   } satisfies WidgetSpec,
-  components: { AppTitleBar, Widget, UiPopover },
+  components: { Widget, UiPopover },
   props: {
     config: {
       type: Object as PropType<WidgetMenu>,

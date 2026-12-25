@@ -1,8 +1,8 @@
 <template>
   <widget
     :config="config"
-    move-handles="center"
-    v-slot="{ isMoving }"
+    :title="config.wmTitle || t('stopwatch.name')"
+    hide-title-in-game
     :inline-edit="false"
     :hideable="false"
   >
@@ -14,7 +14,7 @@
       <div v-if="!isRunning" :class="$style.paused">
         {{ t("stopwatch.paused") }}
       </div>
-      <div v-if="!isMoving" :class="$style.controls">
+      <div :class="$style.controls">
         <button v-if="!isRunning" @click="start" :class="$style.button">
           <i class="fas fa-play"></i>
         </button>
@@ -137,6 +137,7 @@ export default defineComponent({
 }
 
 .wrapper {
+  position: relative;
   @apply px-2 py-1;
   @apply rounded text-white;
   @apply bg-gray-300/30;

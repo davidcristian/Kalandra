@@ -74,7 +74,7 @@ Windows). [Client log file](/client-log-parser) describes the file.
 
 ![The Show experience gain percentage checkbox](/reference-images/LevelingSettings2.png)
 
-The widget first opens near the bottom of the screen, right of center. Use its `move` button to place it elsewhere.
+The widget first opens near the bottom of the screen, right of center. Open the overlay and drag its title bar to move it.
 It stays on screen after you close the overlay. Hide it with its `hide` button. The `edit` button opens the Settings
 window with only the `Leveling` page, which holds the XP tracker settings. The widget has no `delete` button. See
 [Widgets](/widgets) for the buttons.
