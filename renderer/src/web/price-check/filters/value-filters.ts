@@ -19,6 +19,12 @@ const EXPLICIT_TAGS = new Set([
 
 const ITEM_RARITY = stat("#% increased Rarity of Items found");
 
+const ATTRIBUTES = new Set([
+  stat("# to Strength"),
+  stat("# to Dexterity"),
+  stat("# to Intelligence"),
+]);
+
 // The stats that set most of the price of a rare item or a magic crafting base, at any tier
 const VALUABLE_STATS = new Set([
   stat("# to Level of all Skills"),
@@ -104,6 +110,22 @@ function isBestTier(filter: StatFilter): boolean {
   );
 }
 
+/**
+ * Returns true for the total of an attribute that one modifier of the best tier gives a rare ring. A total of two
+ * modifiers would leave too few listings to compare with.
+ */
+function isBestRingAttribute(filter: StatFilter, item: ParsedItem): boolean {
+  const [source, ...others] = filter.sources;
+  return (
+    item.rarity === ItemRarity.Rare &&
+    item.category === ItemCategory.Ring &&
+    filter.tag === FilterTag.Pseudo &&
+    isBestTier(filter) &&
+    others.length === 0 &&
+    ATTRIBUTES.has(source.stat.stat.ref)
+  );
+}
+
 /** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
 function isMagicJewel(item: ParsedItem): boolean {
   return (
@@ -140,7 +162,7 @@ export function magicRarityFilter(): StatFilter {
  * searches the magic base among magic items only. Of two kinds of damage on a rare item that builds do not use together,
  * only the better one turns on. Item rarity on a rare item turns on for its base too. Turns on every shown modifier of a
  * magic jewel and every bonus of a rare waystone. A rare item that then has no filter on would be searched among all of
- * its kind, so its modifiers of the best tier turn on.
+ * its kind, so its modifiers of the best tier turn on. An attribute of the best tier turns on for a rare ring.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
@@ -175,6 +197,10 @@ export function enableValuableFilters(
     for (const filter of filters) {
       if (isBestTier(filter)) filter.disabled = false;
     }
+  }
+  // After the check above, since an attribute alone says too little about a ring
+  for (const filter of filters) {
+    if (isBestRingAttribute(filter, item)) filter.disabled = false;
   }
 }
 

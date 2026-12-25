@@ -2092,3 +2092,30 @@ RareGoldAmulet.category = ItemCategory.Amulet;
 RareGoldAmulet.rarity = ItemRarity.Rare;
 RareGoldAmulet.itemLevel = 81;
 // #endregion RareGoldAmulet
+
+// #region RareGoldRing
+export const RareGoldRing = new TestItem(`Item Class: Rings
+Rarity: Rare
+Fate Circle
+Gold Ring
+--------
+Requires: Level 59
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+14(6-15)% increased Rarity of Items found
+--------
+{ Prefix Modifier "Alpine" (Tier: 4) — Damage, Elemental, Cold }
+21(19-23)% increased Cold Damage
+{ Prefix Modifier "Rotund" (Tier: 2) — Life }
++114(100-119) to maximum Life
+{ Suffix Modifier "of Magma" (Tier: 2) — Elemental, Fire, Resistance }
++40(36-40)% to Fire Resistance
+{ Suffix Modifier "of the Phantom" (Tier: 1) — Attribute }
++31(31-33) to Dexterity
+`);
+RareGoldRing.category = ItemCategory.Ring;
+RareGoldRing.rarity = ItemRarity.Rare;
+RareGoldRing.itemLevel = 80;
+// #endregion RareGoldRing
