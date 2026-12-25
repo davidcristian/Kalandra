@@ -225,12 +225,12 @@ afterEach(() => {
 
 describe("OverlayWindow", () => {
   it.each([
-    ["win32", true],
-    ["linux", false],
-    ["darwin", true],
+    ["win32", true, false],
+    ["linux", false, false],
+    ["darwin", true, true],
   ] as const)(
-    "creates the window on %s with rounded corners %s",
-    (platform, rounded) => {
+    "creates the window on %s with rounded corners %s and edges to drag %s",
+    (platform, rounded, resizable) => {
       Object.defineProperty(process, "platform", { value: platform });
 
       const { shown } = createOverlay();
@@ -239,6 +239,7 @@ describe("OverlayWindow", () => {
         icon: path.join(__dirname, "../src/windowing/icons", "icon.png"),
         transparent: true,
         roundedCorners: rounded,
+        resizable,
       });
       expect(shown.menu.map((item) => item.role)).toEqual([
         "editMenu",

@@ -23,8 +23,8 @@ and each `Moved the overlay from` line.
    example from 100% to 150%, and return to the game. Pass: the price check window is whole and beside the game's
    panel on both sides. Record whether the log has the line. Do it once in 0.20.0 too: the window is then cut off or
    in the wrong place.
-3. **A dragged edge.** Make the overlay active, and drag the left edge of the screen to the right with the mouse. Pass:
-   the overlay covers the game again after you release the button, and it does not flicker.
+3. **The edges.** Make the overlay active, and drag each edge and corner of the screen with the mouse. Pass: the cursor
+   stays an arrow and the overlay does not move.
 4. **Two displays.** With another scale on each display, move the game in Windowed mode from one to the other and do a
    price check on each. Pass: as in step 2.
 5. **21:9.** At 5120 x 2160 or 3440 x 1440, open the stash and the inventory. Pass: the price check window starts at
@@ -35,3 +35,4 @@ and each `Moved the overlay from` line.
 ## History
 
 - 2026-12-22: Filed with the check of the overlay's place.
+- 2026-12-25: The overlay's edges cannot be dragged any more, so step 3 checks that.
