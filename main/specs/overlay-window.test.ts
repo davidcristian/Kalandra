@@ -30,7 +30,14 @@ const desktop = vi.hoisted(() => ({
   errors: [] as string[],
   focus: [] as string[],
   attached: [] as Array<{ window: unknown; title: string }>,
+  besideTaskbar: [] as unknown[],
   failure: null as Error | null,
+}));
+
+vi.mock("../src/windowing/taskbar-flag", () => ({
+  showTaskbarBeside: async (window: unknown) => {
+    desktop.besideTaskbar.push(window);
+  },
 }));
 
 vi.mock("electron", async () => {
@@ -213,6 +220,7 @@ beforeEach(() => {
   desktop.errors = [];
   desktop.focus = [];
   desktop.attached = [];
+  desktop.besideTaskbar = [];
   desktop.failure = null;
 });
 
@@ -224,6 +232,13 @@ afterEach(() => {
 });
 
 describe("OverlayWindow", () => {
+  it("lets the taskbar show beside its window", () => {
+    const { overlay } = createOverlay();
+    overlay.updateOpts(settings("Path of Exile 2", false));
+
+    expect(desktop.besideTaskbar).toEqual([desktop.attached[0].window]);
+  });
+
   it.each([
     ["win32", true, false],
     ["linux", false, false],

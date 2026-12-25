@@ -89,6 +89,7 @@ replaces it with `vi.mock("electron", ...)`.
   each platform, and reads the window it grants and the log lines. `reading-input.test.ts` and `button-shield.test.ts` test
   the input over what it showed ([stash-detection.md](stash-detection.md)).
 - `overlay-browser-window.test.ts` hides and shows `OverlayBrowserWindow` over a fake `BrowserWindow` on each platform.
+- `taskbar-flag.test.ts` runs `showTaskbarBeside` with a fake PowerShell, and on Windows once with the real one.
 - `overlay-focus.test.ts` lets a fake game keep the focus for some tries of `OverlayFocus`.
 - `cursor-mover.test.ts` checks the place that `CursorMover` gives a fake PowerShell, and when it starts and ends it.
 - `text-reader.test.ts` sends images to `TextReader` with a fake PowerShell that writes, fails or times out

@@ -25,6 +25,11 @@ const desktop = {
   },
 };
 
+// It would start PowerShell for a window that is not real
+vi.mock("../src/windowing/taskbar-flag", () => ({
+  showTaskbarBeside: async () => {},
+}));
+
 vi.mock("electron", async () => {
   const os = await import("node:os");
   const { FakePlacedWindow, FakeScreen } = await import("./fake-displays");

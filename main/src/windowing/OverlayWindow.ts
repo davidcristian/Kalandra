@@ -16,6 +16,7 @@ import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
 import { watchPage } from "./page-watch";
+import { showTaskbarBeside } from "./taskbar-flag";
 
 /** The settings that `updateOpts()` reads, by their names in `HostConfig`. */
 export type OverlaySettings = Pick<
@@ -77,6 +78,7 @@ export class OverlayWindow {
       },
     });
 
+    void showTaskbarBeside(this.window, this.logger); // it logs its own failure
     this.placement = new OverlayPlacement(
       this.window,
       this.logger,
@@ -139,11 +141,9 @@ export class OverlayWindow {
       `http://localhost:${address.port}/index.html`;
     const logFailedLoad = logRejection(this.logger, "Overlay", "load the page");
 
+    this.window.loadURL(url).catch(logFailedLoad);
     if (process.env.VITE_DEV_SERVER_URL) {
-      this.window.loadURL(url).catch(logFailedLoad);
       this.window.webContents.openDevTools({ mode: "detach", activate: false });
-    } else {
-      this.window.loadURL(url).catch(logFailedLoad);
     }
   }
 
