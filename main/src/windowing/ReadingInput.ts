@@ -98,10 +98,10 @@ export class ReadingInput {
     this.shield.cover(buttons.map(rounded));
   }
 
-  private close(by: "escape" | "mouse") {
+  private close() {
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::close-reading",
-      payload: { by },
+      payload: undefined,
     });
   }
 
@@ -116,7 +116,7 @@ export class ReadingInput {
   private readonly handleMouseDown = (e: UiohookMouseEvent) => {
     if (!this.shown || !this.game.isActive) return;
     this.pressed = this.buttonAt(e);
-    if (this.pressed === null && this.shown.closeOnClick) this.close("mouse");
+    if (this.pressed === null && this.shown.closeOnClick) this.close();
   };
 
   // The game must not see the button go up either, so the click counts from there
@@ -136,13 +136,13 @@ export class ReadingInput {
     if (!this.shown || !this.game.isActive) return;
     const { closeOnWheel } = this.shown;
     if (closeOnWheel === "any" || (closeOnWheel === "ctrl" && e.ctrlKey)) {
-      this.close("mouse");
+      this.close();
     }
   };
 
   private readonly handleKeyDown = (e: UiohookKeyboardEvent) => {
     if (e.keycode === UiohookKey.Escape && this.game.isActive) {
-      this.close("escape");
+      this.close();
     }
   };
 }

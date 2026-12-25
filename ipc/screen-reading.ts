@@ -17,7 +17,7 @@ export interface ReadingButton extends ScreenRect {
   id: string;
 }
 
-/** What the overlay draws from the last reading of the game window, or for the note that names the hotkey. */
+/** What the overlay draws from the last reading of the game window. */
 export interface ShownReading {
   /** The buttons that main takes the clicks of while the game is active. */
   buttons: ReadingButton[];
@@ -33,10 +33,10 @@ interface IpcReadingShown {
   payload: ShownReading | null;
 }
 
-/** The mouse closes what was read, and the Escape key also the note that names the hotkey. */
+/** The mouse or the Escape key closes what was read. */
 interface IpcCloseReading {
   name: "MAIN->OVERLAY::close-reading";
-  payload: { by: "escape" | "mouse" };
+  payload: undefined;
 }
 
 /** A click on one of the buttons. */

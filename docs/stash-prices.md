@@ -89,7 +89,7 @@ hidden, since it does not use them.
 | **Refresh at most every** | 10 minutes | The least time between two refreshes when you enter a hideout. The lowest is 5 minutes. |
 | **Highlight** | Valuable and Trash | Which items to highlight. |
 | **Trash is worth less than** | 1 Chaos Orb | Compared with the whole stack. |
-| **Remind me of the hotkey in my hideout** | Off | Shows the hotkey for a few seconds when you enter a hideout. |
+| **Remind me of the hotkey in my hideout** | Off | Shows the hotkey for 5 seconds when you enter a hideout. |
 | **Detect tab automatically (Windows)** | On | Finds the open tab and its position when you press the hotkey. |
 | **Quad tab** | Off | Set it when the tab is a quad one and is not detected, as on Linux and macOS. |
 | **Adjust position** | 0 | Moves the prices when they are not over the items. |
