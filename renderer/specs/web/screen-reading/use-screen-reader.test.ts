@@ -520,12 +520,6 @@ describe("the button above the experience bar", () => {
       closeOnClick: false,
       closeOnWheel: "never",
     });
-    // Between the counters of a Ritual in a 2000 x 1124 screenshot: the tribute ends 62 pixels right of the middle, and
-    // the next one starts at 293. The overlay starts at 100, 50 on the screen
-    const [{ x, width }] = lastShown()?.buttons ?? [];
-    const fromMiddle = (x - 100 - VIEW.width / 2) / VIEW.height;
-    expect(fromMiddle).toBeGreaterThan(62 / 1124);
-    expect(fromMiddle + width / VIEW.height).toBeLessThan(293 / 1124);
 
     game.image = STASH;
     await click();
@@ -538,6 +532,29 @@ describe("the button above the experience bar", () => {
     expect(button.value).not.toBeNull();
     expect(game.readings).toBe(1);
   });
+
+  // In 2000 x 1124 screenshots the Ritual tribute reaches 62 pixels to each side of the middle, the next counter starts 293
+  // pixels right of it, and the flasks and charms end 400 pixels left of it
+  it.each([
+    ["left", false, -400, -62],
+    ["right", true, 62, 293],
+  ])(
+    "is %s of the Ritual tribute, clear of what is beside it",
+    async (_, buttonOnRight, from, to) => {
+      await start({
+        config: {
+          screenReading: { ...screenReadingDefault(), buttonOnRight },
+        },
+      });
+      await enter("HideoutShrine");
+      // The overlay starts at 100, 50 on the screen
+      const [{ x, width }] = lastShown()?.buttons ?? [];
+      const left = (x - 100 - VIEW.width / 2) / VIEW.height;
+
+      expect(left).toBeGreaterThan(from / 1124);
+      expect(left + width / VIEW.height).toBeLessThan(to / 1124);
+    },
+  );
 
   it.each<[string, Setup, string, boolean]>([
     ["a hideout with stash prices", { rewards: false }, "HideoutShrine", true],

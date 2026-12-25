@@ -19,6 +19,9 @@
     <ui-checkbox class="mb-4" v-model="showButton">{{
       t("screen_reading.show_button")
     }}</ui-checkbox>
+    <ui-checkbox v-if="showButton" class="mb-4" v-model="buttonOnRight">{{
+      t("screen_reading.button_on_right")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-1" v-model="alternativePricing">{{
       t("price_overlay.alternative")
     }}</ui-checkbox>
@@ -72,6 +75,10 @@ export default defineComponent({
       showButton: configModelValue(
         () => props.config.screenReading,
         "showButton",
+      ),
+      buttonOnRight: configModelValue(
+        () => props.config.screenReading,
+        "buttonOnRight",
       ),
       alternativePricing: configModelValue(
         () => props.config,

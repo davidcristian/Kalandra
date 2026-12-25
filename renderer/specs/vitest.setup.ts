@@ -184,6 +184,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       hideStashNote: false,
       hideRemnantNote: false,
       showButton: false,
+      buttonOnRight: false,
     },
   };
 

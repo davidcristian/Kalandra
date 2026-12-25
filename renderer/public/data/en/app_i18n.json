@@ -578,6 +578,7 @@
   "screen_reading": {
     "key": "Show / hide prices",
     "show_button": "Show button above the XP bar",
+    "button_on_right": "Put the button on the right",
     "open": "Show Prices",
     "notes_no_log": "Turn on \"Allow reading of Client.txt file\" on the General page.",
     "press_stash": "Press {key} to show stash prices",

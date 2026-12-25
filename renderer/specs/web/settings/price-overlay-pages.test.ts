@@ -17,6 +17,7 @@ import { stashPricesDefault } from "@/web/stash-prices/widget";
 type Shared = ComponentPublicInstance & {
   key: string | null;
   showButton: boolean;
+  buttonOnRight: boolean;
   alternativePricing: boolean;
   searchBudget: number | string;
 };
@@ -69,17 +70,35 @@ describe("the Price overlay page", () => {
     const { model } = await render<Shared>(PriceOverlay, "searchBudget");
     model.key = "F4";
     model.showButton = true;
+    model.buttonOnRight = true;
     model.alternativePricing = true;
     model.searchBudget = 700;
 
     expect(AppConfig()).toMatchObject({
       alternativePricing: true,
-      screenReading: { key: "F4", showButton: true },
+      screenReading: { key: "F4", showButton: true, buttonOnRight: true },
     });
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 600 });
     model.searchBudget = -3;
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 0 });
   });
+});
+
+describe("the side of the button above the XP bar", () => {
+  it.each([true, false])(
+    "is a setting only while the button shows: %s",
+    async (showButton) => {
+      setupTests({
+        widgets: [Object.assign(stashPricesDefault(), { wmId: 3 })],
+      });
+      AppConfig().screenReading.showButton = showButton;
+      const page = createSSRApp(PriceOverlay, { config: AppConfig() });
+      const html = await renderToString(page.use(plugin));
+
+      expect(html).toContain("Show button above the XP bar");
+      expect(html.includes("Put the button on the right")).toBe(showButton);
+    },
+  );
 });
 
 describe("the Ritual prices page", () => {
