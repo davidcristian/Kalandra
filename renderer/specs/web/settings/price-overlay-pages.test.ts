@@ -87,12 +87,12 @@ describe("the Price overlay page", () => {
 });
 
 describe("the switch of the price overlay", () => {
-  it("is the first setting of its page, and changes the config", async () => {
+  it("is the first setting below the note, and changes the config", async () => {
     const { html, model } = await render<
       ComponentPublicInstance & { priceOverlay: boolean }
     >(PriceOverlay, "priceOverlay");
-    expect(html.indexOf("Enable price overlay")).toBeLessThan(
-      html.indexOf("Select your league"),
+    expect(html).toMatch(
+      /Select your league[\s\S]*Enable price overlay[\s\S]*Show \/ hide prices/,
     );
 
     model.priceOverlay = false;
