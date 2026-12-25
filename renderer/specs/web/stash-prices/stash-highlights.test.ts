@@ -471,6 +471,55 @@ describe("the highlights over the stash", () => {
       expect(await layerHtml()).toContain("3 of 9 priced");
     });
 
+    it.each([
+      ["other-tab", "This tab does not match &quot;Dump&quot;"],
+      ["no-items", "No items of &quot;Dump&quot; are loaded"],
+    ] as const)(
+      "says why it replaces the prices of the whole tab: %s",
+      async (mismatch, reason) => {
+        mode.onClick = false;
+        const { view } = await setupPicture({
+          settings: { tabName: "Dump" },
+          detection: { mismatch },
+        });
+        const html = await layerHtml();
+        expect(html).toContain(reason);
+        expect(html).toContain("alternative price checking is on");
+        expect(html).toContain("Click Pricing Mode");
+        const { bar, closeButton, mismatch: note } = view.value;
+        expect(note?.top).toBeGreaterThan(
+          present(bar).top + present(bar).height,
+        );
+        const end = present(closeButton).left + present(closeButton).width;
+        expect(present(note).left + present(note).width).toBeCloseTo(end);
+
+        await press("pricing-mode");
+        expect(view.value.boxes).toHaveLength(ITEMS.length);
+        const pricing = await layerHtml();
+        expect(pricing).toContain(reason);
+        expect(pricing).not.toContain("Click Pricing Mode");
+      },
+    );
+
+    it("names the missing account name as what the whole tab needs", async () => {
+      mode.onClick = false;
+      await setupPicture({ detection: { mismatch: "no-items" } });
+      const { useStashReader } = await import(
+        "@/web/stash-prices/use-stash-reader"
+      );
+      useStashReader().state.status = "no-account";
+      const html = await layerHtml();
+      expect(html).toContain(
+        "To price a whole tab at once, set your account name",
+      );
+      expect(html).not.toContain("make it public");
+    });
+
+    it("has no note when the user chose it", async () => {
+      await setupPicture();
+      expect(await layerHtml()).not.toContain("alternative price checking");
+    });
+
     it("has its button at the right end of the bar, and marks the clicked items until it is on", async () => {
       const { buttons, view } = await setupPicture();
 

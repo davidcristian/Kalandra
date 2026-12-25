@@ -158,18 +158,46 @@ describe("createStashDetector", () => {
     expect(detector.state.open).toBe(false);
   });
 
-  it("shows no marks over another tab, and still places the grid there", () => {
+  it("takes the items of another tab from the picture, until the listed tab shows", () => {
     const other = [{ x: 6, y: 6, w: 2, h: 3 }];
 
     expect(detector.show(tab(QUAD_TAB, NONE, other))).toBe("other-tab");
-    expect(detector.state).toMatchObject({ open: false, quad: true });
+    expect(detector.state).toMatchObject({
+      open: true,
+      quad: true,
+      mismatch: "other-tab",
+      items: other,
+    });
+
+    detector.hide();
+    expect(detector.state).toMatchObject({ open: false, mismatch: null });
+    detector.show(tab(QUAD_TAB, NONE, other));
+    expect(detector.show(tab(NORMAL_TAB))).toBe("tab");
+    expect(detector.state).toMatchObject({ open: true, mismatch: null });
   });
 
-  it("shows no marks before an item of the tab was read, and still places the grid there", () => {
+  it("takes the items from the picture before an item of the tab was read", () => {
     listings = [];
 
     expect(detector.show(tab(QUAD_TAB))).toBe("no-items");
-    expect(detector.state).toMatchObject({ open: false, quad: true });
+    expect(detector.state).toMatchObject({
+      open: true,
+      quad: true,
+      mismatch: "no-items",
+    });
+    expect(detector.state.items).toHaveLength(ITEMS.length);
+  });
+
+  it("keeps a normal tab normal while the listed items need a quad tab", () => {
+    listings = [placed({ x: 20, y: 20, w: 1, h: 1 })];
+
+    expect(detector.show(tab(NORMAL_TAB))).toBe("other-tab");
+    detector.update();
+    expect(detector.state.quad).toBe(false);
+    expect(detector.state.grid).toEqual(stashGrid(view, NORMAL_TAB, NONE));
+
+    detector.hide();
+    expect(detector.state.quad).toBe(true);
   });
 
   it("knows a tab with many unread items only when the account has more listings than were read", () => {

@@ -150,8 +150,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()` and
   `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
   than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
-  difference. Otherwise it returns `other-tab`, `no-items` before there is a listing, or `no-grid`, and opens nothing. A
-  grid that the frame shows places `quad` and `folder` also then, for the alignment view. On `no-grid` it measures the black
+  difference. Otherwise it returns `other-tab`, or `no-items` before there is a listing, and opens the grid that the frame shows with
+  the items of the picture. `mismatch` holds that result until the marks hide or another picture shows, and listings that need a quad
+  tab do not change such a grid. Without a grid it returns `no-grid` and opens nothing. On `no-grid` it measures the black
   bar and looks once more beside it, in the same frame. It keeps a bar that showed a grid until the window size changes. Without a frame, `show(null)`
   opens the marks where the state is.
 - `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is

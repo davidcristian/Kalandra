@@ -48,9 +48,10 @@ lines; a constant that is off becomes one with the measured numbers.
    cursor, an item the character cannot use, another brightness setting, and HDR on a screen that has it. Show the marks and
    press `Esc`, turn the wheel with Ctrl, and enter a map: they go each time. Hold the key: the marks show once. Record
    whether Windows draws a border for a moment.
-5. **Another tab.** Press the key with another tab open, with no stash open, and with a currency tab open: no marks, and
-   the note says why. Take half of the items out of the tab and press the key at once: the note says that this does not
-   look like the tab. Press it again after two minutes: the marks show. Uncheck **Remind me of the hotkey in my
+5. **Another tab.** Press the key with no stash open and with a currency tab open: no marks, and the note says why. Press it with
+   another tab open: the bar has **Pricing Mode**, and the note under it says that the tab does not match and covers no button of the
+   game, also with a controller. Click **Pricing Mode** and an item: it gets a price. Take half of the items out of the tab and
+   press the key at once: the same note shows. Press it twice after two minutes: the marks show. Uncheck **Remind me of the hotkey in my
    hideout**: the note stays away. With **Detect tab automatically (Windows)** off, the key shows the
    marks over any tab.
 6. **The marks and the bar.** With the tab open and some items priced, take a screenshot. Pass: each mark lies on its

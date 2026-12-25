@@ -310,19 +310,28 @@ describe("the hotkey that reads the game window", () => {
   });
 
   it.each([
-    ["another tab is open", [placed({ x: 5, y: 5, w: 2, h: 3 })], "other_tab"],
-    ["no item was read yet", [], "no_items"],
+    ["another tab is open", [placed({ x: 5, y: 5, w: 2, h: 3 })]],
+    ["no item was read yet", []],
   ])(
-    "shows no marks when %s, and checks the trade site once",
-    async (_, listings, text) => {
+    "offers the pricing mode when %s, and checks the trade site once",
+    async (_, listings) => {
       reader.state.listings = listings;
       const { marks, note } = await start();
       await enter("HideoutShrine");
       await press(STASH);
 
-      expect(marks.open).toBe(false);
-      expect(note.value?.text).toBe(`screen_reading.${text}`);
+      expect(marks.open).toBe(true);
+      expect(note.value).toBeNull();
       expect(reader.calls).toEqual(["hideout", "opened 1"]);
+      expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
+        "pricing-mode",
+        "hide-marks",
+      ]);
+      await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
+      expect(sent).toContainEqual({
+        name: "OVERLAY->MAIN::focus-overlay",
+        payload: { byController: false },
+      });
     },
   );
 

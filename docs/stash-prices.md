@@ -33,19 +33,24 @@ the field for a [controller button](/settings#controller-buttons).
 The bar under the tab shows how many items are priced.
 
 When you change to another tab with the mouse or a controller, press `F6` again: Kalandra looks at the game only
-[when you press the hotkey](#what-kalandra-reads-from-the-game). If the prices do not show, a message says why:
+[when you press the hotkey](#what-kalandra-reads-from-the-game).
+
+On Windows, a tab that does not match `kalandra` opens in the [alternative price checking](#price-items-one-by-one), and a note
+under the bar says so: click **Pricing Mode**, then the items to price. `kalandra` itself opens this way for a few minutes after you
+change its items, and while none of them are loaded. Press the hotkey twice to look again.
+
+If nothing shows, a message says why:
 
 | Message | What to do |
 | --- | --- |
 | No stash tab found. | Open the tab and press the hotkey again. If the tab is open, [adjust the position](#adjust-the-position). |
-| This is not kalandra, or its items changed. | Open the right tab. If you moved items, try again in a minute. |
-| No items found in kalandra yet. | Try again in a minute. |
 | Could not read the screen: | `Permission denied` means that **PoE window title** on the General page is wrong, or that the game runs as administrator: then start Kalandra as administrator too. |
 
 ## Price items one by one
 
 **Use alternative Stash / Expedition price checking**, on the [Price overlay](/settings#price-overlay) page, prices only the
-items you click. It works in any normal or quad tab, public or not, on Windows.
+items you click. It works in any normal or quad tab, public or not, on Windows. With it off, only the tabs that do not match
+`kalandra` work this way.
 
 1. Open a tab, move the mouse away from the items and press the hotkey.
 2. Click **Pricing Mode**. Each item gets a box, and your clicks no longer reach the game.

@@ -47,5 +47,6 @@ export const useStashDetector = createGlobalState(() => {
 
 /** Returns whether the items on the screen come from the picture, and get a price when the user clicks them. */
 export function picksItems(): boolean {
-  return useStashDetector().state.ritual || usesPicture();
+  const { ritual, mismatch } = useStashDetector().state;
+  return ritual || mismatch !== null || usesPicture();
 }

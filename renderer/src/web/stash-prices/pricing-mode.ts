@@ -119,6 +119,16 @@ export function splitBar<T extends Rect>(
   return { bar: { ...bar, width: end - bar.left }, mode, close };
 }
 
+/** Returns the place of a note under the progress bar and its buttons. */
+export function noteRect({ bar, close }: BarParts<Rect>): Rect {
+  return {
+    left: bar.left,
+    top: bar.top + (1 + 2 * GAP) * bar.height,
+    width: close.left + close.width - bar.left,
+    height: bar.height,
+  };
+}
+
 /** Returns a button for main, which takes its click while the game is active. */
 export function readingButton(
   id: string,
