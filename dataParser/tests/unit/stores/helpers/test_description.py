@@ -458,10 +458,13 @@ def test_parse_matcher_replaces_tags_placeholders_and_line_breaks():
     desc = Description("en", "dummy.csd")
 
     matcher = desc.parse_matcher(
-        "[Attack|Attacks] deal {0}% more [Fire] Damage\\!per [Resonance] \\!of any type"
+        "[Attack|Attacks] deal {0}% more [Fire] Damage\\!per [Resonance] \\!of any type\\! at once"
     )
 
-    assert matcher == "Attacks deal #% more Fire Damage\nper Resonance\nof any type"
+    assert (
+        matcher
+        == "Attacks deal #% more Fire Damage\nper Resonance\nof any type\nat once"
+    )
 
 
 def test_load_drops_pre_description_lines(tmp_path):

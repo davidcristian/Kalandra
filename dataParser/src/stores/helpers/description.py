@@ -166,8 +166,8 @@ class Description:
         fixed_placeholders = self.replace_placeholders(fixed_attribute_tags)
         # The app's parser reads a sign as part of the number
         fixed_placeholders = fixed_placeholders.replace("+#", "#")
-        replaced_newlines = fixed_placeholders.replace("\\!", "\n").replace(" \n", "\n")
-        return replaced_newlines
+        # The game copies each line of a modifier without the spaces around the line break
+        return re.sub(r" *\n *", "\n", fixed_placeholders.replace("\\!", "\n"))
 
     def parse_line(self, line: str) -> tuple[tuple[str, ...], str, str | None]:
         parts = line.strip().split('"')
