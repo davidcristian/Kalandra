@@ -26,6 +26,7 @@ on you or mana per kill, stay off, so the search finds items that sell for the s
 If the item has both damage added to attacks and damage that those attacks do not use, such as Chaos Damage beside Physical
 Damage to Attacks, only the one with the better tier turns on: few builds use both, and the few items with both ask far more.
 If the base of the item also has Rarity of Items found, as a Gold Amulet does, that turns on beside the modifier.
+On a ring, Strength, Dexterity or Intelligence turns on when one modifier of tier 1 gives all of it.
 If no filter would be on, it turns on the modifiers of tier 1, so a rare item is not compared with all others of its kind.
 
 A magic item with a high item level sells as a base to craft on. For one you can still modify, at item level 79 or more (78 for

@@ -13,6 +13,7 @@ import {
   Map8ModDropChance,
   RareEmerald,
   RareGoldAmulet,
+  RareGoldRing,
   RareMap,
   RareRubyRing,
   RareWand,
@@ -301,6 +302,75 @@ describe("enableValuableFilters", () => {
       "#% increased Cast Speed",
       "#% increased Rarity of Items found",
     ]);
+  });
+
+  describe("an attribute of a ring", () => {
+    const attributesOn = (text: string, valuableSelected = true) =>
+      activeStats(parsed(text), valuableSelected)
+        .filter(({ disabled }) => !disabled)
+        .map(({ statRef }) => statRef)
+        .filter((ref) =>
+          /Strength|Dexterity|Intelligence|Attributes/.test(ref),
+        );
+    const PHANTOM = /\{ Suffix Modifier "of the Phantom"[^]*/;
+    const ALL = `{ Suffix Modifier "of the Comet" (Tier: 1) }
++13(11-13) to all Attributes
+`;
+    const ring = RareGoldRing.rawText;
+
+    it("is searched when one modifier of tier 1 gives it", () => {
+      expect(attributesOn(ring)).toEqual(["+# total to Dexterity"]);
+      expect(attributesOn(ring, false)).toEqual([]);
+    });
+
+    it.each([
+      [
+        "of a worse tier",
+        ring.replace(
+          '"of the Phantom" (Tier: 1)',
+          '"of the Phantom" (Tier: 2)',
+        ),
+      ],
+      ["from two modifiers", ring + ALL],
+      ["from a modifier to all attributes", ring.replace(PHANTOM, ALL)],
+      [
+        "of an amulet",
+        ring
+          .replace("Item Class: Rings", "Item Class: Amulets")
+          .replace("Gold Ring", "Gold Amulet"),
+      ],
+      [
+        "of a magic ring",
+        ring
+          .replace(
+            "Rarity: Rare\nFate Circle\nGold Ring",
+            "Rarity: Magic\nAlpine Gold Ring of the Phantom",
+          )
+          .replace(
+            /\{ Prefix Modifier "Rotund"[^]*(?=\{ Suffix Modifier "of the P)/,
+            "",
+          ),
+      ],
+    ])("stays off %s", (_, text) => {
+      expect(parsed(text).unknownModifiers).toEqual([]);
+      expect(attributesOn(text)).toEqual([]);
+    });
+
+    it("does not keep a ring's other modifiers of the best tier off", () => {
+      const plain =
+        ring.replace(
+          /\{ Prefix Modifier "Alpine"[^]*(?=\{ Suffix Modifier "of the P)/,
+          "",
+        ) +
+        `{ Suffix Modifier "of Euphoria" (Tier: 1) }
+59(50-59)% increased Mana Regeneration Rate
+`;
+
+      expect(defaultSearch(parsed(plain), true).ticked).toEqual([
+        "+# total to Dexterity",
+        "#% increased Mana Regeneration Rate",
+      ]);
+    });
   });
 
   describe("the item rarity of the base", () => {
