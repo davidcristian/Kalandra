@@ -9,8 +9,6 @@
 import { computed, defineComponent } from "vue";
 import { AppConfig } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
-import { requireWidget } from "@/web/settings/utils";
-import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import { readKeyText } from "@/web/controller/binding-text";
 import { useScreenReader } from "./use-screen-reader";
 
@@ -27,8 +25,6 @@ export default defineComponent({
           ? t(note.value.text, {
               key: readKeyText(AppConfig(), t),
               error: note.value.error ?? "",
-              tab: requireWidget<StashPricesWidget>("stash-prices", AppConfig())
-                .tabName,
             })
           : "",
       ),

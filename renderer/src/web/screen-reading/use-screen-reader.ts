@@ -48,8 +48,6 @@ export interface ScreenNote {
     | "screen_reading.press_stash"
     | "screen_reading.press_remnant"
     | "screen_reading.no_tab"
-    | "screen_reading.other_tab"
-    | "screen_reading.no_items"
     | "screen_reading.no_panel"
     | "screen_reading.nothing_found"
     | "screen_reading.failed";
@@ -143,12 +141,7 @@ export const useScreenReader = createGlobalState(() => {
     }
     // The items can have changed since the last check
     reader.tabOpened(1);
-    return {
-      text:
-        seen === "no-items"
-          ? "screen_reading.no_items"
-          : "screen_reading.other_tab",
-    };
+    return null;
   }
 
   async function press(byController = false) {

@@ -52,6 +52,12 @@
       />
       <span :class="$style.text">{{ barText }}</span>
     </div>
+    <mismatch-note
+      v-if="view.mismatch"
+      :reason="view.mismatch.reason"
+      :is-pricing="isPricing"
+      :style="barBox(view.mismatch)"
+    />
   </div>
 </template>
 
@@ -64,6 +70,7 @@ import { useI18nNs } from "@/web/i18n";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { requireWidget } from "@/web/settings/utils";
 import { type Rect, rectStyle } from "./highlight-marks";
+import MismatchNote from "./MismatchNote.vue";
 import PricingBoxes from "./PricingBoxes.vue";
 import { CLOSE_BUTTON, MODE_BUTTON } from "./pricing-mode";
 import {
@@ -93,7 +100,7 @@ function barBox(rect: Rect) {
 }
 
 export default defineComponent({
-  components: { PricingBoxes },
+  components: { MismatchNote, PricingBoxes },
   setup() {
     const { t } = useI18nNs("stash_prices");
     const { view } = useStashHighlights();

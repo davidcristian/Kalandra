@@ -9,6 +9,7 @@ import {
   CLOSE_BUTTON,
   itemId,
   MODE_BUTTON,
+  noteRect,
   pricingBoxes,
   readingButton,
   splitBar,
@@ -92,6 +93,7 @@ export const useStashHighlights = createGlobalState(() => {
     const { marks, bar, cells } = marked.value;
     const parts = bar && splitBar(bar, picksItems());
     const { items, grid, size } = detector.state;
+    const { mismatch } = detector.state;
     const isPricing = parts !== null && pricingMode.isOn.value;
     return {
       marks: isPricing ? [] : marks,
@@ -107,6 +109,8 @@ export const useStashHighlights = createGlobalState(() => {
         : [],
       modeButton: parts?.mode ?? null,
       closeButton: parts?.close ?? null,
+      mismatch:
+        parts && mismatch ? { reason: mismatch, ...noteRect(parts) } : null,
       // The whole tab, whose clicks do nothing beside the items
       shield: isPricing
         ? itemRect({ x: 0, y: 0, w: size.columns, h: size.rows }, grid)
