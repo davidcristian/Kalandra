@@ -19,12 +19,28 @@
         </binding-input>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="showButton">{{
-      t("screen_reading.show_button")
-    }}</ui-checkbox>
-    <ui-checkbox v-if="showButton" class="mb-4" v-model="buttonOnRight">{{
-      t("screen_reading.button_on_right")
-    }}</ui-checkbox>
+    <div class="mb-4 flex h-6 items-center">
+      <ui-checkbox class="flex-1" v-model="showButton">{{
+        t("screen_reading.show_button")
+      }}</ui-checkbox>
+      <div v-if="showButton" class="flex gap-px">
+        <button
+          v-for="side of sides"
+          :key="side.label"
+          :aria-pressed="buttonOnRight === side.onRight"
+          class="px-3 py-1 leading-none"
+          :class="[
+            buttonOnRight === side.onRight
+              ? 'bg-gray-600 text-gray-100'
+              : 'bg-gray-900 text-gray-400',
+            side.onRight ? 'rounded-r' : 'rounded-l',
+          ]"
+          @click="buttonOnRight = side.onRight"
+        >
+          {{ t(side.label) }}
+        </button>
+      </div>
+    </div>
     <ui-checkbox class="mb-1" v-model="alternativePricing">{{
       t("price_overlay.alternative")
     }}</ui-checkbox>
@@ -81,6 +97,10 @@ export default defineComponent({
         () => props.config.screenReading,
         "showButton",
       ),
+      sides: [
+        { label: "screen_reading.button_left", onRight: false },
+        { label: "screen_reading.button_right", onRight: true },
+      ],
       buttonOnRight: configModelValue(
         () => props.config.screenReading,
         "buttonOnRight",
