@@ -64,23 +64,20 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useNow } from "@vueuse/core";
-import { AppConfig } from "@/web/Config";
-import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
-import { requireWidget } from "@/web/settings/utils";
 import { type Rect, rectStyle } from "./highlight-marks";
 import MismatchNote from "./MismatchNote.vue";
 import PricingBoxes from "./PricingBoxes.vue";
 import { CLOSE_BUTTON, MODE_BUTTON } from "./pricing-mode";
 import {
-  emptyTabText,
   holdText,
   listingNames,
   pricingStatusText,
   progressText,
   READER_TEXT,
 } from "./pricing-text";
+import { useEmptyTabText } from "./use-empty-tab-text";
 import { usePicturePricer } from "./use-picture-pricer";
 import { usePricingMode } from "./use-pricing-mode";
 import { NORMAL_SIDE } from "./stash-grid";
@@ -88,7 +85,6 @@ import { picksItems, useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
 import { useStashPricer } from "./use-stash-pricer";
 import { useStashReader } from "./use-stash-reader";
-import type { StashPricesWidget } from "./widget";
 
 // The text's size in cells of a normal tab, and the smallest size that stays readable
 const FONT_CELLS = 0.28;
@@ -109,7 +105,7 @@ export default defineComponent({
     const detector = useStashDetector();
     const pricer = useStashPricer();
     const reader = useStashReader();
-    const leagues = useLeagues();
+    const emptyText = useEmptyTabText();
     const now = useNow({ interval: 1000 });
 
     return {
@@ -158,17 +154,7 @@ export default defineComponent({
           now.value.getTime(),
           (key, values) => t(key, values),
         );
-        const widget = requireWidget<StashPricesWidget>(
-          "stash-prices",
-          AppConfig(),
-        );
-        const empty = emptyTabText(
-          reader.state,
-          widget.tabName,
-          leagues.selectedId.value,
-          (key, values) => t(key, values),
-        );
-        if (empty) return empty;
+        if (emptyText.value) return emptyText.value;
         if (reader.state.listings.length === 0) {
           return t(READER_TEXT[reader.state.status], {
             error: reader.state.error ?? "",

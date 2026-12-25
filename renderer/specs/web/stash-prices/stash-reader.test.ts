@@ -118,6 +118,27 @@ describe("the stash tab reader", () => {
     ]);
   });
 
+  it("names each tab that holds a listing once, in the order of the search", async () => {
+    site.listings = [
+      copyOf(SAVED[0], "a", "Rings"),
+      copyOf(SAVED[1], "b", TAB),
+      copyOf(SAVED[2], "c", "Rings"),
+      copyOf(SAVED[3], "d", "Dump"),
+    ];
+    await checkNow();
+    expect(reader.state.tabs).toEqual(["Rings", TAB, "Dump"]);
+
+    site.listings = [];
+    await checkNow();
+    expect(reader.state.tabs).toEqual([]);
+
+    site.listings = [copyOf(SAVED[0], "a", "Rings")];
+    await checkNow();
+    app.settings.enabled = false;
+    reader.refresh();
+    expect(reader.state.tabs).toEqual([]);
+  });
+
   it("fetches the ids 10 at a time and keeps the listings of the tab, in the order of the search", async () => {
     await checkNow();
 

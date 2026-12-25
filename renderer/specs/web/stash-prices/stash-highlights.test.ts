@@ -321,7 +321,9 @@ describe("the highlights over the stash", () => {
 
     const html = await layerHtml();
 
-    expect(html).toContain("No unpriced items in Q1 (Standard).");
+    expect(html).toContain(
+      "Your account name needs its number, such as Name#1234.",
+    );
     expect(html).not.toContain("0 of 0 priced");
 
     useStashReader().state.status = "checking";
@@ -512,6 +514,25 @@ describe("the highlights over the stash", () => {
       expect(html).toContain(
         "To price a whole tab at once, set your account name",
       );
+      expect(html).not.toContain("make it public");
+    });
+
+    it("names the tabs that have the items, once a check found none in the user's tab", async () => {
+      mode.onClick = false;
+      await setupPicture({
+        settings: { tabName: "Dump" },
+        detection: { mismatch: "no-items" },
+      });
+      const { useStashReader } = await import(
+        "@/web/stash-prices/use-stash-reader"
+      );
+      Object.assign(useStashReader().state, {
+        status: "waiting",
+        listings: [],
+        tabs: ["7"],
+      });
+      const html = await layerHtml();
+      expect(html).toContain("Yours are in: &quot;7&quot;");
       expect(html).not.toContain("make it public");
     });
 

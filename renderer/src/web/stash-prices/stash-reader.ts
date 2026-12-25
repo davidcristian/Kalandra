@@ -50,6 +50,8 @@ export interface ReaderState {
   error: string | null;
   /** The listings in the tab, newest first. */
   listings: StashListing[];
+  /** The names of the tabs that hold the listings that were read, `listings` and the others. */
+  tabs: string[];
   /** The count of the account's listings without a price that the last search reported. */
   total: number | null;
   /** The ids the last search returned, at most 100. */
@@ -58,6 +60,8 @@ export interface ReaderState {
   nextCheckAt: number | null;
 }
 
+const NO_LISTINGS = { listings: [], tabs: [], total: null, read: 0 };
+
 type RunEnd = "done" | "stopped" | PauseReason;
 
 /** Creates the reader that searches the account's listings without a price when the user enters a hideout or asks for it, and keeps those in the tab. */
@@ -65,9 +69,7 @@ export function createStashReader(sources: ReaderSources) {
   const state = shallowReactive<ReaderState>({
     status: "off",
     error: null,
-    listings: [],
-    total: null,
-    read: 0,
+    ...NO_LISTINGS,
     lastCheckAt: null,
     nextCheckAt: null,
   });
@@ -111,10 +113,9 @@ export function createStashReader(sources: ReaderSources) {
   }
 
   function publish(tabName: string) {
-    state.listings = order.flatMap((id) => {
-      const listing = fetched.get(id);
-      return listing?.stashName === tabName ? [listing] : [];
-    });
+    const readable = order.flatMap((id) => fetched.get(id) ?? []);
+    state.listings = readable.filter(({ stashName }) => stashName === tabName);
+    state.tabs = [...new Set(readable.map(({ stashName }) => stashName))];
   }
 
   function places(): string {
@@ -233,7 +234,7 @@ export function createStashReader(sources: ReaderSources) {
     fetched.clear();
     fetchedFor = null;
     order = [];
-    Object.assign(state, { listings: [], total: null, read: 0 });
+    Object.assign(state, NO_LISTINGS);
   }
 
   /** Stops the timer and the running check, and forgets every listing. */

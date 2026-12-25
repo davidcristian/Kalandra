@@ -75,7 +75,9 @@ most valuable items. **Refresh** reads the tab at once.
 | Status | What it means |
 | --- | --- |
 | Set your account name on the Price check page. | The **Account name** is empty. |
-| No unpriced items in kalandra (Standard). | Check the league and the tab name, and that the tab is public. |
+| No unpriced items found for Name#1234 in Standard. | Check the account name and the league, and that the tab is public. |
+| No unpriced items in "kalandra". Yours are in: | Rename your tab, or enter its name as **Stash tab name**. |
+| Your account name needs its number. | Enter it with the number, such as `Name#1234`. |
 | Paused during price check | It continues when you close the price check. |
 | Waiting for your price check | Your price checks go first. |
 | Search limit reached | It continues when the searches of the last 6 hours fall below your limit. |

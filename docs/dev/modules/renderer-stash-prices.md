@@ -15,10 +15,10 @@ are the only code that sends trade requests without a key press, under the rules
 - `createStashReader(sources)` returns `{ state, refresh, enterHideout, tabOpened, checkNow, stop }`. `sources` gives what the reader reads
   each time it needs it: `settings()` (`ReaderSettings`: `enabled`, `tabName`, `intervalMinutes`, `searchBudget`),
   `accountName()`, `leagueId()` and `priceCheckShown()`.
-- `state` is a `shallowReactive` `ReaderState`: `status`, `error` (the message of the last failed check),
-  `listings` (the `StashListing`s in the tab, newest first), `total` (the account's listings without a price, from
-  the last search), `read` (how many ids that search returned, at most 100), `lastCheckAt` and `nextCheckAt` (times
-  in milliseconds, or `null`).
+- `state` is a `shallowReactive` `ReaderState`: `status`, `error` (the message of the last failed check), `listings`
+  (the `StashListing`s in the tab, newest first), `tabs` (the names of the tabs with a listing that was read), `total`
+  (the account's listings without a price, from the last search), `read` (how many ids that search returned, at most
+  100), `lastCheckAt` and `nextCheckAt` (times in milliseconds, or `null`).
 - `status` is `off`, `no-account`, `no-league`, `price-check-open`, `busy` (a request waits in the limiters),
   `budget-reached`, `rate-limited` (a request would wait for the limiters), `checking`, `waiting` (the last check
   worked) or `error`.
@@ -161,13 +161,14 @@ are the only code that sends trade requests without a key press, under the rules
   change `wmWants` on each open and close of the tab, which the next `saveConfig()` writes to `config.json`, and a saved
   `show` would draw the marks at the next start. Calling `useStashHighlights()` there creates the reader, pricer and
   detector before the widget mounts.
-- `StashHighlights.vue` covers the overlay with `pointer-events: none`, so only the buttons of the [pricing mode](stash-pricing-mode.md) take a click. It draws the
-  alignment view as one box with a line every `cell`, and each mark on its cells: `valuable` with a yellow border
-  and its price as `suggestedPriceText()` writes it, `trash` with a red fill and the `fa-trash` icon, `unpriced`
-  with a dashed gray border and `pricing` with a light blue one. The progress bar under the grid is filled by the
-  share of the listings done and reads `progressText()` and `pricingStatusText()`, as the pricing block does, or
-  `emptyTabText()`, which names the tab and the league, when a check found no item (the widget shows it too), or the reader's status without listings, and
-  grows down when that text wraps. Its text is 0.28 of a normal tab's cell, at least 10 pixels.
+- `StashHighlights.vue` covers the overlay with `pointer-events: none`, so only the buttons of the [pricing
+  mode](stash-pricing-mode.md) take a click. It draws the alignment view as one box with a line every `cell`, and each
+  mark on its cells: `valuable` with a yellow border and its price as `suggestedPriceText()` writes it, `trash` with a
+  red fill and the `fa-trash` icon, `unpriced` with a dashed gray border and `pricing` with a light blue one. The
+  progress bar under the grid is filled by the share of the listings done and reads `progressText()` and
+  `pricingStatusText()`, as the pricing block does, or `useEmptyTabText()` when a check found no item (the widget and
+  `MismatchNote.vue` show it too), or the reader's status without listings, and grows down when that text wraps. Its
+  text is 0.28 of a normal tab's cell, at least 10 pixels.
 
 ### The settings page
 

@@ -7,6 +7,7 @@
     <template v-if="!isPricing">
       <div>{{ t(":price_by_click") }}</div>
       <div v-if="needsAccount">{{ t(":whole_tab_account") }}</div>
+      <div v-else-if="emptyText">{{ emptyText }}</div>
       <div v-else>{{ t(":whole_tab", { tab }) }}</div>
     </template>
   </div>
@@ -18,6 +19,7 @@ import { AppConfig } from "@/web/Config";
 import { useI18nNs } from "@/web/i18n";
 import { requireWidget } from "@/web/settings/utils";
 import type { TabMismatch } from "./stash-detector";
+import { useEmptyTabText } from "./use-empty-tab-text";
 import { useStashReader } from "./use-stash-reader";
 import type { StashPricesWidget } from "./widget";
 
@@ -38,6 +40,7 @@ export default defineComponent({
     return {
       t,
       REASON_TEXT,
+      emptyText: useEmptyTabText(),
       tab: computed(
         () =>
           requireWidget<StashPricesWidget>("stash-prices", AppConfig()).tabName,
