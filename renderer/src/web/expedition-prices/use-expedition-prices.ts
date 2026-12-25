@@ -6,7 +6,7 @@ import type { GameFrame } from "@/web/screen-reading/game-frame";
 import { useViewport } from "@/web/screen-reading/viewport";
 import type { GemReward } from "./gem-pricer";
 import { readText } from "./read-text";
-import type { RewardIndex, RewardText } from "./reward-names";
+import type { RewardText } from "./reward-names";
 import {
   gameDataIndex,
   priceText,
@@ -60,15 +60,13 @@ export const useExpeditionPrices = createGlobalState(() => {
   const viewport = useViewport();
   const gems = useGemPricer();
   const rewards = shallowRef<PanelReward[]>([]);
-  let index: RewardIndex | null = null;
 
-  const names = () => (index ??= gameDataIndex());
   const priceOf = (query: DbQuery) =>
     poeninja.findPriceByQuery(query)?.primaryValue;
 
   /** Returns the gem that a reward names, when only a trade search can price it. */
   function gemToSearch(reward: RewardText): GemReward | null {
-    const query = rewardQuery(names(), reward);
+    const query = rewardQuery(gameDataIndex(), reward);
     if (query?.ns !== "GEM" || priceOf(query) !== undefined) return null;
     return { name: query.name, level: reward.level ?? undefined };
   }
@@ -103,7 +101,9 @@ export const useExpeditionPrices = createGlobalState(() => {
       async (image) => await readText(image),
     );
     // Something else in the game can look like the panel's rows, but its text names no item
-    const isPanel = found.some(({ reward }) => rewardQuery(names(), reward));
+    const isPanel = found.some(({ reward }) =>
+      rewardQuery(gameDataIndex(), reward),
+    );
     if (!isPanel || isSameList(found, rewards.value)) {
       hide();
       return isPanel;
@@ -123,7 +123,7 @@ export const useExpeditionPrices = createGlobalState(() => {
       const price = gem ? gems.priceOf(gem) : undefined;
       return price?.status === "priced"
         ? { value: price.value, each: false }
-        : rewardValue(names(), reward, priceOf);
+        : rewardValue(gameDataIndex(), reward, priceOf);
     });
     const best = Math.max(...values.map((worth) => worth?.value ?? 0));
     return rewards.value.map(({ left, top, width, height }, i) => {

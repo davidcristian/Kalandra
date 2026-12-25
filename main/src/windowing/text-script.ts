@@ -1,8 +1,38 @@
+// The recognizer of another language with the Latin alphabet reads the letters of these too
+const LATIN = ["en-US", "en-GB", "de", "es", "fr", "pt"];
+
+/** The name of each language that has an alphabet of its own, and the tag of its recognizer. */
+const OTHER_ALPHABETS: Partial<Record<string, { name: string; tag: string }>> =
+  {
+    "ru": { name: "Russian", tag: "ru" },
+    "ja": { name: "Japanese", tag: "ja" },
+    "ko": { name: "Korean", tag: "ko" },
+    "cmn-Hant": { name: "Traditional Chinese", tag: "zh-Hant" },
+  };
+
 /**
- * The Windows PowerShell script that reads the text of PNG images. For each line of its input, an image in base64,
- * it writes a line with a `TextReading` as JSON, and it ends when its input closes. It has no double quote, since Windows would need it escaped on the command line.
+ * Returns the tags of the recognizers that can read a language, the best first, its name for the error, and whether
+ * the one of the user's own languages can stand in.
  */
-export const TEXT_SCRIPT = `
+function recognizers(language: string) {
+  const other = OTHER_ALPHABETS[language];
+  if (other) return { tags: [other.tag], name: other.name, orOwn: false };
+  const own = LATIN.filter((tag) => tag.startsWith(language));
+  return {
+    tags: [...own, ...LATIN.filter((tag) => !own.includes(tag))],
+    name: "English",
+    orOwn: true,
+  };
+}
+
+/**
+ * Returns the Windows PowerShell script that reads the text of PNG images in the app's `language`. For each line of its
+ * input, an image in base64, it writes a line with a `TextReading` as JSON, and it ends when its input closes. It has no
+ * double quote, since Windows would need it escaped on the command line.
+ */
+export function textScript(language: string): string {
+  const { tags, name, orOwn } = recognizers(language);
+  return `
 $ErrorActionPreference = 'Stop'
 $failure = $null
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -20,10 +50,14 @@ try {
     $task.Wait()
     $task.Result
   }
-  $english = New-Object Windows.Globalization.Language 'en-US'
-  $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($english)
-  if ($null -eq $engine) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages() }
-  if ($null -eq $engine) { throw 'Windows has no language with text recognition installed' }
+  $engine = $null
+  foreach ($tag in ${tags.map((tag) => `'${tag}'`).join(", ")}) {
+    if ($null -eq $engine) {
+      $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage((New-Object Windows.Globalization.Language $tag))
+    }
+  }
+  if ($null -eq $engine -and $${orOwn}) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages() }
+  if ($null -eq $engine) { throw 'Windows has no text recognition installed for ${name}' }
 } catch {
   $failure = $_.Exception.Message
 }
@@ -50,3 +84,4 @@ while ($null -ne ($image = [Console]::In.ReadLine())) {
   [Console]::Out.WriteLine((ConvertTo-Json -Compress $reading))
 }
 `;
+}

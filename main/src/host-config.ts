@@ -51,6 +51,6 @@ export function passHostConfig(
       cfg.stashCapture || cfg.expeditionPrices,
       cfg.windowTitle,
     );
-    textReader.update(cfg.expeditionPrices);
+    textReader.update(cfg.expeditionPrices, cfg.language);
   });
 }

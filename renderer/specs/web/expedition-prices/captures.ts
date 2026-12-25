@@ -4,7 +4,7 @@ import zlib from "node:zlib";
 import type { TextLine } from "@ipc/text-reading";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 
-// panel-1124.png, panel-1125.png and panel-1440.png are the maintainer's. The other panel captures are by Endre Sølvberg Tønnessen, under the notice in LICENSES/MIT.txt, turned to gray here.
+// panel-1124.png, panel-1125.png, panel-1440.png and panel-german.png are the maintainer's. The other panel captures are by Endre Sølvberg Tønnessen, under the notice in LICENSES/MIT.txt, turned to gray here.
 
 /** Reads a gray PNG whose lines all have the filter that stores the difference to the line above. */
 function readGrayPng(file: string): PixelImage {
@@ -100,6 +100,23 @@ export function selectedRow(): PanelCapture {
       "1x Lesser Ward Rune",
       "1x Lesser Mind Rune",
       "1x Artificer's Orb",
+    ],
+  };
+}
+
+/** The panel of the game in German, whose rows have the name beside the runes. */
+export function germanRows(): PanelCapture {
+  return {
+    image: readGrayPng("panel-german.png"),
+    windowHeight: 1124,
+    rewards: [
+      "1x Uralte Rune der Hexerei",
+      "1x Rune der Reichweite",
+      "1x Rune der Grundlagen",
+      "1x Rune des Ruhmes",
+      "1x Kleine Schutzrune",
+      "1x Kleine Geistrune",
+      "1x Handwerkersphäre",
     ],
   };
 }

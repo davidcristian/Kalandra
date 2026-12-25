@@ -77,9 +77,7 @@ export const useScreenReader = createGlobalState(() => {
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
   const rewardsOn = () =>
     requireWidget<PriceCheckWidget>("price-check", AppConfig())
-      .expeditionPrices &&
-    canCapture() &&
-    AppConfig().language === "en";
+      .expeditionPrices && canCapture();
   // The last area stays in `area` after the user turns the log off, so it counts only while the log is read
   const knownArea = () => (AppConfig().readClientLog ? area.value : null);
 

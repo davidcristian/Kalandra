@@ -519,7 +519,6 @@
   "expedition_prices": {
     "name": "Expedition prices",
     "enabled": "Enable Expedition prices (Windows)",
-    "enabled_note": "English game client only.",
     "each": "{0} each",
     "no_price": "no price",
     "queued": "waiting",

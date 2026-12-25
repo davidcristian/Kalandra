@@ -869,5 +869,6 @@ function getConfigForHost(): HostConfig {
       (stashPrices.enabled && stashPrices.captureEnabled) ||
       config.ritualPrices,
     expeditionPrices: priceCheck.expeditionPrices,
+    language: config.language,
   };
 }

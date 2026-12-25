@@ -60,6 +60,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.stashScroll = false;
     config.logKeys = true;
     config.windowTitle = "Path of Exile 2 (window)";
+    config.language = "de";
     config.readClientLog = true;
     config.alwaysShowOverlay = true;
     config.hideOverlayOnBlur = true;
@@ -90,6 +91,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       hideOverlayOnBlur: true,
       stashCapture: false,
       expeditionPrices: true,
+      language: "de",
     } satisfies HostConfig);
   });
 

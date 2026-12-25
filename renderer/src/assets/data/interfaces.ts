@@ -116,6 +116,7 @@ export interface TranslationDict {
   TALISMAN_TIER: string;
   GEM_LEVEL: string;
   STACK_SIZE: string;
+  EXPEDITION_REWARD: string;
   SOCKETS: string;
   QUALITY: string;
   PHYSICAL_DAMAGE: string;

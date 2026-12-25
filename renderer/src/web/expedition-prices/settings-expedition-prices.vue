@@ -1,9 +1,8 @@
 <template>
   <div class="max-w-md p-2">
-    <ui-checkbox class="mb-1" v-model="enabled">{{
+    <ui-checkbox class="mb-4" v-model="enabled">{{
       t(":enabled")
     }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">{{ t(":enabled_note") }}</div>
     <screen-note-option v-if="enabled" :config="config" feature="expedition" />
   </div>
 </template>

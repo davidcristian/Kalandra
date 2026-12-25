@@ -1,4 +1,5 @@
 import type { TextReading } from "@ipc/text-reading";
+import { CLIENT_STRINGS } from "@/assets/data";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import { frameMapping, type Viewport } from "@/web/stash-prices/stash-grid";
@@ -102,6 +103,9 @@ export async function readRewards(
     top: (row.top - mapping.top) / mapping.scale,
     width: row.width / mapping.scale,
     height: row.height / mapping.scale,
-    reward: parseReward(lineText(result.lines, box, top)),
+    reward: parseReward(
+      lineText(result.lines, box, top),
+      CLIENT_STRINGS.EXPEDITION_REWARD,
+    ),
   }));
 }

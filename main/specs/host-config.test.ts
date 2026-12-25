@@ -80,9 +80,11 @@ class FakeGameCapture {
 
 class FakeTextReader {
   enabled = false;
+  language = "";
 
-  update(enabled: boolean) {
+  update(enabled: boolean, language: string) {
     this.enabled = enabled;
+    this.language = language;
   }
 }
 
@@ -130,6 +132,7 @@ const CONFIG: HostConfig = {
   hideOverlayOnBlur: false,
   stashCapture: false,
   expeditionPrices: false,
+  language: "ko",
 };
 
 type Switch = {
@@ -177,6 +180,7 @@ describe("passHostConfig", () => {
     expect(sent.overlay.windowTitle).toBe("Path of Exile 2");
     expect(sent.gameCapture.windowTitle).toBe("Path of Exile 2");
     expect(sent.tray.overlayKey).toBe("Alt + Q");
+    expect(sent.textReader.language).toBe("ko");
     expect(sent.shortcuts.actions).toEqual(CONFIG.shortcuts);
     expect(sent.shortcuts.delay).toBe(120);
     expect(sent.gameLogWatcher.logFile).toBe(

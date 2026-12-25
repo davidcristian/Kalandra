@@ -55,6 +55,7 @@ CLIENT_STRING_KEY_VALUES: Sequence[BaseClientString] = [
     ClientString("TALISMAN_TIER", ["ItemDisplayStringTalismanTier"], "{0}: "),
     ClientString("GEM_LEVEL", ["Level"], "{0}: "),
     ClientString("STACK_SIZE", ["ItemDisplayStackSize"], "{0}: "),
+    ClientString("EXPEDITION_REWARD", ["RemnantRecipieAutoDescription"]),
     ClientString("SOCKETS", ["ItemDisplayStringSockets"], "{0}: "),
     ClientString("QUALITY", ["Quality"], "{0}: "),
     ClientString("PHYSICAL_DAMAGE", ["ItemDisplayWeaponPhysicalDamage"], "{0}: "),

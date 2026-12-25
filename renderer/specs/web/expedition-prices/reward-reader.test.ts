@@ -1,13 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { TextReading } from "@ipc/text-reading";
 import { fakeFrame } from "@specs/web/stash-prices/fake-capture";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
+import { init } from "@/assets/data";
+import { setupTests } from "@specs/vitest.setup";
 import { readRewards } from "@/web/expedition-prices/reward-reader";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 import type { Viewport } from "@/web/stash-prices/stash-grid";
 import {
   controllerRows,
   gameWindow,
+  germanRows,
   type PanelCapture,
   recognize,
   shortRows,
@@ -40,9 +43,15 @@ async function read(
   return { rewards, names, images };
 }
 
+beforeAll(async () => {
+  setupTests();
+  await init("en");
+});
+
 describe("readRewards", () => {
   it.each<[string, () => PanelCapture, Viewport]>([
     ["short", shortRows, VIEW],
+    ["in German", germanRows, { width: 1998, height: 1124, dpr: 1 }],
     [
       "with a controller",
       controllerRows,

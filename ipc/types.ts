@@ -16,6 +16,7 @@ export interface HostConfig {
   hideOverlayOnBlur: boolean;
   stashCapture: boolean;
   expeditionPrices: boolean;
+  language: string;
 }
 
 export interface ShortcutAction {
