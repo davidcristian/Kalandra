@@ -14,7 +14,7 @@ for them and writes none to `Client.txt`, so the pixels of the game window are t
 the stash, and in every other known area for the panel. Without the area it is for the panel first, and for the stash
 when no row names an item. Reason: one key to learn, and the areas do not overlap.
 
-**2. It is off by default.** It works on Windows, with the setting on. The same key hides the
+**2. It is off by default.** It works on Windows, with its setting and `Config.priceOverlay` on. The same key hides the
 prices when the picture shows the same rows, and prices the new ones when the list scrolled. Reason: the user decides,
 and after a scroll one press is enough.
 

@@ -24,7 +24,7 @@ They are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts
 `stash-pricer.ts` beside it. Another trade request without a key press needs a new decision. Reason: few modules
 keep the rules below, and a review sees any new background request.
 
-**2. It runs only while the user turned it on.** The stash prices widget's `enabled` setting is off by default, and
+**2. It runs only while the user turned it on.** The stash prices widget's `enabled` setting and `Config.priceOverlay` are off by default, and
 turning it off stops the timer and the running check. It also needs the account name and a league. Reason: the
 searches use the user's IP and the user's share of the limit.
 

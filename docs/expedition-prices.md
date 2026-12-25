@@ -4,7 +4,7 @@ title: Expedition prices
 
 When you click an Expedition Remnant, the game opens the **Runeshape Combinations** panel: a list of rewards, each with
 the runes it takes. With Expedition prices on, press a hotkey while that panel is open and Kalandra shows a price beside
-each reward. It is off until you turn it on.
+each reward. It is off until you turn on the [price overlay](/settings#price-overlay).
 
 It works on Windows, with mouse and keyboard or a controller, in every language of the app. Set **Language** on the General
 page to the language of your game. English and German were checked with pictures of the game. For Russian, Japanese,
@@ -12,8 +12,9 @@ Korean and Traditional Chinese, Windows needs the [text recognition of that lang
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Expedition prices** page check
-**Enable Expedition prices (Windows)**. Click **Save**.
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page check
+**Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. To have only some of them,
+uncheck the others on their own pages. Click **Save**.
 
 Open a Remnant in the game and press the hotkey **Show / hide prices**, `F6` by default. The prices show right of the
 panel in less than a second. They go at any click, when you scroll, press `Esc` or enter another area. After you

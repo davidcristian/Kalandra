@@ -360,6 +360,16 @@ describe("the hotkey that reads the game window", () => {
     ],
     ["only stash prices is on in a map", { rewards: false }, "MapWharf"],
     [
+      "the price overlay is off in a map",
+      { config: { priceOverlay: false, ritualPrices: true } },
+      "MapWharf",
+    ],
+    [
+      "the price overlay is off in a hideout",
+      { config: { priceOverlay: false } },
+      "HideoutShrine",
+    ],
+    [
       "only Expedition prices is on in a town",
       { stash: { enabled: false } },
       "G_Endgame_Town",
@@ -401,6 +411,7 @@ describe("the hotkey that reads the game window", () => {
     const { rows } = await start();
     await enter("MapWharf");
     await press(PANEL);
+    expect(rows.value).toHaveLength(5);
 
     const { AppConfig } = await import("@/web/Config");
     Object.assign(AppConfig().widgets[0], { expeditionPrices: false });

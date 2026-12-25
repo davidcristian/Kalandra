@@ -34,6 +34,7 @@ import {
 } from "./map-check/saved-marks";
 import { moveMartialWeaponAugments } from "./price-check/saved-augments";
 import { ENGLISH_DEFAULTS_40, namePresetEntries } from "./stash-search/presets";
+import { addPriceOverlay, overlayPrices } from "./screen-reading/price-overlay";
 import { DEFAULT_FONT_SIZE, validFontSize } from "./settings/font-size";
 import { stashPricesDefault } from "./stash-prices/widget";
 import type { StashPricesWidget } from "./stash-prices/widget";
@@ -165,10 +166,12 @@ export interface Config {
   alternativePricing: boolean;
   /** Whether the hotkey finds the items of a Ritual, which the user prices one by one. */
   ritualPrices: boolean;
+  /** Whether the overlay shows prices over the game: the stash, Expedition and Ritual prices whose own switch is on. */
+  priceOverlay: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 62,
+  configVersion: 63,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -248,6 +251,7 @@ export const defaultConfig = (): Config => ({
   showReferral: true,
   alternativePricing: false,
   ritualPrices: false,
+  priceOverlay: false,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -844,6 +848,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 62;
   }
 
+  if (config.configVersion < 63) {
+    addPriceOverlay(config);
+    config.configVersion = 63;
+  }
+
   return config as Config;
 }
 
@@ -852,6 +861,7 @@ function getConfigForHost(): HostConfig {
   const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
   const library = AppConfig("library") as LibraryWidget;
   const stashPrices = AppConfig("stash-prices") as StashPricesWidget;
+  const prices = overlayPrices(config);
   const hotkeys = hotkeyActions(config);
 
   return {
@@ -870,10 +880,8 @@ function getConfigForHost(): HostConfig {
     initialDelay: priceCheck.initialDelay,
     alwaysShowOverlay: config.alwaysShowOverlay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
-    stashCapture:
-      (stashPrices.enabled && stashPrices.captureEnabled) ||
-      config.ritualPrices,
-    expeditionPrices: priceCheck.expeditionPrices,
+    stashCapture: (prices.stash && stashPrices.captureEnabled) || prices.ritual,
+    expeditionPrices: prices.expedition,
     language: config.language,
   };
 }

@@ -2,6 +2,7 @@ import { createGlobalState } from "@vueuse/core";
 import { watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { canCapture } from "@/web/screen-reading/can-capture";
+import { overlayPrices } from "@/web/screen-reading/price-overlay";
 import { useViewport } from "@/web/screen-reading/viewport";
 import { requireWidget } from "@/web/settings/utils";
 import { createStashDetector } from "./stash-detector";
@@ -16,22 +17,25 @@ export const useStashDetector = createGlobalState(() => {
   const widget = () =>
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
   const detector = createStashDetector({
-    settings: widget,
+    settings: () => ({
+      ...widget(),
+      enabled: overlayPrices(AppConfig()).stash,
+    }),
     listings: () => reader.state.listings,
     hasUnread: () => (reader.state.total ?? 0) > reader.state.read,
     viewport: () => viewport.value,
     usesPicture,
-    ritualOn: () => AppConfig().ritualPrices && canCapture(),
+    ritualOn: () => overlayPrices(AppConfig()).ritual && canCapture(),
   });
   watch(
     () => [
-      widget().enabled,
+      overlayPrices(AppConfig()).stash,
       widget().tabName,
       widget().quadTab,
       ...Object.values(widget().gridCorrection),
       reader.state.listings,
       viewport.value,
-      AppConfig().ritualPrices,
+      overlayPrices(AppConfig()).ritual,
     ],
     () => {
       detector.update();

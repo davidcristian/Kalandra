@@ -11,6 +11,8 @@ import { AppConfig } from "@/web/Config";
 import { init } from "@/web/i18n";
 import EstimatedValue from "@/web/price-check/settings-estimated-value.vue";
 import PriceOverlay from "@/web/screen-reading/settings-price-overlay.vue";
+import StashPrices from "@/web/stash-prices/settings-stash-prices.vue";
+import ExpeditionPrices from "@/web/expedition-prices/settings-expedition-prices.vue";
 import RitualPrices from "@/web/stash-prices/settings-ritual-prices.vue";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
 
@@ -82,6 +84,51 @@ describe("the Price overlay page", () => {
     model.searchBudget = -3;
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 0 });
   });
+});
+
+describe("the switch of the price overlay", () => {
+  it("is the first setting of its page, and changes the config", async () => {
+    const { html, model } = await render<
+      ComponentPublicInstance & { priceOverlay: boolean }
+    >(PriceOverlay, "priceOverlay");
+    expect(html.indexOf("Enable price overlay")).toBeLessThan(
+      html.indexOf("Select your league"),
+    );
+
+    model.priceOverlay = false;
+    expect(AppConfig().priceOverlay).toBe(false);
+  });
+
+  it.each([
+    ["Stash prices", StashPrices, "Enable stash prices"],
+    ["Expedition prices", ExpeditionPrices, "Enable Expedition prices"],
+    ["Ritual prices", RitualPrices, "Enable Ritual prices"],
+  ])(
+    "is needed for the switch of the %s page, which says so",
+    async (_, page, label) => {
+      const needed = "Turn on &quot;Enable price overlay&quot;";
+      const pageWith = async (priceOverlay: boolean) => {
+        setupTests({
+          priceOverlay,
+          widgets: [
+            priceCheckWidgetMock({ suggestedPrice: true }),
+            Object.assign(stashPricesDefault(), { wmId: 3 }),
+          ],
+        });
+        const app = createSSRApp(page, { config: AppConfig() }).use(plugin);
+        return await renderToString(app);
+      };
+
+      const on = await pageWith(true);
+      expect(on).toContain(label);
+      expect(on).not.toContain(needed);
+      expect(on).not.toContain("disabled");
+
+      const off = await pageWith(false);
+      expect(off).toContain(needed);
+      expect(off).toContain("disabled");
+    },
+  );
 });
 
 describe("the side of the button above the XP bar", () => {

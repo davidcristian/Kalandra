@@ -21,7 +21,6 @@ import {
   hasButton,
   useExpeditionPrices,
 } from "@/web/expedition-prices/use-expedition-prices";
-import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { requireWidget } from "@/web/settings/utils";
 import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
@@ -31,6 +30,7 @@ import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import { canCapture } from "./can-capture";
 import { openButton } from "./open-button";
+import { overlayPrices } from "./price-overlay";
 import { useControllerPrices } from "./use-controller-prices";
 import { useViewport } from "./viewport";
 import { readGameWindow } from "./game-frame";
@@ -75,9 +75,7 @@ export const useScreenReader = createGlobalState(() => {
 
   const stash = () =>
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
-  const rewardsOn = () =>
-    requireWidget<PriceCheckWidget>("price-check", AppConfig())
-      .expeditionPrices && canCapture();
+  const rewardsOn = () => overlayPrices(AppConfig()).expedition && canCapture();
   // The last area stays in `area` after the user turns the log off, so it counts only while the log is read
   const knownArea = () => (AppConfig().readClientLog ? area.value : null);
 
@@ -92,8 +90,9 @@ export const useScreenReader = createGlobalState(() => {
     const here = place();
     return {
       wantsRewards: rewardsOn() && here !== "stash",
-      wantsRitual: AppConfig().ritualPrices && canCapture() && here !== "stash",
-      wantsStash: stash().enabled && here !== "expedition",
+      wantsRitual:
+        overlayPrices(AppConfig()).ritual && canCapture() && here !== "stash",
+      wantsStash: overlayPrices(AppConfig()).stash && here !== "expedition",
     };
   }
 
@@ -267,7 +266,7 @@ export const useScreenReader = createGlobalState(() => {
     }
     if (!isHideout(entered)) return;
     reader.enterHideout();
-    if (hasKey && stash().enabled && !settings.hideStashNote) {
+    if (hasKey && overlayPrices(AppConfig()).stash && !settings.hideStashNote) {
       showNote({ text: "screen_reading.press_stash" }, REMINDER_MS);
     }
   });

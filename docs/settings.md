@@ -136,6 +136,7 @@ league and enter your account name.
 | Label | Default | What it changes |
 | --- | --- | --- |
 | **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
+| **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On | Does the same as the hotkey with a click. It is left of the Ritual tribute. |
 | **Put the button on the right** | Off | Puts it right of the Ritual tribute. It shows while the button is on. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |

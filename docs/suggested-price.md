@@ -15,7 +15,7 @@ Settings, **Estimated value** page, and click **Save**. While it is on, the pric
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
 under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
-**Enable stash prices**, on the **Stash prices** page, turns on [stash prices](/stash-prices), which prices the items of a
+**Enable stash prices**, on the **Stash prices** page, turns on, with the [price overlay](/settings#price-overlay) on, [stash prices](/stash-prices), which prices the items of a
 public stash tab of yours with the estimated value. It is off by default, and unchecking the estimated value turns it
 off too.
 

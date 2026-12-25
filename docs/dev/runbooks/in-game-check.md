@@ -225,7 +225,7 @@ General, sets another path), and uses Alt when the file does not set it
 
 ## 8. Stash prices
 
-- **Setting:** **Account name** on the Price check page, **Enable stash prices** on its page, and **Allow reading of
+- **Setting:** **Account name** on the Price check page, **Enable price overlay** and **Enable stash prices** on their pages, and **Allow reading of
   Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**, and
   on the Stash prices page **Detect tab automatically (Windows)**. Save. A public premium stash tab named `kalandra` holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
@@ -240,7 +240,7 @@ General, sets another path), and uses Alt when the file does not set it
 
 ## 9. Expedition prices
 
-- **Setting:** **Enable Expedition prices (Windows)** on the Expedition prices page. Save.
+- **Setting:** **Enable price overlay**, and **Enable Expedition prices (Windows)** on the Expedition prices page. Save.
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
 - **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines.
 
