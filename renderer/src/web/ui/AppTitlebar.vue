@@ -6,6 +6,7 @@
     </button>
     <span v-else class="truncate px-2 pt-px">{{ title }}</span>
     <button
+      v-if="closable"
       @click.stop="emit('close')"
       tabindex="-1"
       :class="[$style.button, $style.close]"
@@ -19,11 +20,15 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-defineProps<{
-  title?: string;
-  /** Without a listener for it, the title is plain text. */
-  onClick?: () => void;
-}>();
+withDefaults(
+  defineProps<{
+    title?: string;
+    /** Without a listener for it, the title is plain text. */
+    onClick?: () => void;
+    closable?: boolean;
+  }>(),
+  { title: undefined, onClick: undefined, closable: true },
+);
 
 const emit = defineEmits<{
   (e: "close"): void;

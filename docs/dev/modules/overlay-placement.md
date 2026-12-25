@@ -19,7 +19,9 @@ check window, and what keeps the window on the screen. A DIP is a pixel divided 
 - [window-area.ts](../../../renderer/src/web/price-check/window-area.ts): `priceWindowArea()` returns the side, the
   space for the game's panel and the left edge of the price check window. When the overlay is too narrow for the panel
   and the window, the window covers a part of the panel. `useWindowArea()` follows the overlay's size, and sends
-  `OVERLAY->MAIN::track-area` again when the size changes while the window waits for the cursor.
+  `OVERLAY->MAIN::track-area` again when the size changes while the window waits for the cursor. It also keeps how far
+  the user dragged the window on each side (`offset`), adds that to the area, and uses the usual place for an item that
+  the moved window would cover (`placeFor()`).
 
 ## Units
 

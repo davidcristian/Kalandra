@@ -1,6 +1,7 @@
-import { computed, type Ref, watch } from "vue";
+import { computed, type Ref, shallowReactive, shallowRef, watch } from "vue";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
+import { NOT_MOVED, type Point } from "@/web/ui/drag-title-bar";
 import type { PriceCheckWidget, WidgetManager } from "../overlay/interfaces";
 
 /** The width of the price check window in rem, as the template of PriceCheckWindow.vue sets it. */
@@ -44,7 +45,8 @@ export function priceWindowArea(
 
 /**
  * Returns the area of the price check window for the last key press, and a function that sends the area for a new
- * press to main, which follows the cursor in it. The area is sent again when the overlay's size changes.
+ * press to main, which follows the cursor in it. The area is sent again when the overlay's size changes. `offset` is
+ * how far the user moved the window from its usual place, for each side, until Kalandra restarts or the size changes.
  */
 export function useWindowArea(
   config: () => Pick<PriceCheckWidget, "hotkeyHold" | "wmWants">,
@@ -60,8 +62,29 @@ export function useWindowArea(
       pressX,
     );
 
+  const moved = shallowReactive({ stash: NOT_MOVED, inventory: NOT_MOVED });
+  const isAtUsualPlace = shallowRef(false);
+  const area = computed(() => areaFor(pressPosition.value.x));
+  const offset = computed<Point>({
+    get: () => (isAtUsualPlace.value ? NOT_MOVED : moved[area.value.side]),
+    set(value) {
+      isAtUsualPlace.value = false;
+      moved[area.value.side] = value;
+    },
+  });
+
+  /** Uses the window's usual place for this press when the user moved the window to where the item is. */
+  function placeFor({ x, y }: Point) {
+    const { side, left, width } = areaFor(x);
+    const start = left + moved[side].x;
+    const isOverItem =
+      x >= start && x <= start + width && y >= window.screenY + moved[side].y;
+    isAtUsualPlace.value = isOverItem;
+  }
+
   function trackArea(position: { x: number; y: number }) {
-    const { left, width } = areaFor(position.x);
+    const { side, left, width } = areaFor(position.x);
+    const { x, y } = isAtUsualPlace.value ? NOT_MOVED : moved[side];
     Host.sendEvent({
       name: "OVERLAY->MAIN::track-area",
       payload: {
@@ -69,10 +92,10 @@ export function useWindowArea(
         closeThreshold: 2.5 * AppConfig().fontSize,
         from: position,
         area: {
-          x: left,
-          y: window.screenY,
+          x: left + x,
+          y: window.screenY + y,
           width,
-          height: wm.size.value.height,
+          height: wm.size.value.height - y,
         },
         dpr: window.devicePixelRatio,
       },
@@ -80,7 +103,11 @@ export function useWindowArea(
   }
 
   // A hidden page gets its new size only once main shows the overlay, which is after the key press
-  watch(wm.size, () => {
+  watch(wm.size, (size, before) => {
+    if (size.width !== before.width || size.height !== before.height) {
+      moved.stash = NOT_MOVED;
+      moved.inventory = NOT_MOVED;
+    }
     const isOpen = config().wmWants === "show" && !wm.active.value;
     if (Host.isElectron && isOpen && !isLocked.value) {
       trackArea(pressPosition.value);
@@ -88,7 +115,9 @@ export function useWindowArea(
   });
 
   return {
-    area: computed(() => areaFor(pressPosition.value.x)),
+    area,
+    offset,
+    placeFor,
     trackArea,
   };
 }

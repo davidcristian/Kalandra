@@ -53,7 +53,7 @@ Hover over a widget to show its buttons. Not every widget has all four:
 | Stopwatch | `edit`, `move`, `delete` |
 | XP tracker, Library, Stash prices | `hide`, `edit`, `move` |
 | Item search | `hide`, `move` |
-| Main button bar | `edit`, `move` |
+| Main button bar | `edit` |
 | Item info, Map check | `hide`, `edit` |
 | Price check, Settings window | none |
 
@@ -70,7 +70,10 @@ edges are other anchor points: drag one to move the widget by that point, and it
 
 ![A stash search widget in move mode with dark squares on its corners](/reference-images/otherMove.png)
 
-Kalandra stores the position as a share of the game window's width and height, so a widget keeps its place when the
+The main button bar has a title bar in place of the `move` button: drag it to move the bar. You can also drag the
+[Settings window](/settings) and the [price check](/price-check#title-bar) window by their title bars.
+
+Kalandra stores the position of a widget and of the bar as a share of the game window's width and height, so a widget keeps its place when the
 window size changes.
 
 ### Edit

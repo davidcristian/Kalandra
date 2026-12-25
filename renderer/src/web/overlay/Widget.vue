@@ -1,10 +1,11 @@
 <template>
   <div @mousedown="handleMouseDown">
     <div
+      ref="box"
       :class="[$style.widget, { 'opacity-75': isMoving }]"
       :style="widgetPosition"
     >
-      <slot :isEditing="isEditing" :isMoving="isMoving" />
+      <slot :isEditing="isEditing" :isMoving="isMoving" :drag="drag" />
       <div
         class="absolute px-1"
         :style="actionsPosition"
@@ -112,6 +113,8 @@
 <script lang="ts">
 import { defineComponent, PropType, computed, ref } from "vue";
 import { injectWidgetManager } from "@/web/overlay/injections";
+import { dragTitleBar } from "@/web/ui/drag-title-bar";
+import { anchorAfterDrag } from "./drag-widget";
 import { Widget, Anchor } from "./interfaces";
 import { useI18n } from "vue-i18n";
 
@@ -288,6 +291,20 @@ export default defineComponent({
         Math.min(Math.max(e.clientY / window.innerHeight, 0), 1) * 100;
     }
 
+    const box = ref<HTMLElement | null>(null);
+
+    /** Moves the widget by a title bar in its slot. */
+    function drag(e: MouseEvent) {
+      const from = box.value?.getBoundingClientRect();
+      if (!from) return;
+      dragTitleBar(e, (moved) => {
+        Object.assign(
+          props.config.anchor,
+          anchorAfterDrag(from, moved, wm.size.value),
+        );
+      });
+    }
+
     const isEditing = ref(false);
     const isMoving = ref(false);
 
@@ -304,6 +321,8 @@ export default defineComponent({
         }
       },
       startMove,
+      box,
+      drag,
       isMoving,
       isEditing,
       isHandleShown(pos: string) {

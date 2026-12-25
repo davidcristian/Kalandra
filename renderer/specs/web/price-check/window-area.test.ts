@@ -167,4 +167,51 @@ describe("useWindowArea", () => {
 
     expect(sent).toEqual([]);
   });
+
+  it("sends main the area where the user moved the window to, for the side it was moved on", () => {
+    const { area, offset, placeFor, trackArea } = windowArea();
+    const usual = area.value.left;
+    offset.value = { x: -200, y: 150 };
+
+    placeFor({ x: 2000, y: 500 });
+    trackArea({ x: 2000, y: 500 });
+    expect(sent.at(-1)?.area).toEqual({
+      x: usual - 200,
+      y: 150,
+      width: 460,
+      height: 1290,
+    });
+
+    placeFor({ x: 300, y: 500 });
+    trackArea({ x: 300, y: 500 });
+    expect(sent.at(-1)?.area).toMatchObject({ y: 0, height: 1440 });
+  });
+
+  it("opens at the usual place for an item under the place the user moved the window to", () => {
+    const { offset, placeFor, trackArea } = windowArea();
+    offset.value = { x: 700, y: 150 };
+    const isUsualFor = (press: { x: number; y: number }) => {
+      placeFor(press);
+      trackArea(press);
+      return offset.value.x === 0 && sent.at(-1)?.area.y === 0;
+    };
+
+    expect(isUsualFor({ x: 2100, y: 500 })).toBe(true);
+    expect(isUsualFor({ x: 2100, y: 100 })).toBe(false);
+    expect(isUsualFor({ x: 1500, y: 500 })).toBe(false);
+  });
+
+  it("puts the window back at its usual place when the overlay's size changes", async () => {
+    const { offset } = windowArea();
+    offset.value = { x: -200, y: 150 };
+
+    size.value = { width: 2560, height: 1440 };
+    await nextTick();
+    expect(offset.value).toEqual({ x: -200, y: 150 });
+
+    size.value = { width: 1920, height: 1080 };
+    await nextTick();
+    expect(offset.value).toEqual({ x: 0, y: 0 });
+    expect(sent.at(-1)?.area).toMatchObject({ y: 0, height: 1080 });
+  });
 });

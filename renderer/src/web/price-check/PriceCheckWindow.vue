@@ -7,6 +7,11 @@
       'flex-row-reverse': clickPosition === 'inventory',
     }"
   >
+    <check-position-circle
+      v-if="showCheckPos"
+      :position="checkPosition"
+      style="z-index: -1"
+    />
     <div
       v-if="!isBrowserShown"
       class="layout-column shrink-0"
@@ -14,10 +19,14 @@
     ></div>
     <div
       id="price-window"
+      ref="priceWindow"
       class="layout-column shrink-0 self-start max-h-full text-gray-200 pointer-events-auto"
       style="width: 28.75rem; max-width: 100%; height: auto"
+      :style="{ translate }"
     >
       <AppTitleBar
+        :class="{ 'cursor-move': !isBrowserShown }"
+        @mousedown="startMove"
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
@@ -55,11 +64,6 @@
       </AppTitleBar>
       <div class="layout-column min-h-0 bg-gray-800 rounded-b">
         <background-info />
-        <check-position-circle
-          v-if="showCheckPos"
-          :position="checkPosition"
-          style="z-index: -1"
-        />
         <template v-if="item?.isErr()">
           <ui-error-box class="m-4">
             <template #name>{{ t(item.error.name) }}</template>
@@ -116,6 +120,7 @@
         <related-items
           v-if="item?.isOk()"
           class="pointer-events-auto"
+          :style="{ translate }"
           :item="item.value"
           :click-position="clickPosition"
         />
@@ -158,6 +163,12 @@ import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { PriceCheckWidget, WidgetSpec } from "../overlay/interfaces";
 import { loadUltraLateItems } from "@/assets/data";
 import { useWindowArea } from "./window-area";
+import {
+  dragTitleBar,
+  layoutBox,
+  translateBy,
+  withinReach,
+} from "@/web/ui/drag-title-bar";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
 
 type ParseError = {
@@ -254,7 +265,7 @@ export default defineComponent({
     const item = ref<null | Result<ParsedItem, ParseError>>(null);
     const advancedCheck = shallowRef(false);
     const checkPosition = shallowRef({ x: 1, y: 1 });
-    const { area, trackArea } = useWindowArea(
+    const { area, offset, placeFor, trackArea } = useWindowArea(
       () => props.config,
       wm,
       checkPosition,
@@ -264,6 +275,7 @@ export default defineComponent({
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
       if (e.target !== "price-check") return;
 
+      placeFor(e.position);
       if (Host.isElectron && !e.focusOverlay) {
         trackArea(e.position);
       }
@@ -371,6 +383,20 @@ export default defineComponent({
       wm.show(settings.wmId);
     }
 
+    const priceWindow = shallowRef<HTMLElement | null>(null);
+
+    // The built-in browser fills the rest of the overlay, so the window beside it stays in its place
+    function startMove(e: MouseEvent) {
+      if (isBrowserShown.value) return;
+      const from = offset.value;
+      dragTitleBar(e, (moved) => {
+        if (!priceWindow.value) return;
+        const to = { x: from.x + moved.x, y: from.y + moved.y };
+        const box = layoutBox(priceWindow.value);
+        offset.value = withinReach(to, box, wm.size.value);
+      });
+    }
+
     const browser = shallowRef<InstanceType<typeof BuiltInBrowser>>();
 
     function showBrowser(url: string) {
@@ -389,6 +415,11 @@ export default defineComponent({
     return {
       t,
       area,
+      priceWindow,
+      startMove,
+      translate: computed(() =>
+        isBrowserShown.value ? undefined : translateBy(offset.value),
+      ),
       clickPosition,
       isBrowserShown,
       browser,

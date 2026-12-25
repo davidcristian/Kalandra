@@ -32,7 +32,7 @@ If nothing happens, read [Nothing happens](/nothing-happens). If the window show
 
 ## Title bar
 
-The title bar shows the selected league. Click it to open Settings, **Price check** page, where you change the league.
+The title bar shows the selected league. Click it to open Settings, **Price check** page, where you change the league. Drag it to move the window. Kalandra keeps the place for each side of the screen until it restarts or the screen size changes, and uses the usual place when the window would cover the item.
 The button with two arrows shows how many Exalted Orbs (or Chaos Orbs, see **Primary base currency:** under
 [Settings](#settings)) one Divine Orb costs. Click it for a table that converts 0.1 to 0.9 Divine Orb. A line under
 the title bar names a new version of Kalandra: on the Windows installer and the Linux AppImage once it has downloaded,
