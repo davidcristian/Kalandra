@@ -6,6 +6,8 @@ title: Download
 import { useData } from 'vitepress'
 
 const { theme } = useData()
+const version = theme.value.downloadVersion ?? theme.value.appVersion
+const macVersion = theme.value.macVersion ?? version
 </script>
 
 Download Kalandra only from this page or from the
@@ -14,15 +16,13 @@ contain malware.
 
 | Download | Updates itself |
 | --- | --- |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-Setup-${theme.appVersion}.exe`">Windows 10 or later (installer)</a> | Yes |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.exe`">Windows 10 or later (portable)</a> | No |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}.AppImage`">Linux (AppImage)</a> | Yes |
-| <a :href="`${theme.github.releasesUrl}/download/v${theme.appVersion}/Kalandra-${theme.appVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-Setup-${version}.exe`">Windows 10 or later (installer)</a> | Yes |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-${version}.exe`">Windows 10 or later (portable)</a> | No |
+| <a :href="`${theme.github.releasesUrl}/download/v${version}/Kalandra-${version}.AppImage`">Linux (AppImage)</a> | Yes |
+| <a :href="`${theme.github.releasesUrl}/download/v${macVersion}/Kalandra-${macVersion}-universal.dmg`">macOS 13 or later (dmg)</a> | No |
 
-These links download version {{ theme.appVersion }}. If a link returns an error, open the
-[releases page](https://github.com/davidcristian/Kalandra/releases), which lists every published version. The macOS
-file is added after the others, so its link can return an error for some hours after a new version, and version 0.19.1
-has none.
+These links download version {{ version }}, and version {{ macVersion }} for macOS, whose file is added some time after the
+others. The [releases page](https://github.com/davidcristian/Kalandra/releases) lists every published version.
 
 The portable download runs without being installed. It starts slower than an installed copy because it unpacks
 itself on each start. The macOS file is a universal build that runs on both Intel and Apple silicon Macs.

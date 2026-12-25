@@ -65,7 +65,7 @@ It exits with 2 when it cannot read a file or a package file has no version stri
 | --- | --- |
 | `README.md` | The first `Kalandra-Setup-X.Y.Z`, in the downloads badge |
 | `.github/ISSUE_TEMPLATE/bug-report.yml` | The first list line that is a version: the top option of the Version dropdown |
-| `docs/.vitepress/config.js` | `appVersion: 'X.Y.Z'`, which the download links are built from |
+| `docs/.vitepress/config.js` | `appVersion: 'X.Y.Z'`, which the download links of a local build of the site use |
 | `main/package.json` | `version`, which `app.getVersion()` returns and electron-builder names files and the tag with |
 | `main/package-lock.json` | The top `version` and `packages[""].version` |
 
@@ -100,20 +100,20 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
      pass, whose two `package` jobs each log `uploading` once per file, and whose Hash step prints
      a `latest*.yml` with `version: X.Y.Z`;
    - a run of the Docs workflow (`pages.yml`), because the bump changes
-     `docs/.vitepress/config.js`. The site then links to the `vX.Y.Z` files, which return 404
-     until step 8, so do not wait long between the push and publishing.
+     `docs/.vitepress/config.js`. The site keeps its links to the newest published version.
 7. **Check the draft.** It has the three files the download page links to, with exactly these
    names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe` and `Kalandra-X.Y.Z.AppImage`.
    It also has `latest.yml` and `latest-linux.yml`, which the auto updater reads. Install the Windows build on a test machine and
    run the entries of [in-game-check.md](in-game-check.md) that the release touches.
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:
-   - the download page links work;
+   - a run of the Docs workflow, after which the download page links to `X.Y.Z`, and still to the older dmg for macOS;
    - an installed copy finds the update at its next check, which runs at startup and every 16
      hours (`main/src/AppUpdater.ts`). The NSIS install and the AppImage download it and install
      it on exit. The portable exe only reports it. The macOS build reports it too, once the
      release has its `latest-mac.yml`;
-   - a run of the macOS workflow, which adds `Kalandra-X.Y.Z-universal.dmg` to the release.
+   - a run of the macOS workflow, which adds `Kalandra-X.Y.Z-universal.dmg` to the release, and a second Docs run after
+     it, which links to that file.
    To give a fix to a few people without an update for everyone, publish it as a pre-release. Installed copies then
    find no update, since the updater reads GitHub's latest release, which is never a pre-release. The download page
    links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later.
@@ -152,4 +152,4 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
 - **The macOS run fails with `The job was not acquired by Runner`.** No hosted macOS runner was free. Choose Re-run
   all jobs later; the other downloads are not affected.
 - **A download link returns 404 after publishing.** A file name in the release differs from the
-  name `docs/download.md` builds from `appVersion`. Compare the two.
+  name `docs/download.md` builds. Compare the two.
