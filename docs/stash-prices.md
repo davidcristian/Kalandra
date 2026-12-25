@@ -117,6 +117,8 @@ Values in **% of screen height** stay right when you change the resolution. For 
 
 - A unique, a currency stack, a gem and other items with a [price estimate](/price-check#price-estimate) get that price,
   without a search.
+- A unique gets a search when at least 2 in 5 of its rolls are in the best tenth of their range, since the price estimate does not look at
+  rolls. When too few such items are for sale, it keeps the price estimate and is never marked as trash.
 - Every other item gets one trade search, at most one every 15 seconds, and its
   [estimated value](/suggested-price). The newest item goes first.
 - An item keeps its price while it stays in the tab.

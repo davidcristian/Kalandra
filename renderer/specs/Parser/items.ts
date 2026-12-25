@@ -2157,3 +2157,40 @@ Greentusk.category = ItemCategory.OneHandedSword;
 Greentusk.rarity = ItemRarity.Unique;
 Greentusk.itemLevel = 66;
 // #endregion Greentusk
+
+// #region HighRollUnique
+export const HighRollUnique = new TestItem(`Item Class: Quarterstaves
+Rarity: Unique
+Duality
+Warding Quarterstaff
+--------
+Physical Damage: 187-310 (augmented)
+Critical Hit Chance: 10.00%
+Attacks per Second: 1.69 (augmented)
+--------
+Requires: Level 65, 127 (unmet) Dex, 50 Int
+--------
+Item Level: 84
+--------
+{ Implicit Modifier }
++39(30-50) to maximum Runic Ward
+--------
+{ Unique Modifier — Damage, Physical, Attack }
+298(200-300)% increased Physical Damage
+{ Unique Modifier — Damage, Attack, Critical }
++21(20-30)% to Critical Damage Bonus
+{ Unique Modifier — Attack, Speed }
+21(12-22)% increased Attack Speed
+{ Unique Modifier }
+Gain Finality for 0.5 seconds per Combo expended when using Skills
+{ Unique Modifier }
+Gain 514(500-1000) Guard for 0.5 seconds per Combo expended when using Skills
+--------
+Dannig saw Seren in his mind's eye, a public ornament of
+extravagance. Until she bore Cadigan a son and vanished.
+Decadence covering brutality, like all Kalguuran customs.
+`);
+HighRollUnique.category = ItemCategory.Warstaff;
+HighRollUnique.rarity = ItemRarity.Unique;
+HighRollUnique.itemLevel = 84;
+// #endregion HighRollUnique

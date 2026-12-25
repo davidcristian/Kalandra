@@ -106,6 +106,14 @@ export function thresholdInDivine(
   return amount * price;
 }
 
+/** Returns whether a price is below the trash threshold and the item cannot be worth more. */
+export function isTrash(
+  price: Extract<ListingPrice, { status: "priced" }>,
+  threshold: number | null,
+): boolean {
+  return threshold !== null && price.value < threshold && !price.isAtLeast;
+}
+
 /**
  * Returns the mark of a listing: valuable or trash for a priced one when that highlight is on, a plain mark for one
  * without a price, a light one while a search prices it, and none while it waits. Without a threshold no item is trash.
@@ -117,7 +125,7 @@ export function markKind(
 ): MarkKind | null {
   switch (price?.status) {
     case "priced":
-      if (threshold !== null && price.value < threshold) {
+      if (isTrash(price, threshold)) {
         return toggles.trash ? "trash" : null;
       }
       return toggles.valuable ? "valuable" : null;

@@ -1,6 +1,6 @@
 /** Prices one item of the stash tab as the price check does: from the price file, or from the cheapest listings. */
 
-import type { ParsedItem } from "@/parser";
+import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
 import { presetOptions } from "@/web/price-check/preset-options";
@@ -17,6 +17,7 @@ import {
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
+import { enableHighRolls } from "./high-rolls";
 import { UNREADABLE } from "./item-text";
 import type { PauseReason } from "./stash-requests";
 
@@ -33,6 +34,8 @@ export type ListingPrice =
       /** Null for a price from the price file, which has no reliability. */
       reliability: Reliability | null;
       source: "price-file" | "listings";
+      /** Whether the item's high rolls can make it worth more, so that it never counts as trash. */
+      isAtLeast?: true;
     }
   | { status: "too-few" }
   | { status: "cannot-read"; reason: string }
@@ -46,7 +49,9 @@ const COMPARED = 20;
 const FETCH_SIZE = 10;
 
 /** Returns the price check's estimate from the price file, for the whole stack, or undefined when the file has none. */
-function fileEstimate(item: ParsedItem): ListingPrice | undefined {
+function fileEstimate(
+  item: ParsedItem,
+): Extract<ListingPrice, { status: "priced" }> | undefined {
   const query = getDetailsId(item);
   const entry = query && usePoeninja().findPriceByQuery(query);
   if (!entry) return undefined;
@@ -73,6 +78,18 @@ function searchPreset(item: ParsedItem, league: string) {
     : preset;
 }
 
+/** Returns the filters for a unique with high rolls that the price file prices by its name alone, or undefined. */
+function highRollPreset(item: ParsedItem, league: string) {
+  if (item.rarity !== ItemRarity.Unique) return undefined;
+  try {
+    const preset = searchPreset(item, league);
+    return preset && enableHighRolls(preset.stats) ? preset : undefined;
+  } catch (error) {
+    console.warn("[stash-prices] Cannot read the rolls of a unique:", error);
+    return undefined;
+  }
+}
+
 /** Returns the price of an item that needs no search, from the price file or as one it cannot price, else undefined. */
 export function priceWithoutSearch(
   item: ParsedItem,
@@ -80,7 +97,8 @@ export function priceWithoutSearch(
 ): ListingPrice | undefined {
   try {
     const estimate = fileEstimate(item);
-    if (estimate || searchPreset(item, league)) return estimate;
+    if (estimate) return highRollPreset(item, league) ? undefined : estimate;
+    if (searchPreset(item, league)) return undefined;
     return { status: "cannot-read", reason: NO_ESTIMATE };
   } catch (error) {
     console.warn("[stash-prices] Cannot build the item's filters:", error);
@@ -100,13 +118,16 @@ export interface SearchRequest {
 /**
  * Searches the item with the price check's default filters and its list of valuable stats, fetches the 20 cheapest
  * listings and estimates a value from them, as the estimated value line does. Returns why it stopped when
- * `holdFetch` holds a fetch, and throws the trade site's errors.
+ * `holdFetch` holds a fetch, and throws the trade site's errors. A unique with high rolls is compared with others that
+ * have them, and keeps the price of the price file when too few do.
  */
 export async function searchPrice(
   item: ParsedItem,
   request: SearchRequest,
 ): Promise<ListingPrice | PauseReason | "stopped"> {
-  const preset = searchPreset(item, request.league);
+  const estimate = fileEstimate(item);
+  const highRolls = estimate && highRollPreset(item, request.league);
+  const preset = highRolls ?? searchPreset(item, request.league);
   if (!preset) return { status: "cannot-read", reason: NO_ESTIMATE };
 
   const body = createTradeRequest(preset.filters, preset.stats, item);
@@ -127,7 +148,9 @@ export async function searchPrice(
   }
 
   const suggested = suggestPrice(listings, search.total);
-  if (!suggested) return { status: "too-few" };
+  if (!suggested) {
+    return highRolls ? { ...estimate, isAtLeast: true } : { status: "too-few" };
+  }
   return {
     status: "priced",
     value: suggested.price,
