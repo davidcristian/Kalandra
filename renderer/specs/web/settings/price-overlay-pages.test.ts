@@ -132,20 +132,35 @@ describe("the switch of the price overlay", () => {
 });
 
 describe("the side of the button above the XP bar", () => {
-  it.each([true, false])(
-    "is a setting only while the button shows: %s",
-    async (showButton) => {
-      setupTests({
-        widgets: [Object.assign(stashPricesDefault(), { wmId: 3 })],
-      });
-      AppConfig().screenReading.showButton = showButton;
-      const page = createSSRApp(PriceOverlay, { config: AppConfig() });
-      const html = await renderToString(page.use(plugin));
+  /** Returns whether each side is chosen, by its label, as the page shows it. */
+  async function sidesOf(showButton: boolean, buttonOnRight: boolean) {
+    setupTests({
+      widgets: [Object.assign(stashPricesDefault(), { wmId: 3 })],
+    });
+    Object.assign(AppConfig().screenReading, { showButton, buttonOnRight });
+    const page = createSSRApp(PriceOverlay, { config: AppConfig() });
+    const html = await renderToString(page.use(plugin));
+    expect(html).toContain("Show button above the XP bar");
+    const buttons = html.matchAll(
+      /<button[^>]*aria-pressed="(\w+)"[^>]*>([^<]*)<\/button>/g,
+    );
+    return [...buttons].map(([, pressed, label]) => [label.trim(), pressed]);
+  }
 
-      expect(html).toContain("Show button above the XP bar");
-      expect(html.includes("Put the button on the right")).toBe(showButton);
-    },
-  );
+  it("is Left or Right, as the config says", async () => {
+    expect(await sidesOf(true, false)).toEqual([
+      ["Left", "true"],
+      ["Right", "false"],
+    ]);
+    expect(await sidesOf(true, true)).toEqual([
+      ["Left", "false"],
+      ["Right", "true"],
+    ]);
+  });
+
+  it("is hidden while the button does not show", async () => {
+    expect(await sidesOf(false, false)).toEqual([]);
+  });
 });
 
 describe("the Ritual prices page", () => {
