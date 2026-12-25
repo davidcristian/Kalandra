@@ -83,8 +83,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
   listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
   tab, so other tabs need the frame or the setting.
-- `stashGrid(view, layout, correction)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
-  covers the game window's client area, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
+- `stashGrid(view, layout, correction, blackBar)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
+  covers the game window's client area, moved right by the black bar, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
   `GridCorrection` adds `left`, `top` and `cell` (the cell of a normal tab) in pixels of the game window (`unit`
   `px`, divided by the device pixel ratio) or in percent of the window height (`%`). A value that is not a number
   counts as 0, and a cell stays at least 1 pixel wide.
@@ -94,6 +94,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `sampleArea(frame, normal)` returns the part of the frame to read, from its top left corner to the far corner of
   the grid, and the scale that makes a quad cell 32 pixels wide (`SAMPLE_CELL`), or 1 when it is narrower in the
   frame. At 16 pixels a test put the corner samples on the grid lines.
+
+- `leftBlackBar(frame, mapping)` in `black-bar.ts` returns the width of the black bar on the left, which the game draws when
+  its picture is narrower than the window: the columns whose pixels are all at 10 or less. It reads the left half.
+  It is tested on drawn pictures only. Other parts of the app do not use it ([refinement 133](../refinements/tasks/133-black-bars-outside-the-stash.md)).
 
 ### The lines of the grid (`grid-lines.ts`)
 
@@ -147,7 +151,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
   than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
   difference. Otherwise it returns `other-tab`, `no-items` before there is a listing, or `no-grid`, and opens nothing. A
-  grid that the frame shows places `quad` and `folder` also then, for the alignment view. Without a frame, `show(null)`
+  grid that the frame shows places `quad` and `folder` also then, for the alignment view. On `no-grid` it measures the black
+  bar and looks once more beside it, in the same frame. It keeps a bar that showed a grid until the window size changes. Without a frame, `show(null)`
   opens the marks where the state is.
 - `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
   off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and

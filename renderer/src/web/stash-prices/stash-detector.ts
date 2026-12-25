@@ -1,5 +1,6 @@
 import { shallowReactive } from "vue";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
+import { leftBlackBar } from "./black-bar";
 import { readGridLayout, readGridPlace } from "./grid-lines";
 import {
   RITUAL_PLACES,
@@ -88,6 +89,9 @@ export function createStashDetector(sources: DetectorSources) {
   // Where the last picture showed the window of a Ritual, or null when it showed none
   let ritual: RitualPlace | null = null;
   let lastQuad: boolean | null = null;
+  // The black bar on the left of the game's picture, for the window size it was found at
+  let blackBar = 0;
+  let barView = "";
   let tabName = "";
   let quadTab = false;
 
@@ -128,13 +132,28 @@ export function createStashDetector(sources: DetectorSources) {
     return true;
   }
 
+  /** Looks for the tab where the last one was, and then beside the black bar that the frame shows. */
+  function lookBesideBar(frame: GameFrame): TabSeen {
+    const seen = look(frame);
+    if (seen !== "no-grid") return seen;
+    const lastBar = blackBar;
+    blackBar = leftBlackBar(
+      frame,
+      frameMapping(frame.size, sources.viewport()),
+    );
+    if (blackBar === lastBar) return seen;
+    const seenBeside = look(frame);
+    if (seenBeside === "no-grid") blackBar = lastBar;
+    return seenBeside;
+  }
+
   /** Compares the stash grid in a frame with the listings, and places the grid there. */
   function look(frame: GameFrame): TabSeen {
     const view = sources.viewport();
     const { gridCorrection } = sources.settings();
     const mapping = frameMapping(frame.size, view);
     const inFrame = (layout: TabLayout) =>
-      gridInFrame(stashGrid(view, layout, gridCorrection), mapping);
+      gridInFrame(stashGrid(view, layout, gridCorrection, blackBar), mapping);
     // This grid reaches furthest right and down, so its area holds the others too
     const area = sampleArea(
       frame.size,
@@ -172,6 +191,10 @@ export function createStashDetector(sources: DetectorSources) {
       lastQuad = null;
     }
     ({ tabName, quadTab } = settings);
+    const { width, height, dpr } = sources.viewport();
+    const viewText = `${width} x ${height} at ${dpr}`;
+    if (viewText !== barView) blackBar = 0;
+    barView = viewText;
     // A quad tab stays one after the user takes out the items that show it
     if (needsQuad(sources.listings())) lastQuad = true;
     if (!(ritual ? sources.ritualOn() : settings.enabled)) state.open = false;
@@ -179,13 +202,13 @@ export function createStashDetector(sources: DetectorSources) {
     state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
     state.grid = ritual
       ? ritualGrid(sources.viewport(), ritual)
-      : stashGrid(sources.viewport(), state, settings.gridCorrection);
+      : stashGrid(sources.viewport(), state, settings.gridCorrection, blackBar);
   }
 
   /** Shows the marks when the frame shows the tab, or where the last one was without a frame, and returns what it saw. */
   function show(frame: GameFrame | null): TabSeen {
     placeRitual(null);
-    const seen = frame ? look(frame) : "tab";
+    const seen = frame ? lookBesideBar(frame) : "tab";
     if (seen === "tab") {
       state.open = true;
       update();

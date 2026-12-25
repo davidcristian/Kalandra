@@ -195,6 +195,102 @@ describe("createStashDetector", () => {
     expect(detector.show(tab(NORMAL_TAB, settings.gridCorrection))).toBe("tab");
   });
 
+  describe("with black bars beside the game's picture", () => {
+    const BAR = 420;
+
+    /** Returns a picture of a 32:9 window whose game picture starts after the bar. */
+    function besideBar(layout: TabLayout, bar = BAR, correction = NONE) {
+      const { width, height } = view;
+      const grid = stashGrid(view, layout, correction);
+      const image = new SyntheticFrame(width, height)
+        .gameWorld()
+        .stash(
+          { ...grid, left: grid.left + bar },
+          layout.quad ? 24 : 12,
+          ITEMS,
+        );
+      for (let at = 0; at < image.data.length; at += 4) {
+        const x = (at / 4) % width;
+        // A window capture gives a black that is not always exactly 0
+        if (x < bar || x >= width - bar) image.data.fill(3, at, at + 3);
+      }
+      return fakeFrame(image);
+    }
+
+    beforeEach(() => {
+      view = { width: 2560, height: 720, dpr: 1 };
+      detector.update();
+    });
+
+    it.each(LAYOUTS)("finds the tab beside the bar: %o", (layout) => {
+      expect(detector.show(besideBar(layout))).toBe("tab");
+
+      expect(detector.state).toMatchObject({ open: true, ...layout });
+      const { left } = stashGrid(view, layout, NONE);
+      expect(detector.state.grid.left).toBeCloseTo(left + BAR);
+    });
+
+    it("finds the items of any tab beside the bar without the listings", () => {
+      usesPicture = true;
+      listings = [];
+      expect(detector.show(besideBar(QUAD_TAB))).toBe("tab");
+      expect(detector.state.items).toHaveLength(ITEMS.length);
+    });
+
+    it("measures the bar in the pixels of the picture at 150% display scaling", () => {
+      const pixels = view;
+      const frame = besideBar(NORMAL_TAB);
+      view = {
+        width: pixels.width / 1.5,
+        height: pixels.height / 1.5,
+        dpr: 1.5,
+      };
+      detector.update();
+
+      expect(detector.show(frame)).toBe("tab");
+      const { left } = stashGrid(view, NORMAL_TAB, NONE);
+      expect(detector.state.grid.left).toBeCloseTo(left + BAR / 1.5);
+    });
+
+    it("keeps the bar without a picture, and forgets it with another window size", () => {
+      detector.show(besideBar(NORMAL_TAB));
+      detector.hide();
+      detector.show(null);
+      const { left } = stashGrid(view, NORMAL_TAB, NONE);
+      expect(detector.state.grid.left).toBeCloseTo(left + BAR);
+
+      view = { width: 1280, height: 720, dpr: 1 };
+      detector.update();
+      expect(detector.state.grid).toEqual(stashGrid(view, NORMAL_TAB, NONE));
+    });
+
+    it("finds the tab again after the bar is gone from a window of the same size", () => {
+      detector.show(besideBar(NORMAL_TAB));
+      expect(detector.show(tab(NORMAL_TAB))).toBe("tab");
+      expect(detector.state.grid).toEqual(stashGrid(view, NORMAL_TAB, NONE));
+    });
+
+    it("still finds the tab where a user's own correction already moved the grid past the bar", () => {
+      settings.gridCorrection = { ...NONE, left: BAR };
+      expect(detector.show(besideBar(NORMAL_TAB))).toBe("tab");
+      expect(detector.state.grid).toEqual(
+        stashGrid(view, NORMAL_TAB, settings.gridCorrection),
+      );
+    });
+
+    it("keeps the grid for a picture without a tab, or one that is all black", () => {
+      detector.show(besideBar(NORMAL_TAB));
+      const { grid } = detector.state;
+      const { width, height } = view;
+      const black = new SyntheticFrame(width, height);
+      expect(detector.show(fakeFrame(black))).toBe("no-grid");
+      const world = new SyntheticFrame(width, height).gameWorld();
+      expect(detector.show(fakeFrame(world))).toBe("no-grid");
+      detector.update();
+      expect(detector.state.grid).toEqual(grid);
+    });
+  });
+
   it("shows the marks without a picture where the last one, the setting or the listings place them", () => {
     detector.show(tab({ quad: true, folder: false, controller: true }));
     detector.hide();
