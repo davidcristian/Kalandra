@@ -96,6 +96,40 @@ describe("captureFrame", () => {
     expect(capture.ended).toBe(true);
   });
 
+  it("ends the capture and fails when the video never starts", async () => {
+    capture.play = async () => await new Promise<never>(() => {});
+    const failure = expect(captureFrame(capture)).rejects.toThrow(
+      "Windows gave no picture of the game window",
+    );
+    await vi.advanceTimersByTimeAsync(FIRST_FRAME_MS);
+
+    await failure;
+    expect(capture.ended).toBe(true);
+  });
+
+  it("fails when Windows starts no capture, and ends one that starts later", async () => {
+    let start: (stream: FakeStream) => void = () => {};
+    capture.getDisplayMedia = async () =>
+      await new Promise<FakeStream>((resolve) => {
+        start = resolve;
+      });
+    const failure = expect(captureFrame(capture)).rejects.toThrow(
+      "Windows gave no picture of the game window",
+    );
+    await vi.advanceTimersByTimeAsync(FIRST_FRAME_MS);
+    await failure;
+    expect(capture.ended).toBe(false);
+
+    start(capture.stream);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(capture.ended).toBe(true);
+  });
+
+  it("leaves no timer after a picture", async () => {
+    await captureFrame(capture);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("ends the capture when the video cannot play", async () => {
     capture.playFailure = new Error("no decoder");
 
