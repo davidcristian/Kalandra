@@ -41,6 +41,7 @@ function widgetOf<T extends Widget>(config: Config, type: string): T {
 
 /** Sets `config` with the real updateConfig() and returns the HostConfig that pushHostConfig() sends. */
 function pushedHostConfig(config: Config): HostConfig {
+  sent = [];
   actual.updateConfig(config);
   actual.pushHostConfig();
   const events = sent.filter(
@@ -61,6 +62,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.logKeys = true;
     config.windowTitle = "Path of Exile 2 (window)";
     config.language = "de";
+    config.priceOverlay = true;
     config.readClientLog = true;
     config.alwaysShowOverlay = true;
     config.hideOverlayOnBlur = true;
@@ -95,6 +97,13 @@ describe("the settings that pushHostConfig() sends to main", () => {
     } satisfies HostConfig);
   });
 
+  it("sends no Expedition prices while the price overlay is off", () => {
+    const config = actual.defaultConfig();
+    widgetOf<PriceCheckWidget>(config, "price-check").expeditionPrices = true;
+
+    expect(pushedHostConfig(config).expeditionPrices).toBe(false);
+  });
+
   it.each([
     { enabled: false, captureEnabled: true, stashCapture: false },
     { enabled: true, captureEnabled: false, stashCapture: false },
@@ -115,7 +124,11 @@ describe("the settings that pushHostConfig() sends to main", () => {
       });
 
       config.ritualPrices = ritualPrices;
+      config.priceOverlay = true;
       expect(pushedHostConfig(config).stashCapture).toBe(stashCapture);
+
+      config.priceOverlay = false;
+      expect(pushedHostConfig(config).stashCapture).toBe(false);
     },
   );
 

@@ -184,6 +184,10 @@ describe("the hotkeys the renderer sends to main", () => {
 
       Object.assign(config.screenReading, { key: null });
       expect(shortcutActions(config)).toHaveLength(3);
+
+      Object.assign(config.screenReading, { key: "F7" });
+      config.priceOverlay = false;
+      expect(shortcutActions(config)).toHaveLength(3);
     },
   );
 });

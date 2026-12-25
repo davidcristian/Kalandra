@@ -1,29 +1,23 @@
 <template>
-  <div class="mb-4">
-    <ui-checkbox
-      class="mb-1"
-      :class="{ 'opacity-50': !suggestedPrice }"
-      :disabled="!suggestedPrice"
-      v-model="enabled"
-      >{{ t(":enabled") }}</ui-checkbox
-    >
-    <div v-if="!suggestedPrice" class="text-orange-400">
-      {{ t(":needs_estimate") }}
-    </div>
-  </div>
+  <price-switch
+    :config="config"
+    :missing="suggestedPrice ? '' : t(':needs_estimate')"
+    v-model="enabled"
+    >{{ t(":enabled") }}</price-switch
+  >
 </template>
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import PriceSwitch from "@/web/screen-reading/PriceSwitch.vue";
 import { configProp, requireWidget } from "../settings/utils";
 import { setStashPricesEnabled, type StashPricesWidget } from "./widget";
 
 /** The switch of stash prices, which need the estimated value. */
 export default defineComponent({
-  components: { UiCheckbox },
+  components: { PriceSwitch },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("stash_prices");

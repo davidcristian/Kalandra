@@ -44,6 +44,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
   find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+- `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
+  (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
+  of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
   else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the

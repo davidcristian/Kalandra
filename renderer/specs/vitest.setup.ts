@@ -161,6 +161,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     logKeys: false,
     alternativePricing: false,
     ritualPrices: false,
+    priceOverlay: true,
     accountName: "TestAccount",
     stashScroll: false,
     language: "en",

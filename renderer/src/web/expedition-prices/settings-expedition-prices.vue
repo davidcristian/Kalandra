@@ -1,8 +1,8 @@
 <template>
   <div class="max-w-md p-2">
-    <ui-checkbox class="mb-4" v-model="enabled">{{
+    <price-switch :config="config" v-model="enabled">{{
       t(":enabled")
-    }}</ui-checkbox>
+    }}</price-switch>
     <screen-note-option v-if="enabled" :config="config" feature="expedition" />
   </div>
 </template>
@@ -12,12 +12,12 @@ import { defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import ScreenNoteOption from "@/web/screen-reading/ScreenNoteOption.vue";
-import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import PriceSwitch from "@/web/screen-reading/PriceSwitch.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
 
 export default defineComponent({
   name: "expedition_prices.name",
-  components: { ScreenNoteOption, UiCheckbox },
+  components: { ScreenNoteOption, PriceSwitch },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("expedition_prices");

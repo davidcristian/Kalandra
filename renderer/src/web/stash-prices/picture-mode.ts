@@ -1,5 +1,6 @@
 import { AppConfig, type Config } from "@/web/Config";
 import { canCapture } from "@/web/screen-reading/can-capture";
+import { overlayPrices } from "@/web/screen-reading/price-overlay";
 import { requireWidget } from "@/web/settings/utils";
 import type { StashPricesWidget } from "./widget";
 
@@ -15,5 +16,8 @@ export function usesPicture(config: Config = AppConfig()): boolean {
 /** Returns the settings of the reader and the pricer of the listings, which are off while the picture has the items. */
 export function listingSettings(): StashPricesWidget {
   const widget = requireWidget<StashPricesWidget>("stash-prices", AppConfig());
-  return { ...widget, enabled: widget.enabled && !usesPicture() };
+  return {
+    ...widget,
+    enabled: overlayPrices(AppConfig()).stash && !usesPicture(),
+  };
 }

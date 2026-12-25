@@ -8,7 +8,7 @@ import { entrySearchText } from "./stash-search/presets";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { LibraryWidget } from "./library/widget";
 import { READ_SCREEN_TARGET } from "@ipc/screen-reading";
-import type { StashPricesWidget } from "./stash-prices/widget";
+import { overlayPrices } from "./screen-reading/price-overlay";
 import { offersCraftOfExile } from "./item-check/craft-of-exile";
 
 function widgetOfType<T extends widget.Widget | undefined>(
@@ -104,15 +104,7 @@ export function hotkeyActions(config: Config): HotkeyActions {
     { type: "copy-item", target: "log-item" },
     true,
   );
-  const stashPrices = widgetOfType<StashPricesWidget | undefined>(
-    config,
-    "stash-prices",
-  );
-  if (
-    priceCheck.expeditionPrices ||
-    stashPrices?.enabled ||
-    config.ritualPrices
-  ) {
+  if (Object.values(overlayPrices(config)).some(Boolean)) {
     add(
       config.screenReading.key,
       "read-screen",

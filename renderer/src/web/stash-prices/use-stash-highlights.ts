@@ -2,6 +2,7 @@ import { createGlobalState } from "@vueuse/core";
 import { computed } from "vue";
 import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
+import { overlayPrices } from "@/web/screen-reading/price-overlay";
 import { requireWidget } from "@/web/settings/utils";
 import { highlightView, itemRect, thresholdInDivine } from "./highlight-marks";
 import {
@@ -48,7 +49,9 @@ export const useStashHighlights = createGlobalState(() => {
     );
   });
 
-  const showsGrid = computed(() => widget().enabled && widget().alignmentView);
+  const showsGrid = computed(
+    () => overlayPrices(AppConfig()).stash && widget().alignmentView,
+  );
   const common = computed(() => ({
     open: detector.state.open,
     size: detector.state.size,

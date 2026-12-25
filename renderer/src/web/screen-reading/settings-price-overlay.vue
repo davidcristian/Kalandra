@@ -1,5 +1,8 @@
 <template>
   <div class="p-2" :class="hasController ? 'w-[33rem]' : 'max-w-md'">
+    <ui-checkbox class="mb-4" v-model="priceOverlay">{{
+      t("price_overlay.enabled")
+    }}</ui-checkbox>
     <div class="mb-4 flex items-center gap-x-4 rounded bg-gray-900 p-2">
       <div class="flex-1">{{ t("price_overlay.league_account") }}</div>
       <button class="btn shrink-0" @click="$emit('open-page', 'price-check')">
@@ -51,6 +54,7 @@ import { useControllerFields } from "../controller/controller-fields";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
+import { priceOverlayModel } from "./price-overlay";
 
 /** The settings that the stash and the Expedition prices share. */
 export default defineComponent({
@@ -67,6 +71,7 @@ export default defineComponent({
     return {
       t,
       hasController: useControllerFields(),
+      priceOverlay: priceOverlayModel(() => props.config),
       key: configModelValue(() => props.config.screenReading, "key"),
       keyButtons: configModelValue(
         () => bindingModel(() => props.config.controller, "read-screen"),

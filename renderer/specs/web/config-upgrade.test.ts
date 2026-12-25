@@ -887,6 +887,39 @@ describe("upgradeConfig", () => {
     });
   });
 
+  it.each<
+    [
+      string,
+      { stash?: boolean; expedition?: boolean; ritual?: boolean },
+      boolean,
+    ]
+  >([
+    ["none", {}, false],
+    ["the stash prices", { stash: true }, true],
+    ["the Expedition prices", { expedition: true }, true],
+    ["the Ritual prices", { ritual: true }, true],
+  ])(
+    "turns the price overlay on in a version 62 config with %s on, and changes no other switch",
+    (_, { stash = false, expedition = false, ritual = false }, isOn) => {
+      const expected = asSaved(actual.defaultConfig());
+      stashPricesOf(expected).enabled = stash;
+      priceCheckOf(expected).expeditionPrices = expedition;
+      expected.ritualPrices = ritual;
+      const config = asSaved(expected);
+      config.configVersion = 62;
+      Reflect.deleteProperty(config, "priceOverlay");
+
+      expect(upgrade(config)).toEqual({ ...expected, priceOverlay: isOn });
+    },
+  );
+
+  it.each(VERSIONS)(
+    "leaves the price overlay off in the config of version %s",
+    (version) => {
+      expect(upgrade(readSaved(version)).priceOverlay).toBe(false);
+    },
+  );
+
   it("shows the referral code to a version 52 config", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 52;

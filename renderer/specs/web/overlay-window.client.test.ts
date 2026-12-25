@@ -150,7 +150,11 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
 
   /** Mounts the overlay window on the page with a config that has these widgets. */
   async function mountOverlay(widgets: Widget[]): Promise<FakeNode> {
-    actual.updateConfig({ ...actual.defaultConfig(), widgets });
+    actual.updateConfig({
+      ...actual.defaultConfig(),
+      priceOverlay: true,
+      widgets,
+    });
     const { init } = await import("@/web/i18n");
     const { default: overlay } = await import(
       "@/web/overlay/OverlayWindow.vue"

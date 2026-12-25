@@ -569,6 +569,8 @@
   },
   "price_overlay": {
     "name": "Price overlay",
+    "enabled": "Enable price overlay",
+    "needs_switch": "Turn on \"Enable price overlay\" on the Price overlay page.",
     "alternative": "Use alternative Stash / Expedition price checking",
     "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",

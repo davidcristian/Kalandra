@@ -43,6 +43,7 @@ import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { useI18nNs } from "@/web/i18n";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { overlayPrices } from "@/web/screen-reading/price-overlay";
 import { usesPicture } from "./picture-mode";
 import { emptyTabText, READER_TEXT } from "./pricing-text";
 import { clampBudget } from "./reader-settings";
@@ -76,7 +77,7 @@ export default defineComponent({
     // OverlayWindow.vue mounts every widget at start, so the reader runs while the panel is hidden
     watch(
       () => [
-        props.config.enabled,
+        overlayPrices(AppConfig()).stash,
         props.config.tabName,
         props.config.intervalMinutes,
         props.config.searchBudget,
