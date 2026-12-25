@@ -29,6 +29,8 @@
   program, clicks reach that program, and the overlay takes clicks again after the return to the game.
 - The overlay disappears and comes back at once, without the Windows animation. While it is hidden, clicks reach the
   program under it, and choosing Kalandra in Alt + Tab opens the game (`main/src/windowing/OverlayBrowserWindow.ts`).
+- With a taskbar that does not hide by itself, the taskbar shows over the game as soon as another program has the
+  focus, also with "Always show the overlay, even when the game is not active" on.
 - Widgets hide by their flags as focus moves (`renderer/src/web/overlay/OverlayWindow.vue`). The
   price check and Item info (`hide-on-blur`) close when the game gets focus. Widgets with
   `invisible-on-blur`, such as Stash search and Item search, are drawn only while the overlay has
@@ -63,4 +65,5 @@ key log from Settings, Debug, with Record all key presses on.
 - 2026-10-18: Filed from the claims about focus that the writers of the user pages and of the
   developer docs could not settle without the overlay over the game.
 - 2026-10-26: Added the claim about the outline of a hotkey field whose key another program holds.
+- 2026-12-25: Added the claim about the taskbar. On Windows 11 it held over a stand-in for the game window.
 - 2026-12-24: Added the claims that the overlay opens again when the user comes back to the game, and at once.
