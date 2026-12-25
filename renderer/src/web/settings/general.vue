@@ -90,6 +90,9 @@
     <ui-checkbox class="mb-4" v-model="disableSettingsAnimation">{{
       t(":disable_settings_animation")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="showOpenWidgets">{{
+      t("widget_menu.always_show")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-4" v-model="overlayAlwaysClose">{{
       t(":overlay_always_close")
     }}</ui-checkbox>
@@ -136,7 +139,13 @@ import { defineComponent, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import { alphaModelValue, configModelValue, configProp } from "./utils";
+import type { WidgetMenu } from "@/web/overlay/widgets";
+import {
+  alphaModelValue,
+  configModelValue,
+  configProp,
+  requireWidget,
+} from "./utils";
 import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
 import { settingsDraft } from "./draft";
 import { tradeHost } from "@/web/trade-host";
@@ -207,6 +216,10 @@ export default defineComponent({
       disableSettingsAnimation: configModelValue(
         () => props.config,
         "disableSettingsAnimation",
+      ),
+      showOpenWidgets: configModelValue(
+        () => requireWidget<WidgetMenu>("menu", props.config),
+        "alwaysShow",
       ),
       overlayAlwaysClose: configModelValue(
         () => props.config,
