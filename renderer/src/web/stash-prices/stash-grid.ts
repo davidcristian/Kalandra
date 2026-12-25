@@ -100,11 +100,15 @@ export function folderCells(controller: boolean): number {
     : FOLDER_ROW / GRID_CELL;
 }
 
-/** Returns the tab's grid in CSS pixels of the overlay, which covers the game window's client area. */
+/**
+ * Returns the tab's grid in CSS pixels of the overlay, which covers the game window's client area. `blackBar` is the
+ * width of the black bar on the left of the game's picture.
+ */
 export function stashGrid(
   view: Viewport,
   layout: TabLayout,
   correction: GridCorrection,
+  blackBar = 0,
 ): Grid {
   const toCss = (value: number) => {
     const amount = Number.isFinite(value) ? value : 0;
@@ -122,7 +126,7 @@ export function stashGrid(
     : { left: GRID_LEFT, top: GRID_TOP, cell: GRID_CELL, row: FOLDER_ROW };
   const cell = Math.max(1, view.height * place.cell + toCss(correction.cell));
   return {
-    left: view.height * place.left + toCss(correction.left),
+    left: blackBar + view.height * place.left + toCss(correction.left),
     top:
       view.height * (layout.folder ? place.top : place.top - place.row) +
       toCss(correction.top),

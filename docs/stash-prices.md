@@ -98,8 +98,8 @@ hidden, since it does not use them.
 
 ### Adjust the position
 
-On Windows, Kalandra finds the position by itself. On Linux and macOS it uses the size of the game window, for a 16:9 screen
-and a tab in a folder.
+On Windows, Kalandra finds the position by itself, also when the game shows black bars at the sides. On Linux and macOS
+it uses the size of the game window, for a 16:9 screen and a tab in a folder.
 
 1. Check **Show grid** and click **Save**.
 2. Open the tab and press the hotkey.
