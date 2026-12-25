@@ -16,7 +16,7 @@ import {
   tryParseTranslation,
   getRollOrMinmaxAvg,
 } from "./stat-translations";
-import { GEM, ItemCategory } from "./meta";
+import { BUILT_IN_SKILL_REFS, GEM, ItemCategory } from "./meta";
 import {
   ParsedItem,
   ItemInfluence,
@@ -1461,11 +1461,7 @@ export function parseStatsFromMod(
     });
 
     // fully skip builtin skills
-    if (
-      parsedStat?.stat.ref === "Grants Skill: Parry" ||
-      parsedStat?.stat.ref === "Grants Skill: Raise Shield" ||
-      parsedStat?.stat.ref === "Grants Skill: Spear Throw"
-    ) {
+    if (parsedStat && BUILT_IN_SKILL_REFS.has(parsedStat.stat.ref)) {
       stat = statIterator.next(true);
       continue;
     }

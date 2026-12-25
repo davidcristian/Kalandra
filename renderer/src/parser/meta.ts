@@ -134,6 +134,14 @@ export const GRANTS_SKILL = new Set([
   ...SHIELD,
 ]);
 
+/** The skills that every base of a category grants without a level, which say nothing about the item. */
+export const BUILT_IN_SKILL_REFS = new Set([
+  "Grants Skill: Parry",
+  "Grants Skill: Raise Shield",
+  "Grants Skill: Shrapnel Trap",
+  "Grants Skill: Spear Throw",
+]);
+
 export const GEM = new Set([
   ItemCategory.Gem,
   ItemCategory.MetaGem,

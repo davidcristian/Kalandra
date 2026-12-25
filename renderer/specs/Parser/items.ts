@@ -2033,3 +2033,35 @@ RareRubyRing.category = ItemCategory.Ring;
 RareRubyRing.rarity = ItemRarity.Rare;
 RareRubyRing.itemLevel = 83;
 // #endregion RareRubyRing
+
+// #region RareAmphoraTrap
+export const RareAmphoraTrap = new TestItem(`Item Class: Traps
+Rarity: Rare
+Spirit Kit
+Amphora Trap
+--------
+Physical Damage: 46-69
+Cold Damage: 30-56 (cold)
+Critical Hit Chance: 10.00%
+Attacks per Second: 1.75
+--------
+Requires: Level 72, 51 (augmented) Dex, 51 (augmented) Int
+--------
+Item Level: 80
+--------
+Grants Skill: Shrapnel Trap
+Grants Skill: Level 17 Release Toxins
+--------
+{ Prefix Modifier "Frozen" (Tier: 5) — Damage, Elemental, Cold, Attack }
+Adds 30(29-40) to 56(45-61) Cold Damage
+{ Suffix Modifier "of the Proficient" (Tier: 1) }
+35% reduced Attribute Requirements
+{ Suffix Modifier "of Assimilation" (Tier: 1) — Mana }
+Gain 40(36-45) Mana per enemy killed
+{ Suffix Modifier "of the Arid" (Tier: 3) — Mana, Physical, Attack }
+Leeches 6.2(6-6.9)% of Physical Damage as Mana
+`);
+RareAmphoraTrap.category = ItemCategory.Trap;
+RareAmphoraTrap.rarity = ItemRarity.Rare;
+RareAmphoraTrap.itemLevel = 80;
+// #endregion RareAmphoraTrap
