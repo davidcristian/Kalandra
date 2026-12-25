@@ -45,9 +45,9 @@ that a saved config survives every update covers it ([config.md](config.md),
   `MAIN->CLIENT::game-log` lines in order. A line that throws is logged with `console.error` and skipped, and the lines
   after it are still read. `logToMain()` sends the error of the first such line of a run, without the line, which can
   hold chat text.
-- [Widget.vue](../../../renderer/src/web/overlay/Widget.vue) is the frame, with the "hide", "edit", "move" and
+- [Widget.vue](../../../renderer/src/web/overlay/Widget.vue) is the frame, with the title bar and the "hide", "edit" and
   "delete" buttons. Its props: `config` (a widget with an `anchor`: `pos` such as `tl` or `cc`, and `x` and `y` in
-  percent of the screen), `moveHandles`, `readonly`, `removable`, `hideable` and `inlineEdit`. With `inlineEdit`
+  percent of the screen), `title`, `hideTitleInGame`, `readonly`, `removable`, `hideable` and `inlineEdit`. With `inlineEdit`
   false, "edit" opens the widget's page in the settings window.
 - [WidgetMenu.vue](../../../renderer/src/web/overlay/WidgetMenu.vue) shows a button for each widget without
   `menu::skip`: only the hidden ones, unless "Keep active widget buttons visible" (`alwaysShow`) is on in the settings. It shows no
@@ -102,9 +102,10 @@ text, since the game data has no text for them
 pixels stays a click, and the click that ends a drag does not reach the bar's buttons. The Settings window
 (`settings/movable-panel.ts`) and the price check window (`price-check/window-area.ts`) keep their place in memory
 until Kalandra restarts, and a part of the title bar stays in view. When the overlay's size changes, the first comes back
-into view and the second goes back to its usual place. The menu has the title bar in place of the `move` button:
-`drag` in the slot of `Widget.vue` saves the `anchor` that `anchorAfterDrag()` returns, the corner nearest to a corner
-of the screen.
+into view and the second goes back to its usual place. Each other widget with a `title` has the title bar of `Widget.vue`, which
+saves the `anchor` that `anchorAfterDrag()` returns, the corner nearest to a corner of the screen. With `hideTitleInGame`,
+for the XP tracker and the stopwatch, the bar is invisible while the game is active and keeps its space, so the widget
+does not move. The item check has no title, since it opens beside the item.
 
 ## Adding a widget
 

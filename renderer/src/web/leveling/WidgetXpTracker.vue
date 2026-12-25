@@ -3,7 +3,8 @@
     :config="config"
     :removable="false"
     :inline-edit="false"
-    move-handles="top-bottom"
+    :title="config.wmTitle || t('widget.untitled')"
+    hide-title-in-game
   >
     <div
       class="min-h-10"

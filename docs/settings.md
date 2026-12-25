@@ -72,7 +72,7 @@ one by one, the controller uses only the buttons of the prices.
 | **Circle / B** | Closes an open menu, or returns to the game. |
 | Right stick | Scrolls. |
 
-Text still needs a keyboard, and the **move** button of a widget and the built-in browser need a mouse.
+Text still needs a keyboard, and moving a widget by its title bar and the built-in browser need a mouse.
 
 ## Chat
 

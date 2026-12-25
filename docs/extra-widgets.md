@@ -3,7 +3,7 @@ title: Extra widgets
 ---
 
 This page covers four smaller widgets: the image strip, the stopwatch, the notepad and item search.
-[Widgets](/widgets) explains how to open the overlay and how the `hide`, `edit`, `move` and `delete` buttons work.
+[Widgets](/widgets) explains how to open the overlay and how to move a widget and how the `hide`, `edit` and `delete` buttons work.
 
 ## Image strip
 
@@ -105,4 +105,4 @@ game. Click the magnifier in the main button bar to show it.
 The row holds five items, sorted from the highest price to the lowest. Selecting a sixth item starts a new row with
 it, and selecting an item that is already in the row does nothing. `Reset items` clears the row.
 
-Item search has only the `hide` and `move` buttons. It has no settings and no hotkey.
+Item search has only the `hide` button. It has no settings and no hotkey.

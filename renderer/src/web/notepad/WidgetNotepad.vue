@@ -1,8 +1,8 @@
 <template>
   <widget
     :config="config"
-    move-handles="corners"
-    v-slot="{ isMoving, isEditing }"
+    :title="config.wmTitle || t('widget.untitled')"
+    v-slot="{ isEditing }"
   >
     <div
       class="relative p-2 rounded bg-gray-900 overflow-y-auto text-gray-100"
@@ -12,22 +12,18 @@
         'w-[768px]': config.notepadSize >= WidgetWidth.Large,
       }"
     >
-      <div v-if="!isEditing" class="m-1 text-center truncate">
-        {{ config.wmTitle || t("widget.untitled") }}
-      </div>
       <input
-        v-else
+        v-if="isEditing"
         class="rounded p-1 bg-gray-700 w-full mb-1"
         v-model="config.wmTitle"
       />
       <textarea
         v-model="config.notepadBody"
-        :disabled="isMoving"
         :placeholder="t(':placeholder')"
         :class="$style.notepadArea"
       />
       <div
-        v-if="!isMoving && isEditing"
+        v-if="isEditing"
         class="absolute bottom-3 right-3 flex items-center gap-1 bg-gray-700 p-1 rounded"
       >
         <span class="text-gray-400 leading-none">{{ t(":width") }}</span>

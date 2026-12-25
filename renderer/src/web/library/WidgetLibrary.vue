@@ -3,7 +3,7 @@
     :config="config"
     :removable="false"
     :inline-edit="false"
-    move-handles="top-bottom"
+    :title="t(':name')"
   >
     <div
       class="widget-default-style p-1 flex flex-col overflow-y-auto min-h-0 min-w-48"

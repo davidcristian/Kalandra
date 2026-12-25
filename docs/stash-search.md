@@ -12,7 +12,7 @@ Kalandra, builds regexes for Path of Exile 2 items. The
 
 Kalandra includes two Stash search widgets, `Map rolling` and `Dump sorting`. Open the overlay (`Shift + Space` by
 default) and click one of them in the main button bar to show it. [Widgets](/widgets) explains the overlay and the
-`hide`, `edit`, `move` and `delete` buttons.
+`hide`, `edit` and `delete` buttons.
 
 Five searches of `Dump sorting` follow the **Language** setting in Settings, `General`: Kalandra takes their text
 from the game data of that language. They are `Currency`, `"Martial Weapon"`, `"Waystone Tier"`,
