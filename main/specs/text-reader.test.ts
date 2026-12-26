@@ -175,15 +175,21 @@ describe("TextReader", () => {
     const { shell, logger, ask } = createReader();
     shell.failure = new Error("the program ended with 1");
     expect(await ask(1)).toEqual([
-      { id: 1, result: { error: "PowerShell failed" } },
+      {
+        id: 1,
+        result: {
+          error:
+            "Windows did not run PowerShell, which Kalandra needs to read the rewards",
+        },
+      },
     ]);
     shell.failure = new ProgramTimeout("the program did not answer");
     expect(await ask(2)).toEqual([
       { id: 2, result: { error: "the text recognition timed out" } },
     ]);
     expect(logger.lines).toEqual([
-      "error [TextReader] PowerShell failed or timed out",
-      "error [TextReader] PowerShell failed or timed out",
+      "error [TextReader] PowerShell failed or timed out: the program ended with 1",
+      "error [TextReader] PowerShell failed or timed out: the program did not answer",
     ]);
 
     shell.failure = null;
@@ -254,6 +260,15 @@ describe("startLineProgram", () => {
     const program = startLineProgram("no-such-program", []);
 
     await expect(program.ask("abc", 10_000)).rejects.toThrow("ENOENT");
+  });
+
+  it("rejects when the start itself throws, as for a program that Windows blocks", async () => {
+    // Node throws at once for a path with a null character, on every system
+    const program = startLineProgram("no\0program", []);
+
+    expect(program.ended).toBe(true);
+    await expect(program.ask("abc", 10_000)).rejects.toThrow("null bytes");
+    program.stop();
   });
 
   it("ends a program that does not answer in time, and one that is stopped", async () => {

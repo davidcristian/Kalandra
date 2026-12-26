@@ -80,7 +80,8 @@ The [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gea
 per key press, so Kalandra never looks at the game by itself. For each press it takes one picture of the game window,
 ends the capture at once, looks for the rows of the panel, cuts out the names of the rewards and lets the text
 recognition built into Windows read them on your PC. That runs in a Windows PowerShell process, which uses about 100 MB
-of memory while the setting is on.
+of memory while the setting is on. On a PC where PowerShell is blocked or removed, the Expedition prices do not work, and a
+message says so. The [stash prices](/stash-prices) work without it, except for pricing items one by one with a controller.
 
 - It captures the game window alone, not your screen, other windows or its own overlay.
 - The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
