@@ -19,6 +19,8 @@ const EXPLICIT_TAGS = new Set([
 
 const ITEM_RARITY = stat("#% increased Rarity of Items found");
 
+const SPIRIT = stat("# to Spirit");
+
 const ATTRIBUTES = new Set([
   stat("# to Strength"),
   stat("# to Dexterity"),
@@ -70,7 +72,7 @@ const VALUABLE_STATS = new Set([
   stat("Adds # to # Chaos Damage to Attacks"),
   stat("#% increased Attack Speed"),
   stat("#% increased Cast Speed"),
-  stat("# to Spirit"),
+  SPIRIT,
   stat("#% of Armour also applies to Elemental Damage"),
   ITEM_RARITY,
 ]);
@@ -133,16 +135,42 @@ function isMagicJewel(item: ParsedItem): boolean {
   );
 }
 
-/** Returns true for a magic item whose item level lets it roll nearly every modifier, so buyers craft on it. */
-function isMagicCraftingBase(item: ParsedItem): boolean {
-  const usefulLevel = maxUsefulItemLevel(item.category);
+/** Returns true for a magic item that buyers can craft on. */
+function isMagicBase(item: ParsedItem): boolean {
   return (
     item.rarity === ItemRarity.Magic &&
     Boolean(itemIsModifiable(item)) &&
     // A cap of 1 marks a category whose item level does not matter
-    usefulLevel !== 1 &&
-    (item.itemLevel ?? 0) >= usefulLevel - 3
+    maxUsefulItemLevel(item.category) !== 1
   );
+}
+
+/** Returns true for a magic item whose item level lets it roll nearly every modifier. */
+function isHighLevelBase(item: ParsedItem): boolean {
+  return (
+    isMagicBase(item) &&
+    (item.itemLevel ?? 0) >= maxUsefulItemLevel(item.category) - 3
+  );
+}
+
+/** Returns true for a magic item with a high item level or a searched modifier of the best tier, which buyers craft on. */
+function isMagicCraftingBase(filters: StatFilter[], item: ParsedItem) {
+  return (
+    isHighLevelBase(item) ||
+    (isMagicBase(item) &&
+      filters.some(
+        (filter) =>
+          isBestTier(filter) && (!filter.disabled || isValuable(filter, item)),
+      ))
+  );
+}
+
+/** Limits the search to magic items, also when a hidden filter of a low item level is there. */
+function enableMagicRarity(filters: StatFilter[]): void {
+  const magic = magicRarityFilter();
+  const hidden = filters.find(({ statRef }) => statRef === magic.statRef);
+  if (hidden) Object.assign(hidden, { disabled: false, hidden: undefined });
+  else filters.push(magic);
 }
 
 /** Returns a filter that limits the search to magic items. */
@@ -168,19 +196,19 @@ export function enableValuableFilters(
   filters: StatFilter[],
   item: ParsedItem,
 ): void {
-  const isMagicBase = isMagicCraftingBase(item);
+  const isCraftingBase = isMagicCraftingBase(filters, item);
   if (isMagicJewel(item)) {
     for (const filter of filters) {
       if (isShownExplicit(filter)) filter.disabled = false;
     }
     return;
   }
-  if (item.isVeiled || (item.rarity !== ItemRarity.Rare && !isMagicBase)) {
+  if (item.isVeiled || (item.rarity !== ItemRarity.Rare && !isCraftingBase)) {
     return;
   }
-  if (isMagicBase) filters.push(magicRarityFilter());
+  if (isCraftingBase) enableMagicRarity(filters);
   const valuable = filters.filter((filter) => isValuable(filter, item));
-  const leftOut = isMagicBase ? [] : mismatchedDamage(valuable);
+  const leftOut = isCraftingBase ? [] : mismatchedDamage(valuable);
   for (const filter of filters) {
     if (
       (valuable.includes(filter) && !leftOut.includes(filter)) ||
@@ -188,6 +216,10 @@ export function enableValuableFilters(
       isWaystoneBonus(filter)
     ) {
       filter.disabled = false;
+    }
+    // Skills reserve fixed amounts of Spirit, so an item with a point less sells for much less
+    if (filter.statRef === SPIRIT && filter.roll) {
+      filter.roll.min = filter.roll.default.min = filter.roll.value;
     }
   }
   // The skill that a wand or staff grants names its base and says nothing about its modifiers
@@ -215,7 +247,7 @@ export function enableBaseItemLevel(
 ): void {
   if (
     filters.itemLevel &&
-    isMagicCraftingBase(item) &&
+    isHighLevelBase(item) &&
     !stats.some((filter) => isValuable(filter, item))
   )
     filters.itemLevel.disabled = false;
