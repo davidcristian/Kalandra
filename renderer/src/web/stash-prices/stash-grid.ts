@@ -13,6 +13,8 @@ const CONTROLLER_LEFT = 311 / 1440;
 const CONTROLLER_TOP = 229 / 1440;
 const CONTROLLER_CELL = 72 / 1440;
 const CONTROLLER_FOLDER_ROW = 5 / 1440;
+/** The share of the width beyond 16:9 that this layout moves right by, from one screenshot of a 3838 x 2091 game. */
+const CONTROLLER_SHIFT = 0.43;
 
 /** The cells on each side of a normal tab and of a quad tab, which has the same size. */
 export const NORMAL_SIDE = 12;
@@ -116,9 +118,11 @@ export function stashGrid(
       ? (view.height * amount) / 100
       : amount / view.dpr;
   };
+  const pictureWidth = view.width - 2 * blackBar;
+  const widerBy = pictureWidth / view.height - 16 / 9;
   const place = layout.controller
     ? {
-        left: CONTROLLER_LEFT,
+        left: CONTROLLER_LEFT + CONTROLLER_SHIFT * widerBy,
         top: CONTROLLER_TOP,
         cell: CONTROLLER_CELL,
         row: CONTROLLER_FOLDER_ROW,

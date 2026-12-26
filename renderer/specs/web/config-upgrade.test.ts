@@ -703,6 +703,32 @@ describe("upgradeConfig", () => {
     expect(stashPricesOf(expected).quadTab).toBe(false);
   });
 
+  it("adds the place of the tab, in a folder with the usual layout, to a version 63 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    const config = asSaved(expected);
+    config.configVersion = 63;
+    Reflect.deleteProperty(stashPricesOf(config), "folderTab");
+    Reflect.deleteProperty(stashPricesOf(config), "controllerLayout");
+
+    expect(upgrade(config)).toEqual(expected);
+    expect(stashPricesOf(expected)).toMatchObject({
+      folderTab: true,
+      controllerLayout: false,
+    });
+  });
+
+  it("keeps the place of the tab a version 63 config has", () => {
+    const expected = asSaved(actual.defaultConfig());
+    Object.assign(stashPricesOf(expected), {
+      folderTab: false,
+      controllerLayout: true,
+    });
+    const config = asSaved(expected);
+    config.configVersion = 63;
+
+    expect(upgrade(config)).toEqual(expected);
+  });
+
   it("keeps the quad tab setting a version 49 config has", () => {
     const expected = asSaved(actual.defaultConfig());
     stashPricesOf(expected).quadTab = true;

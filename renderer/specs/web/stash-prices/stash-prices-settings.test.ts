@@ -27,6 +27,8 @@ type Page = ComponentPublicInstance & {
 type Detection = ComponentPublicInstance & {
   captureEnabled: boolean;
   quadTab: boolean;
+  folderTab: boolean;
+  controllerLayout: boolean;
   gridUnit: "px" | "%";
   gridLeft: number | string;
   gridTop: number | string;
@@ -129,16 +131,25 @@ describe("the Stash prices settings page", () => {
     );
   });
 
-  it("asks for the kind of the tab only while the picture does not show it", async () => {
+  it("asks for the kind and the place of the tab only while the picture does not show them", async () => {
     const config = configWith("Seller05#0005");
     const { html, detection } = await renderPage(config);
     expect(html).toContain("Quad tab");
     expect(detection.quadTab).toBe(false);
     detection.quadTab = true;
-    expect(stashPricesOf(config).quadTab).toBe(true);
+    detection.folderTab = false;
+    detection.controllerLayout = true;
+    expect(stashPricesOf(config)).toMatchObject({
+      quadTab: true,
+      folderTab: false,
+      controllerLayout: true,
+    });
+    const labels = ["Quad tab", "Tab in a folder", "Controller layout"];
+    expect(labels.filter((label) => html.includes(label))).toEqual(labels);
 
     runOn("Windows NT 10.0");
-    expect((await renderPage(config)).html).not.toContain("Quad tab");
+    const detected = (await renderPage(config)).html;
+    expect(labels.filter((label) => detected.includes(label))).toEqual([]);
   });
 
   it("has the settings of the trade site's tab only while it reads that tab", async () => {

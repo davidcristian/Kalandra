@@ -25,6 +25,9 @@ export interface StashPricesWidget extends Widget {
   tabName: string;
   /** Whether the tab is a quad one, for the grid until the capture or the listings show it. */
   quadTab: boolean;
+  /** Whether the tab is in a folder, and whether the game shows its controller layout, until the capture shows it. */
+  folderTab: boolean;
+  controllerLayout: boolean;
   intervalMinutes: number;
   searchBudget: number;
   /** Whether the hotkey also reads the game window on Windows, to see where the tab's grid is. */
@@ -55,6 +58,8 @@ export function stashPricesDefault(): StashPricesWidget {
     enabled: false,
     tabName: DEFAULT_TAB_NAME,
     quadTab: false,
+    folderTab: true,
+    controllerLayout: false,
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
     searchBudget: DEFAULT_SEARCH_BUDGET,
     captureEnabled: true,

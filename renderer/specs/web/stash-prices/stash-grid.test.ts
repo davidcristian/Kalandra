@@ -136,6 +136,31 @@ describe("the grid of the controller layout", () => {
   );
 });
 
+describe("the grid of the controller layout beside 16:9", () => {
+  const at = (width: number, controller: boolean, blackBar = 0) =>
+    stashGrid(
+      { width, height: 2091, dpr: 1 },
+      { quad: false, folder: false, controller },
+      NONE,
+      blackBar,
+    );
+
+  // The game's lines in a screenshot of a game of 3838 x 2091 pixels
+  it("is where a screenshot of a wider game shows it", () => {
+    const { left, top, cell } = at(3838, true);
+    expect(Math.abs(left - 503)).toBeLessThan(2);
+    expect(Math.abs(top - 324)).toBeLessThan(2);
+    expect(cell).toBeCloseTo(104.55);
+  });
+
+  it("moves with the width of the game's picture, without its black bars", () => {
+    const moved = at(4238, true).left - at(3838, true).left;
+    expect(moved).toBeCloseTo(0.43 * 400);
+    expect(at(4038, true, 100).left).toBeCloseTo(at(3838, true).left + 100);
+    expect(at(4238, false).left).toBeCloseTo(at(3838, false).left);
+  });
+});
+
 describe("needsQuad", () => {
   it("needs a quad tab for an item that reaches past the 12th column or row", () => {
     expect(needsQuad([])).toBe(false);

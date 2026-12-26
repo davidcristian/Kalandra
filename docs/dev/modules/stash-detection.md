@@ -79,7 +79,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   1920 x 1080.
 - The controller layout has its grid elsewhere, and larger: at 2560 x 1440 the corner is at 311, 229 in a folder and 311, 224
   outside one, and a cell is 72 pixels wide, from four screenshots. `TabLayout` holds `quad`, `folder` and `controller`, the
-  things that place a grid, and `GRID_PLACES` lists the four places.
+  things that place a grid, and `GRID_PLACES` lists the four places. Beside 16:9 this layout moves right by 0.43 of the
+  extra width (`CONTROLLER_SHIFT`), from one screenshot of a 3838 x 2091 game on Linux; other shapes are not measured.
 - A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
   listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
   tab, so other tabs need the frame or the setting.
@@ -157,7 +158,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   opens the marks where the state is.
 - `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
   off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and
-  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` is true and `controller` false.
+  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` and `controller` are the `folderTab` and `controllerLayout` settings.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`, and calls `update()` when one of those changes.
 - After `tab`, the screen reader calls `tabOpened()` of the stash reader, for up to 3 checks, and after `other-tab` and
   `no-items` for one, since the listings can be older than the tab.
@@ -166,10 +167,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
-- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false) and
-  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46` and `< 50` steps add
+- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false), `folderTab` (true), `controllerLayout` (false) and
+  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46`, `< 50` and `< 64` steps add
   ([config.md](config.md)).
-- `DetectionSettings.vue` has the capture checkbox, the quad tab setting while the capture does not find the tab, and the grid correction: a unit and the left,
+- `DetectionSettings.vue` has the capture checkbox, the quad tab, folder and controller settings while the capture does not find the tab, and the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
   Under them, **Show grid** sets `alignmentView`, which draws every cell of the grid over the game.
 

@@ -100,20 +100,23 @@ hidden, since it does not use them.
 | **Remind me of the hotkey in my hideout** | Off | Shows the hotkey for 5 seconds when you enter a hideout. |
 | **Detect tab automatically (Windows)** | On | Finds the open tab and its position when you press the hotkey. |
 | **Quad tab** | Off | Set it when the tab is a quad one and is not detected, as on Linux and macOS. |
+| **Tab in a folder** | On | Turn it off for a tab outside a folder that is not detected. |
+| **Controller layout** | Off | Set it when the game shows its controller layout and the tab is not detected. |
 | **Adjust position** | 0 | Moves the prices when they are not over the items. |
 | **Show grid** | Off | Draws the grid, to help you adjust the position. |
 
 ### Adjust the position
 
 On Windows, Kalandra finds the position by itself, also when the game shows black bars at the sides. On Linux and macOS
-it uses the size of the game window, for a 16:9 screen and a tab in a folder.
+it uses the size of the game window and the settings above: **Quad tab**, **Tab in a folder** and **Controller layout**. If the prices
+are still not over the items:
 
 1. Check **Show grid** and click **Save**.
 2. Open the tab and press the hotkey.
 3. Change **Left**, **Top** and **Cell size** until the lines match the cells, then turn **Show grid** off.
 
-Values in **% of screen height** stay right when you change the resolution. For a tab outside a folder on Linux and macOS, set
-**Top** to -3.26%. For the controller layout there, set **Left** to 20.02%, **Top** to 1% and **Cell size** to 0.14%.
+Values in **% of screen height** stay right when you change the resolution. If you set **Left** to 20.02% before for the controller layout, set the
+three values to 0 and turn **Controller layout** on instead.
 
 ## How the items are priced
 

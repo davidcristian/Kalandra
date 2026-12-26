@@ -42,6 +42,7 @@ import {
   addDetectionSettings,
   addHighlightSettings,
   addQuadTab,
+  addTabPlace,
 } from "./stash-prices/saved-settings";
 import { tradeHost } from "./trade-host";
 
@@ -171,7 +172,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 63,
+  configVersion: 64,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -851,6 +852,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 63) {
     addPriceOverlay(config);
     config.configVersion = 63;
+  }
+
+  if (config.configVersion < 64) {
+    addTabPlace(config.widgets);
+    config.configVersion = 64;
   }
 
   return config as Config;

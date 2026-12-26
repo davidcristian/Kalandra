@@ -3,10 +3,18 @@
     <ui-checkbox class="mb-4" v-model="captureEnabled">{{
       t(":capture_enabled")
     }}</ui-checkbox>
-    <!-- The detection finds this out -->
-    <ui-checkbox v-if="!isDetected" class="mb-4" v-model="quadTab">{{
-      t(":quad_tab")
-    }}</ui-checkbox>
+    <!-- The detection finds these out -->
+    <template v-if="!isDetected">
+      <ui-checkbox class="mb-4" v-model="quadTab">{{
+        t(":quad_tab")
+      }}</ui-checkbox>
+      <ui-checkbox class="mb-4" v-model="folderTab">{{
+        t(":folder_tab")
+      }}</ui-checkbox>
+      <ui-checkbox class="mb-4" v-model="controllerLayout">{{
+        t(":controller_layout")
+      }}</ui-checkbox>
+    </template>
     <div class="flex items-center mb-1">
       <label class="flex-1">{{ t(":grid") }}</label>
       <select v-model="gridUnit" class="p-1 rounded bg-gray-700">
@@ -67,6 +75,11 @@ export default defineComponent({
       t,
       captureEnabled: configModelValue(() => props.widget, "captureEnabled"),
       quadTab: configModelValue(() => props.widget, "quadTab"),
+      folderTab: configModelValue(() => props.widget, "folderTab"),
+      controllerLayout: configModelValue(
+        () => props.widget,
+        "controllerLayout",
+      ),
       isDetected: computed(() => props.widget.captureEnabled && canCapture()),
       gridUnit: configModelValue(() => props.widget.gridCorrection, "unit"),
       alignmentView: configModelValue(() => props.widget, "alignmentView"),

@@ -55,6 +55,8 @@ beforeEach(() => {
     enabled: true,
     tabName: "kalandra",
     quadTab: false,
+    folderTab: true,
+    controllerLayout: false,
     gridCorrection: NONE,
   };
   listings = ITEMS.map(placed);
@@ -122,6 +124,27 @@ describe("createStashDetector", () => {
       expect(detector.state.grid).toEqual(stashGrid(view, QUAD_TAB, NONE));
     },
   );
+
+  it("places the grid where the settings say, until a picture shows it", () => {
+    const placeOf = () => {
+      const { quad, folder, controller, grid } = detector.state;
+      return [{ quad, folder, controller }, grid];
+    };
+    for (const layout of LAYOUTS) {
+      settings.quadTab = layout.quad;
+      settings.folderTab = layout.folder;
+      settings.controllerLayout = layout.controller;
+      detector.update();
+      expect(placeOf()).toEqual([layout, stashGrid(view, layout, NONE)]);
+    }
+
+    const [shown] = LAYOUTS;
+    expect(detector.show(tab(shown))).toBe("tab");
+    settings.folderTab = !shown.folder;
+    settings.controllerLayout = !shown.controller;
+    detector.update();
+    expect(placeOf()).toEqual([shown, stashGrid(view, shown, NONE)]);
+  });
 
   it("shows no marks for a picture without a stash grid, whose items it does not know", () => {
     usesPicture = true;
@@ -229,14 +252,10 @@ describe("createStashDetector", () => {
     /** Returns a picture of a 32:9 window whose game picture starts after the bar. */
     function besideBar(layout: TabLayout, bar = BAR, correction = NONE) {
       const { width, height } = view;
-      const grid = stashGrid(view, layout, correction);
+      const grid = stashGrid(view, layout, correction, bar);
       const image = new SyntheticFrame(width, height)
         .gameWorld()
-        .stash(
-          { ...grid, left: grid.left + bar },
-          layout.quad ? 24 : 12,
-          ITEMS,
-        );
+        .stash(grid, layout.quad ? 24 : 12, ITEMS);
       for (let at = 0; at < image.data.length; at += 4) {
         const x = (at / 4) % width;
         // A window capture gives a black that is not always exactly 0
@@ -254,8 +273,8 @@ describe("createStashDetector", () => {
       expect(detector.show(besideBar(layout))).toBe("tab");
 
       expect(detector.state).toMatchObject({ open: true, ...layout });
-      const { left } = stashGrid(view, layout, NONE);
-      expect(detector.state.grid.left).toBeCloseTo(left + BAR);
+      const { left } = stashGrid(view, layout, NONE, BAR);
+      expect(detector.state.grid.left).toBeCloseTo(left);
     });
 
     it("finds the items of any tab beside the bar without the listings", () => {
