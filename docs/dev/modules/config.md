@@ -80,7 +80,7 @@ old one and keep that file, so a saved config must survive every update: this is
   null and `gridCorrection` in pixels with 0 for each value, then `highlightValuable` and `highlightTrash` true, `trashThreshold` 1 `chaos` and `alignmentView` false. The `< 48` step
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
-  `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
+  `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, `addTabPlace()` in `< 64` its `folderTab` to true and `controllerLayout` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
   `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, `< 60` `alwaysShowOverlay` to false, `< 61` `disableSettingsAnimation` to false, `< 62` `screenReading.buttonOnRight` to false, and `addPriceOverlay()` in `< 63` `priceOverlay` to whether any prices over the game are on.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps

@@ -37,9 +37,9 @@ export interface DetectorState {
   open: boolean;
   /** Whether the grid is a quad tab's: as the last frame with a grid or the listings show it, else the setting. */
   quad: boolean;
-  /** Whether the tab is in a folder, as the last frame with a grid shows it; true before one did. */
+  /** Whether the tab is in a folder, as the last frame with a grid shows it, else the setting. */
   folder: boolean;
-  /** Whether the game shows its controller layout, as the last frame with a grid shows it; false before one did. */
+  /** Whether the game shows its controller layout, as the last frame with a grid shows it, else the setting. */
   controller: boolean;
   /** The grid of the tab, or of the Favours window of a Ritual, in CSS pixels of the overlay. */
   grid: Grid;
@@ -58,6 +58,9 @@ export interface DetectorSettings {
   tabName: string;
   /** Whether the user says that the tab is a quad one. */
   quadTab: boolean;
+  /** Where the user says that it is, which counts until a frame shows a grid. */
+  folderTab: boolean;
+  controllerLayout: boolean;
   gridCorrection: GridCorrection;
 }
 
@@ -95,6 +98,7 @@ export function createStashDetector(sources: DetectorSources) {
   // Where the last picture showed the window of a Ritual, or null when it showed none
   let ritual: RitualPlace | null = null;
   let lastQuad: boolean | null = null;
+  let lastPlace: Omit<TabLayout, "quad"> | null = null;
   // The black bar on the left of the game's picture, for the window size it was found at
   let blackBar = 0;
   let barView = "";
@@ -103,8 +107,7 @@ export function createStashDetector(sources: DetectorSources) {
 
   function place({ quad, folder, controller }: TabLayout) {
     lastQuad = quad;
-    state.folder = folder;
-    state.controller = controller;
+    lastPlace = { folder, controller };
     update();
   }
 
@@ -209,6 +212,8 @@ export function createStashDetector(sources: DetectorSources) {
     if (!state.mismatch && needsQuad(sources.listings())) lastQuad = true;
     if (!(ritual ? sources.ritualOn() : settings.enabled)) state.open = false;
     state.quad = lastQuad ?? quadTab;
+    state.folder = lastPlace?.folder ?? settings.folderTab;
+    state.controller = lastPlace?.controller ?? settings.controllerLayout;
     state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
     state.grid = ritual
       ? ritualGrid(sources.viewport(), ritual)

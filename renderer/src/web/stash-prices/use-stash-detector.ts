@@ -32,6 +32,8 @@ export const useStashDetector = createGlobalState(() => {
       overlayPrices(AppConfig()).stash,
       widget().tabName,
       widget().quadTab,
+      widget().folderTab,
+      widget().controllerLayout,
       ...Object.values(widget().gridCorrection),
       reader.state.listings,
       viewport.value,

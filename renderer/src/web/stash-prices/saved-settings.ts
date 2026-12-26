@@ -23,6 +23,15 @@ export function addHighlightSettings(
   }
 }
 
+/** Adds the settings of version 64 to each stash prices widget of a saved config, with that version's defaults. */
+export function addTabPlace(widgets: Array<Record<string, unknown>>): void {
+  for (const widget of widgets) {
+    if (widget.wmType !== "stash-prices") continue;
+    widget.folderTab ??= true;
+    widget.controllerLayout ??= false;
+  }
+}
+
 /** Adds the setting of version 50 to each stash prices widget of a saved config, with that version's default. */
 export function addQuadTab(widgets: Array<Record<string, unknown>>): void {
   for (const widget of widgets) {

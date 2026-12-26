@@ -606,6 +606,8 @@
     "budget": "Max trade searches per 6 hours",
     "budget_help": "The trade site allows 600, including your own price checks.",
     "quad_tab": "Quad tab",
+    "folder_tab": "Tab in a folder",
+    "controller_layout": "Controller layout",
     "no_account": "Set your account name on the Price check page.",
     "tab": "Tab: {name}",
     "items_in_tab": "Items: {count}",
