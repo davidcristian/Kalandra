@@ -1969,6 +1969,57 @@ RareDagger.rarity = ItemRarity.Rare;
 RareDagger.itemLevel = 82;
 // #endregion RareDagger
 
+// #region MagicFineBelt
+export const MagicFineBelt = new TestItem(`Item Class: Belts
+Rarity: Magic
+Fecund Fine Belt of the Volcano
+--------
+Requires: Level 62
+--------
+Item Level: 67
+--------
+{ Implicit Modifier }
+Flasks gain 0.28(0.25-0.33) charges per Second
+{ Implicit Modifier — Charm }
+Has 1(1-2) Charm Slot
+--------
+{ Prefix Modifier "Fecund" (Tier: 1) — Life }
++177(160-179) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 3) — Elemental, Fire, Resistance }
++34(31-35)% to Fire Resistance
+`);
+MagicFineBelt.category = ItemCategory.Belt;
+MagicFineBelt.rarity = ItemRarity.Magic;
+MagicFineBelt.itemLevel = 67;
+// #endregion MagicFineBelt
+
+// #region RareSpiritAmulet
+export const RareSpiritAmulet = new TestItem(`Item Class: Amulets
+Rarity: Rare
+Doom Choker
+Amber Amulet
+--------
+Requires: Level 43
+--------
+Item Level: 65
+--------
+{ Implicit Modifier — Attribute }
++12(10-15) to Strength
+--------
+{ Prefix Modifier "Countess'" (Tier: 1) }
++50(47-50) to Spirit
+{ Prefix Modifier "Collector's" (Tier: 2) }
+15(12-15)% increased Rarity of Items found
+{ Prefix Modifier "Azure" (Tier: 11) — Mana }
++27(25-34) to maximum Mana
+{ Suffix Modifier "of the Fox" (Tier: 6) — Attribute }
++16(13-16) to Dexterity
+`);
+RareSpiritAmulet.category = ItemCategory.Amulet;
+RareSpiritAmulet.rarity = ItemRarity.Rare;
+RareSpiritAmulet.itemLevel = 65;
+// #endregion RareSpiritAmulet
+
 // #region MagicEmerald
 export const MagicEmerald = new TestItem(`Item Class: Jewels
 Rarity: Magic

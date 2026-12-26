@@ -7,6 +7,7 @@ import { createTestCreateOptions } from "@specs/helper";
 import {
   HypnoticKnuckle,
   MagicEmerald,
+  MagicFineBelt,
   MagicGoldRing,
   MagicJewel,
   MagicWarlordCuirass,
@@ -17,6 +18,7 @@ import {
   RareGoldRing,
   RareMap,
   RareRubyRing,
+  RareSpiritAmulet,
   RareWand,
   WandRareItem,
 } from "@specs/Parser/items";
@@ -148,15 +150,63 @@ describe("enableValuableFilters", () => {
     const atLevel = (level: number) =>
       defaultSearch(
         parsed(
-          MagicGoldRing.rawText.replace(
-            "Item Level: 82",
-            `Item Level: ${level}`,
-          ),
+          MagicGoldRing.rawText
+            .replace("Item Level: 82", `Item Level: ${level}`)
+            .replace("(Tier: 1)", "(Tier: 2)"),
         ),
         true,
       ).rarity;
 
     expect([atLevel(79), atLevel(78)]).toEqual(["magic", "nonunique"]);
+  });
+
+  describe("a magic item of a low item level", () => {
+    const search = (text: string) => {
+      const { rarity, itemLevel } = defaultSearch(parsed(text), true);
+      return [rarity, itemLevel];
+    };
+    const belt = MagicFineBelt.rawText;
+
+    it("is searched among magic items of any level with a modifier of tier 1", () => {
+      expect(search(belt)).toEqual(["magic", undefined]);
+      expect(
+        activeStats(parsed(belt), true).filter(
+          ({ statRef }) => statRef === MAGIC,
+        ),
+      ).toEqual([
+        expect.objectContaining({ disabled: false, hidden: undefined }),
+      ]);
+      expect(defaultSearch(parsed(belt), false).rarity).toBe("nonunique");
+    });
+
+    it("is searched among all items without one, or when nobody can craft on it", () => {
+      const texts = [
+        belt.replace("(Tier: 1)", "(Tier: 2)"),
+        `${belt}--------\nCorrupted\n`,
+      ];
+      expect(texts.map((text) => search(text)[0])).toEqual([
+        "nonunique",
+        "nonunique",
+      ]);
+    });
+
+    it("is searched among all items when the modifier of tier 1 is not searched", () => {
+      const thorns = MagicWarlordCuirass.rawText
+        .replace("Item Level: 81", "Item Level: 60")
+        .replace(/\{ Suffix[^]*$/, "");
+      expect(search(thorns)[0]).toBe("nonunique");
+    });
+  });
+
+  it("searches Spirit from the exact roll, and other stats a little below theirs", () => {
+    const minOf = (valuableSelected: boolean, ref: string) =>
+      activeStats(parsed(RareSpiritAmulet.rawText), valuableSelected).find(
+        ({ statRef }) => statRef === ref,
+      )?.roll?.min;
+
+    expect(minOf(true, "# to Spirit")).toBe(50);
+    expect(minOf(false, "# to Spirit")).toBe(47);
+    expect(minOf(true, "#% increased Rarity of Items found")).toBe(13);
   });
 
   it("leaves a magic item that cannot be crafted on as it is", () => {
