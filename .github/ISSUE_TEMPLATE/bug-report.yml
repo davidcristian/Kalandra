@@ -57,6 +57,7 @@ body:
       label: Version
       description: What version of Kalandra are you running? You can see this in Settings -> About
       options:
+        - 0.27.3
         - 0.27.2
         - 0.27.1
         - 0.27.0
