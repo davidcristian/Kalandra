@@ -1934,6 +1934,41 @@ MagicWarlordCuirass.rarity = ItemRarity.Magic;
 MagicWarlordCuirass.itemLevel = 81;
 // #endregion MagicWarlordCuirass
 
+// #region RareDagger
+export const RareDagger = new TestItem(`Item Class: Daggers
+Rarity: Rare
+Eagle Song
+Plate Piercer
+--------
+Physical Damage: 133-263 (augmented)
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.80
+--------
+Requires: Level 75, 90 (augmented) Dex, 71 (augmented) Int
+--------
+Sockets: S
+--------
+Item Level: 82
+--------
+{ Implicit Modifier }
+Ambushing Hits with this weapon Break 1595(1500-2000) Armour
+--------
+{ Prefix Modifier "Tempered" (Tier: 2) — Damage, Physical, Attack }
+Adds 26(21-31) to 49(36-53) Physical Damage
+{ Prefix Modifier "Tyrannical" (Tier: 2) — Damage, Physical, Attack }
+166(155-169)% increased Physical Damage
+{ Suffix Modifier "of the Vampire" (Tier: 1) — Life, Physical, Attack }
+Leeches 9.32(9-9.9)% of Physical Damage as Life
+{ Suffix Modifier "of the Desperate" (Tier: 1) — Mana, Physical, Attack }
+Leeches 8.21(8-8.9)% of Physical Damage as Mana
+{ Suffix Modifier "of the Combatant" (Tier: 3) }
+Causes 60(51-60)% increased Stun Buildup
+`);
+RareDagger.category = ItemCategory.Dagger;
+RareDagger.rarity = ItemRarity.Rare;
+RareDagger.itemLevel = 82;
+// #endregion RareDagger
+
 // #region MagicEmerald
 export const MagicEmerald = new TestItem(`Item Class: Jewels
 Rarity: Magic

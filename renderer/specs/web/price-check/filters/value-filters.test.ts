@@ -11,6 +11,7 @@ import {
   MagicJewel,
   MagicWarlordCuirass,
   Map8ModDropChance,
+  RareDagger,
   RareEmerald,
   RareGoldAmulet,
   RareGoldRing,
@@ -416,6 +417,13 @@ describe("enableValuableFilters", () => {
       "#% increased Freeze Buildup",
     ]);
     expect(defaultSearch(wand, false).ticked).toEqual([]);
+  });
+
+  it("searches a rare dagger by its Physical DPS, and not by its best modifiers", () => {
+    const dagger = parsed(RareDagger.rawText);
+
+    expect(defaultSearch(dagger, true).ticked).toEqual(["Physical DPS: #"]);
+    expect(defaultSearch(dagger, false).ticked).toEqual(["Physical DPS: #"]);
   });
 
   it("does the same when the only filter on is the skill that the base grants", () => {

@@ -6,6 +6,7 @@ import {
   HighDamageRareItem,
   NormalItem,
   NormalShield,
+  RareDagger,
   ReloadSpeedCrossbow,
   RequiresOneAttribute,
 } from "@specs/Parser/items";
@@ -81,6 +82,38 @@ describe("Critical Hit Chance filter", () => {
     expect(item.weaponCRIT).toBe(15.95);
     expect(crit?.roll?.value).toBe(15.95);
     expect(crit?.roll?.default.min).toBe(15.41);
+  });
+});
+
+describe("Physical DPS filter", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  const pdps = (rawText: string) =>
+    itemPropFilters(rawText).filters.find(
+      (filter) => filter.tradeId[0] === "item.physical_dps",
+    );
+
+  it.each([
+    ["dagger", RareDagger],
+    ["talisman", HighCritWeapon],
+    ["crossbow", HighDamageRareItem],
+  ])("starts enabled on a %s", (_, { rawText }) => {
+    expect(pdps(rawText)?.disabled).toBe(false);
+  });
+
+  it("starts disabled when most of the damage is elemental", () => {
+    const elemental = RareDagger.rawText.replace(
+      "Critical Hit Chance",
+      "Elemental Damage: 300-500 (augmented)\nCritical Hit Chance",
+    );
+
+    expect(pdps(elemental)).toMatchObject({
+      disabled: true,
+      hidden: "filters.hide_phys_dps",
+    });
   });
 });
 

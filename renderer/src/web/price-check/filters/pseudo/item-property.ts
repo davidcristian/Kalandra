@@ -10,7 +10,7 @@ import {
   QUALITY_STATS,
 } from "@/parser/calc-q20";
 import { stat, StatBetter } from "@/assets/data";
-import { ARMOUR, WEAPON, ItemCategory } from "@/parser/meta";
+import { ARMOUR, MARTIAL_WEAPON, WEAPON, ItemCategory } from "@/parser/meta";
 import { ParsedItem } from "@/parser";
 import { ModifierType, StatRoll, StatSource } from "@/parser/modifiers";
 import {
@@ -311,7 +311,7 @@ function weaponProps(ctx: FiltersCreationContext) {
           tradeId: "item.physical_dps",
           roll: pdpsQ20,
           sources: physQ20.sources,
-          disabled: !isPdpsImportant(item) || pdpsQ20.value / dps.value < 0.67,
+          disabled: !isAttackWeapon(item) || pdpsQ20.value / dps.value < 0.67,
           hidden:
             pdpsQ20.value / dps.value < 0.67
               ? "filters.hide_phys_dps"
@@ -608,24 +608,8 @@ function removeUsedStats(ctx: FiltersCreationContext, stats: Set<string>) {
   ctx.statsByType = ctx.statsByType.filter((m) => !stats.has(m.stat.ref));
 }
 
-function isPdpsImportant(item: ParsedItem) {
-  switch (item.category) {
-    case ItemCategory.OneHandedAxe:
-    case ItemCategory.TwoHandedAxe:
-    case ItemCategory.OneHandedSword:
-    case ItemCategory.TwoHandedSword:
-    case ItemCategory.OneHandedMace:
-    case ItemCategory.TwoHandedMace:
-    case ItemCategory.Bow:
-    case ItemCategory.Warstaff:
-    case ItemCategory.Crossbow:
-    case ItemCategory.Spear:
-    case ItemCategory.Flail:
-    case ItemCategory.Trap:
-      return true;
-    default:
-      return false;
-  }
+function isAttackWeapon({ category }: ParsedItem): boolean {
+  return category !== undefined && MARTIAL_WEAPON.has(category);
 }
 
 export function propToFilter(
