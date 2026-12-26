@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type * as IPC from "@/web/background/IPC";
+import { MAX_UPLOAD_BYTES } from "@ipc/uploads";
 import { useImageImport } from "@/web/overlay/image-import";
 
 let Host: typeof IPC.Host;
@@ -58,6 +59,24 @@ describe("useImageImport", () => {
 
     expect(config.images).toEqual(strip().images);
     expect(failed.value).toBe(true);
+  });
+
+  it("sends an image of the largest size, and fails at once for a larger one", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      sent.push(url);
+      return new Response(JSON.stringify({ name: "0f3a.png" }));
+    });
+    const { failed, addImage } = addTo(strip());
+    const ofSize = (size: number, name: string) =>
+      new File([new Uint8Array(size)], name);
+
+    await addImage(ofSize(MAX_UPLOAD_BYTES, "largest.png"));
+    expect(failed.value).toBe(false);
+    await addImage(ofSize(MAX_UPLOAD_BYTES + 1, "larger.png"));
+    expect(failed.value).toBe(true);
+    expect(sent).toEqual(["/uploads/largest.png"]);
   });
 
   it("hides the failure when the next file is added", async () => {

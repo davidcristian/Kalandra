@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { MAX_UPLOAD_BYTES } from "@ipc/uploads";
 import type { ImageStripWidget } from "./widgets";
 
 /** Adds a picked file to an image strip once main stores it, and keeps whether the last file failed. */
@@ -11,6 +12,9 @@ export function useImageImport(
   async function addImage(file: File) {
     failed.value = false;
     try {
+      if (file.size > MAX_UPLOAD_BYTES) {
+        throw new Error(`${file.name} is larger than 16 MB`);
+      }
       const name = await importFile(file);
       config.images.push({
         id: Math.max(0, ...config.images.map((_) => _.id)) + 1,

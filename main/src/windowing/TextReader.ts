@@ -117,12 +117,15 @@ export class TextReader {
       return result;
     } catch (error) {
       if (!this.enabled) return { error: OFF };
-      this.logger.write("error [TextReader] PowerShell failed or timed out");
+      const reason = error instanceof Error ? error.message : String(error);
+      this.logger.write(
+        `error [TextReader] PowerShell failed or timed out: ${reason}`,
+      );
       return {
         error:
           error instanceof ProgramTimeout
             ? "the text recognition timed out"
-            : "PowerShell failed",
+            : "Windows did not run PowerShell, which Kalandra needs to read the rewards",
       };
     } finally {
       this.busy = false;

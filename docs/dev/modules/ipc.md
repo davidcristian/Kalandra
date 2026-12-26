@@ -4,7 +4,7 @@
 ends of every message are checked against one definition ([ADR-0004](../adr/ADR-0004-process-boundary.md)). It
 has no `package.json`. main imports it by relative path (`../../ipc/types`), the renderer through the `@ipc/*`
 alias in `renderer/tsconfig.json` and `renderer/vite.config.mts`, and each process's type check covers the files it
-imports. `ipc/tsconfig.json` extends `main/tsconfig.json` and gives ESLint's typed rules a project for `ipc/`;
+imports. `uploads.ts` has the largest image for the image strip. `ipc/tsconfig.json` extends `main/tsconfig.json` and gives ESLint's typed rules a project for `ipc/`;
 neither process's type check reads it. The routes that move the messages are in
 [architecture.md](../architecture.md#the-boundary-between-the-processes), and the code on each end is in
 [main.md](main.md) and `renderer/src/web/background/IPC.ts`.

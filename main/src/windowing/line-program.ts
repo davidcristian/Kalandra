@@ -11,15 +11,33 @@ export interface LineProgram {
 /** The program did not write a line in time. */
 export class ProgramTimeout extends Error {}
 
+function startHidden(program: string, args: readonly string[]) {
+  return spawn(program, args, {
+    windowsHide: true,
+    stdio: ["pipe", "pipe", "ignore"],
+  });
+}
+
+function neverStarted(reason: unknown): LineProgram {
+  return {
+    ended: true,
+    ask: async () => await Promise.reject(reason),
+    stop: () => undefined,
+  };
+}
+
 /** Starts a program, which also ends when Kalandra does, since its input then closes. */
 export function startLineProgram(
   program: string,
   args: readonly string[],
 ): LineProgram {
-  const child = spawn(program, args, {
-    windowsHide: true,
-    stdio: ["pipe", "pipe", "ignore"],
-  });
+  let child: ReturnType<typeof startHidden>;
+  try {
+    child = startHidden(program, args);
+  } catch (error) {
+    // Node reports most failures later, but throws at once for one it does not know, such as a program that Windows blocks
+    return neverStarted(error);
+  }
   let ended = false;
   let written = "";
   let waiting: {

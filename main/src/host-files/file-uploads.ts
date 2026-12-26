@@ -2,6 +2,7 @@ import path from "path";
 import crypto from "crypto";
 import { promises as fs } from "fs";
 import { app } from "electron";
+import { MAX_UPLOAD_BYTES } from "../../../ipc/uploads";
 import type { HttpRoutes } from "../server";
 import type { Logger } from "../RemoteLogger";
 import { sendFile } from "../served-file";
@@ -19,8 +20,6 @@ const IMAGE_EXTENSIONS = new Set([
   ".png",
   ".webp",
 ]);
-
-const MAX_UPLOAD_BYTES = 16_000_000;
 
 export function addFileUploadRoutes(routes: HttpRoutes, logger: Logger) {
   const uploadsPath = path.join(app.getPath("userData"), "apt-data", "files");
