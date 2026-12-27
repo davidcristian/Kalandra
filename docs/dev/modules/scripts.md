@@ -5,8 +5,9 @@
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
 the developer docs, `versioncheck.py` checks that the five version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
-CI jobs a change affects.
-The scripts are Python, use only the standard library, and run from the repo root. The decision is
+CI jobs a change affects. `package.sh` builds the installers on the local machine
+([DEVELOPING.md](../../../DEVELOPING.md#package-locally)).
+The other scripts are Python, use only the standard library, and run from the repo root. The decision is
 [ADR-0010](../adr/ADR-0010-scripts-check-the-written-rules.md).
 
 ## Public contract

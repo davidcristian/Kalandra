@@ -170,11 +170,11 @@ nothing.
 
 ## Package locally
 
-`testUpdate.sh` builds installers for the platform it runs on. From the repo root, in Git Bash on
-Windows:
+`scripts/package.sh` builds installers for the platform it runs on. From any folder of the repo, by
+its path, in Git Bash on Windows:
 
 ```shell
-sh testUpdate.sh
+sh scripts/package.sh
 ```
 
 It deletes `renderer/dist` and `main/dist`, then runs `npm ci`, `npm run make-index-files` and

@@ -242,9 +242,9 @@ renderer/          the Vue 3 page: Vite, Tailwind, Vitest
 ipc/               types.ts, KeyToCode.ts and library.ts, imported by both processes
 dataParser/        the Python game data generator, run by hand; output/ holds its last output
 priceService/      the Python price file service, deployed outside the app
-scripts/           check.py, which runs every check in AGENTS.md, the repo, version and commit checks, and ci_paths.py
+scripts/           check.py, which runs every check in AGENTS.md, the repo, version and commit checks, ci_paths.py, and
+                   package.sh, which builds and packages the app on the local machine
 docs/              the VitePress user site; dev/ holds the developer docs, left out of the site
 .github/           test.yml, main.yml, pages.yml, the issue templates and FUNDING.yml
 pyrightconfig.json strict Pyright settings for priceService/ and scripts/
-testUpdate.sh      builds the renderer and main and packages the app on the local machine
 ```
