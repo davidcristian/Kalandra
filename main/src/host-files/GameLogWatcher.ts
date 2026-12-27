@@ -9,10 +9,7 @@ import { Logger } from "../RemoteLogger";
 import { LineSplitter } from "./LineSplitter";
 import { lastAreaLine } from "./last-area";
 
-/**
- * Returns the standalone and Steam paths of the game's Client.txt on a platform. It returns none
- * on macOS, because no source gives the folder where Path of Exile 2 writes the log there.
- */
+/** Returns the standalone and Steam paths of the game's Client.txt on a platform, and on macOS that of the native client. */
 export function defaultLogFiles(platform: NodeJS.Platform): string[] {
   if (platform === "win32") {
     return [
@@ -29,6 +26,14 @@ export function defaultLogFiles(platform: NodeJS.Platform): string[] {
       path.join(
         app.getPath("home"),
         ".local/share/Steam/steamapps/common/Path of Exile 2/logs/Client.txt",
+      ),
+    ];
+  }
+  if (platform === "darwin") {
+    return [
+      path.join(
+        app.getPath("appData"),
+        "Path of Exile 2/Cache/Logs/Client.txt",
       ),
     ];
   }

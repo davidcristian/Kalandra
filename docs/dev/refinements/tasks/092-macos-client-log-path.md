@@ -34,3 +34,5 @@ Done looks like: someone on a Mac with Path of Exile 2 finds `Client.txt` and
   Exile 2 path. Done in `fix(main): stop guessing the macOS paths of the game log and config`.
   `defaultLogFiles()` and `defaultConfigFiles()` return no path on macOS, so the settings stay
   empty until the user enters each file, and no warning names a file at a guessed path.
+- 2026-12-27: The game has a native Mac client since, and its paths are in both functions, as
+  [107](107-macos-run-not-checked.md) says.

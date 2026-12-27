@@ -184,12 +184,12 @@ The entry, the server and the app services, in `main/src/`:
 - `GameConfig.ts`: `GameConfig.readConfig(filePath)` reads `show_advanced_item_descriptions` in `[ACTION_KEYS]` of
   `poe2_production_Config.ini`, from the path in settings or the locations `defaultConfigFiles(platform)` returns:
   `My Games/Path of Exile 2/` under Documents on Windows and Linux, the Steam Proton prefix of app 2694490 on
-  Linux, and none on macOS, where no source gives the folder of Path of Exile 2. When the file exists in more
+  Linux, and `Path of Exile 2/Preferences/` under the application data folder on macOS. When the file exists in more
   than one default location, it reads neither and logs an error that names them and asks for a path.
   `showModsKey` is that key, or `Alt` when none was read. Each `CLIENT->MAIN::update-host-config` reads the file
   again until a read succeeds; after that, only a new path reads it again.
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
-  With no path it tries `defaultLogFiles(platform)`, then Steam's other libraries (`steam-logs.ts`), none on macOS;
+  With no path it tries `defaultLogFiles(platform)`, then Steam's other libraries (`steam-logs.ts`), except on macOS;
   when two exist it logs an error that asks for a path. Each restart sends `MAIN->CLIENT::log-problem`: `outdated` for a log an hour old, until the game writes to it. When it opens the file, it sends the line of the player's area
   as `MAIN->CLIENT::last-area`, from `lastAreaLine()` in `last-area.ts`, unless the log is an hour old (`AREA_MAX_AGE_MS`), as one that another install left. It polls the file every 100 ms (`fs.watchFile`), starts at the end
   of the file, and sends new non-empty lines as `MAIN->CLIENT::game-log`. `LineSplitter.ts` keeps a partial line until

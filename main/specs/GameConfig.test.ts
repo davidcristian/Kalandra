@@ -235,24 +235,16 @@ describe("the default game configuration files", () => {
     ]);
   });
 
-  it.each([
-    ["a file", false],
-    ["an unreadable file", true],
-  ])(
-    "are none on macOS, where a read without a path ignores %s in the application data folder",
-    async (_, unreadable) => {
-      const macConfig = configPath("appData", "Path of Exile 2", "Preferences");
-      await writeConfig(macConfig);
-      if (unreadable) unreadableFiles.add(macConfig);
-      const reader = createReader(defaultConfigFiles("darwin"));
+  it("is the one of the native client on macOS, which a read without a path uses", async () => {
+    await writeConfig(configPath("appData", "Path of Exile 2", "Preferences"));
+    const reader = createReader(defaultConfigFiles("darwin"));
 
-      await reader.readConfig("");
+    await reader.readConfig("");
 
-      expect(reader.showModsKey).toBe("Alt");
-      expect(logger.history).not.toContain("warn");
-      expect(logger.history).toContain(
-        "error [GameConfig] Failed to find game configuration file in the default location.",
-      );
-    },
-  );
+    expect(reader.showModsKey).toBe("Z");
+  });
+
+  it("are none on a platform without the game", () => {
+    expect(defaultConfigFiles("freebsd")).toEqual([]);
+  });
 });

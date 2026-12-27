@@ -18,16 +18,16 @@ checks on Windows. These macOS behaviors come from reading the code and have nev
   Accessibility permission at the first start, that Kalandra waits 15 seconds and starts once it is
   granted, and that it quits otherwise. `ensureAccessibilityPermission()` in `main/src/main.ts`
   and `startWhenReady()` in `main/src/startup.ts` do this.
-- **Game file paths.** `defaultLogFiles()` and `defaultConfigFiles()` return no path on macOS since
-  [092](092-macos-client-log-path.md) closed. Nobody has found where Path of Exile 2 writes
-  `Client.txt` and `poe2_production_Config.ini` on a Mac.
+- **Game file paths.** `defaultLogFiles()` and `defaultConfigFiles()` return the paths of the native
+  Mac client, which come from the source of Vaalcore, a Mac fork of Kalandra.
 
 Done looks like: someone on a Mac with Path of Exile 2 and a published release checks each claim
-above, fixes each page the run proves wrong and files a task for each bug. The paths the run finds,
-for each way the game runs on a Mac, go into `GameLogWatcher.ts`, `GameConfig.ts` and
-docs/settings.md, as [092](092-macos-client-log-path.md) describes.
+above, fixes each page the run proves wrong and files a task for each bug. A path the
+run proves wrong changes in `GameLogWatcher.ts`, `GameConfig.ts` and docs/settings.md.
 
 ## History
 
 - 2026-10-27: Filed when [009](009-macos-updater-auto-download.md) closed, for the part of it that
   needs a Mac.
+- 2026-12-27: The paths of the native Mac client added from the source of Vaalcore, whose author uses
+  a Mac. No run of Kalandra has checked them.

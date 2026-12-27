@@ -93,8 +93,8 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Realm** | International | Shown when **Language** is 正體中文 (Traditional Chinese). The other choice, **Hotcool**, is the Taiwan realm, whose trade site is `pathofexile.tw`. |
 | **Font size** | 16 px | The base text size of the overlay, from 10 to 40 px. A number outside that range is stored as the nearest limit, and text that is not a number leaves the size unchanged. |
 | **PoE window title** (Kalandra restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
-| **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders and the Steam library folders on Windows and Linux. On macOS, enter the path. |
-| **PoE config file** | Empty | The path of the game's `poe2_production_Config.ini`, which Kalandra reads to learn the game's advanced item descriptions key. When empty, Kalandra looks in the default folders on Windows and Linux. On macOS, enter the path. |
+| **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders, and on Windows and Linux in the Steam library folders. |
+| **PoE config file** | Empty | The path of the game's `poe2_production_Config.ini`, which Kalandra reads to learn the game's advanced item descriptions key. When empty, Kalandra looks in the default folders. |
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [price overlay](#price-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the price overlay off. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
@@ -120,9 +120,9 @@ When **PoE log file** or **PoE config file** is empty, Kalandra looks for the fi
   `~/Documents/My Games/Path of Exile 2/` or in the same folder inside the game's Proton prefix,
   `~/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/`.
   Proton is the Steam tool that runs Windows games on Linux.
-- **macOS.** No folder, because no source gives the folders where Path of Exile 2 writes these files on a Mac.
-  Enter the full path of `Client.txt` in **PoE log file** and of `poe2_production_Config.ini` in **PoE config
-  file**. Without the config file, Kalandra uses `Alt` as the advanced item descriptions key.
+- **macOS.** `~/Library/Application Support/Path of Exile 2/`, the folder of the Mac version of the game: `Client.txt` in
+  `Cache/Logs/` and the config file in `Preferences/`. When you run the Windows version on a Mac, enter the paths of both
+  files yourself. Without the config file, Kalandra uses `Alt` as the advanced item descriptions key.
 
 When a file exists in two of these folders, Kalandra uses neither and writes an error to the Debug log. Enter the
 path of the one you play.

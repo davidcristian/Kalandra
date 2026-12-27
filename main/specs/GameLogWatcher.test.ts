@@ -590,28 +590,18 @@ describe("the default log files", () => {
     ]);
   });
 
-  it.each([
-    ["log", false],
-    ["unreadable log", true],
-  ])(
-    "are none on macOS, where a restart without a path ignores the %s of the Path of Exile 1 Mac client",
-    async (_, unreadable) => {
-      const macLog = path.join(
-        folder,
-        "Library/Caches/com.GGG.PathOfExile/Logs/Client.txt",
-      );
-      await fs.mkdir(path.dirname(macLog), { recursive: true });
-      await fs.writeFile(macLog, "");
-      if (unreadable) unreadableFiles.add(macLog);
-      createWatcher(defaultLogFiles("darwin"));
+  it("is the log of the native client on macOS, which a restart without a path follows", async () => {
+    const macLog = path.join(folder, "Path of Exile 2/Cache/Logs/Client.txt");
+    await fs.mkdir(path.dirname(macLog), { recursive: true });
+    await fs.writeFile(macLog, "");
+    createWatcher(defaultLogFiles("darwin"));
 
-      await watcher.restart("", true);
+    await watcher.restart("", true);
 
-      expect(files.watched).toEqual([]);
-      expect(logger.history).not.toContain("warn");
-      expect(logger.history).toContain(
-        "error [GameLogWatcher] No log file found",
-      );
-    },
-  );
+    expect(files.watched).toEqual([macLog]);
+  });
+
+  it("are none on a platform without the game", () => {
+    expect(defaultLogFiles("freebsd")).toEqual([]);
+  });
 });

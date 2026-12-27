@@ -24,9 +24,9 @@ hides the widget. Checking it again and clicking `Save` if it shows adds the but
 
 ### Find the log file
 
-When `PoE log file` is empty, Kalandra looks for `Client.txt` in the default game folders of Windows and Linux,
-which [Settings](/settings#general) lists. On macOS it has no default folder, so enter the full path of your
-`Client.txt` in `PoE log file` on the `General` page and click `Save` if it shows.
+When `PoE log file` is empty, Kalandra looks for `Client.txt` in the default game folders, which
+[Settings](/settings#general) lists. When yours is somewhere else, enter its full path in `PoE log file` on the `General`
+page and click `Save` if it shows.
 
 If the widget does not update, open the Settings window and go to `Debug`:
 

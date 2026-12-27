@@ -6,10 +6,7 @@ import { hotkeyToString, CodeToKey } from "../../../ipc/KeyToCode";
 import { guessFileLocation } from "./utils";
 import type { Logger } from "../RemoteLogger";
 
-/**
- * Returns the default paths of the game's config file on a platform. It returns none on macOS,
- * because no source gives the folder where Path of Exile 2 writes the file there.
- */
+/** Returns the default paths of the game's config file on a platform. The macOS one is that of the native client. */
 export function defaultConfigFiles(platform: NodeJS.Platform): string[] {
   if (platform === "win32") {
     return [
@@ -28,6 +25,14 @@ export function defaultConfigFiles(platform: NodeJS.Platform): string[] {
       path.join(
         app.getPath("home"),
         ".local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
+      ),
+    ];
+  }
+  if (platform === "darwin") {
+    return [
+      path.join(
+        app.getPath("appData"),
+        "Path of Exile 2/Preferences/poe2_production_Config.ini",
       ),
     ];
   }
