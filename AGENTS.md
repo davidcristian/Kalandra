@@ -83,9 +83,9 @@ default instead, so its result stays the same. A setting that `main` needs also 
   `renderer/public/data/<lang>/` are `dataParser` output: fix the generator or its inputs and run it again. If the
   copy here cannot produce the fix, stop and ask. The `*.index.bin` files are written by `npm run make-index-files`
   and ignored by git. Both rules are [ADR-0007](docs/dev/adr/ADR-0007-game-text-from-game-data.md).
-- **English is the source of UI text.** A new UI string goes into `renderer/public/data/en/app_i18n.json`. No
-  translation service is connected to this project, so other languages get the string only when someone who speaks
-  them adds it, and until then a missing key falls back to English. The product name is not translated.
+- **English is the source of UI text.** A new UI string goes into `renderer/public/data/en/app_i18n.json`. Another
+  language gets it from someone who speaks it, or in its own commit when the maintainer asks for a translation.
+  Until then a missing key falls back to English. The product name is not translated.
 - **One version, five places.** `scripts/versioncheck.py` fails unless `README.md`, `docs/.vitepress/config.js`,
   `.github/ISSUE_TEMPLATE/bug-report.yml`, `main/package.json` and `main/package-lock.json` have the same version.
   Releasing follows [docs/dev/runbooks/release.md](docs/dev/runbooks/release.md) and is the maintainer's job.
