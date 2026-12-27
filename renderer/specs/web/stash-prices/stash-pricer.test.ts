@@ -172,6 +172,7 @@ describe("the stash pricer", () => {
         tabName: TAB,
         intervalMinutes: 10,
         searchBudget: 400,
+        maxItems: 0,
       },
       listings: [],
       leagueId: "Standard",

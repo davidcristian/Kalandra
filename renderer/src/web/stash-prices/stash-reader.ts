@@ -3,10 +3,13 @@ import { logToMain } from "@/web/background/log-to-main";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { readAccount } from "./account-read";
 import { createListingStore } from "./listing-store";
-import type { StashListing } from "./stash-listings";
+import {
+  NO_LISTINGS,
+  type ReaderState,
+  type ReaderStatus,
+} from "./reader-state";
 import {
   hasQueue,
-  type PauseReason,
   RETRY_MS,
   longSearchCount,
   waitTime,
@@ -14,6 +17,7 @@ import {
 import {
   clampBudget,
   clampInterval,
+  itemLimit,
   type ReaderSettings,
 } from "./reader-settings";
 
@@ -35,40 +39,7 @@ export interface ReaderSources {
   priceCheckShown: () => boolean;
 }
 
-export type ReaderStatus =
-  | "off"
-  | "no-account"
-  | "no-league"
-  | "budget-reached"
-  | PauseReason
-  | "checking"
-  | "waiting"
-  | "error";
-
-export interface ReaderState {
-  status: ReaderStatus;
-  error: string | null;
-  /** The listings in the tab, newest first. */
-  listings: StashListing[];
-  /** The names of the tabs that hold the listings that were read, `listings` and the others. */
-  tabs: string[];
-  /** The count of the account's listings without a price that the last search reported. */
-  total: number | null;
-  /** How many of them are loaded. */
-  read: number;
-  /** Whether the account has more listings than one search returns, so that only `readAll()` reads them all. */
-  hasMore: boolean;
-  lastCheckAt: number | null;
-  nextCheckAt: number | null;
-}
-
-const NO_LISTINGS = {
-  listings: [],
-  tabs: [],
-  total: null,
-  read: 0,
-  hasMore: false,
-};
+export type { ReaderState, ReaderStatus };
 
 /** Creates the reader that searches the account's listings without a price when the user enters a hideout or asks for it, and keeps those in the tab. */
 export function createStashReader(sources: ReaderSources) {
@@ -117,10 +88,15 @@ export function createStashReader(sources: ReaderSources) {
     return null;
   }
 
-  function publish(tabName: string) {
+  function publish(settings: ReaderSettings) {
     const readable = store.listings();
     state.read = Math.min(store.count(), state.total ?? 0);
-    state.listings = readable.filter(({ stashName }) => stashName === tabName);
+    const inTab = store.inTab(settings.tabName);
+    const limit = itemLimit(settings);
+    state.listings = inTab.slice(0, limit);
+    state.isCut = inTab.length > limit;
+    state.hasMore =
+      (state.total ?? 0) > store.inSearch() && inTab.length < limit;
     state.tabs = [...new Set(readable.map(({ stashName }) => stashName))];
   }
 
@@ -144,14 +120,13 @@ export function createStashReader(sources: ReaderSources) {
       maxHoldMs: intervalMs(settings),
       priceCheckShown: sources.priceCheckShown,
       stopped: () => id !== runId,
-      onSearch: ({ ids, total }) => {
+      onSearch: ({ total }) => {
         state.total = total;
-        state.hasMore = total > ids.length;
-        publish(settings.tabName);
+        publish(settings);
       },
       onProgress: (pause) => {
         state.status = pause ?? "checking";
-        if (!pause) publish(settings.tabName);
+        if (!pause) publish(settings);
       },
     });
   }
@@ -252,6 +227,7 @@ export function createStashReader(sources: ReaderSources) {
       running = false;
     }
     if (changed) forget();
+    else if (fetchedFor !== null) publish(settings);
     if (state.lastCheckAt === null || changed) schedule(0);
   }
 

@@ -33,7 +33,6 @@ type Shared = ComponentPublicInstance & {
   showButton: boolean;
   buttonOnRight: boolean;
   alternativePricing: boolean;
-  searchBudget: number | string;
 };
 type Estimate = ComponentPublicInstance & { suggestedPrice: boolean };
 
@@ -73,28 +72,24 @@ async function render<T>(
 
 describe("the Price overlay page", () => {
   it("asks for the league and the account name above its settings", async () => {
-    const { html } = await render<Shared>(PriceOverlay, "searchBudget");
+    const { html } = await render<Shared>(PriceOverlay, "alternativePricing");
 
     expect(html).toMatch(
       /Select your league and enter your account name[\s\S]*Open Price check[\s\S]*Show \/ hide prices/,
     );
   });
 
-  it("changes the settings that both features share, and keeps the budget between 0 and 600", async () => {
-    const { model } = await render<Shared>(PriceOverlay, "searchBudget");
+  it("changes the settings that both features share", async () => {
+    const { model } = await render<Shared>(PriceOverlay, "alternativePricing");
     model.key = "F4";
     model.showButton = true;
     model.buttonOnRight = true;
     model.alternativePricing = true;
-    model.searchBudget = 700;
 
     expect(AppConfig()).toMatchObject({
       alternativePricing: true,
       screenReading: { key: "F4", showButton: true, buttonOnRight: true },
     });
-    expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 600 });
-    model.searchBudget = -3;
-    expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 0 });
   });
 });
 

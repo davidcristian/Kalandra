@@ -42,6 +42,7 @@ import type { StashPricesWidget } from "./stash-prices/widget";
 import {
   addDetectionSettings,
   addHighlightSettings,
+  addMaxItems,
   addQuadTab,
   addTabPlace,
   resetUnusedFolder,
@@ -181,7 +182,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 72,
+  configVersion: 73,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -909,6 +910,11 @@ export function upgradeConfig(_config: Config): Config {
       if (widget.wmType === "price-check") widget.showItemCheck ??= false;
     }
     config.configVersion = 72;
+  }
+
+  if (config.configVersion < 73) {
+    addMaxItems(config.widgets);
+    config.configVersion = 73;
   }
 
   return config as Config;

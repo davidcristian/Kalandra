@@ -4,6 +4,9 @@ export const DEFAULT_SEARCH_BUDGET = 400;
 // The trade site allows 600 searches per IP in 6 hours (x-rate-limit-ip of a search on 2026-12-22)
 export const MAX_SEARCH_BUDGET = 600;
 export const SEARCH_WINDOW_HOURS = 6;
+/** The slots of a regular tab and of a quad one. */
+export const TAB_SLOTS = 144;
+export const QUAD_TAB_SLOTS = 576;
 
 /** The settings of the stash prices widget that the reader reads. */
 export interface ReaderSettings {
@@ -11,6 +14,8 @@ export interface ReaderSettings {
   tabName: string;
   intervalMinutes: number;
   searchBudget: number;
+  /** The most items of the tab to read and price, or 0 for no limit. */
+  maxItems: number;
 }
 
 /** Returns the interval in minutes: at least 5, and the default for a value that is not a number. */
@@ -23,4 +28,14 @@ export function clampInterval(minutes: number): number {
 export function clampBudget(searches: number): number {
   if (!Number.isFinite(searches)) return DEFAULT_SEARCH_BUDGET;
   return Math.min(MAX_SEARCH_BUDGET, Math.max(0, Math.round(searches)));
+}
+
+/** Returns the most items to price: 0 or more, and a regular tab's slots for a value that is negative or not a number. */
+export function clampMaxItems(items: number): number {
+  return Number.isFinite(items) && items >= 0 ? Math.round(items) : TAB_SLOTS;
+}
+
+/** Returns the most items to price as a count, which is infinite for the setting 0. */
+export function itemLimit({ maxItems }: ReaderSettings): number {
+  return clampMaxItems(maxItems) || Infinity;
 }

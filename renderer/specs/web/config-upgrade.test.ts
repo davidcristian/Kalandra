@@ -1023,6 +1023,24 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    [false, undefined, 144],
+    [true, undefined, 576],
+    [true, 0, 0],
+  ])(
+    "sets the most items to price of a version 72 config: quad tab %s, saved %s, result %s",
+    (quadTab, saved, maxItems) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(stashPricesOf(config).maxItems).toBe(144);
+      Object.assign(stashPricesOf(config), { quadTab, maxItems: saved });
+      config.configVersion = 72;
+
+      const upgraded = upgrade(asSaved(config));
+
+      expect(stashPricesOf(upgraded).maxItems).toBe(maxItems);
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;

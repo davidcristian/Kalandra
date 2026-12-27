@@ -58,6 +58,7 @@ describe("reading more listings than one search returns", () => {
       tabName: TAB,
       intervalMinutes: 10,
       searchBudget: 400,
+      maxItems: 0,
     };
     priceCheckShown = false;
     reader = createStashReader({
@@ -268,6 +269,34 @@ describe("reading more listings than one search returns", () => {
 
     expect(reader.state).toMatchObject({ total: 230, read: 100 });
     expect(reader.state.status).toBe("waiting");
+  });
+
+  it("keeps the newest items up to the setting, and more at once when it changes", async () => {
+    settings.maxItems = 30;
+    site.listings = make("mine", 45, TAB);
+    await checkNow();
+    expect(shownIds()).toEqual(idsOf(site.listings.slice(0, 30)));
+    expect(reader.state).toMatchObject({ isCut: true, hasMore: false });
+
+    settings.maxItems = 40;
+    reader.refresh();
+    expect(shownIds()).toHaveLength(40);
+    settings.maxItems = 45;
+    reader.refresh();
+    expect(shownIds()).toHaveLength(45);
+    expect(reader.state.isCut).toBe(false);
+    expect(site.searches).toHaveLength(1);
+  });
+
+  it("stops reading all once the tab has as many items as the setting", async () => {
+    settings.maxItems = 144;
+    site.listings = make("mine", 400, TAB, (at) => ({ ilvl: 60 + (at % 20) }));
+    await readAll();
+
+    expect(shownIds()).toHaveLength(144);
+    expect(reader.state).toMatchObject({ status: "waiting", hasMore: false });
+    expect(reader.state.read).toBeGreaterThanOrEqual(144);
+    expect(reader.state.read).toBeLessThan(200);
   });
 
   it("ends when a search returns a total without ids", async () => {

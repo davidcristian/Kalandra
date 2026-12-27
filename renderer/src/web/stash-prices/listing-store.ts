@@ -48,8 +48,15 @@ export function createListingStore() {
     return [...read(newest), ...others];
   }
 
+  /** Returns the readable listings of the tab, newest first. */
+  const inTab = (tabName: string) =>
+    listings().filter(({ stashName }) => stashName === tabName);
+
   return {
     count,
+    inTab,
+    /** The count of the ids that the last search returned. */
+    inSearch: () => newest.length,
     setNewest,
     toRecheck,
     listings,

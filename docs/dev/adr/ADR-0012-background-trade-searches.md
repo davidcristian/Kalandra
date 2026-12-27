@@ -81,7 +81,7 @@ only this search shows that the price is the cause.
 **10. The user starts the read of every listing with a click.** **Load all** splits the account's listings by item level, by
 category within one level, by gem type and by the stack size of currency, until the newest and the oldest listings of each
 group are all of it (`full-read.ts`). It sends at most one search every 15 seconds and one fetch every 4, under decisions 4, 5 and
-6, and the pricer waits for it. Reason: a split costs too many requests for each check
+6, and the pricer waits for it. It stops once the tab has as many items as the `maxItems` setting, 144 by default. Reason: a split costs too many requests for each check
 ([refinement 115](../refinements/tasks/115-stash-prices-reads-the-newest-100.md)), but the reader keeps what it read and fetches a
 listing by its id without a search, so one split is enough.
 

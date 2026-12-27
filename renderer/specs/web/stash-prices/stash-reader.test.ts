@@ -60,6 +60,7 @@ describe("the stash tab reader", () => {
         tabName: TAB,
         intervalMinutes: 10,
         searchBudget: 400,
+        maxItems: 0,
       },
       accountName: " Seller05#0005 ",
       leagueId: "Standard",

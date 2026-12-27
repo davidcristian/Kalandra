@@ -22,7 +22,8 @@ export const useStashDetector = createGlobalState(() => {
       enabled: overlayPrices(AppConfig()).stash,
     }),
     listings: () => reader.state.listings,
-    hasUnread: () => (reader.state.total ?? 0) > reader.state.read,
+    hasUnread: () =>
+      (reader.state.total ?? 0) > reader.state.read || reader.state.isCut,
     viewport: () => viewport.value,
     usesPicture,
     ritualOn: () => overlayPrices(AppConfig()).ritual && canCapture(),

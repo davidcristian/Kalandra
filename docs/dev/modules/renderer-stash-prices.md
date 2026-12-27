@@ -13,12 +13,12 @@ are the only code that sends trade requests without a key press, under the rules
 ### The reader (`stash-reader.ts`)
 
 - `createStashReader(sources)` returns `{ state, refresh, enterHideout, tabOpened, checkNow, readAll, stop }`. `sources` gives what the reader reads
-  each time it needs it: `settings()` (`ReaderSettings`: `enabled`, `tabName`, `intervalMinutes`, `searchBudget`),
+  each time it needs it: `settings()` (`ReaderSettings`: `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, `maxItems`),
   `accountName()`, `leagueId()` and `priceCheckShown()`.
 - `state` is a `shallowReactive` `ReaderState`: `status`, `error` (the message of the last failed check), `listings`
   (the `StashListing`s in the tab, newest first), `tabs` (the names of the tabs with a listing that was read), `total`
-  (the account's listings without a price, from the last search), `read` (how many of them are loaded), `hasMore` (one search
-  does not return all), `lastCheckAt` and `nextCheckAt` (times in milliseconds, or `null`).
+  (the account's listings without a price, from the last search), `read` (how many of them are loaded), `hasMore` (`readAll()` can load
+  more), `isCut` (the tab has more than `maxItems`; the newest are in `listings`), `lastCheckAt` and `nextCheckAt` (times in milliseconds, or `null`).
 - `status` is `off`, `no-account`, `no-league`, `price-check-open`, `busy` (a request waits in the limiters),
   `budget-reached`, `rate-limited` (a request would wait for the limiters), `checking`, `waiting` (the last check
   worked) or `error`.
@@ -108,7 +108,7 @@ are the only code that sends trade requests without a key press, under the rules
 ### The widget and its panel
 
 - `StashPricesWidget` ([widget.ts](../../../renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
-  `tabName` (`kalandra`), `quadTab` (false, added by the `< 50` step), `intervalMinutes` (10) and `searchBudget` (400) to `Widget`, and the settings of
+  `tabName` (`kalandra`), `quadTab` (false, added by the `< 50` step), `intervalMinutes` (10) `searchBudget` (400) and `maxItems` (144, 0 for no limit) to `Widget`, and the settings of
   [stash detection](stash-detection.md): `captureEnabled` and `gridCorrection`, and of the marks:
   `highlightValuable` and `highlightTrash` (true), `trashThreshold` (1 `chaos`) and `alignmentView` (false), which the
   `< 47` step adds. `stashPricesDefault()` is the widget's `initInstance()`: title `{icon=fa-tags}`, flags
@@ -120,7 +120,7 @@ are the only code that sends trade requests without a key press, under the rules
   listings of the tab reads `useStashReader().state`. After a check that found no item in the tab, `usePricedTab()` (`use-priced-tab.ts`, `priced-tab.ts`) looks for listings with a price in it, for the line `priced_tab`: one search and one fetch of the newest 10, under decision 9 of [ADR-0012](../adr/ADR-0012-background-trade-searches.md).
 - `WidgetStashPrices.vue` (wmType `stash-prices`, single) is mounted at start like every widget
   ([renderer-widgets.md](renderer-widgets.md)), so the reader runs while the panel is hidden: a watcher calls
-  `refresh()` at once and whenever `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, the account name or the
+  `refresh()` at once and whenever `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, `maxItems`, the account name or the
   league changes. The panel, in the `Widget.vue` frame, shows the tab name, the number of listings in the tab, the
   times of the last and the next check, the 6 hour search count of the budget (`?` before the site sent that
   window), "N of M unpriced items are loaded." when some are not, **Load all** while `hasMore`, the text of the status (`stash_prices.status_*` in `app_i18n.json`), the line that names the
@@ -179,8 +179,8 @@ disabled and its setter keeps `enabled` false, since the pricer prices with it. 
 `suggestedPriceModel()` from `screen-reading/price-overlay.ts`, which turns the price overlay off when it turns off, so no runtime check is needed. `price-check/EstimateNote.vue`, there and on the Price overlay page, links `wrong-estimate.yml` of the issue forms.
 
 **Stash tab name** is trimmed, **Quad tab** sets `quadTab`, and **Refresh at most every**
-goes through `clampInterval()` when the field loses focus. **Max trade searches per 6 hours**, through `clampBudget()`, is on the
-Price overlay page (`screen-reading/settings-price-overlay.vue`), since the Expedition gems use it too.
+goes through `clampInterval()` when the field loses focus. **Max items to price**, through `clampMaxItems()`, and **Max trade searches per 6 hours**, through `clampBudget()`, are there too, and the
+Expedition gems also use the budget.
 The page warns when the account name on the Price check page is empty, and hides the settings of the listings while
 `usesPicture()` holds. The Price overlay page has a button that emits `open-page`, which `SettingsWindow.vue` handles.
 Settings edits a copy of the config, so the reader sees a change on Save.

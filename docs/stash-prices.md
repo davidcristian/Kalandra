@@ -88,14 +88,15 @@ one refresh reads.
 
 ## Settings
 
-These are on the **Stash prices** page. The hotkey and the search limit are on the
-[Price overlay](/settings#price-overlay) page. With the alternative price checking on, the tab name and the refresh time are
-hidden, since it does not use them.
+These are on the **Stash prices** page. The hotkey is on the [Price overlay](/settings#price-overlay) page. With the
+alternative price checking on, the first four are hidden, since it does not use them.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Stash tab name** | `kalandra` | The tab to price. |
 | **Refresh at most every** | 10 minutes | The least time between two refreshes when you enter a hideout. The lowest is 5 minutes. |
+| **Max items to price** | 144 | Kalandra reads and prices this many of the newest items in the tab. 100 items take approximately 25 minutes due to trade site rate limits. A regular tab has 144 slots and a quad tab 576. 0 means no limit (not recommended). |
+| **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. The [Expedition prices](/expedition-prices) use it too. 0 turns the automatic searches off. |
 | **Highlight** | Valuable and Trash | Which items to highlight. |
 | **Trash is worth less than** | 1 Chaos Orb | Compared with the whole stack. |
 | **Remind me of the hotkey in my hideout** | Off | Shows the hotkey for 5 seconds when you enter a hideout. |
@@ -143,7 +144,8 @@ sent. With the alternative price checking, each click on an item copies that ite
 
 - A refresh reads your newest 50 items without a price, in all your public tabs together, and keeps the items of the tab
   that it read before. With at most 100 such items it usually reads them all.
-- **Load all** reads the rest, once. It takes about 7 minutes and 25 trade searches for 600 items, and waits during your price
+- **Load all** reads the rest, once, until the tab has as many items as **Max items to price** in the
+  [settings](#settings): 144 by default, so raise it to 576 for a full quad tab. It takes about 7 minutes and 25 trade searches for 600 items, and waits during your price
   checks. It can miss some items when more than 100 have the same category and item level.
 - If your other public tabs have many items, make them private, so new items of your tab stay among the newest 50.
 - An Expedition Logbook and an item with mutated modifiers cannot be priced.

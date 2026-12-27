@@ -3,7 +3,7 @@
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { readRest } from "./full-read";
 import type { ListingStore } from "./listing-store";
-import { clampBudget, type ReaderSettings } from "./reader-settings";
+import { clampBudget, itemLimit, type ReaderSettings } from "./reader-settings";
 import type { ItemGroup, StashSearch } from "./stash-listings";
 import {
   holdRequest,
@@ -91,7 +91,9 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   async function searchGroup(
     group: ItemGroup,
     oldestFirst: boolean,
-  ): Promise<StashSearch | ReadEnd> {
+  ): Promise<StashSearch | ReadEnd | "enough"> {
+    const inTab = store.inTab(settings.tabName).length;
+    if (inTab >= itemLimit(settings)) return "enough";
     const end = await hold(
       RATE_LIMIT_RULES.SEARCH,
       searchedAt + FULL_SEARCH_MS,
@@ -125,7 +127,7 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   if (!check.readAll && !isNearlyRead) return null;
 
   isPaced = true;
-  return await readRest<ReadEnd>(newest, {
+  const restEnd = await readRest<ReadEnd | "enough">(newest, {
     search: searchGroup,
     fetch,
     canSplit: check.readAll,
@@ -137,4 +139,5 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
       };
     },
   });
+  return restEnd === "enough" ? null : restEnd;
 }

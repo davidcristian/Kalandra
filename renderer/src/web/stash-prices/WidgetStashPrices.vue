@@ -89,6 +89,7 @@ export default defineComponent({
         props.config.tabName,
         props.config.intervalMinutes,
         props.config.searchBudget,
+        props.config.maxItems,
         usesPicture(),
         AppConfig().accountName,
         leagues.selectedId.value,

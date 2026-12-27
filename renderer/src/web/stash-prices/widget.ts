@@ -7,6 +7,7 @@ import {
 import {
   DEFAULT_INTERVAL_MINUTES,
   DEFAULT_SEARCH_BUDGET,
+  TAB_SLOTS,
 } from "./reader-settings";
 import type { GridCorrection } from "./stash-grid";
 
@@ -23,6 +24,8 @@ export interface StashPricesWidget extends Widget {
   controllerLayout: boolean;
   intervalMinutes: number;
   searchBudget: number;
+  /** The most items of the tab to read and price, or 0 for no limit. */
+  maxItems: number;
   /** Whether the hotkey also reads the game window on Windows, to see where the tab's grid is. */
   captureEnabled: boolean;
   gridCorrection: GridCorrection;
@@ -55,6 +58,7 @@ export function stashPricesDefault(): StashPricesWidget {
     controllerLayout: false,
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
     searchBudget: DEFAULT_SEARCH_BUDGET,
+    maxItems: TAB_SLOTS,
     captureEnabled: true,
     gridCorrection: { unit: "px", left: 0, top: 0, cell: 0 },
     highlightValuable: true,

@@ -22,6 +22,8 @@ import {
 
 type Page = ComponentPublicInstance & {
   intervalMinutes: number | string;
+  maxItems: number | string;
+  searchBudget: number | string;
 };
 
 type Detection = ComponentPublicInstance & {
@@ -122,6 +124,33 @@ describe("the Stash prices settings page", () => {
     });
   });
 
+  it("has the most items to price, with 0 for no limit and a regular tab for no number", async () => {
+    const config = configWith("Seller05#0005");
+    const { html, page } = await renderPage(config);
+    expect(html).toMatch(
+      /Max items to price[\s\S]*100 items take approximately 25 minutes due to trade site rate limits[\s\S]*144 slots[\s\S]*576 slots[\s\S]*0 means no limit \(not recommended\)<[\s\S]*Max trade searches/,
+    );
+    expect(page.maxItems).toBe(144);
+    for (const [entered, kept] of [
+      [576.4, 576],
+      [0, 0],
+      [-1, 144],
+      ["", 144],
+    ]) {
+      page.maxItems = entered;
+      expect(stashPricesOf(config).maxItems).toBe(kept);
+    }
+  });
+
+  it("keeps the search budget between 0 and 600", async () => {
+    const config = configWith("Seller05#0005");
+    const { page } = await renderPage(config);
+    page.searchBudget = 700;
+    expect(stashPricesOf(config).searchBudget).toBe(600);
+    page.searchBudget = -3;
+    expect(stashPricesOf(config).searchBudget).toBe(0);
+  });
+
   it("asks for the account name only while it is empty", async () => {
     const text = "Set your account name on the Price check page.";
 
@@ -134,7 +163,6 @@ describe("the Stash prices settings page", () => {
   it("asks for the kind and the place of the tab only while the picture does not show them", async () => {
     const config = configWith("Seller05#0005");
     const { html, detection } = await renderPage(config);
-    expect(html).toContain("Quad tab");
     expect(detection.quadTab).toBe(false);
     detection.quadTab = true;
     detection.folderTab = false;
@@ -145,11 +173,16 @@ describe("the Stash prices settings page", () => {
       controllerLayout: true,
     });
     const labels = ["Quad tab", "Tab in a folder", "Controller layout"];
-    expect(labels.filter((label) => html.includes(label))).toEqual(labels);
+    // The note of the most items to price names the quad tab too
+    const checkboxes = (page: string) =>
+      labels.filter((label) =>
+        new RegExp(`${label}(<!--.*?-->)*</button>`).test(page),
+      );
+    expect(checkboxes(html)).toEqual(labels);
 
     runOn("Windows NT 10.0");
     const detected = (await renderPage(config)).html;
-    expect(labels.filter((label) => detected.includes(label))).toEqual([]);
+    expect(checkboxes(detected)).toEqual([]);
   });
 
   it("has the settings of the trade site's tab only while it reads that tab", async () => {

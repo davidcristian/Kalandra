@@ -66,21 +66,12 @@
     <div class="mb-4 italic text-gray-500">
       {{ t("price_overlay.alternative_note") }}
     </div>
-    <div class="mb-1">{{ t("stash_prices.budget") }}</div>
-    <input
-      v-model.lazy.number="searchBudget"
-      type="number"
-      class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
-    />
-    <div class="italic text-gray-500">{{ t("stash_prices.budget_help") }}</div>
   </div>
 </template>
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
-import { clampBudget } from "@/web/stash-prices/reader-settings";
-import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import BindingInput from "../controller/BindingInput.vue";
 import BindingLabels from "../controller/BindingLabels.vue";
@@ -89,7 +80,7 @@ import { useControllerFields } from "../controller/controller-fields";
 import EstimateNote from "../price-check/EstimateNote.vue";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import type { SettingsPage } from "../settings/menu";
-import { configModelValue, configProp, requireWidget } from "../settings/utils";
+import { configModelValue, configProp } from "../settings/utils";
 import ClientLogBox from "./ClientLogBox.vue";
 import { priceOverlayModel, suggestedPriceModel } from "./price-overlay";
 
@@ -108,9 +99,6 @@ export default defineComponent({
   emits: { "open-page": (page: SettingsPage) => typeof page === "string" },
   setup(props) {
     const { t } = useI18n();
-    const stashPrices = computed(() =>
-      requireWidget<StashPricesWidget>("stash-prices", props.config),
-    );
     const suggestedPrice = suggestedPriceModel(() => props.config);
 
     return {
@@ -145,12 +133,6 @@ export default defineComponent({
         () => props.config,
         "alternativePricing",
       ),
-      searchBudget: computed({
-        get: () => stashPrices.value.searchBudget,
-        set: (value: number) => {
-          stashPrices.value.searchBudget = clampBudget(value);
-        },
-      }),
     };
   },
 });

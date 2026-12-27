@@ -27,6 +27,33 @@
           {{ t(":interval_no_log") }}
         </div>
       </div>
+      <div class="mb-4">
+        <div class="flex items-center">
+          <label class="flex-1">{{ t(":max_items") }}</label>
+          <input
+            v-model.lazy.number="maxItems"
+            type="number"
+            class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
+          />
+        </div>
+        <div class="italic text-gray-500">
+          <div>{{ t(":max_items_time") }}</div>
+          <div>{{ t(":max_items_regular") }}</div>
+          <div>{{ t(":max_items_quad") }}</div>
+          <div>{{ t(":max_items_none") }}</div>
+        </div>
+      </div>
+      <div class="mb-4">
+        <div class="flex items-center">
+          <label class="flex-1">{{ t(":budget") }}</label>
+          <input
+            v-model.lazy.number="searchBudget"
+            type="number"
+            class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
+          />
+        </div>
+        <div class="italic text-gray-500">{{ t(":budget_help") }}</div>
+      </div>
     </template>
     <highlight-settings :widget="widget" />
     <screen-note-option :config="config" feature="stash" />
@@ -43,7 +70,7 @@ import { usesPicture } from "./picture-mode";
 import ScreenNoteOption from "../screen-reading/ScreenNoteOption.vue";
 import StashPricesOption from "./StashPricesOption.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
-import { clampInterval } from "./reader-settings";
+import { clampBudget, clampInterval, clampMaxItems } from "./reader-settings";
 import type { StashPricesWidget } from "./widget";
 
 export default defineComponent({
@@ -69,6 +96,18 @@ export default defineComponent({
         get: () => widget.value.intervalMinutes,
         set: (value: number) => {
           widget.value.intervalMinutes = clampInterval(value);
+        },
+      }),
+      maxItems: computed({
+        get: () => widget.value.maxItems,
+        set: (value: number) => {
+          widget.value.maxItems = clampMaxItems(value);
+        },
+      }),
+      searchBudget: computed({
+        get: () => widget.value.searchBudget,
+        set: (value: number) => {
+          widget.value.searchBudget = clampBudget(value);
         },
       }),
       // These need no tab of the trade site

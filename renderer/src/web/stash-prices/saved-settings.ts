@@ -51,3 +51,11 @@ export function addQuadTab(widgets: Array<Record<string, unknown>>): void {
     if (widget.wmType === "stash-prices") widget.quadTab ??= false;
   }
 }
+
+/** Adds the setting of version 73 to each stash prices widget of a saved config: the slots of its kind of tab. */
+export function addMaxItems(widgets: Array<Record<string, unknown>>): void {
+  for (const widget of widgets) {
+    if (widget.wmType !== "stash-prices") continue;
+    widget.maxItems ??= widget.quadTab ? 576 : 144;
+  }
+}
