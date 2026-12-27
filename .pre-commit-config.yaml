@@ -72,14 +72,14 @@ repos:
         entry: npm run check-types --prefix ./app/main
         language: system
         pass_filenames: false
-        files: ^(main|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$
+        files: ^app/(main|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$
 
     -   id: type-check-renderer
         name: Type Check Renderer Project
         entry: npm run check-types --prefix ./app/renderer
         language: system
         pass_filenames: false
-        files: ^(renderer|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$
+        files: ^app/(renderer|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.1
     hooks:
