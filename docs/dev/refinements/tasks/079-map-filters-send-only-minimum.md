@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** trade
-**Origin:** [renderer/src/web/price-check/trade/pathofexile-trade.ts](../../../../renderer/src/web/price-check/trade/pathofexile-trade.ts)
+**Origin:** [app/renderer/src/web/price-check/trade/pathofexile-trade.ts](../../../../app/renderer/src/web/price-check/trade/pathofexile-trade.ts)
 **Verified:** 2026-10-27
 
 `createTradeRequest` in `pathofexile-trade.ts` sends a `.min` and a `.max` for most property

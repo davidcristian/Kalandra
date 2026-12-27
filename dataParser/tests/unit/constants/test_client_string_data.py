@@ -19,7 +19,7 @@ from constants.lang import (
 )
 
 INTERFACES = (
-    Path(__file__).parents[4] / "renderer" / "src" / "assets" / "data" / "interfaces.ts"
+    Path(__file__).parents[4] / "app" / "renderer" / "src" / "assets" / "data" / "interfaces.ts"
 )
 
 

@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** main
-**Origin:** [main/src/windowing/GameCapture.ts](../../../../main/src/windowing/GameCapture.ts)
+**Origin:** [app/main/src/windowing/GameCapture.ts](../../../../app/main/src/windowing/GameCapture.ts)
 **Verified:** 2026-12-23
 
 `GameCapture` grants a capture only when `process.platform` is `win32`, and `useScreenReader()` asks

@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** trade
-**Origin:** [renderer/src/web/price-check/trade/TradeListing.vue](../../../../renderer/src/web/price-check/trade/TradeListing.vue)
+**Origin:** [app/renderer/src/web/price-check/trade/TradeListing.vue](../../../../app/renderer/src/web/price-check/trade/TradeListing.vue)
 **Verified:** 2026-10-27
 
 When an item search fails with an error that starts with `Query is too complex.`, `errorFix` in
@@ -20,7 +20,7 @@ commit.
 
 ## History
 
-- 2026-10-18: Found while docs/complex-query.md was rewritten, by searching `renderer/src/` for the
+- 2026-10-18: Found while docs/complex-query.md was rewritten, by searching `app/renderer/src/` for the
   setting the hint names.
 - 2026-10-22: `price_check.use_pseudo`, the label of the setting the hint names, was removed from every
   `app_i18n.json` with the other keys that no code reads.

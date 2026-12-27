@@ -2,15 +2,15 @@
 
 **Status:** open
 **Area:** parser
-**Origin:** [renderer/src/parser/Parser.ts](../../../../renderer/src/parser/Parser.ts)
+**Origin:** [app/renderer/src/parser/Parser.ts](../../../../app/renderer/src/parser/Parser.ts)
 **Verified:** 2026-10-27
 
 `parseAreaLevel` in `Parser.ts` reads the area level of an Expedition Logbook. `parseLogbookArea`,
 listed three times in `parsers`, takes each section of three or more lines whose second line
 matches a stat, such as the faction `Druids of the Broken Circle`, and reads nothing from it.
 `specs/Parser/sectionUnit.test.ts` checks these results on lines of the logbook listing in
-`renderer/specs/docs/fetchResponses.json`. No logbook copied from the game is in
-`renderer/specs/Parser/items.ts`, so the format of its area sections is not known.
+`app/renderer/specs/docs/fetchResponses.json`. No logbook copied from the game is in
+`app/renderer/specs/Parser/items.ts`, so the format of its area sections is not known.
 
 On 2026-10-27 a logbook text built by hand parsed to the same modifiers with and without
 `parseLogbookArea`, once with plain modifier lines and once with `{ Implicit Modifier }` lines

@@ -2,10 +2,10 @@
 
 **Status:** done 2026-10-19
 **Area:** main
-**Origin:** [main/src/host-files/FileWriter.ts](../../../../main/src/host-files/FileWriter.ts)
+**Origin:** [app/main/src/host-files/FileWriter.ts](../../../../app/main/src/host-files/FileWriter.ts)
 **Verified:** 2026-10-19
 
-With Enable the Library widget on, `FileWriter` in `main/src/host-files/FileWriter.ts` writes each
+With Enable the Library widget on, `FileWriter` in `app/main/src/host-files/FileWriter.ts` writes each
 `client-log-event` to `client-log.ndjson` in the Library output folder. It has three defects:
 
 - The `client-log-event` branch calls `this.openChannel(filePath, FileChannel.ClientLog, true)`
@@ -27,8 +27,8 @@ behavior: the folder in its Turn it on section, and the other two in How Kalandr
 
 Done looks like: one awaited open at a time, writes in order, the folder created before the open, a
 test for each defect, and the page updated in the same commit. `FileWriter` imports `app` from
-Electron, so its tests in `main/specs/` replace Electron with `vi.mock`, as the main module doc
-describes; `npm test` in `main/` runs them.
+Electron, so its tests in `app/main/specs/` replace Electron with `vi.mock`, as the main module doc
+describes; `npm test` in `app/main/` runs them.
 
 ## History
 

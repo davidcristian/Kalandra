@@ -12,7 +12,7 @@ maintainer can run this check.
 
 - Signing in to the trade site in the built-in browser also signs in Kalandra's own trade requests:
   main sends them with the cookies of the default session (`useSessionCookies` in
-  `main/src/proxy.ts`), which the built-in browser uses. The cookie that keeps the sign-in is
+  `app/main/src/proxy.ts`), which the built-in browser uses. The cookie that keeps the sign-in is
   `POESESSID` ([quick-start.md](../../../quick-start.md), [price-check.md](../../../price-check.md)).
 - The trade site shows private league listings only to a signed-in account, and a private league
   name ends with `(PL<number>)`, which `isPrivateLeague` in `Leagues.ts` matches

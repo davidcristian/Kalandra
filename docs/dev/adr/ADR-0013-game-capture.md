@@ -32,7 +32,7 @@ were pressed, so there the page is trusted. Reason: a press of a button is a man
 main needs native code for each kind of controller.
 
 **2. The picture is copied once, and the capture ends.** `captureFrame()` in
-`renderer/src/web/screen-reading/game-frame.ts` copies one frame onto a canvas and stops every track before it returns.
+`app/renderer/src/web/screen-reading/game-frame.ts` copies one frame onto a canvas and stops every track before it returns.
 The page reads all it needs from that copy. Reason: a stream that stays open is a reading that goes on.
 
 **3. The game window alone, for the overlay page, on Windows, while the user turned it on.** Main grants the window that

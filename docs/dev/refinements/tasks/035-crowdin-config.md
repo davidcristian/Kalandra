@@ -19,7 +19,7 @@ folder name `cmn-Hant` that the app uses.
 
 Done looks like: a decision for the maintainer. Remove `crowdin.yml`, or connect a service and
 change the rule in AGENTS.md, with the folder names that service writes checked against
-`renderer/src/assets/make-index-files.mjs`.
+`app/renderer/src/assets/make-index-files.mjs`.
 
 ## History
 

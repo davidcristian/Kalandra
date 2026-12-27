@@ -54,7 +54,7 @@ docker compose --profile tunnel up -d --build
 ```
 
 `--build` rebuilds the `prices` image. The build copies only `price_service/` and
-`renderer/public/data/namespaceMap.json` into the Python image. `Dockerfile.dockerignore` excludes every other path
+`app/renderer/public/data/namespaceMap.json` into the Python image. `Dockerfile.dockerignore` excludes every other path
 from the build context. So a change to either path reaches the service only through this command. The `prices`
 and `history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs its
 first cycle.

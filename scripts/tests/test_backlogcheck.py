@@ -37,7 +37,7 @@ A check has more outcomes than a refinement:
 """
 AREA = "**Area:** main\n"
 NEEDS = "**Needs:** Path of Exile 2 on Windows, and a private league\n"
-ORIGIN = "**Origin:** [main/src/server.ts](../../../../main/src/server.ts)\n**Verified:** 2026-10-18\n"
+ORIGIN = "**Origin:** [app/main/src/server.ts](../../../../main/src/server.ts)\n**Verified:** 2026-10-18\n"
 HISTORY = "\n## History\n\n- 2026-10-18: Found in a test.\n"
 TASKS = "docs/dev/refinements/tasks/"
 HOST_TASKS = "docs/dev/host/tasks/"

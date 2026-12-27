@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-23
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/tab-match.ts](../../../../renderer/src/web/stash-prices/tab-match.ts)
+**Origin:** [app/renderer/src/web/stash-prices/tab-match.ts](../../../../app/renderer/src/web/stash-prices/tab-match.ts)
 **Verified:** 2026-12-23
 
 A check reads the newest 100 listings, and `showsTab()` in `tab-match.ts` needs 90% of all cells to

@@ -6,9 +6,9 @@
 **Verified:** 2026-10-18
 
 **Claims.** The client log parser turns lines of `Client.txt` into events
-(`renderer/src/web/client-log/client-log.ts` and `client-log-parser.ts`). The parser only captures
+(`app/renderer/src/web/client-log/client-log.ts` and `client-log-parser.ts`). The parser only captures
 text. [docs/client-log-parser.md](../../../client-log-parser.md) states what the game did when it
-wrote each line, read from the real log `renderer/specs/web/FullCampaign.txt` without the game:
+wrote each line, read from the real log `app/renderer/specs/web/FullCampaign.txt` without the game:
 
 - `ms` is the millisecond counter the game writes after the date and time, and it counts from when
   the computer started.

@@ -184,7 +184,7 @@ class HostTransport {
     init?: RequestInit,
   ): Promise<Response> => {
     const headers = new Headers(init?.headers);
-    // main's /proxy route returns 403 without it (PROXY_HEADER in main/src/proxy.ts)
+    // main's /proxy route returns 403 without it (PROXY_HEADER in app/main/src/proxy.ts)
     headers.set("x-kalandra-proxy", "1");
     return await window.fetch(`/proxy/${hostAndPath}`, { ...init, headers });
   };

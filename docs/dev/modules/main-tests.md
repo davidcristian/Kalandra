@@ -1,6 +1,6 @@
-# main/specs: the main process tests
+# app/main/specs: the main process tests
 
-What each file in `main/specs/` checks, in the order of the source folders in [main.md](main.md). The commands, the
+What each file in `app/main/specs/` checks, in the order of the source folders in [main.md](main.md). The commands, the
 coverage floor and the checks that need the game are in its Tests paragraph. A test of a module that imports Electron
 replaces it with `vi.mock("electron", ...)`.
 

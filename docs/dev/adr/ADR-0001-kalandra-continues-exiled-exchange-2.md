@@ -15,15 +15,15 @@ rules in [AGENTS.md](../../../AGENTS.md).
 
 ## Decision
 
-**1. Kalandra is its own app.** The name is Kalandra. `main/electron-builder.yml` sets the app ID
-`io.github.davidcristian.kalandra` and the product name `Kalandra`, and `main/package.json` sets the package name
+**1. Kalandra is its own app.** The name is Kalandra. `app/main/electron-builder.yml` sets the app ID
+`io.github.davidcristian.kalandra` and the product name `Kalandra`, and `app/main/package.json` sets the package name
 `kalandra` and the repository `davidcristian/Kalandra`. The app, the docs and the issue templates send users and bug
 reports to that repo, and auto updates come from its GitHub releases (`publish: github` in
-`main/electron-builder.yml`). Reason: users, bug reports and updates reach the project that ships the build.
+`app/main/electron-builder.yml`). Reason: users, bug reports and updates reach the project that ships the build.
 
 **2. Settings live in their own folder.** Electron names the app's `userData` folder after the package name,
 `kalandra`, so Kalandra keeps its settings in `%APPDATA%\kalandra\apt-data\` on Windows (`ConfigStore` in
-`main/src/host-files/ConfigStore.ts`). Reason: Kalandra installs beside Exiled Exchange 2, and neither app
+`app/main/src/host-files/ConfigStore.ts`). Reason: Kalandra installs beside Exiled Exchange 2, and neither app
 writes the other's `config.json`. A user who wants the old settings imports them with the button in Settings, General
 ([settings-import.md](../modules/settings-import.md)), as the [download page](../../download.md) describes.
 
@@ -31,7 +31,7 @@ writes the other's `config.json`. A user who wants the old settings imports them
 cherry-pick, one commit at a time, with its original author kept. Reason: one merge brings in every upstream commit
 that Kalandra does not have, at once, and upstream messages do not follow Conventional Commits (one is
 `data update`). A merge also conflicts wherever an upstream change touches a line that Kalandra changed, and
-Kalandra's commits change files across the tree: the rename commit alone changed 46 files, in `main/`, `renderer/`,
+Kalandra's commits change files across the tree: the rename commit alone changed 46 files, in `app/main/`, `app/renderer/`,
 `dataParser/`, `docs/`, `.github/` and the repo root. A cherry-pick takes one change, which is reviewed on its own,
 and keeps its author.
 
@@ -45,7 +45,7 @@ commit hashes ([AGENTS.md](../../../AGENTS.md), Commits).
 policy asks contributors not to use agents.
 
 **6. Credit stays.** The README credits both projects, and `.github/FUNDING.yml` keeps the Patreon account of Awakened
-PoE Trade's author. The settings window shows Awakened PoE Trade's patrons from `renderer/public/data/patrons.json`
+PoE Trade's author. The settings window shows Awakened PoE Trade's patrons from `app/renderer/public/data/patrons.json`
 under a label that names that project. The app shows no Patreon link. Reason: Kalandra is built on their code. The
 license side of this, the MIT notice, is [ADR-0002](ADR-0002-agpl-with-mit-notice.md).
 

@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/settings/about.vue](../../../../renderer/src/web/settings/about.vue)
+**Origin:** [app/renderer/src/web/settings/about.vue](../../../../app/renderer/src/web/settings/about.vue)
 **Verified:** 2026-10-27
 
 Settings, About has a link with the text `r/pathofexile` whose `href` is

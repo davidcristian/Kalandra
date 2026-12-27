@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** renderer
-**Origin:** [renderer/src/web/item-search/WidgetItemSearch.vue](../../../../renderer/src/web/item-search/WidgetItemSearch.vue)
+**Origin:** [app/renderer/src/web/item-search/WidgetItemSearch.vue](../../../../app/renderer/src/web/item-search/WidgetItemSearch.vue)
 **Verified:** 2026-10-26
 
 `fuzzyFindHeistGem()` in `WidgetItemSearch.vue` compares the text OCR read with each gem name plus

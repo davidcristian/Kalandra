@@ -29,7 +29,7 @@ divines, and poe.ninja reports some leagues in another currency. On 18 Oct 2026,
 overview was `exalted` for `HC Runes of Aldur` and `chaos` for `Hardcore`; the same field in a fresh Currency
 overview shows it again.
 
-**4. Both sides read the categories from `renderer/public/data/namespaceMap.json`.** The service reads it from
+**4. Both sides read the categories from `app/renderer/public/data/namespaceMap.json`.** The service reads it from
 `PRICE_NAMESPACE_MAP`, and `priceService/Dockerfile` copies it into the image. The app fetches it in `Prices.ts`.
 Reason: the service then fetches exactly the categories the app looks up.
 

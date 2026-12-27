@@ -7,7 +7,7 @@
 
 [docs/xp-tracker.md](../../../xp-tracker.md) says that `Over` is how many levels you are above the
 lowest level that still gets full experience in the area. The widget shows
-`floor(P / 16) + 3 - (A - P)` (`getOverIdeal()` in `renderer/src/web/leveling/xp-formula.ts`), the
+`floor(P / 16) + 3 - (A - P)` (`getOverIdeal()` in `app/renderer/src/web/leveling/xp-formula.ts`), the
 formula the same page gives. The two differ by one where the safe zone grows: at level 16 in a
 level 19 area `Over` is 1, but level 15 does not get full experience there, so the words give 0.
 
@@ -17,7 +17,7 @@ level, and the code applies it only when the area is higher. At equal levels bot
 numbers do not differ.
 
 Done looks like: the sentence about `Over` in docs/xp-tracker.md matches the formula, and
-`renderer/specs/web/xp-formula.test.ts` still passes.
+`app/renderer/specs/web/xp-formula.test.ts` still passes.
 
 ## History
 

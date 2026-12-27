@@ -83,7 +83,7 @@ read stat groups are not needed either, since Kalandra reads them in its own loo
    you as the committer.
 5. **Run the checks** that [AGENTS.md](../../../AGENTS.md#what-every-change-must-pass) lists for
    the parts the commit touches. A bug fix needs a test that fails without it, and a parser fix
-   needs the real copied item text as a case under `renderer/specs/Parser/`. When the upstream
+   needs the real copied item text as a case under `app/renderer/specs/Parser/`. When the upstream
    commit has no test, add one in a commit of your own after it. Name each in-game behavior the
    fix changes by its entry in [in-game-check.md](in-game-check.md), for the maintainer to check.
 6. **Keep the notice.** The code is under the MIT License notice in `LICENSES/MIT.txt`, which

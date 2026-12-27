@@ -3,7 +3,7 @@
 **Purpose.** `priceService/` is a Python service that builds one price file per league from poe.ninja's PoE 2
 economy API and serves the files at `https://kalandra.ashoal.com/prices/`. It runs one cycle an hour by default. A
 cycle requests poe.ninja's league list and every category of each league, then writes the files. The app reads these
-files through the proxy in `main/`, which forwards the app's requests to a fixed list of hosts. The app sends no
+files through the proxy in `app/main/`, which forwards the app's requests to a fixed list of hosts. The app sends no
 request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 ([its API page](https://poe.ninja/docs/api)). The decision is
 [ADR-0006](../adr/ADR-0006-own-price-service.md), and keeping a history of the files is
@@ -29,7 +29,7 @@ Each cycle writes into `PRICE_OUTPUT_DIR`:
 - `<league>.json` for each league that `https://poe.ninja/poe2/api/economy/leagues` lists, the first 12 in list
   order (`MAX_LEAGUES` in `ninja.py`). The name is the league id in lowercase letters and digits only:
   `HC Runes of Aldur` is `hcrunesofaldur.json`. `league_file_name` in `transform.py` and `leagueFileName` in
-  `renderer/src/web/background/price-source.ts` compute it, and both test suites check them against
+  `app/renderer/src/web/background/price-source.ts` compute it, and both test suites check them against
   `tests/fixtures/league_files.json`. A league id with no letter or digit is skipped, and so is one whose name
   would be `index.json`. When two league ids give the same name, such as `Runes of Aldur` and `Runes-of-Aldur`, the
   first in poe.ninja's list keeps the file and the other is skipped before any request for it (`claim_file_name` in
@@ -77,7 +77,7 @@ One line of compact JSON, UTF-8 with non-ASCII names kept, with the keys in this
 - A stash line (`stash_lines`) has `name`, `variant`, `primaryValue`, `detailsId` and `sparkline`. `variant` is
   poe.ninja's `variant`, or its `baseType` when there is none, and is left out when neither is a string. The price
   check finds a unique, flasks included, by its name and its base item as `variant` (`getDetailsId` in
-  `renderer/src/web/price-check/trends/getDetailsId.ts`).
+  `app/renderer/src/web/price-check/trends/getDetailsId.ts`).
 - An `items` or `lines` value that is not a list, such as `null`, is read as an empty list and logged as a warning.
 - A missing sparkline is written as `{"totalChange":0,"data":[]}`.
 
@@ -90,7 +90,7 @@ no lines gives an empty category.
 
 ### Why the key order is a format
 
-`renderer/src/web/background/Prices.ts` does not parse the whole file. It searches the raw text:
+`app/renderer/src/web/background/Prices.ts` does not parse the whole file. It searches the raw text:
 
 - `parseXchg` takes the text from `{"rates":` to the first `"}`, so `core` keeps `rates`, `primary` and
   `secondary` in that order, with the string `secondary` last. A string or an object in `rates` would end the text
@@ -104,13 +104,13 @@ no lines gives an empty category.
   `transform.py` writes it with `separators=(",", ":")`, and with `allow_nan=False`, since NaN is not valid JSON.
 
 `tests/fixtures/price_file.json` is the output of `build_league` for the saved responses in `tests/fixtures/ninja/`.
-`tests/test_service.py` checks that `build_league` returns exactly that text, and `renderer/specs/web/prices.test.ts`
+`tests/test_service.py` checks that `build_league` returns exactly that text, and `app/renderer/specs/web/prices.test.ts`
 checks that the app reads prices from it. A format change updates `transform.py`, `Prices.ts` and the fixture in one
 commit ([AGENTS.md](../../../AGENTS.md)).
 
 ### namespaceMap.json
 
-`renderer/public/data/namespaceMap.json` lists the categories both sides use. It has `schemaVersion` 1 and a `map`
+`app/renderer/public/data/namespaceMap.json` lists the categories both sides use. It has `schemaVersion` 1 and a `map`
 of entries with four fields:
 
 | Field | Read by | Meaning |
@@ -124,7 +124,7 @@ The map has 23 entries on 18 Oct 2026, which `tests/test_transform.py` checks. A
 new entry. The service image copies the file when it is built, so the service fetches a new category only after a
 deploy with `--build`. A `schemaVersion` other than 1 stops the service at start (`load_categories` raises
 `SnapshotError`) and makes the app find no price in the price file (`splitJsonBlob` returns an empty list).
-`renderer/specs/data/namespace-map.test.ts` checks the schema version, the four fields of each entry with the values
+`app/renderer/specs/data/namespace-map.test.ts` checks the schema version, the four fields of each entry with the values
 above, a `url` in lowercase words joined by `-`, and that no two entries have the same `type`.
 
 ### Environment
@@ -180,17 +180,17 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## App side
 
-- `renderer/src/web/background/price-source.ts`: `PRICE_HOST` (`kalandra.ashoal.com`), `leagueFileName` and
+- `app/renderer/src/web/background/price-source.ts`: `PRICE_HOST` (`kalandra.ashoal.com`), `leagueFileName` and
   `priceFileUrl`.
-- `main/src/proxy.ts` has `kalandra.ashoal.com` in `PROXY_HOSTS`, and poe.ninja is not in it
+- `app/main/src/proxy.ts` has `kalandra.ashoal.com` in `PROXY_HOSTS`, and poe.ninja is not in it
   ([ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
-- `renderer/src/web/background/Prices.ts` (`usePoeninja`): `load` requests
+- `app/renderer/src/web/background/Prices.ts` (`usePoeninja`): `load` requests
   `/proxy/kalandra.ashoal.com/prices/<file>` through `Host.proxy` for the selected league. It loads a league only
   when the trade site lists it, `isPrivateLeague` in `Leagues.ts` does not match it (a private league), and the
   realm setting is `pc-ggg`, labelled International. The realm setting shows only with the Traditional Chinese
   language, where `pc-garena` is the other choice.
 - The core currency is the currency the app shows prices in, exalted or chaos. It is the **Primary base currency**
-  setting in the price check settings (`coreCurrency` in `renderer/src/web/price-check/settings-price-check.vue`).
+  setting in the price check settings (`coreCurrency` in `app/renderer/src/web/price-check/settings-price-check.vue`).
   `core.rates` converts the file's divine values to it. While one divine costs fewer than 5 chaos, the app shows
   exalted in place of chaos.
 - `load` loads the file at once after a change of league or core currency, and otherwise at most every 31 minutes
@@ -223,9 +223,9 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 `.github/workflows/test.yml` runs it under coverage.py ([architecture.md](../architecture.md#ci)) and fails below the
 floor in `priceService/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
 every rule but those `priceService/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in
-`pyrightconfig.json` at the repo root. The app side is `renderer/specs/web/prices.test.ts`,
-`renderer/specs/data/namespace-map.test.ts` and `renderer/specs/web/price-check/trends/getDetailsId.test.ts`, run by
-`npx vitest run` in `renderer/`.
+`pyrightconfig.json` at the repo root. The app side is `app/renderer/specs/web/prices.test.ts`,
+`app/renderer/specs/data/namespace-map.test.ts` and `app/renderer/specs/web/price-check/trends/getDetailsId.test.ts`, run by
+`npx vitest run` in `app/renderer/`.
 
 **Dependencies.** The Python standard library and poe.ninja's PoE 2 economy API. The deployment uses Docker
 Compose, nginx and Cloudflare Tunnel ([price-service-deploy.md](../runbooks/price-service-deploy.md)).

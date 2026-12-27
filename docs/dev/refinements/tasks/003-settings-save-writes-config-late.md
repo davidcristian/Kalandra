@@ -2,14 +2,14 @@
 
 **Status:** done 2026-10-27
 **Area:** config
-**Origin:** [renderer/src/web/settings/SettingsWindow.vue](../../../../renderer/src/web/settings/SettingsWindow.vue)
+**Origin:** [app/renderer/src/web/settings/SettingsWindow.vue](../../../../app/renderer/src/web/settings/SettingsWindow.vue)
 **Verified:** 2026-10-27
 
 `save()` in `SettingsWindow.vue` calls `updateConfig()` with the edited copy, then `saveConfig()`,
-`pushHostConfig()` and `wm.hide()`. `saveConfig()` in `renderer/src/web/Config.ts` returns without
+`pushHostConfig()` and `wm.hide()`. `saveConfig()` in `app/renderer/src/web/Config.ts` returns without
 sending while any widget has `wmZorder` `"exclusive"` and `wmWants` `"show"`. The Settings widget
 is such a widget until `wm.hide()` runs, which is after the call. The watch on
-`topmostOrExclusiveWidget` in `renderer/src/web/overlay/OverlayWindow.vue` saves when an exclusive
+`topmostOrExclusiveWidget` in `app/renderer/src/web/overlay/OverlayWindow.vue` saves when an exclusive
 widget closes, but it skips a widget whose `wmType` is `"settings"`.
 
 So main applies the new settings at once through `pushHostConfig()`, while `config.json` is written
@@ -18,7 +18,7 @@ Kalandra exits or crashes before that, the change is lost.
 
 One path in the code: click Save, open Settings again and click Quit. While Settings is open no
 save sends, and Quit sends `CLIENT->MAIN::user-action` with `quit`, which calls `app.quit()` in
-`main/src/AppTray.ts`.
+`app/main/src/AppTray.ts`.
 
 Done looks like: Save sends `CLIENT->MAIN::save-config`, for example by hiding the widget before
 `saveConfig()`, with a test that checks the event after a Save.

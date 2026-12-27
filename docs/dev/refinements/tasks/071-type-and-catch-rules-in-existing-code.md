@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** rules
-**Origin:** [main/eslint.config.mjs](../../../../main/eslint.config.mjs)
+**Origin:** [app/main/eslint.config.mjs](../../../../app/main/eslint.config.mjs)
 **Verified:** 2026-10-27
 
 Rule 7 of [AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass) bans `any`, a cast through
@@ -11,7 +11,7 @@ Rule 7 of [AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass) bans `a
 cast through `unknown` and one for an empty `.catch()` handler. The code that broke them when they
 were turned on is exempt:
 
-- main, in `existingOffenders` and the `no-restricted-syntax` override of `main/eslint.config.mjs`:
+- main, in `existingOffenders` and the `no-restricted-syntax` override of `app/main/eslint.config.mjs`:
   the empty `.catch()` handler of the `copy-item` key in `shortcuts/Shortcuts.ts`.
 
 No installed ESLint plugin checks the reason on an `eslint-disable` line, so that ban is checked
@@ -27,8 +27,8 @@ the line. Then its file leaves the main lists.
 - 2026-10-21: The 12 casts in `widget-registry.ts` were removed
   ([044](044-widget-registry-cast.md)).
 - 2026-10-21: The 2 casts in `proxy.ts` and the 3 `any` in `HeistGemFinder.ts` were removed, and
-  each `eslint-disable` comment in `main/src/` got its reason.
-- 2026-10-21: The 3 casts in `renderer/src/` were removed, and each `eslint-disable` comment there
+  each `eslint-disable` comment in `app/main/src/` got its reason.
+- 2026-10-21: The 3 casts in `app/renderer/src/` were removed, and each `eslint-disable` comment there
   got its reason.
 - 2026-10-22: The 4 `any` in `vision/utils.ts` and `vision/wasm-bindings.ts` were replaced by
   interfaces in `vision/wasm-types.ts` that list the OpenCV and Tesseract members the code calls.
@@ -36,7 +36,7 @@ the line. Then its file leaves the main lists.
   replaced by typed test items, parser states and stat fixtures.
 - 2026-10-22: The 11 casts through `unknown` in `specs/web/client-log.test.ts` were replaced by a
   helper that returns the sent client log events of one type, so the renderer exempts none.
-- 2026-10-25: main moved to ESLint 9, and the main lists moved to `main/eslint.config.mjs` with the
+- 2026-10-25: main moved to ESLint 9, and the main lists moved to `app/main/eslint.config.mjs` with the
   same files.
 - 2026-10-25: `guessFileLocation()` passes each error but a missing file to its caller, which logs it,
   and `utils.ts` left the `no-empty` list.

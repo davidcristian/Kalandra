@@ -1,4 +1,4 @@
-# renderer/src/web/stash-prices: reading, pricing and marking a stash tab in the background
+# app/renderer/src/web/stash-prices: reading, pricing and marking a stash tab in the background
 
 **Purpose.** The stash prices feature reads one public premium stash tab of the user's account from the official
 trade site while Kalandra runs: the user drops items without a price into that tab, the reader keeps a list of them
@@ -107,7 +107,7 @@ are the only code that sends trade requests without a key press, under the rules
 
 ### The widget and its panel
 
-- `StashPricesWidget` ([widget.ts](../../../renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
+- `StashPricesWidget` ([widget.ts](../../../app/renderer/src/web/stash-prices/widget.ts)) adds `anchor`, `enabled` (false),
   `tabName` (`kalandra`), `quadTab` (false, added by the `< 50` step), `intervalMinutes` (10) `searchBudget` (400) and `maxItems` (144, 0 for no limit) to `Widget`, and the settings of
   [stash detection](stash-detection.md): `captureEnabled` and `gridCorrection`, and of the marks:
   `highlightValuable` and `highlightTrash` (true), `trashThreshold` (1 `chaos`) and `alignmentView` (false), which the
@@ -218,7 +218,7 @@ Under the reading settings are `DetectionSettings.vue` ([stash-detection.md](sta
 `suggestPrice` and `usePoeninja` from the price check ([renderer-price-check.md](renderer-price-check.md)),
 `parseClipboard` from the parser, `logToMain()`, Vue.
 
-**Tests.** `npx vitest run specs/web/stash-prices` in `renderer/`. `stash-reader.test.ts` drives the reader with fake
+**Tests.** `npx vitest run specs/web/stash-prices` in `app/renderer/`. `stash-reader.test.ts` drives the reader with fake
 timers and `FakeTradeSite` in `fake-trade-site.ts`, which serves searches and fetches from the 21 saved listings of
 `specs/docs/fetchResponses.json` with the rate limit headers the site sent on 2026-10-28. It checks the search body, the
 fetches of every id at each check, the tab filter, a gone and a returning listing, an item moved into the tab and one

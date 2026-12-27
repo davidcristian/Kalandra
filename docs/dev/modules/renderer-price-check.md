@@ -1,8 +1,8 @@
-# renderer/src/web/price-check: filters, trade queries and price estimates
+# app/renderer/src/web/price-check: filters, trade queries and price estimates
 
 **Purpose.** The price check widget shows a parsed item, turns it into search filters for the official trade site,
 sends the search and lists the cheapest offers, and shows an estimate from Kalandra's price file. The trade site is
-the Path of Exile trade website on one of the official hosts in `PROXY_HOSTS` (`main/src/proxy.ts`), with its API
+the Path of Exile trade website on one of the official hosts in `PROXY_HOSTS` (`app/main/src/proxy.ts`), with its API
 under `/api/trade2/`. The price file is the hourly JSON file that `priceService/` builds from poe.ninja for each
 league ([price-service.md](price-service.md)). This doc also covers the background modules the window reads:
 `web/background/Prices.ts`, `price-source.ts` and `Leagues.ts`. Every request below to another host goes through
@@ -13,7 +13,7 @@ that the route needs ([main.md](main.md)).
 
 ### The window
 
-- [PriceCheckWindow.vue](../../../renderer/src/web/price-check/PriceCheckWindow.vue) is the widget: wmType
+- [PriceCheckWindow.vue](../../../app/renderer/src/web/price-check/PriceCheckWindow.vue) is the widget: wmType
   `price-check`, one instance, `exclusive` z-order, flags `hide-on-blur` and `menu::skip` ([renderer-widgets.md](renderer-widgets.md)). It handles `MAIN->CLIENT::item-text` with target `price-check`.
   It parses the text with `parseClipboard` unless the event has a ready `item`, as the item search widget sends.
   When the item is valid, it calls `queuePricesFetch()`. It ends below its content, whose listings scroll after 17.5 rows.
@@ -23,7 +23,7 @@ that the route needs ([main.md](main.md)).
   After the auto-hide key the window sends `OVERLAY->MAIN::track-area` with its screen area, the hold key and a distance,
   which main uses to hide the window or give it the focus ([main.md](main.md)). `window-area.ts` computes the window's
   side and place, inside the overlay at any size ([overlay-placement.md](overlay-placement.md)).
-- [CheckedItem.vue](../../../renderer/src/web/price-check/CheckedItem.vue) takes the listing type and currency of `search-defaults.ts` and builds the presets for each item with
+- [CheckedItem.vue](../../../app/renderer/src/web/price-check/CheckedItem.vue) takes the listing type and currency of `search-defaults.ts` and builds the presets for each item with
   `presetOptions()` (`preset-options.ts`), chooses the search API with `apiToSatisfySearch`, and either searches at
   once or waits for the Search button. `apiToSatisfySearch` returns `trade` when a stat filter is enabled. For a
   divination card or a map with a stack size filter, it returns `bulk` when that filter is enabled. Otherwise it
@@ -193,16 +193,16 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
   search that a newer one replaced, and a currency tab that it loads later, change neither the shown result nor its
   error when they end.
 - **`pathofexile-trade.ts` is 1816 lines** (2026-10-27,
-  `wc -l renderer/src/web/price-check/trade/pathofexile-trade.ts`). New, separable code goes in a new file and is
+  `wc -l app/renderer/src/web/price-check/trade/pathofexile-trade.ts`). New, separable code goes in a new file and is
   called from it (AGENTS.md, rule 6).
 
 **Dependencies.** The parser ([renderer-parser.md](renderer-parser.md)); the `price-check` widget config
 (`PriceCheckWidget` in `overlay/widgets.ts`) and the `leagueId`, `language`, `realm`, `preferredTradeSite` and
 `accountName` settings ([config.md](config.md)); the `/proxy` route and `PROXY_HOSTS` in main ([main.md](main.md));
-the price file ([price-service.md](price-service.md)); `renderer/public/data/namespaceMap.json`. Libraries:
+the price file ([price-service.md](price-service.md)); `app/renderer/public/data/namespaceMap.json`. Libraries:
 neverthrow, `object-hash`, `luxon`, `@vueuse/core`.
 
-**Tests.** `npx vitest run` in `renderer/`, after `npm run make-index-files`. `specs/web/price-check/filters/`
+**Tests.** `npx vitest run` in `app/renderer/`, after `npm run make-index-files`. `specs/web/price-check/filters/`
 covers the unidentified filters of `createFilters`, the ascendancy points of trials, which items get the base item
 tab, the missing fractured rules, the pseudo stats and the rounding of rolls in `filters/util.ts`.
 `stat-filter-rolls.test.ts` there runs `createPresets` on real copied items and checks the search range of rare and

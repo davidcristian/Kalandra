@@ -23,15 +23,15 @@ RULES = (
     Rule("scripts/", ALL),
     # test_bannedwords.py and test_commitlint.py read the banned words table and the scope list in AGENTS.md.
     Rule("AGENTS.md", frozenset({"scripts"})),
-    Rule("ipc/", frozenset({"renderer", "main"})),
-    Rule("renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
+    Rule("app/ipc/", frozenset({"renderer", "main"})),
+    Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
     Rule("priceService/tests/fixtures/", frozenset({"renderer", "price_service"})),
     Rule("priceService/", frozenset({"price_service"})),
     # test_client_string_data.py and test_urls.py in dataParser/ read these two renderer files.
-    Rule("renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "dataparser"})),
-    Rule("renderer/src/web/trade-host.ts", frozenset({"renderer", "dataparser"})),
-    Rule("renderer/", frozenset({"renderer"})),
-    Rule("main/", frozenset({"main"})),
+    Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "dataparser"})),
+    Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "dataparser"})),
+    Rule("app/renderer/", frozenset({"renderer"})),
+    Rule("app/main/", frozenset({"main"})),
     # test_backlogcheck.py reads the task template in the backlog index.
     Rule("docs/dev/refinements/index.md", frozenset({"scripts"})),
     Rule("docs/dev/", NONE),

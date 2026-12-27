@@ -2,15 +2,15 @@
 
 **Status:** done 2026-10-25
 **Area:** data
-**Origin:** [renderer/public/data/de/stats.ndjson](../../../../renderer/public/data/de/stats.ndjson)
+**Origin:** [app/renderer/public/data/de/stats.ndjson](../../../../app/renderer/public/data/de/stats.ndjson)
 **Verified:** 2026-10-25
 
 The trade site lists the historic jewel stat `explicit.stat_3418580811` with the options 21 to 28,
 Vorana to Ulaman, on every language site (`dataParser/data/json/<lang>/stats.json`). The eight
-German records of that stat in `renderer/public/data/de/stats.ndjson` end in `|20` to `|27`, so a
+German records of that stat in `app/renderer/public/data/de/stats.ndjson` end in `|20` to `|27`, so a
 German price check of a Time-Lost jewel searches the conqueror before the one on the item, and
 Vorana as `|20`, an option no site lists. `tradeIdToQuery()` in
-`renderer/src/web/price-check/trade/pathofexile-trade.ts` sends the id unchanged.
+`app/renderer/src/web/price-check/trade/pathofexile-trade.ts` sends the id unchanged.
 
 `historic_agg()` in `dataParser/src/services/value_converter_service.py` now writes the trade
 site's own option, and its German test checks that. The committed data still has the old ids, and

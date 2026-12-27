@@ -1,12 +1,12 @@
 #!/bin/bash
-# Builds the installers for the platform it runs on, into main/dist/.
+# Builds the installers for the platform it runs on, into app/main/dist/.
 set -e
 
 cd "$(dirname "$0")/.."
 
-rm -rf ./renderer/dist ./main/dist
+rm -rf ./app/renderer/dist ./app/main/dist
 
-cd ./renderer
+cd ./app/renderer
 npm ci
 npm run make-index-files
 npm run build

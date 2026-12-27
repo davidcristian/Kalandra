@@ -9,17 +9,17 @@ Exiled Exchange 2 developed the data tool in a private repo, so the committed da
 than this copy ([AGENTS.md](../../../../AGENTS.md#what-this-is)). On 2026-10-18 the committed
 data is newer:
 
-- `dataParser/output/en/stats.ndjson` has 1936 lines and `renderer/public/data/en/stats.ndjson`
+- `dataParser/output/en/stats.ndjson` has 1936 lines and `app/renderer/public/data/en/stats.ndjson`
   has 2526 (`wc -l`).
-- `dataParser/output/en/items.ndjson` has 2601 lines and `renderer/public/data/en/items.ndjson`
+- `dataParser/output/en/items.ndjson` has 2601 lines and `app/renderer/public/data/en/items.ndjson`
   has 4063.
-- The 16 Waystone entries in `renderer/public/data/en/items.ndjson` have a `map` field
+- The 16 Waystone entries in `app/renderer/public/data/en/items.ndjson` have a `map` field
   (`grep -c '"map"'` prints 16). `dataParser/output/en/items.ndjson` has none, and no file in
-  `dataParser/src/` writes such a field. `parseWaystone()` in `renderer/src/parser/Parser.ts`
+  `dataParser/src/` writes such a field. `parseWaystone()` in `app/renderer/src/parser/Parser.ts`
   reads `map.tier`.
 
 `git log` shows when the two split. `dataParser/output/` was last committed on 8 May 2026, and in
-that commit the English files under `dataParser/output/en/` and `renderer/public/data/en/` are
+that commit the English files under `dataParser/output/en/` and `app/renderer/public/data/en/` are
 identical. The `map` field first appears in the app's data on 11 Jun 2026. The next commit that
 changes `dataParser/src/` after 8 May is the rename to Kalandra on 18 Oct 2026, and it adds no
 `map` field. So the data commits after 8 May came from a version of the tool that this repo does
@@ -38,7 +38,7 @@ committed files; or record that the data is maintained another way. Step 5 of
 ## History
 
 - 2026-10-18: Found while the game data update runbook was written, by comparing the tool's
-  `output/` with `renderer/public/data/`.
+  `output/` with `app/renderer/public/data/`.
 - 2026-10-27: The maintainer chose to bring this copy up to the committed data. First compare a
   build from the local game export with the committed files, then write each missing builder, the
   Waystone `map` field first, until a run reproduces them.

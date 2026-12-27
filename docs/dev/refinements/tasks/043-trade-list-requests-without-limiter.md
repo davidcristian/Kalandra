@@ -6,13 +6,13 @@
 **Verified:** 2026-10-27
 
 The proxy rule in Architecture rules of AGENTS.md says every search, fetch and exchange request goes through the
-`RateLimiter` sets in `renderer/src/web/price-check/trade/common.ts`. Those are the requests in
+`RateLimiter` sets in `app/renderer/src/web/price-check/trade/common.ts`. Those are the requests in
 `pathofexile-trade.ts` and `pathofexile-bulk.ts` that call `RateLimiter.waitMulti`. Three other requests to the
 official trade site go through `Host.proxy` with no limiter:
 
-- the league list, `/api/trade2/data/leagues`, in `load()` of `renderer/src/web/background/Leagues.ts`;
+- the league list, `/api/trade2/data/leagues`, in `load()` of `app/renderer/src/web/background/Leagues.ts`;
 - the stat list, `/api/trade2/data/stats`, and the item list, `/api/trade2/data/items`, in `loadStatData()` and
-  `loadItemData()` of `renderer/src/web/background/TradeData.ts`.
+  `loadItemData()` of `app/renderer/src/web/background/TradeData.ts`.
 
 The trade site rate limits and bans clients that exceed its limits
 ([ADR-0005](../../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)), so a repeated league or data request counts

@@ -17,7 +17,7 @@
 
 The page also has two CSV samples, and `docs/public/LargeDemo.csv` holds a larger one. None has the
 `generation` key that the current build writes for each modifier that has one (`modToShortMod` in
-`renderer/src/web/library/widget.ts`). `grep -c generation docs/public/LargeDemo.csv` prints `0`,
+`app/renderer/src/web/library/widget.ts`). `grep -c generation docs/public/LargeDemo.csv` prints `0`,
 and the page says so in a note.
 
 **Do.** In Settings, General, check Enable the Library widget, and click Save if it shows. Show the Library widget, click edit on it, set Log item to csv to a key with Shift and

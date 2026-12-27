@@ -1,7 +1,7 @@
 # Controller buttons: a second way to start the action of each hotkey
 
 **Purpose.** Players bind controller buttons to any hotkey, and a press runs the same action as the key. They also use the
-overlay with the controller. This document covers `renderer/src/web/controller/` and what main does with a press. Why the page reads the controller:
+overlay with the controller. This document covers `app/renderer/src/web/controller/` and what main does with a press. Why the page reads the controller:
 [ADR-0013](../adr/ADR-0013-game-capture.md), decision 1a.
 
 ## Public contract
@@ -50,6 +50,6 @@ for buttons that two actions share, and none while the game is not active, excep
 **Dependencies.** The browser's Gamepad API, which needs a visible page and not the focus: a window without the focus kept its
 16 ms timer in Electron 44 on 2026-12-23. `settings/draft.ts` and `settings/hotkey-conflicts.ts` for the fields.
 
-**Tests.** `renderer/specs/web/controller/` holds buttons on fake controllers for the detector, the recording, the messages and
+**Tests.** `app/renderer/specs/web/controller/` holds buttons on fake controllers for the detector, the recording, the messages and
 the fields, and `navigation.test.ts` moves the cursor over the fake elements of `fake-page.ts`. `shortcut-actions.test.ts` checks the actions of every kind of binding, `config-upgrade.test.ts` the `< 54` step, and
-`main/specs/shortcuts.test.ts` the presses that main runs.
+`app/main/specs/shortcuts.test.ts` the presses that main runs.

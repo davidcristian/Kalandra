@@ -71,7 +71,7 @@ def main(
 
     # Once per run, since every language's build saves the cache that the English build changed
     backup_cache(image_cache_dir)
-    app_items = f"{main_repo_path}/renderer/public/data/{ENGLISH}/items.ndjson"
+    app_items = f"{main_repo_path}/app/renderer/public/data/{ENGLISH}/items.ndjson"
     seed_cache(app_items, image_cache_dir)
     run_on: list[LANG] = [ENGLISH, *[lang for lang in LANGUAGES if lang != ENGLISH]]
 
@@ -104,12 +104,12 @@ def main(
         write_text(os.path.join(lang_dir, "client_strings.js"), client_strings_js)
 
         if push:
-            logger.info("Copying files to renderer/public/data")
+            logger.info("Copying files to app/renderer/public/data")
             # Not client_strings.js: the app's copy has keys and word forms that this build lacks
             for name in ("stats.ndjson", "items.ndjson"):
                 _ = shutil.copy(
                     os.path.join(lang_dir, name),
-                    f"{main_repo_path}/renderer/public/data/{lang}/{name}",
+                    f"{main_repo_path}/app/renderer/public/data/{lang}/{name}",
                 )
 
 
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     _ = parser.add_argument(
         "--push",
         action="store_true",
-        help="Copy output to renderer/public/data",
+        help="Copy output to app/renderer/public/data",
     )
     _ = parser.add_argument(
         "--main-repo-path",

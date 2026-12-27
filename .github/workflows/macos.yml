@@ -33,24 +33,24 @@ jobs:
       with:
         node-version: 24
     - run: npm ci
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm run make-index-files
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm run build
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm ci
-      working-directory: ./main
+      working-directory: ./app/main
     - run: npm run build
-      working-directory: ./main
+      working-directory: ./app/main
     - run: npm run package "--" --mac -p never
-      working-directory: ./main
+      working-directory: ./app/main
     - name: Check that the version is the tag's
-      working-directory: ./main/dist
+      working-directory: ./app/main/dist
       run: |
         cat latest-mac.yml
         grep -qx "version: ${TAG#v}" latest-mac.yml
     - name: Add the files to the release
-      working-directory: ./main/dist
+      working-directory: ./app/main/dist
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: gh release upload "$TAG" ./*.dmg ./*.dmg.blockmap latest-mac.yml --clobber --repo "$GITHUB_REPOSITORY"

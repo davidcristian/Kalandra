@@ -17,7 +17,7 @@ lists the paths with `git diff --name-only --no-renames`, from the merge base fo
 `before` commit for a push, and passes them to the script. Each of the Tests, Price service, Scripts, Docs and Data
 tool jobs runs only when a path affects it. Reason: a change to the docs alone runs the docs build alone, and the
 rules are Python with a unit test, not a list inside the workflow that nothing checks. `--no-renames` lists a moved
-file under its old and its new path, because git otherwise prints only the new one, and a file moved out of `main/`
+file under its old and its new path, because git otherwise prints only the new one, and a file moved out of `app/main/`
 must still run the main tests.
 
 **2. The first matching rule applies, and every job runs when no rule matches, no diff can be read or Changed paths
@@ -56,9 +56,9 @@ before any setup.
 - A push that changes only `docs/dev/` or a markdown file at the repo root runs Changed paths and Lint & Format.
   `AGENTS.md` is the exception: it also runs Scripts, whose tests read its banned words table and its scope list.
   So does `docs/dev/refinements/index.md`, whose task template a Scripts test reads.
-- A new folder runs every job until a rule names it. A change to `ipc/` runs both halves of Tests, and a change to
+- A new folder runs every job until a rule names it. A change to `app/ipc/` runs both halves of Tests, and a change to
   `namespaceMap.json` or the price service's fixtures runs the renderer tests and the price service. A change to
-  `renderer/src/assets/data/interfaces.ts` or `renderer/src/web/trade-host.ts` runs the renderer tests and the Data
+  `app/renderer/src/assets/data/interfaces.ts` or `app/renderer/src/web/trade-host.ts` runs the renderer tests and the Data
   tool, whose tests read both files.
 - The Build and Docs workflows keep their own `paths` filters ([architecture.md](../architecture.md#ci)).
 - A push to `master` that starts Build runs the jobs of `test.yml` twice: the affected ones in `test.yml`'s own run

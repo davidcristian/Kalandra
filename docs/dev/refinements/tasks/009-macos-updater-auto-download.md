@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** main
-**Origin:** [main/src/AppUpdater.ts](../../../../main/src/AppUpdater.ts)
+**Origin:** [app/main/src/AppUpdater.ts](../../../../app/main/src/AppUpdater.ts)
 **Verified:** 2026-10-27
 
 The `AppUpdater` constructor sets `autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR`,
@@ -11,9 +11,9 @@ leaves `autoDownload` as it is. The `--no-updates` branch is an `else if` after 
 flag changes nothing on macOS either.
 
 With `autoDownload` on, `doCheckForUpdates()` in electron-updater emits `update-available` and then
-starts a download. `main/electron-builder.yml` builds only the `dmg` target for macOS, so the
+starts a download. `app/main/electron-builder.yml` builds only the `dmg` target for macOS, so the
 `latest-mac.yml` that electron-builder writes lists only the dmg. `MacUpdater` needs a zip file:
-`doDownloadUpdate()` in `main/node_modules/electron-updater/out/MacUpdater.js` throws
+`doDownloadUpdate()` in `app/main/node_modules/electron-updater/out/MacUpdater.js` throws
 `ZIP file not provided` with the code `ERR_UPDATER_ZIP_FILE_NOT_FOUND`.
 
 The `error` handler in `AppUpdater` then sets the state to `error`. Settings, About replaces

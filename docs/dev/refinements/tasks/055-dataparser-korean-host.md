@@ -7,7 +7,7 @@
 
 `LANG_URLS` in `dataParser/src/constants/urls.py` sends the Korean trade data requests to
 `https://poe.game.daum.net`. The app uses `poe.kakaogames.com` for Korean: `tradeHost()` in
-`renderer/src/web/trade-host.ts` and `PROXY_HOSTS` in `main/src/proxy.ts`.
+`app/renderer/src/web/trade-host.ts` and `PROXY_HOSTS` in `app/main/src/proxy.ts`.
 
 The app used `poe.game.daum.net` too until 17 Jun 2026. On that day Exiled Exchange 2 changed the
 app's hosts to `poe.kakaogames.com` in a commit about the Korean server migration, and did not

@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-23
 **Area:** data
-**Origin:** [renderer/public/data/en/items.ndjson](../../../../renderer/public/data/en/items.ndjson)
+**Origin:** [app/renderer/public/data/en/items.ndjson](../../../../app/renderer/public/data/en/items.ndjson)
 **Verified:** 2026-12-23
 
 Exiled Exchange 2's data for game version 1.0 has 14 unique records without `name` and `refName`.

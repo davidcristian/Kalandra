@@ -25,7 +25,7 @@ Two commits by Kvan7 on `upstream/dev` were tried as cherry-picks and aborted:
   parser falls back to the trade site's stat text. This is read from the code, not run.
 
 The bug that the second commit fixes is not in Kalandra. `statMatchForLine()` in
-`renderer/src/parser/match-stats.ts` picks the keystone's own stat for the `Blood Magic` line, and
+`app/renderer/src/parser/match-stats.ts` picks the keystone's own stat for the `Blood Magic` line, and
 the parser case `KeystoneUniqueLine` is the item text of that bug report (host task
 [019](../../host/tasks/019-keystone-lines.md)). The committed `stats.ndjson` files have no group
 line, and this copy of the data tool writes none ([052](052-dataparser-older-than-committed-data.md)).
@@ -46,6 +46,6 @@ jewel and a helmet.
   Kalandra's lookups, which read every row with a hash. A later need for group lines starts as a new
   task.
 - 2026-12-22: Done. The game data for Path of Exile 2 version 1.0 has 47 to 64 group lines per
-  language, so the loader reads groups and `resolveGroup` in `renderer/src/parser/stat-groups.ts`
+  language, so the loader reads groups and `resolveGroup` in `app/renderer/src/parser/stat-groups.ts`
   picks the stat. The two commits were not taken: Kalandra's lookups already read every row with a
   hash, so the groups were added to them.

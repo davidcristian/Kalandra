@@ -36,7 +36,7 @@ Each one prints one line per problem, starting with the file's path, and exits w
 when it finds none, and 2 when it cannot read what it needs or reads nothing. All but `backlogcheck.py` read the
 files that `git ls-files --cached --others --exclude-standard` lists (`repofiles.py`), and skip the game data that
 `GAME_DATA` there names (`linecap.py` only for the source file limit): the `client_strings.js`, `items.ndjson` and
-`stats.ndjson` of each language in `renderer/public/data/`, and `dataParser/output/` and `dataParser/data/`. A `*`
+`stats.ndjson` of each language in `app/renderer/public/data/`, and `dataParser/output/` and `dataParser/data/`. A `*`
 in a `GAME_DATA` or `EXEMPTIONS` entry stands for one file or folder name. `--root <folder>` checks another copy of
 the repo.
 
@@ -89,7 +89,7 @@ the repo.
 The pre-commit hook runs `python scripts/versioncheck.py` when a `.js`, `.md`, `.yml` or `.json` file or the script
 itself changes. It passes the changed files, which the script does not read. The script reads the version from the
 five files that [the release runbook](../runbooks/release.md#the-five-version-places) lists, two of them from
-`main/package-lock.json`, and `--root <folder>` reads them from another copy of the repo.
+`app/main/package-lock.json`, and `--root <folder>` reads them from another copy of the repo.
 
 - When all six match, it prints `Version check passed. All versions are consistent.` and exits with 0.
 - Otherwise it prints `Version mismatch detected:` and one line per version, with `None` for a text file in which it
@@ -128,7 +128,7 @@ The Changed paths job of `.github/workflows/test.yml` passes the changed paths o
 `AGENTS.md` affects the Scripts job, because `test_bannedwords.py` and `test_commitlint.py` read its banned words
 table and its scope list.
 `docs/dev/refinements/index.md` affects it too, because `test_backlogcheck.py` reads its task template.
-`renderer/src/assets/data/interfaces.ts` and `renderer/src/web/trade-host.ts` affect the Data tool job as well as the
+`app/renderer/src/assets/data/interfaces.ts` and `app/renderer/src/web/trade-host.ts` affect the Data tool job as well as the
 renderer, because `test_client_string_data.py` and `test_urls.py` in `dataParser/` read them.
 Any other markdown file at the repo root affects no job, and any other path that no rule matches affects every job
 ([ADR-0011](../adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)).

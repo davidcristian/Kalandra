@@ -7,7 +7,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ## Public contract
 
-### The capture (`main/src/windowing/GameCapture.ts`)
+### The capture (`app/main/src/windowing/GameCapture.ts`)
 
 - `GameCapture.handleRequest(request, answer)` handles each `navigator.mediaDevices.getDisplayMedia()` request of
   the default session. `main.ts` passes it to `session.defaultSession.setDisplayMediaRequestHandler()`.
@@ -26,13 +26,13 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
   `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
 
-### The hotkey in the page (`renderer/src/web/screen-reading/`)
+### The hotkey in the page (`app/renderer/src/web/screen-reading/`)
 
 - `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds in all for its start and its first frame, copies it and stops
   every track, also after a failure. `readGameWindow()` is that with the page's video element and `OffscreenCanvas`, and
   returns a `GameFrame`: its `size`, and `read(area)`, which draws the top left part at `scale` without smoothing.
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
-  in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
+  in `app/ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
   as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
@@ -53,7 +53,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
   the settings of each feature.
 
-### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `main/src/windowing/`)
+### The input that closes it (`ReadingInput.ts`, `ButtonShield.ts` in `app/main/src/windowing/`)
 
 - `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels, each with an `id`),
   `closeOnClick` and `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
@@ -65,7 +65,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   On 2026-12-23 `WindowFromPoint()` returned such a window, and it answered `WM_MOUSEACTIVATE` with
   `MA_NOACTIVATEANDEAT`. Windows makes it at least 38 pixels high, so it can cover a little more than its button.
 
-### The grid (`renderer/src/web/stash-prices/stash-grid.ts`)
+### The grid (`app/renderer/src/web/stash-prices/stash-grid.ts`)
 
 - The Path of Exile 2 UI scales with the window height, and the stash panel is on the left. `GRID_LEFT`, `GRID_TOP`
   and `GRID_CELL` give a normal tab's grid as fractions of the height: at 1920 x 1080 its top left corner is at
@@ -184,12 +184,12 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 **Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi`, the client log,
 and the listings of the reader ([renderer-stash-prices.md](renderer-stash-prices.md)).
 
-**Tests.** In `main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
+**Tests.** In `app/main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
 a press, late, twice, with a key held down, from other frames, for audio, and with no window of the title.
 `reading-input.test.ts` sends mouse and key events through the fake hook, also at 150% display scale, and
 `button-shield.test.ts` reads the windows that cover the buttons. `shortcuts.test.ts` checks `onTrigger`.
 
-In `renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
+In `app/renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
 `screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash, another tab and neither in
 each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
 `stash-detector.test.ts` shows drawn tabs of each layout, another tab, unread items, a grid correction and a scaled

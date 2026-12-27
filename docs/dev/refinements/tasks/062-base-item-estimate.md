@@ -2,12 +2,12 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/price-check/trends/getDetailsId.ts](../../../../renderer/src/web/price-check/trends/getDetailsId.ts)
+**Origin:** [app/renderer/src/web/price-check/trends/getDetailsId.ts](../../../../app/renderer/src/web/price-check/trends/getDetailsId.ts)
 **Verified:** 2026-10-27
 
 For a normal, magic or rare weapon, armour piece, ring, amulet, belt or quiver, `isValuableBasetype()`
 in `getDetailsId.ts` is true, and `getDetailsId()` returns the query of `forBasetype()`: namespace
-`ITEM` and the base type's `refName`. No category in `renderer/public/data/namespaceMap.json` holds
+`ITEM` and the base type's `refName`. No category in `app/renderer/public/data/namespaceMap.json` holds
 base types, so `splitJsonBlob()` in `web/background/Prices.ts` keeps no line for them and
 `findPriceByQuery()` returns `null`. `PriceTrend.vue` then shows nothing for the item, and its
 `isValuableBasetype` branches and the `trade_result.base_item` label ("Base item") never render.

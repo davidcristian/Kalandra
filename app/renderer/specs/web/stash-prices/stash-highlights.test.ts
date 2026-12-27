@@ -84,7 +84,7 @@ function priceFile(chaos: number | null = CHAOS_PRICE): string {
     fs.readFileSync(
       path.resolve(
         __dirname,
-        "../../../../priceService/tests/fixtures/price_file.json",
+        "../../../../../priceService/tests/fixtures/price_file.json",
       ),
       "utf8",
     ),

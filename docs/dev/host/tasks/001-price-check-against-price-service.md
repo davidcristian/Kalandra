@@ -6,7 +6,7 @@
 **Verified:** 2026-10-18
 
 **Claims.** The app's price estimates come from Kalandra's own price service. `load()` in
-`renderer/src/web/background/Prices.ts` requests `kalandra.ashoal.com/prices/<file>` through main's
+`app/renderer/src/web/background/Prices.ts` requests `kalandra.ashoal.com/prices/<file>` through main's
 `/proxy` route. Both test suites read `priceService/tests/fixtures/price_file.json`, so the tests
 show that the service and the app read the same format. No price check in the game has used a live
 file yet.
@@ -33,7 +33,7 @@ league the trade site lists, except a private league: an id that ends with `(PL<
 **Pass.** The window shows an estimate for each item. The estimate is the item's `primaryValue`,
 which the file holds in divine orbs, times the rate in `core.rates` for the currency the window
 shows. When the window shows divine orbs, the estimate is `primaryValue` itself. For the boss
-fragment, a panel beside the window lists the items that `renderer/public/data/item-drop.json`
+fragment, a panel beside the window lists the items that `app/renderer/public/data/item-drop.json`
 gives for it, each with its estimate when the file lists it.
 
 **Record.** The build, the leagues, and each item with the estimate shown and its line in the file.

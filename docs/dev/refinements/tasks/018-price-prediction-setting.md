@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** trade
-**Origin:** [renderer/src/web/price-check/CheckedItem.vue](../../../../renderer/src/web/price-check/CheckedItem.vue)
+**Origin:** [app/renderer/src/web/price-check/CheckedItem.vue](../../../../app/renderer/src/web/price-check/CheckedItem.vue)
 **Verified:** 2026-10-26
 
 Settings, Price check shows the checkbox `Show price prediction` with `www.poeprices.info`, bound to
@@ -10,7 +10,7 @@ Settings, Price check shows the checkbox `Show price prediction` with `www.poepr
 `<price-prediction>` element in `CheckedItem.vue` is commented out, so the checkbox changes nothing.
 `CheckedItem.vue` still imports `PricePrediction` and lists it in `components`.
 `requestPoeprices` in `price-prediction/poeprices.ts` is called only from `PricePrediction.vue`,
-which nothing renders, and `www.poeprices.info` is still in `PROXY_HOSTS` in `main/src/proxy.ts`.
+which nothing renders, and `www.poeprices.info` is still in `PROXY_HOSTS` in `app/main/src/proxy.ts`.
 [docs/price-check.md](../../../price-check.md) leaves the setting out.
 
 This is a decision for the maintainer, with two outcomes:
@@ -20,7 +20,7 @@ This is a decision for the maintainer, with two outcomes:
   live site, so it needs the maintainer's go-ahead ([AGENTS.md](../../../../AGENTS.md#safety)),
   and the user page then documents the setting. Its
   English text moves into `app_i18n.json`, `price-prediction/` leaves `SKIPPED_DIRS` in
-  `renderer/specs/web/template-text.test.ts`, and the Acknowledgments in the README credit
+  `app/renderer/specs/web/template-text.test.ts`, and the Acknowledgments in the README credit
   poeprices.info again.
 - Remove the checkbox, the `price-prediction/` folder, the import in `CheckedItem.vue` and the
   proxy host. Removing `requestPricePrediction` from the widget config type follows the hard rule

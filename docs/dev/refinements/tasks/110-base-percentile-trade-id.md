@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/price-check/filters/interfaces.ts](../../../../renderer/src/web/price-check/filters/interfaces.ts)
+**Origin:** [app/renderer/src/web/price-check/filters/interfaces.ts](../../../../app/renderer/src/web/price-check/filters/interfaces.ts)
 **Verified:** 2026-10-27
 
 The parser no longer computes a base percentile, and no code makes a stat filter with the internal

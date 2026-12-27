@@ -8,9 +8,9 @@
 `apply_gem_column` in `specific_column_service.py` writes `"gem": {"awakened": false,
 "transfigured": false}` on each record of the `GEM` namespace: 870 records in each language's
 `items.ndjson` on 2026-10-27. No code reads the field since the gem filters stopped checking
-`gem.awakened` and `gem.transfigured`. `BaseType` in `renderer/src/assets/data/interfaces.ts` declares only
+`gem.awakened` and `gem.transfigured`. `BaseType` in `app/renderer/src/assets/data/interfaces.ts` declares only
 `gem.vaal`, which the tool never writes, and `TRADE_ITEM_BY_REF` in
-`renderer/src/assets/data/index.ts` sets `gem: {}` on a gem it builds from the trade site's list.
+`app/renderer/src/assets/data/index.ts` sets `gem: {}` on a gem it builds from the trade site's list.
 
 Done looks like: the tool writes no `gem` field, `BaseType` and the trade list fallback drop it, and
 the committed data loses it at the next data build, which

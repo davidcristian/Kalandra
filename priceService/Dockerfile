@@ -8,7 +8,7 @@ RUN useradd --system --uid 10001 --no-create-home prices \
 
 WORKDIR /app
 COPY priceService/price_service ./price_service
-COPY renderer/public/data/namespaceMap.json ./namespaceMap.json
+COPY app/renderer/public/data/namespaceMap.json ./namespaceMap.json
 
 ENV PYTHONUNBUFFERED=1 \
     PRICE_OUTPUT_DIR=/srv/prices \

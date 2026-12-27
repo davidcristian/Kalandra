@@ -7,9 +7,9 @@ from pathlib import Path
 
 # The game data that dataParser writes or reads, which keeps the game's text as it is
 GAME_DATA = (
-    "renderer/public/data/*/client_strings.js",
-    "renderer/public/data/*/items.ndjson",
-    "renderer/public/data/*/stats.ndjson",
+    "app/renderer/public/data/*/client_strings.js",
+    "app/renderer/public/data/*/items.ndjson",
+    "app/renderer/public/data/*/stats.ndjson",
     "dataParser/output/",
     "dataParser/data/",
 )

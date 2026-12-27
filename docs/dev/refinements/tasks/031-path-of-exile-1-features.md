@@ -9,16 +9,16 @@ Three features target Path of Exile 1 content. The user pages already describe t
 now.
 
 - **The OCR key** of the Item search widget, "Perform an OCR for a Skill Gem". `HeistGemFinder` in
-  `main/src/vision/HeistGemFinder.ts` looks for two copies of the Heist lock icon
+  `app/main/src/vision/HeistGemFinder.ts` looks for two copies of the Heist lock icon
   (`heist-lock.bmp` from the `cv-ocr` files) on one line and reads the text between them.
-  `fuzzyFindHeistGem()` in `renderer/src/web/item-search/WidgetItemSearch.vue` compares that text
+  `fuzzyFindHeistGem()` in `app/renderer/src/web/item-search/WidgetItemSearch.vue` compares that text
   with each gem name after the prefix `Anomalous`, `Divergent` or `Phantasmal`
   (`QUALITY_ANOMALOUS` and the others in `client_strings.js`).
-  `grep -c "Anomalous\|Divergent\|Phantasmal" renderer/public/data/en/items.ndjson` prints `0`.
+  `grep -c "Anomalous\|Divergent\|Phantasmal" app/renderer/public/data/en/items.ndjson` prints `0`.
 - **The Delve grid**, the "Grid for Delve Chart" hotkey: `WidgetDelveGrid.vue` draws 11 by 9 cells
   over the game window, sized for the Path of Exile 1 Delve chart.
-- **The default image strip** opens `renderer/public/images/syndicate.jpg` (`initInstance()` in
-  `renderer/src/web/overlay/WidgetImageStrip.vue`), a Path of Exile 1 Betrayal syndicate cheat
+- **The default image strip** opens `app/renderer/public/images/syndicate.jpg` (`initInstance()` in
+  `app/renderer/src/web/overlay/WidgetImageStrip.vue`), a Path of Exile 1 Betrayal syndicate cheat
   sheet marked `3.24 Version`.
 
 This was a decision for the maintainer: keep each feature, replace it with a Path of Exile 2
@@ -37,7 +37,7 @@ Each removal is its own commit.
 - 2026-10-18: Checked against the tree. Removed the note on `cheatSheetSynd.png`, which this docs
   change deletes from `docs/reference-images/`.
 - 2026-10-26: The maintainer chose to remove all three features. The OCR key went first: the
-  worker in `main/src/vision/`, the `ocr-text` action and event, the Item search settings page,
+  worker in `app/main/src/vision/`, the `ocr-text` action and event, the Item search settings page,
   `docs/ocr-guide.md` and its sidebar entry were removed, and [010](010-ocr-errors-dropped.md),
   [023](023-ocr-handler-no-close-match.md) and [034](034-cv-ocr-archive.md) closed. Saved configs
   keep `ocrGemsKey`, which no code reads. The Delve grid and the default image strip follow in a

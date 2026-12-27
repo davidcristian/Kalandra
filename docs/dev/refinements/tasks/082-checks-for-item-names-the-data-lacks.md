@@ -2,12 +2,12 @@
 
 **Status:** done 2026-10-27
 **Area:** parser
-**Origin:** [renderer/src/parser/Parser.ts](../../../../renderer/src/parser/Parser.ts)
+**Origin:** [app/renderer/src/parser/Parser.ts](../../../../app/renderer/src/parser/Parser.ts)
 **Verified:** 2026-10-27
 
 On 2026-10-22 no `items.ndjson` of any language has an item named `Charged Compass`,
 `Chronicle of Atzoatl`, `Mirrored Tablet`, `Forbidden Tome` or `Filled Coffin`, and neither does
-the trade site's item list in `renderer/specs/data/items.json`. No gem in the data has
+the trade site's item list in `app/renderer/specs/data/items.json`. No gem in the data has
 `"transfigured": true` or `"awakened": true`. The price check filters stopped checking these names
 that day. This code still checks them, or keeps a value that only the removed filters read:
 
@@ -20,13 +20,13 @@ that day. This code still checks them, or keeps a value that only the removed fi
 - `parseLogbookArea` in `Parser.ts` writes `logbookAreaMods`, and nothing reads it. It also takes
   the area sections of an Expedition Logbook, which the data has, so `parseModifiers` does not read
   them as modifiers.
-- `createGemFilters` in `renderer/src/web/price-check/filters/create-item-filters.ts` branches on
+- `createGemFilters` in `app/renderer/src/web/price-check/filters/create-item-filters.ts` branches on
   `gem.transfigured`, `gem.awakened` and `gem.normalVariant`. `FiltersBlock.vue` shows the
   `discriminator` filter it sets for a transfigured gem, and `pathofexile-trade.ts` sends it.
 
 Done looks like: each check removed, or kept with its reason in a comment. A change to
 `parseLogbookArea` keeps the logbook's area sections out of the modifiers and comes with a parser
-case of copied Expedition Logbook text, which `renderer/specs/Parser/items.ts` does not have yet.
+case of copied Expedition Logbook text, which `app/renderer/specs/Parser/items.ts` does not have yet.
 [022](022-category-checks-for-missing-item-kinds.md) covers the category checks, including the
 cluster jewel rules in `create-stat-filters.ts`.
 

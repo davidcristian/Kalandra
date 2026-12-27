@@ -66,7 +66,7 @@ Every entry has these fields, in this order, followed by the fields of its type:
 
 ## Entry types
 
-`ClientLogEvent` in [ipc/types.ts](https://github.com/davidcristian/Kalandra/blob/master/ipc/types.ts) defines the
+`ClientLogEvent` in [app/ipc/types.ts](https://github.com/davidcristian/Kalandra/blob/master/app/ipc/types.ts) defines the
 types. It also has `log`, the type of a line that matches no other type, and `login`. Kalandra writes neither: it
 skips `log` lines, and no line produces `login`.
 

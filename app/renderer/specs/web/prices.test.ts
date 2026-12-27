@@ -8,7 +8,7 @@ import { init } from "@/assets/data";
 
 const SERVICE_FIXTURES = path.resolve(
   __dirname,
-  "../../../priceService/tests/fixtures",
+  "../../../../priceService/tests/fixtures",
 );
 const readText = (file: string) => fs.readFileSync(file, "utf-8");
 

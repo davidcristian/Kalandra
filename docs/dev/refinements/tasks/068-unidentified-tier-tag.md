@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** data
-**Origin:** [renderer/src/web/price-check/trade/pathofexile-trade.ts](../../../../renderer/src/web/price-check/trade/pathofexile-trade.ts)
+**Origin:** [app/renderer/src/web/price-check/trade/pathofexile-trade.ts](../../../../app/renderer/src/web/price-check/trade/pathofexile-trade.ts)
 **Verified:** 2026-10-26
 
 `parseFetchResult()` in `pathofexile-trade.ts` tags an unidentified listing that has a tier with
@@ -14,9 +14,9 @@ strings `ItemPopupUnidentified` and `Tier` (`client_string_data.py`), but writes
 the regular expression, so the app has no plain text of either to show.
 
 Done looks like: `client_string_data.py` writes both game strings as plain client strings,
-`TranslationDict` in `renderer/src/assets/data/interfaces.ts` declares them, `client_strings.js`
+`TranslationDict` in `app/renderer/src/assets/data/interfaces.ts` declares them, `client_strings.js`
 in every language gets the two lines the tool writes, and `parseFetchResult()` builds both tags
-from them. A test in `renderer/specs/web/price-check/trade/tooltip-text.test.ts` reads both tags of
+from them. A test in `app/renderer/specs/web/price-check/trade/tooltip-text.test.ts` reads both tags of
 a saved listing in English and in German. These four parts are one change: a key that the data
 lacks, or one that nothing reads, is not added on its own. This copy of the tool cannot regenerate
 the committed data as a whole ([dataparser.md](../../modules/dataparser.md#outputs)), so the two

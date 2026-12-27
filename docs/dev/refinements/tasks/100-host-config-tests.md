@@ -2,13 +2,13 @@
 
 **Status:** done 2026-10-27
 **Area:** config
-**Origin:** [renderer/src/web/Config.ts](../../../../renderer/src/web/Config.ts)
+**Origin:** [app/renderer/src/web/Config.ts](../../../../app/renderer/src/web/Config.ts)
 **Verified:** 2026-10-27
 
-`getConfigForHost()` in `renderer/src/web/Config.ts` builds the `HostConfig` that
-`pushHostConfig()` sends to main. It is not exported, and `renderer/specs/vitest.setup.ts`
+`getConfigForHost()` in `app/renderer/src/web/Config.ts` builds the `HostConfig` that
+`pushHostConfig()` sends to main. It is not exported, and `app/renderer/specs/vitest.setup.ts`
 replaces `@/web/Config` with a mock in every test, so a test reaches it only through the real
-module from `vi.importActual` and `pushHostConfig()`. `renderer/specs/web/shortcut-actions.test.ts`
+module from `vi.importActual` and `pushHostConfig()`. `app/renderer/specs/web/shortcut-actions.test.ts`
 checks the hotkey list it takes from `shortcutActions()`, but no test checks the other fields,
 such as `libraryAlpha`, which reads `enableAlphas` and `alphas`, or `initialDelay` from the price
 check widget.

@@ -7,7 +7,7 @@
 
 **Claims.** With Stash tab scrolling on (the default, Ctrl + MouseWheel), main presses ArrowRight
 or ArrowLeft for each wheel step while the game window is active and the cursor is outside the
-stash grid. Over the grid it presses nothing. `isStashArea` in `main/src/shortcuts/Shortcuts.ts`
+stash grid. Over the grid it presses nothing. `isStashArea` in `app/main/src/shortcuts/Shortcuts.ts`
 takes the grid as the left part of the window up to `uiSidebarWidth` (370/600 of the window
 height), between 154/1600 and 1192/1600 of the window height. [docs/faq.md](../../../faq.md),
 [docs/quick-start.md](../../../quick-start.md), [docs/features.md](../../../features.md),

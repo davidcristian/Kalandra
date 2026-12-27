@@ -29,8 +29,8 @@ change with it: the CI table in [architecture.md](../../architecture.md),
 - 2026-10-18: The task review restated the title as a defect, added `priceService/` and
   `dataParser/` as paths that run Build, and added architecture.md to the docs that change.
 - 2026-10-27: The maintainer chose to run Build only for changes to the app: a `paths` list of
-  `main/**`, `renderer/**`, `ipc/**` and the `main.yml` and `test.yml` workflows replaces
-  `paths-ignore`. Packaging reads nothing outside `main/` and `renderer/dist`.
+  `app/main/**`, `app/renderer/**`, `app/ipc/**` and the `main.yml` and `test.yml` workflows replaces
+  `paths-ignore`. Packaging reads nothing outside `app/main/` and `app/renderer/dist`.
 - 2026-10-27: Done in `ci: run the Build workflow only for changes to the app`. After the `tests`
   job of a Build run fails, a fix outside those paths does not start Build again, which is
   [113](113-build-not-started-by-a-fix-outside-the-app.md).

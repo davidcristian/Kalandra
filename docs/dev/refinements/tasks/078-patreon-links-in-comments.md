@@ -6,7 +6,7 @@
 **Verified:** 2026-10-27
 
 The two blocks that link `https://patreon.com/awakened_poe_trade`, in
-`renderer/src/web/price-check/CheckedItem.vue` and `renderer/src/web/settings/SettingsWindow.vue`,
+`app/renderer/src/web/price-check/CheckedItem.vue` and `app/renderer/src/web/settings/SettingsWindow.vue`,
 are inside HTML comments, so the app shows neither link. Exiled Exchange 2 commented them out in
 its commit `drop patreon links` of 25 Apr 2026, before Kalandra started. The
 `Support development on` key in each `app_i18n.json` is used only inside those comments. The README

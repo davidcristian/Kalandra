@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** data
-**Origin:** [renderer/src/parser/match-records.ts](../../../../renderer/src/parser/match-records.ts)
+**Origin:** [app/renderer/src/parser/match-records.ts](../../../../app/renderer/src/parser/match-records.ts)
 **Verified:** 2026-10-26
 
 In the committed `items.ndjson` files, 76 names belong to more than one `refName` in the same

@@ -6,12 +6,12 @@ component.
 
 ## Files
 
-- [SettingsWindow.ts](../../../main/src/windowing/SettingsWindow.ts): `open()` creates the window, or brings the open
+- [SettingsWindow.ts](../../../app/main/src/windowing/SettingsWindow.ts): `open()` creates the window, or brings the open
   one to the front. `pageUrl` is set once the server listens. It keeps the app running when it was the last window, as
   with `--no-overlay`.
-- [settings-window.ts](../../../ipc/settings-window.ts): the end of the page's address, `#settings`, and the path of its
+- [settings-window.ts](../../../app/ipc/settings-window.ts): the end of the page's address, `#settings`, and the path of its
   WebSocket, `/events?settings`.
-- [SettingsPage.vue](../../../renderer/src/web/settings/SettingsPage.vue): what `App.vue` shows for that address, in
+- [SettingsPage.vue](../../../app/renderer/src/web/settings/SettingsPage.vue): what `App.vue` shows for that address, in
   place of `OverlayWindow.vue`. It provides the widget manager that `SettingsWindow.vue` needs.
 
 ## Invariants
@@ -25,5 +25,5 @@ component.
   writes them over what the overlay saved.
 - **Its last change is saved** when the window loses the focus or closes.
 
-**Tests.** `main/specs/settings-window.test.ts`, `main/specs/event-clients.test.ts`,
-`renderer/specs/web/settings/settings-page.client.test.ts` and `renderer/specs/web/host-events.test.ts`.
+**Tests.** `app/main/specs/settings-window.test.ts`, `app/main/specs/event-clients.test.ts`,
+`app/renderer/specs/web/settings/settings-page.client.test.ts` and `app/renderer/specs/web/host-events.test.ts`.

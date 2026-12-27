@@ -20,7 +20,7 @@
   `%APPDATA%\kalandra`, and the overlay keeps the old settings.
 - Moving from Awakened PoE Trade: copy `apt-data` from `%APPDATA%\awakened-poe-trade`, change
   `"windowTitle": "Path of Exile"` to `"windowTitle": "Path of Exile 2"` in `config.json`, and the
-  overlay attaches to Path of Exile 2. `upgradeConfig()` in `renderer/src/web/Config.ts` has no
+  overlay attaches to Path of Exile 2. `upgradeConfig()` in `app/renderer/src/web/Config.ts` has no
   step for `windowTitle`, which is why the page has that step.
 
 **Do.** Install the release with the Windows installer. Follow Moving from Exiled Exchange 2 with an

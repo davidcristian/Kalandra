@@ -5,12 +5,12 @@ that app has a settings file on the computer. Save then uses them, and Cancel le
 
 ## Public contract
 
-- `IMPORT_ROUTE` in `ipc/settings-import.ts` is `/config/import`. `addSettingsImportRoutes(routes, logger, backUp)` in
-  `main/src/host-files/settings-import.ts` answers it. `GET` returns `{ found }`. `POST` checks that
+- `IMPORT_ROUTE` in `app/ipc/settings-import.ts` is `/config/import`. `addSettingsImportRoutes(routes, logger, backUp)` in
+  `app/main/src/host-files/settings-import.ts` answers it. `GET` returns `{ found }`. `POST` checks that
   `exiled-exchange-2/apt-data/config.json` in Electron's `appData` folder is a JSON object, calls `backUp()`, copies the images
   that Kalandra lacks into `apt-data/files/`, and returns `{ contents }`. A failure returns 500 and logs `error [settings-import]`.
 - `backUp()` of `ConfigStore` copies the saved config to `config-before-import-<time>.json` beside it. Nothing deletes the copy.
-- `convertSettings(contents, settingsId)` in `renderer/src/web/settings/import-settings.ts` returns the settings as a config of
+- `convertSettings(contents, settingsId)` in `app/renderer/src/web/settings/import-settings.ts` returns the settings as a config of
   this version. `useSettingsImport()` has the state of the button, and puts the result into the copy that the window edits
   with `settingsDraft.replace()`.
 
@@ -27,5 +27,5 @@ that app has a settings file on the computer. Save then uses them, and Cancel le
 **Dependencies.** `upgradeConfig()` and `defaultConfig()` ([config.md](config.md)), the draft of the Settings window, and the
 routes of `server.ts` ([main.md](main.md)).
 
-**Tests.** `main/specs/settings-import.test.ts` imports from real files in a temporary folder.
-`renderer/specs/web/settings/import-settings.test.ts` converts a config as Exiled Exchange 2 1.0 saves it.
+**Tests.** `app/main/specs/settings-import.test.ts` imports from real files in a temporary folder.
+`app/renderer/specs/web/settings/import-settings.test.ts` converts a config as Exiled Exchange 2 1.0 saves it.

@@ -2,7 +2,7 @@
 
 An agent cannot run Path of Exile 2, so the behaviors below need the maintainer on Windows with the game running
 ([AGENTS.md](../../../AGENTS.md#what-every-change-must-pass), rule 9). Each entry says what to press, what you should
-see and where the logs are. The default keys come from `defaultConfig()` in `renderer/src/web/Config.ts` and from each
+see and where the logs are. The default keys come from `defaultConfig()` in `app/renderer/src/web/Config.ts` and from each
 widget's `initInstance()`, not from the user pages. A change that leaves an entry unchecked names it in its summary, and
 a check that waits for the maintainer is a task in [docs/dev/host/](../host/index.md).
 
@@ -22,8 +22,8 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
 ## Where the logs are
 
 - **Settings, Debug** shows the last 1000 lines main has written since it started (`Logger` in
-  `main/src/RemoteLogger.ts`), as `[<local time>] <level> [<area>] <message>`. A line the page sends to main has the
-  area `renderer` (`main/src/renderer-log.ts`). To open Settings, press the overlay key (Shift + Space) and click the
+  `app/main/src/RemoteLogger.ts`), as `[<local time>] <level> [<area>] <message>`. A line the page sends to main has the
+  area `renderer` (`app/main/src/renderer-log.ts`). To open Settings, press the overlay key (Shift + Space) and click the
   cog icon in the main button bar. The tray item Settings opens them in a window of their own.
 - **Record all key presses**, a checkbox in Settings, Debug, makes main log every key pressed while the game window is
   active as `debug [Shortcuts] Keydown <keys>` and `debug [Shortcuts] Keyup <key>`, and every hotkey it handles as
@@ -31,9 +31,9 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
   `stash-search` or `trigger-event`.
 - **The renderer's console** holds what the page logs. A dev run opens the developer tools at start. In a packaged
   build, focus the overlay and press Ctrl + Shift + I: the overlay window's menu has the `toggleDevTools` role
-  (`main/src/windowing/OverlayWindow.ts`), and Electron binds that role to Ctrl + Shift + I on Windows.
+  (`app/main/src/windowing/OverlayWindow.ts`), and Electron binds that role to Ctrl + Shift + I on Windows.
 - **Console lines that Settings, Debug also shows** are sent with `logToMain()`
-  (`renderer/src/web/background/log-to-main.ts`):
+  (`app/renderer/src/web/background/log-to-main.ts`):
   - `warn [renderer] Loading prices failed: <reason>` ([section 4](#4-the-price-check-keys)).
   - `warn [renderer] Cannot load the trade leagues: <reason>` (`Leagues.ts`) and
     `warn [renderer] Cannot load the trade item and stat lists: <reason>` (`TradeData.ts`), such
@@ -46,7 +46,7 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
   - `Kalandra cannot start` is not sent: the page shows it before it connects to main.
 - **The config folder** opens from the tray item Open config folder.
 
-Four lines from `main/src/shortcuts/` apply to every key below:
+Four lines from `app/main/src/shortcuts/` apply to every key below:
 
 - `error [Shortcuts] Failed to register a shortcut "<key>". It is already registered by another application.`
 - `error [Shortcuts] Hotkey "<key>" reserved by the game will not be registered.`
@@ -57,7 +57,7 @@ Four lines from `main/src/shortcuts/` apply to every key below:
 
 - **Press:** nothing. Start the game while Kalandra runs.
 - **See:** a banner with `Kalandra` and `Is ready and running in background` for 2.5 seconds
-  (`renderer/src/web/overlay/LoadingAnimation.vue`). It shows when "Show a notification when the
+  (`app/renderer/src/web/overlay/LoadingAnimation.vue`). It shows when "Show a notification when the
   Overlay detects a PoE window" in Settings, General is ticked, as it is by default. When main
   could not read `config.json` at start, or moved it aside because it was not JSON, the banner also names the file and the reason for 20
   seconds, even with that setting off.
@@ -81,7 +81,7 @@ Four lines from `main/src/shortcuts/` apply to every key below:
     overlay focus in the game and gives the game focus back while the overlay has it.
   - Hold Alt alone: the overlay disappears after 275 ms, or 85 ms while it has focus, and comes
     back when Alt is released or another key is pressed. Moving the mouse while Alt is held does
-    not bring it back (`main/src/windowing/OverlayVisibility.ts`).
+    not bring it back (`app/main/src/windowing/OverlayVisibility.ts`).
   - Hotkeys work only while the game has focus: main registers them when the game window becomes
     active and removes them when it loses focus. With another window focused, Ctrl + D reaches that
     window.
@@ -92,7 +92,7 @@ Four lines from `main/src/shortcuts/` apply to every key below:
     Settings, General is ticked or not: `electron-overlay-window` hides the window while neither
     the game nor the overlay has the focus. Ticked, main also hides the window while the game has
     the focus and no widget is shown (`syncWindowVisibility` in
-    `main/src/windowing/OverlayWindow.ts`). Unticked, the default, the window stays open over
+    `app/main/src/windowing/OverlayWindow.ts`). Unticked, the default, the window stays open over
     the game and draws nothing. Neither change is animated, and clicks pass the hidden overlay.
   - With Record all key presses ticked, type in another program, such as a text editor, and in the
     overlay's Item search: Settings, Debug shows no `Keydown` line for those keys. Keys pressed in
@@ -107,19 +107,19 @@ and C, so the game copies the item with its advanced descriptions. Main reads th
 `show_advanced_item_descriptions` under `[ACTION_KEYS]` in
 `Documents\My Games\Path of Exile 2\poe2_production_Config.ini` ("PoE config file" in Settings,
 General, sets another path), and uses Alt when the file does not set it
-(`main/src/host-files/GameConfig.ts`). With the game's defaults the copy keys are Ctrl + Alt + C.
+(`app/main/src/host-files/GameConfig.ts`). With the game's defaults the copy keys are Ctrl + Alt + C.
 
 - **Press:** with the cursor on an item, press Ctrl + Alt + C yourself and paste into a text
   editor. Then press Ctrl + D on the same item.
 - **See:** the pasted text starts with `Item Class: `, and each modifier has a line above it such
   as `{ Prefix Modifier "Crackling" (Tier: 7) — Damage, Elemental, Lightning, Attack }` (this line
-  is from `renderer/specs/Parser/items.ts`). After Ctrl + D the clipboard holds the item's text.
+  is from `app/renderer/specs/Parser/items.ts`). After Ctrl + D the clipboard holds the item's text.
   With "Restore clipboard" ticked in Settings, Hotkeys, it is empty, since it held item text
   before Ctrl + D. Copy a word in the text editor and press Ctrl + D again: the clipboard then
   holds that word.
 - **Logs:**
   - `warn [ClipboardPoller] No item text found.` when no item text reaches the clipboard within
-    about half a second (`POLL_LIMIT` in `main/src/shortcuts/HostClipboard.ts`). Another program
+    about half a second (`POLL_LIMIT` in `app/main/src/shortcuts/HostClipboard.ts`). Another program
     uses Ctrl + Alt + C, or the game did not copy: the user page
     [Nothing happens](../../nothing-happens.md) lists the usual causes.
   - `error [GameConfig] Failed to find game configuration file in the default location.`,
@@ -138,13 +138,13 @@ General, sets another path), and uses Alt when the file does not set it
   filters and the trade results. For an item the price file lists, such as a currency or a unique,
   it also shows the estimate from `https://kalandra.ashoal.com/prices/<league>.json`. How the
   league id becomes that file name is in [price-service.md](../modules/price-service.md#the-files).
-  The file's categories are in `renderer/public/data/namespaceMap.json`. With "Show an estimated
+  The file's categories are in `app/renderer/public/data/namespaceMap.json`. With "Show an estimated
   value (experimental)" on in Settings, Price check, as it is by default, a normal, magic or
   rare item searches at once, a rare with its valuable stats such as crit ticked, and the
   line "Estimated value:" over the listings shows a price, a range and a reliability, or "too few
   listings" ([suggested-price.md](../../suggested-price.md)). Keep Ctrl held and move
   the cursor into the window: it takes focus, and Ctrl can be released. Release Ctrl and move the
-  cursor away from the item instead: the window closes (`main/src/windowing/WidgetAreaTracker.ts`).
+  cursor away from the item instead: the window closes (`app/main/src/windowing/WidgetAreaTracker.ts`).
   With Ctrl + Alt + D the window opens with focus and stays until you press Escape or return to
   the game.
 - **Other item keys** have no default: Map check / Item info in Settings, Hotkeys (one row that sets
@@ -152,11 +152,11 @@ General, sets another path), and uses Alt when the file does not set it
   item on Craft of Exile", "Open item in FilterBlade", "Find in Stash" and "Filter by" in Settings, Item info. Set one before
   checking it. With a key set for "Open item on wiki", that key on an item opens
   `https://www.poe2wiki.net/wiki/<English item name>` in the default browser (`openWiki` in
-  `renderer/src/web/item-check/hotkeyable-actions.ts`).
+  `app/renderer/src/web/item-check/hotkeyable-actions.ts`).
 - **Logs:** `debug [Shortcuts] Action type: copy-item` with key recording on.
   `error [proxy] <message> (<host>)` when main cannot reach a site.
   `warn [renderer] Loading prices failed: No price file for <league> (<status>)` when the price
-  file is missing (`renderer/src/web/background/Prices.ts`), and
+  file is missing (`app/renderer/src/web/background/Prices.ts`), and
   `warn [renderer] Loading prices failed: <reason>` for any other failed load, such as one after an
   `error [proxy]` line for `kalandra.ashoal.com`. The renderer's console shows the same errors.
 
@@ -188,7 +188,7 @@ General, sets another path), and uses Alt when the file does not set it
 - **See:** the stash moves one tab per wheel step. Main presses ArrowRight for one direction and
   ArrowLeft for the other. With the cursor over the stash grid, the left panel between 154/1600 and
   1192/1600 of the window height, main presses nothing (`isStashArea` in
-  `main/src/shortcuts/Shortcuts.ts`).
+  `app/main/src/shortcuts/Shortcuts.ts`).
 - **Logs:** main writes no line for a wheel step.
 
 ## 7. Client.txt for the XP tracker
@@ -197,7 +197,7 @@ General, sets another path), and uses Alt when the file does not set it
 
 - **Setting:** "Allow reading of Client.txt file" in Settings, General, off
   by default. With "PoE log file" empty, main looks in the Windows folders that
-  [Settings](../../settings.md#general) lists (`main/src/host-files/GameLogWatcher.ts`). Save.
+  [Settings](../../settings.md#general) lists (`app/main/src/host-files/GameLogWatcher.ts`). Save.
 - **Press:** open the overlay and click XP in the main button bar. Enter a new area, then gain a level.
   Uncheck the setting, Save, check it again, Save, and enter another area. Then empty `Client.txt`
   in a text editor while the game runs, save it, and enter another area.
@@ -206,8 +206,8 @@ General, sets another path), and uses Alt when the file does not set it
   area level, which changes when the game writes `Generating level <n> area "<id>" with seed <n>`
   for a new area. The character level changes when the game writes
   `<name> (<class>) is now level <n>`. Both patterns are `LOG_ZONE_GEN` and `LOG_LEVEL_UP` in
-  `renderer/public/data/en/client_strings.js`. An area whose id contains `town` or `hideout`
-  leaves the area level as it was (`renderer/src/web/client-log/client-log.ts`). Main reads only
+  `app/renderer/public/data/en/client_strings.js`. An area whose id contains `town` or `hideout`
+  leaves the area level as it was (`app/renderer/src/web/client-log/client-log.ts`). Main reads only
   the lines written after it opened the file, and looks for new ones every 100 ms. The area level
   also follows the area entered after the setting was turned off and on again, and the area entered
   after `Client.txt` was emptied.

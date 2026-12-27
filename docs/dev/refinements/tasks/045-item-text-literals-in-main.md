@@ -2,18 +2,18 @@
 
 **Status:** done 2026-10-27
 **Area:** rules
-**Origin:** [main/src/shortcuts/HostClipboard.ts](../../../../main/src/shortcuts/HostClipboard.ts)
+**Origin:** [app/main/src/shortcuts/HostClipboard.ts](../../../../app/main/src/shortcuts/HostClipboard.ts)
 **Verified:** 2026-10-27
 
 The game text rule in [AGENTS.md](../../../../AGENTS.md#architecture-rules) says game text comes
 from the game data, never from string literals. `isPoeItem()` in `HostClipboard.ts` checks whether
 the clipboard text starts with a line from `LANGUAGE_DETECTOR`, a list of literals. Each entry holds
 the first line of copied item text (`Item Class: ` and its translations) and the rarity line of an
-uncut gem, for one game language. Main loads no game data: no file in `main/src/` reads
+uncut gem, for one game language. Main loads no game data: no file in `app/main/src/` reads
 `client_strings.js`, `stats.ndjson` or `items.ndjson`.
 
 The list has entries for `th` and `cmn-Hans`, two languages that `LANGUAGES` in
-`renderer/src/assets/make-index-files.mjs` does not include and that have no `client_strings.js`.
+`app/renderer/src/assets/make-index-files.mjs` does not include and that have no `client_strings.js`.
 The parser has a second `LANGUAGE_DETECTOR` with the same kind of literals
 ([026](026-wrong-language-message.md)).
 

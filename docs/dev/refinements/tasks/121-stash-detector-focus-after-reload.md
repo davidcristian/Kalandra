@@ -2,12 +2,12 @@
 
 **Status:** done 2026-10-28
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/use-stash-detector.ts](../../../../renderer/src/web/stash-prices/use-stash-detector.ts)
+**Origin:** [app/renderer/src/web/stash-prices/use-stash-detector.ts](../../../../app/renderer/src/web/stash-prices/use-stash-detector.ts)
 **Verified:** 2026-10-28
 
 `useStashDetector()` starts with the game window not active and sets it from
 `MAIN->OVERLAY::focus-change`, which main sends only when the game window becomes active or inactive
-(`handlePoeWindowActiveChange` in `main/src/windowing/OverlayWindow.ts`). After the page reloads
+(`handlePoeWindowActiveChange` in `app/main/src/windowing/OverlayWindow.ts`). After the page reloads
 while the game is active, as in a dev run, the capture stays `paused` until the user leaves the game
 and returns to it.
 

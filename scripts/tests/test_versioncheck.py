@@ -125,12 +125,12 @@ class VersionCheckTest(unittest.TestCase):
     def test_an_unreadable_or_malformed_file_fails_with_the_reason(self) -> None:
         cases: dict[str, tuple[str, str | bytes]] = {
             "cannot read docs/.vitepress/config.js: ": (versioncheck.DOCS_CONFIG, b"appVersion: '\xff'"),
-            "cannot parse main/package.json: ": (versioncheck.PACKAGE_JSON, '{"version": '),
-            "main/package.json has no version string at ['version']": (
+            "cannot parse app/main/package.json: ": (versioncheck.PACKAGE_JSON, '{"version": '),
+            "app/main/package.json has no version string at ['version']": (
                 versioncheck.PACKAGE_JSON,
                 '{"version": 16}',
             ),
-            "main/package-lock.json has no version string at ['packages']['']['version']": (
+            "app/main/package-lock.json has no version string at ['packages']['']['version']": (
                 versioncheck.PACKAGE_LOCK,
                 json.dumps({"version": VERSION, "packages": []}),
             ),
@@ -148,7 +148,7 @@ class VersionCheckTest(unittest.TestCase):
         ):
             with self.subTest(code=code), repo(version_files() | change) as root:
                 result = subprocess.run(  # noqa: S603 the current Python running this repo's script
-                    [sys.executable, str(SCRIPT), "README.md", "main/package.json"],
+                    [sys.executable, str(SCRIPT), "README.md", "app/main/package.json"],
                     cwd=root,
                     capture_output=True,
                     text=True,

@@ -11,8 +11,8 @@ from typing import cast
 README = "README.md"
 BUG_REPORT = ".github/ISSUE_TEMPLATE/bug-report.yml"
 DOCS_CONFIG = "docs/.vitepress/config.js"
-PACKAGE_JSON = "main/package.json"
-PACKAGE_LOCK = "main/package-lock.json"
+PACKAGE_JSON = "app/main/package.json"
+PACKAGE_LOCK = "app/main/package-lock.json"
 
 _README_VERSION = re.compile(r"Kalandra-Setup-(\d+\.\d+\.\d+)")
 _BUG_REPORT_VERSION = re.compile(r"^\s*-\s*(\d+\.\d+\.\d+)")

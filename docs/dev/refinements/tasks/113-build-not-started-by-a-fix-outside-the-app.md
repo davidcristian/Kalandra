@@ -6,7 +6,7 @@
 **Verified:** 2026-10-27
 
 The Build workflow in `.github/workflows/main.yml` runs only for a push to `master` that changes
-`main/`, `renderer/`, `ipc/`, `main.yml` or `test.yml` (`paths`). Its `tests` job calls
+`app/main/`, `app/renderer/`, `app/ipc/`, `main.yml` or `test.yml` (`paths`). Its `tests` job calls
 `test.yml` with `all_jobs: true`, so it also runs the Lint & Format, Price service, Scripts, Docs
 and Data tool jobs, which read files outside those paths. When one of them fails, the `package`
 job is skipped and nothing is uploaded. A fix under `priceService/`, `scripts/`, `docs/` or

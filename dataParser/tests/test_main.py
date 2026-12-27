@@ -26,7 +26,7 @@ STAT_TRADE_ID = re.compile(r"^[a-z]+\.stat_\d+$")
 
 @pytest.fixture(scope="module")
 def build(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Builds every language from the inputs in data/ and pushes it to a temporary app folder."""
+    """Builds every language from the inputs in data/ and pushes it to a temporary repo folder."""
     root = tmp_path_factory.mktemp("build")
     for lang in LANGUAGES:
         (root / "app" / "renderer" / "public" / "data" / lang).mkdir(parents=True)
@@ -34,7 +34,7 @@ def build(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
     main(
         push=True,
-        main_repo_path=str(root / "app"),
+        main_repo_path=str(root),
         output_dir=str(root / "output"),
         image_cache_dir=str(root / "cache"),
     )

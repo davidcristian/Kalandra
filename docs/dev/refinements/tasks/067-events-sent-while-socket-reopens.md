@@ -2,13 +2,13 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/background/IPC.ts](../../../../renderer/src/web/background/IPC.ts)
+**Origin:** [app/renderer/src/web/background/IPC.ts](../../../../app/renderer/src/web/background/IPC.ts)
 **Verified:** 2026-10-27
 
-`Host.sendEvent()` in `renderer/src/web/background/IPC.ts` calls `send()` on the Sockette socket without checking
+`Host.sendEvent()` in `app/renderer/src/web/background/IPC.ts` calls `send()` on the Sockette socket without checking
 its state. After the socket closes, Sockette waits one second and opens a new one. During the wait the browser
 drops a message sent to the closed socket without an error. While the new socket connects, `send()` throws an
-`InvalidStateError` to the caller. `saveConfig()` in `renderer/src/web/Config.ts` records the config as saved
+`InvalidStateError` to the caller. `saveConfig()` in `app/renderer/src/web/Config.ts` records the config as saved
 before it sends it, so a save in either case is lost until the config changes again.
 
 The page also sends an event before `Host.init()` creates the socket in the case that

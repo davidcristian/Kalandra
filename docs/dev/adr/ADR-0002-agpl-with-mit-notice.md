@@ -12,7 +12,7 @@ Awakened PoE Trade. The inherited code has that license, and Kalandra's own chan
 ## Decision
 
 **1. Kalandra is under the GNU Affero General Public License, version 3 only (AGPL v3).** `LICENSE` holds Kalandra's
-copyright line and the full license text, `main/package.json` sets `"license": "AGPL-3.0-only"`, and the README shows
+copyright line and the full license text, `app/main/package.json` sets `"license": "AGPL-3.0-only"`, and the README shows
 the license. Every change from the relicense commit on is distributed under it. What the license requires: a copy of
 Kalandra that someone distributes, changed or not, comes with its source or an offer of it, under the same license.
 A changed copy that users reach over a network offers those users its source.
@@ -20,7 +20,7 @@ A changed copy that users reach over a network offers those users its source.
 **2. The inherited code keeps its MIT notice in `LICENSES/MIT.txt`.** The file holds the notice unchanged and is
 never removed or edited. Reason: the MIT License requires that notice to stay with every copy of the code, and most
 of the app's source is that code. At commit `4882431b` of 18 Oct 2026, 76 of the 32,787 lines of `.ts` and `.vue`
-files in `main/src/` and `renderer/src/` were last changed by a Kalandra commit.
+files in `app/main/src/` and `app/renderer/src/` were last changed by a Kalandra commit.
 `git blame --line-porcelain 4882431b` on each file, counting the `author-mail` lines of Kalandra's commits, measures
 it again, and `HEAD` in place of the commit measures the current tree.
 

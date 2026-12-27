@@ -11,7 +11,7 @@
 
 - Auto-hide Mode (Ctrl + D): hold Ctrl and move the cursor into the window, and the window takes
   focus. Release Ctrl and move the cursor away from the item, and the window closes
-  (`main/src/windowing/WidgetAreaTracker.ts`). Leaving the window returns focus to the game and
+  (`app/main/src/windowing/WidgetAreaTracker.ts`). Leaving the window returns focus to the game and
   closes it.
 - docs/settings.md also says a click on the window gives it focus. Main does give focus on a click
   inside the window (`handleMouseDown`). But with Ctrl up, it closes the window as soon as the

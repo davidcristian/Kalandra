@@ -55,7 +55,7 @@ function findPrice(priceFile: string, item: ParsedItem) {
 
 const servicePriceFile = () =>
   readText(
-    path.join(RENDERER, "../priceService/tests/fixtures/price_file.json"),
+    path.join(RENDERER, "../../priceService/tests/fixtures/price_file.json"),
   );
 
 describe("getDetailsId", () => {

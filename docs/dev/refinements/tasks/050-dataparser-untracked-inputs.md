@@ -11,7 +11,7 @@ copies it to a backup, `itemImageCache.old.json`, once per run. With the default
 `%NOT_FOUND%` for every item the cache does not hold. `build_items_ndjson()` in
 `nd_builder_service.py` then replaces the icon only for the items that the trade site's
 `static.json` has an image for. So a `noLookup` run without the cache writes `%NOT_FOUND%` for
-every other item. On 2026-10-18, `grep -c '%NOT_FOUND%' renderer/public/data/en/items.ndjson` counts 445 lines
+every other item. On 2026-10-18, `grep -c '%NOT_FOUND%' app/renderer/public/data/en/items.ndjson` counts 445 lines
 with that value in the committed data.
 
 The inputs that `--pull` writes are the game export under `data/vendor/tables/` and `data/vendor/files/`

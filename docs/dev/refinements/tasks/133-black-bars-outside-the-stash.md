@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/black-bar.ts](../../../../renderer/src/web/stash-prices/black-bar.ts)
+**Origin:** [app/renderer/src/web/stash-prices/black-bar.ts](../../../../app/renderer/src/web/stash-prices/black-bar.ts)
 **Verified:** 2026-12-25
 
 The game draws black bars when its picture is narrower than its window, as on a 32:9 display. `leftBlackBar()` measures

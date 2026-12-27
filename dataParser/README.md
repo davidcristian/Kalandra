@@ -52,5 +52,5 @@ sends requests to the trade sites. Ask the maintainer before running either.
 ## Updating the app's data
 
 `--push` copies the generated `stats.ndjson`, `items.ndjson` and `client_strings.js` for each language into
-`renderer/public/data/`. `--main-repo-path` sets the repo root and defaults to `..`, the parent of this folder.
-After a push, run `npm run make-index-files` in `renderer/` to rebuild the index files.
+`app/renderer/public/data/`. `--main-repo-path` sets the repo root and defaults to `..`, the parent of this folder.
+After a push, run `npm run make-index-files` in `app/renderer/` to rebuild the index files.

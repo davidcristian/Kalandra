@@ -4,13 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
-import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
-import { settle } from "./held-requests";
+import { HeldRequests, settle } from "./held-requests";
 
 vi.mock("@/web/background/Leagues", async () => {
   const { computed, shallowRef } = await import("vue");
-  const selectedId = shallowRef<string | undefined>("Standard");
+  const selectedId = shallowRef("Standard");
   const selected = computed(() => ({
     id: selectedId.value,
     realm: "pc-ggg",
@@ -22,30 +21,36 @@ vi.mock("@/web/background/Leagues", async () => {
 const PRICE_FILE = fs.readFileSync(
   path.resolve(
     __dirname,
-    "../../../priceService/tests/fixtures/price_file.json",
+    "../../../../priceService/tests/fixtures/price_file.json",
   ),
   "utf-8",
 );
 
-describe("findPriceByQuery", () => {
+describe("usePoeninja", () => {
   beforeEach(async () => {
     setupTests();
     await init("en");
   });
 
-  it("links a price to poe.ninja in the selected league, and finds none without a league", async () => {
+  it("reports the initial load until the load that replaced it ends", async () => {
+    const priceHost = new HeldRequests();
     vi.mocked(Host.proxy).mockImplementation(
-      async () => await Promise.resolve(new Response(PRICE_FILE)),
+      async (_url, init) => await priceHost.answer(PRICE_FILE, init?.signal),
     );
     const prices = usePoeninja();
+
     prices.queuePricesFetch();
     await settle();
-    const query = { ns: "ITEM", name: "Exalted Orb" } as const;
+    prices.queuePricesFetch();
+    await settle();
+    expect(prices.initialLoading()).toBe(true);
 
-    expect(prices.findPriceByQuery(query)?.url).toContain(
-      "/poe2/economy/standard/",
-    );
-    useLeagues().selectedId.value = undefined;
-    expect(prices.findPriceByQuery(query)).toBeNull();
+    priceHost.release();
+    await settle();
+    expect(prices.initialLoading()).toBe(false);
+    expect(
+      prices.findPriceByQuery({ ns: "ITEM", name: "Exalted Orb" })
+        ?.primaryValue,
+    ).toBe(0.001846);
   });
 });

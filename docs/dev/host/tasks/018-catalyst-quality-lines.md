@@ -10,9 +10,9 @@
 
 - The game copies the quality of a catalysed ring or amulet as one line such as
   `Quality (Attribute Modifiers): +20% (augmented)`, and a jewel with a refined catalyst the same
-  way. `parseJewelleryQuality()` in `renderer/src/parser/jewellery-quality.ts` reads the number after
+  way. `parseJewelleryQuality()` in `app/renderer/src/parser/jewellery-quality.ts` reads the number after
   the colon and finds the catalyst by a modifier tag from `CATALYST_TO_TAG` in the text before it.
-  The only parser case with the line, `CatalysedRing` in `renderer/specs/Parser/items.ts`, is built
+  The only parser case with the line, `CatalysedRing` in `app/renderer/specs/Parser/items.ts`, is built
   from another ring, not copied.
 - The item editor square shows the item's catalyst, and the catalyst picked in the editor replaces
   that quality. [Refinement 061](../../refinements/tasks/061-carapace-catalyst-defences-tag.md)

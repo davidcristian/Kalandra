@@ -24,59 +24,59 @@ repos:
 
     -   id: lint-fix-main
         name: Lint Fix Main Project
-        entry: npm run fix --prefix ./main
+        entry: npm run fix --prefix ./app/main
         language: system
         pass_filenames: false
-        files: ^main/.*\.(ts|js|mjs|jsx|tsx)$
+        files: ^app/main/.*\.(ts|js|mjs|jsx|tsx)$
 
     -   id: lint-fix-renderer
         name: Lint Fix Renderer Project
-        entry: npm run lint-fix --prefix ./renderer
+        entry: npm run lint-fix --prefix ./app/renderer
         language: system
         pass_filenames: false
-        files: ^renderer/.*\.(ts|js|jsx|tsx|vue)$
+        files: ^app/renderer/.*\.(ts|js|jsx|tsx|vue)$
 
-    # ipc/ has no package.json, so its hooks run main's tools from the repo root: ESLint skips a
-    # file outside the folder it runs from. ipc/tsconfig.json gives the typed rules a project.
+    # app/ipc/ has no package.json, so its hooks run main's tools from the repo root: ESLint skips a
+    # file outside the folder it runs from. app/ipc/tsconfig.json gives the typed rules a project.
     -   id: lint-fix-ipc
         name: Lint Fix IPC Types
-        entry: node main/node_modules/eslint/bin/eslint.js -c main/eslint.config.mjs --fix ipc
+        entry: node app/main/node_modules/eslint/bin/eslint.js -c app/main/eslint.config.mjs --fix app/ipc
         language: system
         pass_filenames: false
-        files: ^ipc/.*\.(ts|json)$
+        files: ^app/ipc/.*\.(ts|json)$
 
     -   id: format-main
         name: Format Main Project
-        entry: npm run format --prefix ./main
+        entry: npm run format --prefix ./app/main
         language: system
         pass_filenames: false
-        files: ^main/.*\.(ts|js|mjs|jsx|tsx|vue|json|md)$
+        files: ^app/main/.*\.(ts|js|mjs|jsx|tsx|vue|json|md)$
 
     -   id: format-renderer
         name: Format Renderer Project
-        entry: npm run format --prefix ./renderer
+        entry: npm run format --prefix ./app/renderer
         language: system
         pass_filenames: false
-        files: ^renderer/.*\.(ts|js|jsx|tsx|vue|json|md)$
+        files: ^app/renderer/.*\.(ts|js|jsx|tsx|vue|json|md)$
 
     -   id: format-ipc
         name: Format IPC Types
-        entry: node main/node_modules/prettier/bin/prettier.cjs --config main/.prettierrc --write ipc
+        entry: node app/main/node_modules/prettier/bin/prettier.cjs --config app/main/.prettierrc --write app/ipc
         language: system
         pass_filenames: false
-        files: ^ipc/.*\.(ts|json|md)$
+        files: ^app/ipc/.*\.(ts|json|md)$
 
-    # Both processes import ipc/, so a change there type checks both.
+    # Both processes import app/ipc/, so a change there type checks both.
     -   id: type-check-main
         name: Type Check Main Project
-        entry: npm run check-types --prefix ./main
+        entry: npm run check-types --prefix ./app/main
         language: system
         pass_filenames: false
         files: ^(main|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$
 
     -   id: type-check-renderer
         name: Type Check Renderer Project
-        entry: npm run check-types --prefix ./renderer
+        entry: npm run check-types --prefix ./app/renderer
         language: system
         pass_filenames: false
         files: ^(renderer|ipc)/.*\.(ts|js|jsx|tsx|vue|json|md)$

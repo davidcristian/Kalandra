@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-28
 **Area:** renderer
-**Origin:** [renderer/src/web/overlay/OverlayWindow.vue](../../../../renderer/src/web/overlay/OverlayWindow.vue)
+**Origin:** [app/renderer/src/web/overlay/OverlayWindow.vue](../../../../app/renderer/src/web/overlay/OverlayWindow.vue)
 **Verified:** 2026-10-28
 
 `stash-highlights.test.ts` renders `OverlayWindow.vue` with no widgets and checks that

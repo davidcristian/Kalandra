@@ -8,19 +8,19 @@
 Kalandra builds a macOS dmg, but no agent can run it, and [host/](../../host/index.md) holds only
 checks on Windows. These macOS behaviors come from reading the code and have never run on a Mac:
 
-- **Update state.** On macOS, `AppUpdater` in `main/src/AppUpdater.ts` sets `noAutoUpdatesReason`
+- **Update state.** On macOS, `AppUpdater` in `app/main/src/AppUpdater.ts` sets `noAutoUpdatesReason`
   to `not-supported` and turns off `autoUpdater.autoDownload`, because the dmg build has no zip
-  file for `MacUpdater`. `main/specs/AppUpdater.test.ts` checks this through a fake
+  file for `MacUpdater`. `app/main/specs/AppUpdater.test.ts` checks this through a fake
   electron-updater. With a published release newer than the installed one, Settings, About and the
   price check window should show "Update available" and "You can download it from GitHub", and the
   log should have no `error [AppUpdater]` line.
 - **Accessibility prompt.** [docs/download.md](../../../download.md) says that macOS asks for the
   Accessibility permission at the first start, that Kalandra waits 15 seconds and starts once it is
-  granted, and that it quits otherwise. `ensureAccessibilityPermission()` in `main/src/main.ts`
-  and `startWhenReady()` in `main/src/startup.ts` do this.
+  granted, and that it quits otherwise. `ensureAccessibilityPermission()` in `app/main/src/main.ts`
+  and `startWhenReady()` in `app/main/src/startup.ts` do this.
 - **Game file paths.** `defaultLogFiles()` and `defaultConfigFiles()` return the paths of the native
   Mac client, which come from the source of Vaalcore, a Mac fork of Kalandra.
-- **A click with Ctrl held.** `clickWithCtrlOnMac()` in `renderer/src/web/ui/mac-ctrl-click.ts` clicks what
+- **A click with Ctrl held.** `clickWithCtrlOnMac()` in `app/renderer/src/web/ui/mac-ctrl-click.ts` clicks what
   the user clicks while Ctrl keeps the price check open. The reason comes from Chromium's source.
 
 Done looks like: someone on a Mac with Path of Exile 2 and a published release checks each claim

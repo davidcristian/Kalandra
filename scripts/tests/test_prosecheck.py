@@ -10,7 +10,7 @@ class ProseCheckTest(unittest.TestCase):
         files = {
             "AGENTS.md": RULES_TABLE,
             "docs/page.md": "A page that checks the price.\n",
-            "renderer/public/data/en/client_strings.js": "// the gate of the game data\n",
+            "app/renderer/public/data/en/client_strings.js": "// the gate of the game data\n",
         }
         with repo(files) as root:
             code, output = run(prosecheck.main, root)
@@ -20,14 +20,14 @@ class ProseCheckTest(unittest.TestCase):
     def test_reports_a_banned_word_and_a_spaced_dash_with_their_lines(self) -> None:
         files = {
             "AGENTS.md": RULES_TABLE,
-            "main/a.ts": "// this gates the request -- always\nconst gate = 1;\n",
+            "app/main/a.ts": "// this gates the request -- always\nconst gate = 1;\n",
         }
         with repo(files) as root:
             code, output = run(prosecheck.main, root)
         self.assertEqual(code, 1)
-        self.assertIn('main/a.ts:1: banned word "gates"', output)
-        self.assertIn("main/a.ts:1: a spaced `--` used as a dash", output)
-        self.assertNotIn("main/a.ts:2", output)
+        self.assertIn('app/main/a.ts:1: banned word "gates"', output)
+        self.assertIn("app/main/a.ts:1: a spaced `--` used as a dash", output)
+        self.assertNotIn("app/main/a.ts:2", output)
 
     def test_allows_only_the_dashes_that_start_the_reason_of_an_eslint_directive(self) -> None:
         lines = [
@@ -39,7 +39,7 @@ class ProseCheckTest(unittest.TestCase):
             "// see eslint-disable-next-line -- in a sentence",
             "// eslint-disabled -- a word that is not a directive",
         ]
-        with repo({"AGENTS.md": RULES_TABLE, "main/a.ts": "\n".join(lines) + "\n"}) as root:
+        with repo({"AGENTS.md": RULES_TABLE, "app/main/a.ts": "\n".join(lines) + "\n"}) as root:
             code, output = run(prosecheck.main, root)
         self.assertEqual(code, 1)
         dashes = [line for line in output.splitlines() if "a spaced `--` used as a dash" in line]
@@ -90,7 +90,7 @@ class ProseCheckTest(unittest.TestCase):
 
     def test_exits_2_when_no_file_has_prose(self) -> None:
         table = RULES_TABLE[RULES_TABLE.index("|") :]
-        with repo({"AGENTS.md": table, "main/a.ts": "const price = 1;\n", "data.json": "{}\n"}) as root:
+        with repo({"AGENTS.md": table, "app/main/a.ts": "const price = 1;\n", "data.json": "{}\n"}) as root:
             code, output = run(prosecheck.main, root)
         self.assertEqual(code, 2)
         self.assertIn("prosecheck: no prose under", output)

@@ -2,11 +2,11 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-search/WidgetStashSearch.vue](../../../../renderer/src/web/stash-search/WidgetStashSearch.vue)
+**Origin:** [app/renderer/src/web/stash-search/WidgetStashSearch.vue](../../../../app/renderer/src/web/stash-search/WidgetStashSearch.vue)
 **Verified:** 2026-10-26
 
 `defaultInstances()` in `WidgetStashSearch.vue` gives the `Map rolling` widget the search
-`"Burning Ground"`. No line of `renderer/public/data/en/stats.ndjson`, `items.ndjson` or
+`"Burning Ground"`. No line of `app/renderer/public/data/en/stats.ndjson`, `items.ndjson` or
 `client_strings.js` contains that text, and the Waystone stat of the game data is
 `Area has patches of Ignited Ground`. [docs/stash-search.md](../../../stash-search.md) shows a
 stash tab where the search highlights Waystones, which may come from an earlier game version.

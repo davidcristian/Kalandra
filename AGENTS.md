@@ -15,12 +15,12 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). `origin` is `davidcristian/Kalandra`. One Electron
 app in three parts, plus a data tool and a docs site:
 
-- `main/`: the Electron main process (TypeScript, bundled by esbuild): hotkeys, key presses, the overlay window, the
+- `app/main/`: the Electron main process (TypeScript, bundled by esbuild): hotkeys, key presses, the overlay window, the
   clipboard, the game's config and client log, the HTTP proxy to the trade sites, auto update and the tray.
-- `renderer/`: the Vue 3, Vite and Tailwind UI in the overlay. `src/parser/` turns copied item text into a
+- `app/renderer/`: the Vue 3, Vite and Tailwind UI in the overlay. `src/parser/` turns copied item text into a
   `ParsedItem`, `src/web/` holds the widgets and the trade queries, and `src/assets/data/` loads the game data.
-- `ipc/`: types shared by both processes: `HostConfig`, `ShortcutAction` and the `IpcEvent` union.
-- `dataParser/`: a Python tool that builds the per-language game data in `renderer/public/data/<lang>/` from game
+- `app/ipc/`: types shared by both processes: `HostConfig`, `ShortcutAction` and the `IpcEvent` union.
+- `dataParser/`: a Python tool that builds the per-language game data in `app/renderer/public/data/<lang>/` from game
   and trade exports, and the only source of that data ([dataParser/README.md](dataParser/README.md)). Exiled
   Exchange 2 develops its own copy in a private repo; this one is maintained here and builds the app's item and stat data.
 - `priceService/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
@@ -31,14 +31,14 @@ app in three parts, plus a data tool and a docs site:
 ## The one hard rule
 
 **A user's saved config must survive every update.** Users install new versions over old ones and keep
-`%APPDATA%\kalandra\apt-data\config.json`, which `main/src/host-files/ConfigStore.ts` stores and
-`renderer/src/web/Config.ts` defines. A change to the `Config` type or to a widget's config type (in
-`renderer/src/web/overlay/widgets.ts` or the widget's own `widget.ts`) does all of this in the same commit:
+`%APPDATA%\kalandra\apt-data\config.json`, which `app/main/src/host-files/ConfigStore.ts` stores and
+`app/renderer/src/web/Config.ts` defines. A change to the `Config` type or to a widget's config type (in
+`app/renderer/src/web/overlay/widgets.ts` or the widget's own `widget.ts`) does all of this in the same commit:
 
 1. Add the field and its default to `defaultConfig()`.
 2. Increase `configVersion` in `defaultConfig()` by one, and append an `if (config.configVersion < N)` step to
    `upgradeConfig()` that sets the field on an existing config and ends with `config.configVersion = N`.
-3. Add a new top-level `Config` field to `defaultConfigMock` in `renderer/specs/vitest.setup.ts`, which the tests
+3. Add a new top-level `Config` field to `defaultConfigMock` in `app/renderer/specs/vitest.setup.ts`, which the tests
    use in place of the real config. Its `widgets` list holds only the price check widget, so add another widget there
    only when a test reads its config.
 
@@ -53,52 +53,52 @@ default instead, so its result stays the same. A setting that `main` needs also 
   logs and network access to other hosts live in `main`. The renderer is a page that `main` serves over HTTP,
   without Node integration, and it never gets Node APIs. On Windows, main grants the overlay page one
   picture of the game window per key press, as the game's rules say ([ADR-0013](docs/dev/adr/ADR-0013-game-capture.md)).
-- **The boundary is [ipc/types.ts](ipc/types.ts).** The two processes talk only through `IpcEvent` messages on the
-  `/events` WebSocket and the `/config`, `/uploads` and `/proxy` HTTP routes of `main/src/server.ts`. A route listens
+- **The boundary is [app/ipc/types.ts](app/ipc/types.ts).** The two processes talk only through `IpcEvent` messages on the
+  `/events` WebSocket and the `/config`, `/uploads` and `/proxy` HTTP routes of `app/main/src/server.ts`. A route listens
   on `httpRoutes`, behind its Host and Origin check
   ([ADR-0009](docs/dev/adr/ADR-0009-local-server-accepts-only-its-own-page.md)). An event name states its direction
   (`CLIENT->MAIN::save-config`). A new message starts as a new member of the `IpcEvent` union, then gets its sender
   and its handler ([ADR-0004](docs/dev/adr/ADR-0004-process-boundary.md)).
 - **Other hosts are reached only through the proxy, except the item icons on `web.poecdn.com`.** The renderer requests
-  `/proxy/<host>/...`, and `main/src/proxy.ts` forwards only to the hosts in `PROXY_HOSTS`. Adding a host is a
+  `/proxy/<host>/...`, and `app/main/src/proxy.ts` forwards only to the hosts in `PROXY_HOSTS`. Adding a host is a
   deliberate change to that list. The official trade site bans clients that exceed its rate limits, so every search,
-  fetch and exchange request goes through the `RateLimiter` sets in `renderer/src/web/price-check/trade/common.ts`
+  fetch and exchange request goes through the `RateLimiter` sets in `app/renderer/src/web/price-check/trade/common.ts`
   ([ADR-0005](docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). Only the stash prices search
   without a key press, within the user's budget ([ADR-0012](docs/dev/adr/ADR-0012-background-trade-searches.md)).
 - **Prices come from `priceService/`, never from poe.ninja directly.** poe.ninja asks apps to use their own backend,
-  so `renderer/src/web/background/Prices.ts` reads `kalandra.ashoal.com/prices/<league>.json` and poe.ninja is not
-  in `PROXY_HOSTS`. Both read the categories from `renderer/public/data/namespaceMap.json`. The app searches the
+  so `app/renderer/src/web/background/Prices.ts` reads `kalandra.ashoal.com/prices/<league>.json` and poe.ninja is not
+  in `PROXY_HOSTS`. Both read the categories from `app/renderer/public/data/namespaceMap.json`. The app searches the
   price file's raw text, so its key order is a format: `priceService/tests/fixtures/price_file.json` is read by both
   test suites, and a format change updates the service, the app and that file in one commit
   ([ADR-0006](docs/dev/adr/ADR-0006-own-price-service.md)).
 - **Widgets register in one place.** A widget is a Vue component with a static `widget: WidgetSpec`, added by one
-  `registerWidget` line in `renderer/src/web/overlay/widget-registry.ts`. Its config type goes in
-  `renderer/src/web/overlay/widgets.ts` or in a `widget.ts` in its own folder, and its defaults follow the hard rule
+  `registerWidget` line in `app/renderer/src/web/overlay/widget-registry.ts`. Its config type goes in
+  `app/renderer/src/web/overlay/widgets.ts` or in a `widget.ts` in its own folder, and its defaults follow the hard rule
   above ([docs/dev/modules/renderer-widgets.md](docs/dev/modules/renderer-widgets.md)).
 - **Game text comes from the game data, never from string literals.** The app supports every language listed in
-  `renderer/src/assets/make-index-files.mjs`. The parser matches item text through `CLIENT_STRINGS` from
+  `app/renderer/src/assets/make-index-files.mjs`. The parser matches item text through `CLIENT_STRINGS` from
   `client_strings.js` and the stat matchers in `stats.ndjson`, so new item text needs a client string, not an English
   regex. The exception is `LANGUAGE_DETECTOR` in main and the parser, which also lists languages without game data.
 - **Generated files are regenerated, not edited.** `stats.ndjson`, `items.ndjson` and `client_strings.js` under
-  `renderer/public/data/<lang>/` are `dataParser` output: fix the generator or its inputs and run it again. If the
+  `app/renderer/public/data/<lang>/` are `dataParser` output: fix the generator or its inputs and run it again. If the
   copy here cannot produce the fix, stop and ask. The `*.index.bin` files are written by `npm run make-index-files`
   and ignored by git. Both rules are [ADR-0007](docs/dev/adr/ADR-0007-game-text-from-game-data.md).
-- **English is the source of UI text.** A new UI string goes into `renderer/public/data/en/app_i18n.json`. Another
+- **English is the source of UI text.** A new UI string goes into `app/renderer/public/data/en/app_i18n.json`. Another
   language gets it from someone who speaks it, or in its own commit when the maintainer asks for a translation.
   Until then a missing key falls back to English. The product name is not translated.
 - **One version, five places.** `scripts/versioncheck.py` fails unless `README.md`, `docs/.vitepress/config.js`,
-  `.github/ISSUE_TEMPLATE/bug-report.yml`, `main/package.json` and `main/package-lock.json` have the same version.
+  `.github/ISSUE_TEMPLATE/bug-report.yml`, `app/main/package.json` and `app/main/package-lock.json` have the same version.
   Releasing follows [docs/dev/runbooks/release.md](docs/dev/runbooks/release.md) and is the maintainer's job.
 
 ## What every change must pass
 
 `python scripts/check.py` runs every step below but the data tool's and names each one that failed: run it, after
-`npm ci` in `renderer/`, `main/` and `docs/`, before calling a change done. [developing.md](docs/dev/developing.md#checks)
+`npm ci` in `app/renderer/`, `app/main/` and `docs/`, before calling a change done. [developing.md](docs/dev/developing.md#checks)
 gives each step's own command. CI runs the same steps on Node 24, each job only for a change that can affect it,
 except the renderer and main builds, which run only on a push to `master`.
 
 1. **The pre-commit hooks** (`pre-commit run --all-files`) check whitespace, YAML, workflows, file sizes, ESLint,
-   Prettier and `tsc` on `main/`, `renderer/` and `ipc/`, Ruff and strict Pyright on `priceService/` and `scripts/`,
+   Prettier and `tsc` on `app/main/`, `app/renderer/` and `app/ipc/`, Ruff and strict Pyright on `priceService/` and `scripts/`,
    and the version, line limit, dash, prose, link, backlog index and allowScripts checks. The fixers rewrite files, so
    stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The renderer**: lint, Vitest and the build, after `npm run make-index-files` writes the index files they need.
@@ -109,8 +109,8 @@ except the renderer and main builds, which run only on a push to `master`.
    dead internal link or a missing image. **The data tool** is outside `check.py`: when `dataParser/` changes,
    run `python -m pytest` and the hooks in `dataParser/.pre-commit-config.yaml` there.
 5. **Tests.** New behavior has tests, and a bug fix adds a test that fails without the fix. A parser fix adds the
-   real copied item text as a case under `renderer/specs/Parser/`. Tests use saved responses, such as those in
-   `renderer/specs/docs/`, and never call a live site. A test checks behavior, including the error and edge paths,
+   real copied item text as a case under `app/renderer/specs/Parser/`. Tests use saved responses, such as those in
+   `app/renderer/specs/docs/`, and never call a live site. A test checks behavior, including the error and edge paths,
    through fakes (working stand-ins such as `FakeGet` in `priceService/tests/support.py`) rather than mocks that
    assert calls, and a test written only to run a line is a defect. CI fails when a suite's coverage drops below the
    floor in its `vitest.config.ts` or `.coveragerc`: raise a floor when tests cover more, and never lower one.
@@ -215,7 +215,7 @@ the dash and banned-word rules; read your own diff for the rest.
 ## Safety
 
 - **Ask before anything outward-facing.** Pushing, opening a PR, tagging and releasing need the user's go-ahead. A
-  push to `master` that changes `main/`, `renderer/`, `ipc/`, `main.yml` or `test.yml`, as a version bump does, runs
+  push to `master` that changes `app/main/`, `app/renderer/`, `app/ipc/`, `main.yml` or `test.yml`, as a version bump does, runs
   the Build workflow, which packages the app on two platforms and uploads it to the draft GitHub release for the
   current version if one exists. Never force-push a published branch.
 - **No secrets and no user files in the repo or the logs.** Never commit a `config.json`, a client log or anything

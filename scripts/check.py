@@ -25,12 +25,12 @@ class Step:
 PYTHON = sys.executable
 STEPS = (
     Step("pre-commit hooks", ".", ("pre-commit", "run", "--all-files")),
-    Step("renderer index files", "renderer", ("npm", "run", "make-index-files")),
-    Step("renderer lint", "renderer", ("npm", "run", "lint")),
-    Step("renderer tests", "renderer", ("npx", "vitest", "run", "--coverage")),
-    Step("renderer build", "renderer", ("npm", "run", "build")),
-    Step("main tests", "main", ("npm", "test", "--", "--coverage")),
-    Step("main build", "main", ("npm", "run", "build")),
+    Step("renderer index files", "app/renderer", ("npm", "run", "make-index-files")),
+    Step("renderer lint", "app/renderer", ("npm", "run", "lint")),
+    Step("renderer tests", "app/renderer", ("npx", "vitest", "run", "--coverage")),
+    Step("renderer build", "app/renderer", ("npm", "run", "build")),
+    Step("main tests", "app/main", ("npm", "test", "--", "--coverage")),
+    Step("main build", "app/main", ("npm", "run", "build")),
     Step(
         "price service tests",
         "priceService",

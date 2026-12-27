@@ -6,7 +6,7 @@
 **Verified:** 2026-10-18
 
 **Claims.** Every key that reads an item makes main press Ctrl, the game's advanced item
-descriptions key and C (`pressKeysToCopyItemText` in `main/src/shortcuts/Shortcuts.ts`). The pages
+descriptions key and C (`pressKeysToCopyItemText` in `app/main/src/shortcuts/Shortcuts.ts`). The pages
 [quick-start.md](../../../quick-start.md), [price-check.md](../../../price-check.md),
 [nothing-happens.md](../../../nothing-happens.md), [no-item-mods.md](../../../no-item-mods.md),
 [settings.md](../../../settings.md) and [download.md](../../../download.md), and the developer docs
@@ -20,8 +20,8 @@ descriptions key and C (`pressKeysToCopyItemText` in `main/src/shortcuts/Shortcu
 - The game writes the binding as `show_advanced_item_descriptions` under `[ACTION_KEYS]` in
   `Documents\My Games\Path of Exile 2\poe2_production_Config.ini`, and writes that file at its
   first start. Main reads the value as a key code, then an optional modifier code: 1 for Shift,
-  2 for Ctrl, 3 for Alt (`parseConfigHotkey` in `main/src/host-files/GameConfig.ts`).
-- A mouse button has no code in `CodeToKey` (`ipc/KeyToCode.ts`). With the key bound to one, main
+  2 for Ctrl, 3 for Alt (`parseConfigHotkey` in `app/main/src/host-files/GameConfig.ts`).
+- A mouse button has no code in `CodeToKey` (`app/ipc/KeyToCode.ts`). With the key bound to one, main
   logs `error [GameConfig] Failed to read key: <value>.` and presses Alt, so the game copies the
   item without the brace lines.
 - With default settings, Ctrl + D logs this order with Record all key presses on: Keydown Ctrl,

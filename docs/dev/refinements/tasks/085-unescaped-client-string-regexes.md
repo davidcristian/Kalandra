@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-25
 **Area:** data
-**Origin:** [renderer/public/data/ko/client_strings.js](../../../../renderer/public/data/ko/client_strings.js)
+**Origin:** [app/renderer/public/data/ko/client_strings.js](../../../../app/renderer/public/data/ko/client_strings.js)
 **Verified:** 2026-10-25
 
 The data tool now escapes every character of game text that a JavaScript regex reads as syntax

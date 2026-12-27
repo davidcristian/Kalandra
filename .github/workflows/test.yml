@@ -75,9 +75,9 @@ jobs:
       with:
         python-version: '3.12'
     - run: npm ci
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm ci
-      working-directory: ./main
+      working-directory: ./app/main
     # The steps of pre-commit/action, which uses another action by a tag that can move
     - run: python -m pip install pre-commit==4.7.0
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -99,19 +99,19 @@ jobs:
         node-version: 24
     - run: npm ci
       if: needs.changes.result != 'success' || needs.changes.outputs.renderer == 'true'
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm run make-index-files
       if: needs.changes.result != 'success' || needs.changes.outputs.renderer == 'true'
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npx vitest run --coverage
       if: needs.changes.result != 'success' || needs.changes.outputs.renderer == 'true'
-      working-directory: ./renderer
+      working-directory: ./app/renderer
     - run: npm ci
       if: needs.changes.result != 'success' || needs.changes.outputs.main == 'true'
-      working-directory: ./main
+      working-directory: ./app/main
     - run: npm test -- --coverage
       if: needs.changes.result != 'success' || needs.changes.outputs.main == 'true'
-      working-directory: ./main
+      working-directory: ./app/main
   price-service:
     name: Price service
     needs: changes

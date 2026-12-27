@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-23
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/stash-detector.ts](../../../../renderer/src/web/stash-prices/stash-detector.ts)
+**Origin:** [app/renderer/src/web/stash-prices/stash-detector.ts](../../../../app/renderer/src/web/stash-prices/stash-detector.ts)
 **Verified:** 2026-12-23
 
 While the game window is not active, the capture is `paused`, and `update()` in `stash-detector.ts`

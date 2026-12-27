@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-23
 **Area:** data
-**Origin:** [renderer/specs/data/stat-refs.test.ts](../../../../renderer/specs/data/stat-refs.test.ts)
+**Origin:** [app/renderer/specs/data/stat-refs.test.ts](../../../../app/renderer/specs/data/stat-refs.test.ts)
 **Verified:** 2026-12-23
 
 Every language's `stats.ndjson` has the refs of the English file except Traditional Chinese. Its

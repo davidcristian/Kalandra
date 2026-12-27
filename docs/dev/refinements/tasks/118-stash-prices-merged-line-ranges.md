@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** trade
-**Origin:** [renderer/src/web/stash-prices/mod-text.ts](../../../../renderer/src/web/stash-prices/mod-text.ts)
+**Origin:** [app/renderer/src/web/stash-prices/mod-text.ts](../../../../app/renderer/src/web/stash-prices/mod-text.ts)
 **Verified:** 2026-10-28
 
 The trade site writes two modifiers of one stat as one line. In the older fetch format, whose lines

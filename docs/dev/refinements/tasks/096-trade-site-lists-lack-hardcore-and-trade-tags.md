@@ -2,20 +2,20 @@
 
 **Status:** open
 **Area:** trade
-**Origin:** [renderer/src/web/background/Leagues.ts](../../../../renderer/src/web/background/Leagues.ts)
+**Origin:** [app/renderer/src/web/background/Leagues.ts](../../../../app/renderer/src/web/background/Leagues.ts)
 **Verified:** 2026-10-26
 
 Two choices in the renderer read a list from the official trade site that lacks a field they need.
 
 - **The default league.** When the saved league is not in the list and is not a private league,
-  `load()` in `renderer/src/web/background/Leagues.ts` selects the third league of
+  `load()` in `app/renderer/src/web/background/Leagues.ts` selects the third league of
   `/api/trade2/data/leagues` (`TMP_CHALLENGE = 2`), or the first when the list has two or fewer.
   So it expects the list to start with Standard and Hardcore. Each entry has only an `id` and a
   `text`, so the code cannot check which league is Hardcore.
 - **An item that `items.ndjson` lacks.** `TRADE_ITEM_BY_REF` in
-  `renderer/src/assets/data/index.ts` builds the item from `/api/trade2/data/items`, which has no
+  `app/renderer/src/assets/data/index.ts` builds the item from `/api/trade2/data/items`, which has no
   exchange id, so the item gets no `tradeTag`. For a currency item, `searchListingType()` in
-  `renderer/src/web/price-check/trade/common.ts` then returns `trade`, so the price check searches
+  `app/renderer/src/web/price-check/trade/common.ts` then returns `trade`, so the price check searches
   listings instead of the bulk exchange. The price from the price file does not need the tag.
 
 Done looks like: the default league is chosen by a field that marks Hardcore leagues, or the

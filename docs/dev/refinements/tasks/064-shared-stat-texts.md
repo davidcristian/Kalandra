@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** data
-**Origin:** [renderer/src/parser/match-stats.ts](../../../../renderer/src/parser/match-stats.ts)
+**Origin:** [app/renderer/src/parser/match-stats.ts](../../../../app/renderer/src/parser/match-stats.ts)
 **Verified:** 2026-10-20
 
 `STAT_BY_MATCH_STR` returns every stat with a matcher text, and `statMatchForLine()` in

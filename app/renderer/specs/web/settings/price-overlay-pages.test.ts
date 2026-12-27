@@ -353,7 +353,10 @@ it.each([
     const url = new URL(present(link).replaceAll("&amp;", "&"));
     expect(url.searchParams.get("version")).toBe("1.2.3");
     const form = present(url.searchParams.get("template"));
-    const forms = path.resolve(__dirname, "../../../../.github/ISSUE_TEMPLATE");
+    const forms = path.resolve(
+      __dirname,
+      "../../../../../.github/ISSUE_TEMPLATE",
+    );
     expect(fs.readFileSync(path.join(forms, form), "utf8")).toMatch(
       /id: version/,
     );

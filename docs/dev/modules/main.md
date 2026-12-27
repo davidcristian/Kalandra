@@ -1,6 +1,6 @@
-# main/: the Electron main process
+# app/main/: the Electron main process
 
-**Purpose.** `main/` is the Electron main process, the only part of Kalandra with operating system access
+**Purpose.** `app/main/` is the Electron main process, the only part of Kalandra with operating system access
 ([ADR-0004](../adr/ADR-0004-process-boundary.md)). It registers the hotkeys, presses keys in the game, reads the
 clipboard, places the overlay window over the game window, reads and writes the files under `apt-data`, follows
 the game's log, serves the renderer page over HTTP and forwards the page's requests to the outside hosts. The map
@@ -9,7 +9,7 @@ of the whole app is [architecture.md](../architecture.md), the messages main exc
 
 ## Public contract
 
-The entry, the server and the app services, in `main/src/`:
+The entry, the server and the app services, in `app/main/src/`:
 
 - `main.ts`, bundled into `dist/main.js`, takes Electron's single instance lock, turns off hardware acceleration except
   on macOS and turns on Electron's sandbox. It passes the startup to `startWhenReady()` in `startup.ts`, which on macOS
@@ -29,7 +29,7 @@ The entry, the server and the app services, in `main/src/`:
   messages takes `ServerEvents` in its constructor rather than importing `server.ts`. Every HTTP route listens on
   `httpRoutes`, never on `server`: `server` passes a request on only when `isAllowedRequest()` accepts it, and returns
   403 otherwise. Each response it passes on has the page's `Content-Security-Policy` header from
-  `renderer/content-security-policy.ts`. `addFileUploadRoutes()` and `HttpProxy` take `httpRoutes`. The static route
+  `app/renderer/content-security-policy.ts`. `addFileUploadRoutes()` and `HttpProxy` take `httpRoutes`. The static route
   answers every path the other routes do not, so no request is left without a response. The target `"broadcast"` sends
   to every client, and `"last-active"` to the last active client: the one that connected or sent
   `CLIENT->MAIN::used-recently` last, or the one client left after a close, for which main emits `used-recently` with
@@ -157,7 +157,7 @@ The entry, the server and the app services, in `main/src/`:
   `page-watch.ts` logs a failed page load, except `ERR_ABORTED`, which a reload causes, and an exit of its renderer
   process. After an exit other than `clean-exit` it reloads the page, at most `MAX_RELOADS` (3) times in a run.
 - `overlay-keys.ts`: `pressedHotkey(input)` names a key press in the overlay window with `hotkeyToString()` from
-  `ipc/KeyToCode.ts`, the function the Hotkeys settings use to write a hotkey, so every combination of `Ctrl`,
+  `app/ipc/KeyToCode.ts`, the function the Hotkeys settings use to write a hotkey, so every combination of `Ctrl`,
   `Shift` and `Alt` matches the saved overlay key. `overlayKeyCommand(input, overlayKey)` returns `focus-game`,
   `toggle-overlay` or `undefined` for a key press.
 - `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
@@ -230,7 +230,7 @@ The entry, the server and the app services, in `main/src/`:
 - No file main reads or writes (`apt-data`, `Client.txt`, the game config) is committed to the repo.
 - Code handles errors as rule 7 of [AGENTS.md](../../../AGENTS.md) says. ESLint fails on an empty `catch` or `.catch()`.
 
-**Dependencies.** `ipc/types.ts`, `ipc/KeyToCode.ts` and `renderer/content-security-policy.ts`, by relative path. At run
+**Dependencies.** `app/ipc/types.ts`, `app/ipc/KeyToCode.ts` and `app/renderer/content-security-policy.ts`, by relative path. At run
 time Electron 44, and the native modules `electron-overlay-window` 4.0.2 and `uiohook-napi` 1.5.x, which the bundle
 leaves out with `electron`. Both modules load prebuilt Node-API binaries, which load in a new Electron version without a
 rebuild. The bundle includes `electron-updater`, `ws` and `ini`. `main.ts` imports `electron-devtools-installer`
@@ -241,9 +241,9 @@ it. `build/script.mjs` bundles `dist/main.js` with esbuild; in development it se
 releases. The `electron` package has no install script. `require("electron")` downloads the Electron binary the first
 time it runs, which `npm run dev` does, and electron-builder downloads its own copy to package the app.
 
-**Tests.** `npm test` in `main/` runs Vitest over `main/specs/`, and the Tests job in `test.yml` runs it with
-`--coverage`, which fails below the floor in `main/vitest.config.ts` (93.2% of the lines of `src/` on 28 Oct 2026).
-[main-tests.md](main-tests.md) says what each test file checks. `npm run build` in `main/` runs `tsc --noEmit` and the
+**Tests.** `npm test` in `app/main/` runs Vitest over `app/main/specs/`, and the Tests job in `test.yml` runs it with
+`--coverage`, which fails below the floor in `app/main/vitest.config.ts` (93.2% of the lines of `src/` on 28 Oct 2026).
+[main-tests.md](main-tests.md) says what each test file checks. `npm run build` in `app/main/` runs `tsc --noEmit` and the
 production bundle, and `npm run lint` runs ESLint 9 on `src/`, `specs/` and `build/` with the rules in
 `eslint.config.mjs`; the Build workflow packages main on Windows and Linux, and the macOS workflow on macOS. Hotkeys, overlay focus and clipboard
 capture need the game: [runbooks/in-game-check.md](../runbooks/in-game-check.md) says how to check them,

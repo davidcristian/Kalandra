@@ -9,7 +9,7 @@ config and the game data move through them, the CI workflows, and where each par
 ```
 +-- one Electron app on the player's machine ------------------+
 |                                                              |
-|  main/  the main process (Node.js)                           |
+|  app/main/  the main process (Node.js)                       |
 |    shortcuts/   hotkeys, key presses, the clipboard          |
 |    windowing/   the overlay window, the game window capture  |
 |    host-files/  apt-data files, Client.txt, game config      |    +-- outside hosts, over HTTPS ----+
@@ -18,33 +18,33 @@ config and the game data move through them, the CI workflows, and where each par
 |    server.ts    HTTP and WebSocket server on 127.0.0.1       |    |   eight regional hosts          |
 |    proxy.ts     /proxy/<host>/... ---------------------------+--->| kalandra.ashoal.com/prices/     |
 |        ^                                                     |    +----------------^----------------+
-|        | /events WebSocket: IpcEvent messages, ipc/types.ts  |                     | hourly files
+|        | /events WebSocket: IpcEvent, app/ipc/types.ts       |                     | hourly files
 |        | GET /config, /uploads, /proxy, the page's files     |    priceService/ (Python, on a server)
 |        v                                                     |                     ^
-|  renderer/  the Vue 3 page in the overlay window             |                     | its own requests
+|  app/renderer/  the Vue 3 page in the overlay window         |                     | its own requests
 |    parser/, price-check/, stash-prices/, widgets, settings   |                 poe.ninja
 |    loads data/<lang>/ game data from main's server           |
 +--------------------------------------------------------------+
         ^
-        | committed output in renderer/public/data/<lang>/
+        | committed output in app/renderer/public/data/<lang>/
   dataParser/ (Python, run by hand): game and trade exports to stats.ndjson, items.ndjson, client_strings.js
 ```
 
-- **main** (`main/src/`) is the Electron main process and the only part with operating system access. It
+- **main** (`app/main/src/`) is the Electron main process and the only part with operating system access. It
   registers the hotkeys, presses keys in the game through `uiohook-napi`, reads the clipboard, places the overlay
   window over the game window through `electron-overlay-window`, reads and writes files under `apt-data`, follows
   the game's `Client.txt` log, reads the game's config file, checks for updates and shows the tray icon. It serves
   the renderer and forwards the renderer's requests to the outside hosts. See [modules/main.md](modules/main.md).
-- **renderer** (`renderer/src/`) is the user interface: a Vue 3 page built by Vite and styled with Tailwind. main
+- **renderer** (`app/renderer/src/`) is the user interface: a Vue 3 page built by Vite and styled with Tailwind. main
   loads it from its own server into the overlay window; with `--no-overlay`, or from the tray's Open in Browser
-  item, it opens in a browser instead. Electron's sandbox is on (`app.enableSandbox()` in `main/src/main.ts`) and
+  item, it opens in a browser instead. Electron's sandbox is on (`app.enableSandbox()` in `app/main/src/main.ts`) and
   the overlay window has no Node.js integration, so the page reaches the operating system only through main.
   `src/parser/` turns copied item text into a `ParsedItem` ([modules/renderer-parser.md](modules/renderer-parser.md)),
   `src/web/price-check/` builds the filters and trade queries and shows the prices
   ([modules/renderer-price-check.md](modules/renderer-price-check.md)), `src/web/overlay/` places the widgets
   ([modules/renderer-widgets.md](modules/renderer-widgets.md)), `src/web/Config.ts` holds the user's settings
   ([modules/config.md](modules/config.md)) and `src/assets/data/` loads the game data.
-- **ipc** (`ipc/`) holds the types and key tables both processes import: `HostConfig`, `ShortcutAction`, the `IpcEvent`
+- **ipc** (`app/ipc/`) holds the types and key tables both processes import: `HostConfig`, `ShortcutAction`, the `IpcEvent`
   union and `ClientLogEvent` in `types.ts`, and the key tables in `KeyToCode.ts` ([modules/ipc.md](modules/ipc.md)).
 - **The outside hosts** are reached through main's proxy, except the item icons, which the page loads from
   `web.poecdn.com` ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). The official trade sites serve
@@ -58,30 +58,30 @@ config and the game data move through them, the CI workflows, and where each par
   [runbooks/price-service-deploy.md](runbooks/price-service-deploy.md).
 - **dataParser** (`dataParser/`) is a Python tool the maintainer runs when a game patch changes item text or stats.
   It builds `stats.ndjson`, `items.ndjson` and `client_strings.js` for each language. Its output is committed under
-  `renderer/public/data/<lang>/`, and the app never runs it. See [modules/dataparser.md](modules/dataparser.md).
+  `app/renderer/public/data/<lang>/`, and the app never runs it. See [modules/dataparser.md](modules/dataparser.md).
 - **docs** (`docs/`) is the VitePress user site on GitHub Pages. `docs/dev/` holds these developer docs, which are
   read on GitHub and left out of the site ([ADR-0008](adr/ADR-0008-developer-docs-layout.md)).
 
 ## The boundary between the processes
 
-`main/src/server.ts` runs one Node.js HTTP server. It listens on `127.0.0.1` on a port the operating system picks,
+`app/main/src/server.ts` runs one Node.js HTTP server. It listens on `127.0.0.1` on a port the operating system picks,
 and `--listen=[host][:port]` sets either part; when it cannot listen on that address, it uses the default one. In
 development, main listens on port 8584, and Vite's dev server on `localhost:5173` forwards these routes to it
-(`server.proxy` in `renderer/vite.config.mts`). Every request passes one check first: its `Host` must be
+(`server.proxy` in `app/renderer/vite.config.mts`). Every request passes one check first: its `Host` must be
 `localhost` or an IP address, and its `Origin`, which a WebSocket must send, must match `Host`. A request that fails
 gets 403 ([ADR-0009](adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
 
 | Route | What it does | Renderer side |
 | --- | --- | --- |
-| `/events` | A WebSocket that sends every `IpcEvent` as JSON text, in both directions. An upgrade request for any other path is destroyed, and one that fails the check gets 403. | `Host` in `renderer/src/web/background/IPC.ts` |
+| `/events` | A WebSocket that sends every `IpcEvent` as JSON text, in both directions. An upgrade request for any other path is destroyed, and one that fails the check gets 403. | `Host` in `app/renderer/src/web/background/IPC.ts` |
 | `GET /config` | Returns `HostState`: the app version, the updater state and the text of `config.json`, or `null` and the reason when there is none or it cannot be used. `/config/import` finds and reads the settings of Exiled Exchange 2 ([settings-import.md](modules/settings-import.md)). | `Host.getConfig()` |
 | `/uploads/<name>` | `POST` stores the request body, at most 16,000,000 bytes, in `apt-data/files/` under its MD5 hash and extension, and returns `{ name }`. It returns 415 when `<name>` does not end in an image extension, such as `.png` or `.jpg`, and 500 when the write fails. `GET` returns a stored file, or 404 for a missing file or a path outside the folder. Any other method gets 405. The image strip widget stores imported images this way. | `Host.importFile()` |
-| `/proxy/<host>/<path>` | Returns 403 without the `x-kalandra-proxy` request header, which a page on another site cannot send. Forwards the request to `https://<host>/<path>` when `<host>` is in `PROXY_HOSTS` in `main/src/proxy.ts`, and destroys it otherwise. | `Host.proxy()`, which sends the header |
-| any other path | Returns the built renderer file from the folder that holds the bundled `main.js`, where electron-builder puts `renderer/dist`, or 404 for a missing file or a path outside that folder. This includes a path that only starts like a route, such as `/config?x` or `/uploads`. In development, Vite serves the renderer files and main returns 404. | |
+| `/proxy/<host>/<path>` | Returns 403 without the `x-kalandra-proxy` request header, which a page on another site cannot send. Forwards the request to `https://<host>/<path>` when `<host>` is in `PROXY_HOSTS` in `app/main/src/proxy.ts`, and destroys it otherwise. | `Host.proxy()`, which sends the header |
+| any other path | Returns the built renderer file from the folder that holds the bundled `main.js`, where electron-builder puts `app/renderer/dist`, or 404 for a missing file or a path outside that folder. This includes a path that only starts like a route, such as `/config?x` or `/uploads`. In development, Vite serves the renderer files and main returns 404. | |
 
 Every response that passes the check has the page's `Content-Security-Policy` header, `CONTENT_SECURITY_POLICY` in
-`renderer/content-security-policy.ts`, and Vite's dev server sends the same header (`server.headers` in
-`renderer/vite.config.mts`). The page runs scripts, loads fonts and connects, the `/events` WebSocket included, only on
+`app/renderer/content-security-policy.ts`, and Vite's dev server sends the same header (`server.headers` in
+`app/renderer/vite.config.mts`). The page runs scripts, loads fonts and connects, the `/events` WebSocket included, only on
 its own origin, and loads images from its own origin and `web.poecdn.com`. Inline styles are allowed, because ApexCharts
 and Electron's `<webview>` add `<style>` elements, and the built-in browser's frame loses its height without them.
 `frame-src` does not apply to the `<webview>`: in Electron 44 it loaded pages from two other origins under
@@ -103,7 +103,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 ## A price check, from hotkey to price
 
 1. The player points at an item in the game and presses the price check hotkey, `Ctrl + D` by default (`hotkeyHold`
-   plus `hotkey` in the price check widget's config). `Shortcuts` in `main/src/shortcuts/Shortcuts.ts` registers every
+   plus `hotkey` in the price check widget's config). `Shortcuts` in `app/main/src/shortcuts/Shortcuts.ts` registers every
    hotkey with Electron's `globalShortcut` while the game window is active.
 2. main starts `HostClipboard.readItemText()` and presses the game's copy keys through `uiohook-napi`: `Ctrl + C`
    together with the game's advanced item description key, which `GameConfig` reads from
@@ -118,24 +118,24 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 5. `PriceCheckWindow.vue` shows the price check window. For the plain hotkey, as opposed to the locked one
    (`Ctrl + Alt + D`), the overlay window sends `OVERLAY->MAIN::track-area`, so that `WidgetAreaTracker` in main
    closes the window when the cursor moves away from where the key was pressed. It calls `parseClipboard()` from
-   `renderer/src/parser/`, which matches the text through `CLIENT_STRINGS` and the stat matchers in `stats.ndjson`
+   `app/renderer/src/parser/`, which matches the text through `CLIENT_STRINGS` and the stat matchers in `stats.ndjson`
    and returns a `ParsedItem` or an error.
-6. For a parsed item, `queuePricesFetch()` from `usePoeninja()` in `renderer/src/web/background/Prices.ts` loads
+6. For a parsed item, `queuePricesFetch()` from `usePoeninja()` in `app/renderer/src/web/background/Prices.ts` loads
    the league's [price file](modules/price-service.md#the-files) from `/proxy/kalandra.ashoal.com/prices/<file>`
    when the last successful load is over 31 minutes old. Which leagues have prices and when the file loads again:
    [modules/renderer-price-check.md](modules/renderer-price-check.md#price-estimates-backgroundpricests-backgroundprice-sourcets).
 7. The price check builds filters from the `ParsedItem` and sends the trade search through
    `/proxy/<trade site>/api/trade2/search/<league>` and `/api/trade2/fetch/...`, or `/api/trade2/exchange/<league>`
    for bulk items. Each request first waits on its `RateLimiter` set in
-   `renderer/src/web/price-check/trade/common.ts`, and `adjustRateLimits()` reads the site's `x-rate-limit-*`
+   `app/renderer/src/web/price-check/trade/common.ts`, and `adjustRateLimits()` reads the site's `x-rate-limit-*`
    headers back into the sets ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
-8. `HttpProxy` in `main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
+8. `HttpProxy` in `app/main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
    for a trade site and `app.userAgentFallback` as the User-Agent, and returns the response with its
    `content-encoding` and `set-cookie` headers removed.
 
 ## Stash prices, without a key press
 
-1. With stash prices on, `renderer/src/web/stash-prices/` reads the account's listings without a
+1. With stash prices on, `app/renderer/src/web/stash-prices/` reads the account's listings without a
    price in the named public tab when the player enters a hideout, and prices each from the price file or with one trade search, after
    the user's own requests and within a search budget ([ADR-0012](adr/ADR-0012-background-trade-searches.md)).
 2. When the user presses a hotkey, main grants the overlay page one picture of the game window on Windows (`GameCapture`),
@@ -147,7 +147,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 
 ## The config, from file to settings
 
-1. At start, `initConfig()` in `renderer/src/web/Config.ts` fetches `GET /config`. main returns the text of
+1. At start, `initConfig()` in `app/renderer/src/web/Config.ts` fetches `GET /config`. main returns the text of
    `apt-data/config.json` from `ConfigStore.load()`; on Windows the file is `%APPDATA%\kalandra\apt-data\config.json`.
 2. With no file, the renderer uses `defaultConfig()`. Otherwise `addMissingWidgets()` adds each single instance widget
    the file lacks, and `upgradeConfig()` runs every upgrade step above the file's `configVersion`, so a saved config
@@ -156,14 +156,14 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    ([modules/config.md](modules/config.md)).
 3. When the overlay mounts, `pushHostConfig()` sends `CLIENT->MAIN::update-host-config` with the `HostConfig` that
    `getConfigForHost()` builds: every hotkey as a `ShortcutAction` (`shortcutActions()` in
-   `renderer/src/web/shortcut-actions.ts`), and the settings main reads. The handler in `main/src/main.ts` passes them
+   `app/renderer/src/web/shortcut-actions.ts`), and the settings main reads. The handler in `app/main/src/main.ts` passes them
    to the overlay window, the shortcuts, the clipboard, the log watcher, the game config reader, the game capture, the
    tray and the file writer. The updater's first check does not wait for this: `AppUpdater` starts it when main creates
    it.
 4. `saveConfig()` sends `CLIENT->MAIN::save-config` with the whole config as JSON when it differs from the last
    one sent or received, and never while an exclusive widget is shown. It runs when the overlay window loses
    focus, after an exclusive widget other than the settings window closes, on Save in the settings window, and after a change in it with the automatic saving on ([config.md](modules/config.md)).
-   Save runs `saveSettings()` in `renderer/src/web/settings/save-settings.ts`. It applies the edited copy, hides
+   Save runs `saveSettings()` in `app/renderer/src/web/settings/save-settings.ts`. It applies the edited copy, hides
    the window, which is itself an exclusive widget, and then calls `saveConfig()` and `pushHostConfig()`, so main
    writes the file and applies the new settings at once.
 5. `ConfigStore` sends `MAIN->CLIENT::config-changed` to every client, and each client but the one that saved it replaces its config
@@ -175,17 +175,17 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 1. The maintainer runs `python ./src/main.py` in `dataParser/`
    ([runbooks/game-data-update.md](runbooks/game-data-update.md)). It writes `stats.ndjson`, `items.ndjson` and
    `client_strings.js` for each language to `dataParser/output/<lang>/`, and `--push` copies them into
-   `renderer/public/data/<lang>/`. Both copies are committed, and nobody edits them by hand
+   `app/renderer/public/data/<lang>/`. Both copies are committed, and nobody edits them by hand
    ([ADR-0007](adr/ADR-0007-game-text-from-game-data.md)).
-2. `npm run make-index-files` in `renderer/` reads `stats.ndjson` and `items.ndjson` and writes four `*.index.bin`
+2. `npm run make-index-files` in `app/renderer/` reads `stats.ndjson` and `items.ndjson` and writes four `*.index.bin`
    lookup tables per language, by stat ref, stat matcher text, item name and item ref name. Git ignores them. The
    tests, `npm run dev` and a build need them, so run it again after every data change. The table format and the
    nine languages: [modules/renderer-parser.md](modules/renderer-parser.md#the-game-data).
-3. At start, `init()` in `renderer/src/assets/data/index.ts` loads the files for the configured language from
+3. At start, `init()` in `app/renderer/src/assets/data/index.ts` loads the files for the configured language from
    `data/<lang>/`, which main serves with the page, the English client strings as `CLIENT_STRINGS_REF`, and the
    trade site's stat and item lists through the proxy. A change of language loads the other language's files
    (`loadForLang()`). A file that the server does not return fails the start with the file's name and status.
-4. `renderer/src/main.ts` runs the start steps through `startApp()` in `renderer/src/web/startup.ts`: the config;
+4. `app/renderer/src/main.ts` runs the start steps through `startApp()` in `app/renderer/src/web/startup.ts`: the config;
    `connectParserSettings()` and `connectTradeLists()`, which pass the parser its settings and the data loader the
    trade site's lists, since neither imports `src/web/`; the UI text; the game data; and the `/events` socket. When
    one fails, the page logs the error to the console and shows `Kalandra cannot start` with the error and what to
@@ -200,14 +200,14 @@ Every job runs on `ubuntu-latest` unless the table names other runners or, for `
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `.github/workflows/test.yml` | every push to `master`, every pull request to it, and every Build run, which calls it with `all_jobs: true` to run every job (`workflow_call`); otherwise each job but Lint & Format only when `scripts/ci_paths.py` finds a changed path that affects it or when Changed paths fails ([ADR-0011](adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)) | **Changed paths**: `git diff --name-only --no-renames` from the merge base or the push's `before` commit, which lists a moved file under its old and its new path, read by `scripts/ci_paths.py`. **Lint & Format**: `npm ci` in `renderer/` and `main/`, then every hook in `.pre-commit-config.yaml` over all files on Python 3.12. **Tests**: `npm ci` in `renderer/` and `main/`, `npm run make-index-files`, then `npx vitest run --coverage` in `renderer/` and `npm test -- --coverage` in `main/`, which fail below the coverage floor in each `vitest.config.ts`. **Price service**: `pip install coverage`, then `python -m coverage run -m unittest discover -s tests -v` and `python -m coverage report` in `priceService/` on Python 3.12, which fails below the floor in `.coveragerc`. **Scripts**: the same commands in `scripts/` on Python 3.12. **Docs**: `npm ci` and `npm run build` in `docs/`, which fails on a dead internal link in a user page. **Data tool**: on Python 3.12, a `.venv` in `dataParser/` with the packages in `requirements.txt`, then `python -m pytest -rs` there, and every hook in `dataParser/.pre-commit-config.yaml` over all files. |
-| `.github/workflows/main.yml` (Build) | a push to `master` that changes a file under `main/`, `renderer/` or `ipc/`, or `main.yml` or `test.yml` (`paths`), which a version bump does, since it changes `main/package.json`; never a tag push (`tags-ignore: '**'`); one run at a time, and a newer push replaces a run that waits (`concurrency`) | **tests**: calls `test.yml` with `all_jobs: true`, so every job of that workflow runs on the pushed commit. **renderer**: `npm ci`, `npm run make-index-files`, `npm run lint` and `npm run build` in `renderer/`, then keeps `renderer/dist` as the workflow artifact `renderer-dist` for one day. **package**, after `tests` and `renderer`, on `windows-2025` and `ubuntu-22.04`: downloads `renderer-dist`, runs `npm ci` and `npm run build` in `main/`, then packages the app with electron-builder (`npm run package "--" -p onTagOrDraft`), which uploads the packages only into a draft GitHub release for the current version. |
-| `.github/workflows/macos.yml` (macOS) | a published release, or by hand with the tag of one: Actions, macOS, Run workflow (`workflow_dispatch`) | **package**, on `macos-15`: checks out the tag, builds `renderer/` and `main/`, packages the universal dmg and adds it to the release with `latest-mac.yml`. Hosted macOS runners are often not available, so no release waits for it. |
+| `.github/workflows/test.yml` | every push to `master`, every pull request to it, and every Build run, which calls it with `all_jobs: true` to run every job (`workflow_call`); otherwise each job but Lint & Format only when `scripts/ci_paths.py` finds a changed path that affects it or when Changed paths fails ([ADR-0011](adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)) | **Changed paths**: `git diff --name-only --no-renames` from the merge base or the push's `before` commit, which lists a moved file under its old and its new path, read by `scripts/ci_paths.py`. **Lint & Format**: `npm ci` in `app/renderer/` and `app/main/`, then every hook in `.pre-commit-config.yaml` over all files on Python 3.12. **Tests**: `npm ci` in `app/renderer/` and `app/main/`, `npm run make-index-files`, then `npx vitest run --coverage` in `app/renderer/` and `npm test -- --coverage` in `app/main/`, which fail below the coverage floor in each `vitest.config.ts`. **Price service**: `pip install coverage`, then `python -m coverage run -m unittest discover -s tests -v` and `python -m coverage report` in `priceService/` on Python 3.12, which fails below the floor in `.coveragerc`. **Scripts**: the same commands in `scripts/` on Python 3.12. **Docs**: `npm ci` and `npm run build` in `docs/`, which fails on a dead internal link in a user page. **Data tool**: on Python 3.12, a `.venv` in `dataParser/` with the packages in `requirements.txt`, then `python -m pytest -rs` there, and every hook in `dataParser/.pre-commit-config.yaml` over all files. |
+| `.github/workflows/main.yml` (Build) | a push to `master` that changes a file under `app/main/`, `app/renderer/` or `app/ipc/`, or `main.yml` or `test.yml` (`paths`), which a version bump does, since it changes `app/main/package.json`; never a tag push (`tags-ignore: '**'`); one run at a time, and a newer push replaces a run that waits (`concurrency`) | **tests**: calls `test.yml` with `all_jobs: true`, so every job of that workflow runs on the pushed commit. **renderer**: `npm ci`, `npm run make-index-files`, `npm run lint` and `npm run build` in `app/renderer/`, then keeps `app/renderer/dist` as the workflow artifact `renderer-dist` for one day. **package**, after `tests` and `renderer`, on `windows-2025` and `ubuntu-22.04`: downloads `renderer-dist`, runs `npm ci` and `npm run build` in `app/main/`, then packages the app with electron-builder (`npm run package "--" -p onTagOrDraft`), which uploads the packages only into a draft GitHub release for the current version. |
+| `.github/workflows/macos.yml` (macOS) | a published release, or by hand with the tag of one: Actions, macOS, Run workflow (`workflow_dispatch`) | **package**, on `macos-15`: checks out the tag, builds `app/renderer/` and `app/main/`, packages the universal dmg and adds it to the release with `latest-mac.yml`. Hosted macOS runners are often not available, so no release waits for it. |
 | `.github/workflows/pages.yml` (Docs) | a push to `master` that changes a file under `docs/` outside `docs/dev/`, never a tag push; the start and the end of a macOS run (`workflow_run`), so when a release is published and when it has its dmg; or by hand: Actions, Docs, Run workflow, with `master` as the branch (`workflow_dispatch`); one run at a time, and a newer run replaces a run that waits (`concurrency`) | **deploy**: `scripts/releasedversions.py`, which finds the published versions for the download links, `npm ci` and `npm run build` in `docs/`, then `actions/configure-pages`, `actions/upload-pages-artifact` with `docs/.vitepress/dist`, and `actions/deploy-pages` into the `github-pages` environment. |
 
-- No job in `test.yml` runs `npm run build` in `renderer/` or `main/`. Only Build does, on a push to `master`, so
+- No job in `test.yml` runs `npm run build` in `app/renderer/` or `app/main/`. Only Build does, on a push to `master`, so
   run both builds yourself before opening a pull request.
-- Only a push that changes `main/`, `renderer/`, `ipc/`, `main.yml` or `test.yml` packages the app.
+- Only a push that changes `app/main/`, `app/renderer/`, `app/ipc/`, `main.yml` or `test.yml` packages the app.
 - A checkout has no game export and no trade data, so the Data tool job skips the `dataParser/` tests that read them
   ([dataparser.md](modules/dataparser.md#tests)).
 - Each workflow gives its `GITHUB_TOKEN` only `contents: read`. The Build `package` job has `contents: write`, which
@@ -224,7 +224,7 @@ working on the docs site in [runbooks/docs-site.md](runbooks/docs-site.md).
 ## Repo map
 
 ```
-main/              the Electron main process: TypeScript bundled by esbuild, packaged by electron-builder
+app/main/          the Electron main process: TypeScript bundled by esbuild, packaged by electron-builder
   src/             main.ts (entry), startup.ts, server.ts, request-origin.ts, listen-option.ts, served-file.ts,
                    client-log-writer.ts, proxy.ts, AppUpdater.ts, AppTray.ts, RemoteLogger.ts
     shortcuts/     hotkeys, key presses, reading item text, typing chat commands and stash searches
@@ -232,14 +232,14 @@ main/              the Electron main process: TypeScript bundled by esbuild, pac
     host-files/    config.json, uploads, the Client.txt watcher, the game config, the data file writer
   build/           script.mjs (the esbuild build and dev runner) and the app icons
   electron-builder.yml  NSIS installer and portable on Windows, AppImage on Linux, universal dmg on macOS
-renderer/          the Vue 3 page: Vite, Tailwind, Vitest
+app/renderer/      the Vue 3 page: Vite, Tailwind, Vitest
   src/parser/      item text to ParsedItem
   src/web/         Config.ts, the widgets, price check, settings, and background/ (IPC, prices, leagues, trade data)
   src/assets/      the game data loader and make-index-files.mjs
   public/data/     the game data per language, app_i18n.json per language, namespaceMap.json
   specs/           Vitest tests, parser cases with real item text, saved trade responses
   content-security-policy.ts  the page's Content-Security-Policy, which main's server and Vite send
-ipc/               types.ts, KeyToCode.ts and library.ts, imported by both processes
+app/ipc/           types.ts, KeyToCode.ts and library.ts, imported by both processes
 dataParser/        the Python game data generator, run by hand; output/ holds its last output
 priceService/      the Python price file service, deployed outside the app
 scripts/           check.py, which runs every check in AGENTS.md, the repo, version and commit checks, ci_paths.py, and

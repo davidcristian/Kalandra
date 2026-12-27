@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** data
-**Origin:** [renderer/src/assets/data/index.ts](../../../../renderer/src/assets/data/index.ts)
+**Origin:** [app/renderer/src/assets/data/index.ts](../../../../app/renderer/src/assets/data/index.ts)
 **Verified:** 2026-10-26
 
 A stat's `ref` is its English text, which code uses to name the stat in every language through

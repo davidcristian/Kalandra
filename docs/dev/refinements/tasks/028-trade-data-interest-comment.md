@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** renderer
-**Origin:** [renderer/src/web/background/TradeData.ts](../../../../renderer/src/web/background/TradeData.ts)
+**Origin:** [app/renderer/src/web/background/TradeData.ts](../../../../app/renderer/src/web/background/TradeData.ts)
 **Verified:** 2026-10-26
 
 `TradeData.ts` sets `INTEREST_SPAN_MS = 60 * 60 * 1000`, one hour, and the comment on the same line

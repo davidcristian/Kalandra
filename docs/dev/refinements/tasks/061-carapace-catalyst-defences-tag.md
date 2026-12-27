@@ -2,11 +2,11 @@
 
 **Status:** open
 **Area:** data
-**Origin:** [renderer/src/assets/data/index.ts](../../../../renderer/src/assets/data/index.ts)
+**Origin:** [app/renderer/src/assets/data/index.ts](../../../../app/renderer/src/assets/data/index.ts)
 **Verified:** 2026-10-19
 
 `loadUltraLateItems()` maps `defences_catalyst` in `CATALYST_TO_TAG` to `ARMOUR_TAG`,
-`EVASION_TAG` and `ENERGY_SHIELD_TAG`. The copied item text under `renderer/specs/Parser/` tags
+`EVASION_TAG` and `ENERGY_SHIELD_TAG`. The copied item text under `app/renderer/specs/Parser/` tags
 defence modifiers `Defences` instead, such as the `Vaporous` prefix of `RareWithImplicit` in
 `items.ts`, and no case there has a modifier tagged `Armour`, `Evasion` or `Energy Shield`. So
 `applyCatalyst()` in `item-editor.ts` increases no modifier for a Carapace Catalyst, and

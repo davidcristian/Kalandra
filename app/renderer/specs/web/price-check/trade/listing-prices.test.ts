@@ -56,7 +56,9 @@ function readFixture(file: string): string {
 /** The price file fixture with a Greater Chaos Orb line, written in the key order of its Chaos Orb line. */
 function priceFileWithGreaterChaosOrb(): string {
   const file: PriceFile = JSON.parse(
-    readFixture("../../../../../priceService/tests/fixtures/price_file.json"),
+    readFixture(
+      "../../../../../../priceService/tests/fixtures/price_file.json",
+    ),
   );
   const currency = present(
     file.itemOverviews.find((list) => list.type === "Currency"),

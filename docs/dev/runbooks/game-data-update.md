@@ -33,9 +33,9 @@ This repo installs nothing below; each item names the file that expects it.
 Write down the current state, so step 5 can compare against it. From the repo root:
 
 ```sh
-wc -l renderer/public/data/*/stats.ndjson renderer/public/data/*/items.ndjson
-grep -c '%NOT_FOUND%' renderer/public/data/en/items.ndjson
-grep -c '"map"' renderer/public/data/en/items.ndjson
+wc -l app/renderer/public/data/*/stats.ndjson app/renderer/public/data/*/items.ndjson
+grep -c '%NOT_FOUND%' app/renderer/public/data/en/items.ndjson
+grep -c '"map"' app/renderer/public/data/en/items.ndjson
 ```
 
 On 23 Dec 2026 the last two print 975 and 16.
@@ -92,11 +92,11 @@ On 23 Dec 2026 the last two print 975 and 16.
    python ./src/main.py --push
    ```
 
-   This builds from `data/` with no request and logs `Copying files to renderer/public/data` once per language, after
+   This builds from `data/` with no request and logs `Copying files to app/renderer/public/data` once per language, after
    that language's build.
 
 5. **Read the diff.** Run the commands from [Before the run](#before-the-run) again, then
-   `git diff --stat renderer/public/data`. Expect changed lines in all nine languages for the stats and items the
+   `git diff --stat app/renderer/public/data`. Expect changed lines in all nine languages for the stats and items the
    patch changed. The first push after 27 Oct 2026 also makes the changes that
    [dataparser.md](../modules/dataparser.md#outputs) lists, such as removing the `gem` and `socketBound` fields that
    nothing reads. Stop and ask the maintainer, and do not commit, when:
@@ -112,10 +112,10 @@ On 23 Dec 2026 the last two print 975 and 16.
    again. `--push` does not copy `client_strings.js`
    ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)), so compare it with `output/<lang>/` by hand.
 
-   `git restore renderer/public/data dataParser/output` puts the committed data back. It also discards every other
+   `git restore app/renderer/public/data dataParser/output` puts the committed data back. It also discards every other
    uncommitted change under those two folders, such as an edit to an `app_i18n.json`.
 
-6. **Rebuild the index files.** In `renderer/`:
+6. **Rebuild the index files.** In `app/renderer/`:
 
    ```sh
    npm run make-index-files
@@ -125,16 +125,16 @@ On 23 Dec 2026 the last two print 975 and 16.
    [renderer-parser.md](../modules/renderer-parser.md#the-game-data) describes. Git ignores them, and the tests and
    the build read them. It fails on an item without `refName` and names its file and line.
 
-7. **Run the renderer checks.** In `renderer/`: `npm run lint`, `npx vitest run` and `npm run build`. The parser
-   tests in `renderer/specs/Parser/` parse real copied item text with the English data, and a failure names the test
+7. **Run the renderer checks.** In `app/renderer/`: `npm run lint`, `npx vitest run` and `npm run build`. The parser
+   tests in `app/renderer/specs/Parser/` parse real copied item text with the English data, and a failure names the test
    whose item no longer parses.
 
 8. **Add parser cases** for item text the patch changed: the text copied from the game, added under
-   `renderer/specs/Parser/` (`items.ts` holds the copied items). Copying needs the game, so the maintainer collects
+   `app/renderer/specs/Parser/` (`items.ts` holds the copied items). Copying needs the game, so the maintainer collects
    the text ([in-game-check.md](in-game-check.md)).
 
 9. **Commit** the data update as its own commit with the `data` scope, apart from any code change
-   ([AGENTS.md](../../../AGENTS.md), Commits). It contains the changed files under `renderer/public/data/` and under
+   ([AGENTS.md](../../../AGENTS.md), Commits). It contains the changed files under `app/renderer/public/data/` and under
    `dataParser/output/`, which `--push` made identical. `dataParser/.gitignore` ignores the inputs in
    `dataParser/data/` and the image cache, so they are not committed.
 

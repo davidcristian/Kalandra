@@ -24,7 +24,7 @@ npm run dev
 `vitepress dev` prints the local address, `http://localhost:5173/Kalandra/` unless port 5173 is in
 use. The renderer's dev server also uses port 5173, and the server started second moves to the
 next free port. Start this one after the renderer's dev server, since main loads only port 5173
-(`main/build/script.mjs`). A page updates when its file is saved.
+(`app/main/build/script.mjs`). A page updates when its file is saved.
 
 ## Build and preview the build
 

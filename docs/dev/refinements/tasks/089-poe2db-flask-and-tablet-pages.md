@@ -2,12 +2,12 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/item-check/hotkeyable-actions.ts](../../../../renderer/src/web/item-check/hotkeyable-actions.ts)
+**Origin:** [app/renderer/src/web/item-check/hotkeyable-actions.ts](../../../../app/renderer/src/web/item-check/hotkeyable-actions.ts)
 **Verified:** 2026-10-27
 
 `getPoe2dbPath()` in `hotkeyable-actions.ts` looks up an item's English base name in
 `POE2DB_CONVERSIONS` before its category. The map lists `Life Flask`, `Mana Flask` and six tablets
-named `... Precursor Tablet`. No base in `renderer/public/data/en/items.ndjson` has any of these
+named `... Precursor Tablet`. No base in `app/renderer/public/data/en/items.ndjson` has any of these
 names: the life flasks are `Lesser Life Flask` to `Ultimate Life Flask`, and the tablets are
 `Breach Tablet`, `Delirium Tablet` and the others. The categories `Flask` and `TowerAugment` are not
 in the map either, so a flask or a tablet copied now opens its own page, such as
@@ -15,7 +15,7 @@ in the map either, so a flask or a tablet copied now opens its own page, such as
 [docs/item-info.md](../../../item-info.md) says that an item opens the modifier calculator of its
 kind.
 
-The case "is named by the kind of a tablet" in `renderer/specs/web/item-check.test.ts` passes only
+The case "is named by the kind of a tablet" in `app/renderer/specs/web/item-check.test.ts` passes only
 because the `TwoLineOneImplicitItem` fixture was copied when the base was `Delirium Precursor Tablet`.
 
 Done looks like: check on poe2db.tw which calculator page a flask and a tablet have now. Then one

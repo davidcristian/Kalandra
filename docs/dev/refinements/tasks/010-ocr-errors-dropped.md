@@ -2,17 +2,17 @@
 
 **Status:** done 2026-10-26
 **Area:** main
-**Origin:** [main/src/shortcuts/Shortcuts.ts](../../../../main/src/shortcuts/Shortcuts.ts)
+**Origin:** [app/main/src/shortcuts/Shortcuts.ts](../../../../app/main/src/shortcuts/Shortcuts.ts)
 **Verified:** 2026-10-26
 
 OCR (optical character recognition) reads text from a screenshot of the game window. In
-`main/src/vision/link-main.ts`, `OcrWorker.create()` has an empty `catch {}` around `api.init()`,
+`app/main/src/vision/link-main.ts`, `OcrWorker.create()` has an empty `catch {}` around `api.init()`,
 and `updateOptions()` has an empty `catch` around `changeLanguage()`. The `ocr-text` branch in
-`main/src/shortcuts/Shortcuts.ts` ends its `findHeistGems()` call with `.catch(() => {})`.
+`app/main/src/shortcuts/Shortcuts.ts` ends its `findHeistGems()` call with `.catch(() => {})`.
 
 So when the `cv-ocr` files are missing, or the app language is not English or Russian (`langMap` in
-`main/src/vision/wasm-bindings.ts`), the OCR key does nothing and Settings, Debug shows no line. A
-failed language change stays in `_changeLangPromise` in `main/src/vision/link-worker.ts`, which
+`app/main/src/vision/wasm-bindings.ts`), the OCR key does nothing and Settings, Debug shows no line. A
+failed language change stays in `_changeLangPromise` in `app/main/src/vision/link-worker.ts`, which
 `changeLanguage()` and `findHeistGems()` await first. So OCR fails from then on, even after a change
 back to English, until Kalandra restarts.
 

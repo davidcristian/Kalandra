@@ -18,8 +18,8 @@ the browser treats the server as part of that site and sends the site's name in 
 
 ## Decision
 
-**1. Every HTTP route is a listener on `httpRoutes`, never on the server.** `server` in `main/src/server.ts` passes
-a request to `httpRoutes` only after `isAllowedRequest()` in `main/src/request-origin.ts` accepts its headers, and
+**1. Every HTTP route is a listener on `httpRoutes`, never on the server.** `server` in `app/main/src/server.ts` passes
+a request to `httpRoutes` only after `isAllowedRequest()` in `app/main/src/request-origin.ts` accepts its headers, and
 returns 403 otherwise. `addFileUploadRoutes()` and `HttpProxy` take `httpRoutes`. Reason: one check in front of
 every route, so a new route cannot be added without it.
 
@@ -31,13 +31,13 @@ name, while the overlay opens `http://localhost:<port>` and a device on the netw
 not with a navigation or an image, and the page's own `GET` requests need not send it. A request that does send a
 foreign origin comes from another site.
 
-**4. A file route serves only the files inside its folder.** `sendFile()` in `main/src/served-file.ts` serves the
+**4. A file route serves only the files inside its folder.** `sendFile()` in `app/main/src/served-file.ts` serves the
 static files and `GET /uploads/`, and returns 404 for a missing file and for a path that `resolveInside()` finds outside
 the folder. Reason: Node passes `req.url` on as sent, so `..` segments from a program other than a browser reach
 the route.
 
-**5. `/proxy` also needs the `x-kalandra-proxy` request header.** `HttpProxy` in `main/src/proxy.ts` returns 403
-without it and removes it before forwarding, and `Host.proxy()` in `renderer/src/web/background/IPC.ts` sends it.
+**5. `/proxy` also needs the `x-kalandra-proxy` request header.** `HttpProxy` in `app/main/src/proxy.ts` returns 403
+without it and removes it before forwarding, and `Host.proxy()` in `app/renderer/src/web/background/IPC.ts` sends it.
 Reason: `/proxy` is the one route where a `GET` has an effect, a request to the trade site with the built-in
 browser's cookies. An image, a script or a link from another site sends no custom header, and a `fetch` that sets one
 first sends a CORS preflight with its `Origin`, which decision 3 rejects. The other routes stay open to a `GET`
@@ -47,13 +47,13 @@ without `Origin`, because the page loads its files and images through tags that 
 
 - A device on the network opens the page at the computer's IP address, never at a host name such as
   `computer.local`. [docs/cmd-flags.md](../../cmd-flags.md) says so.
-- A development run still works: Vite's proxy in `renderer/vite.config.mts` keeps the browser's `Host`, so the
+- A development run still works: Vite's proxy in `app/renderer/vite.config.mts` keeps the browser's `Host`, so the
   page at `localhost:5173` sends a matching `Origin` and `Host`.
 - The check does not stop a program on the same computer, which can send any headers. It stops a web page on
   another site from opening `/events`, sending a `POST` or reaching `/proxy`. Such a page can still send a `GET` to
   the other routes, which only read, and the browser does not let its scripts read the response.
-- `main/specs/server.test.ts` starts the server and sends requests with a foreign `Origin`, without one, and with a
-  host name, to the HTTP routes and to `/events`. `main/specs/proxy.test.ts` sends `/proxy` requests with and
+- `app/main/specs/server.test.ts` starts the server and sends requests with a foreign `Origin`, without one, and with a
+  host name, to the HTTP routes and to `/events`. `app/main/specs/proxy.test.ts` sends `/proxy` requests with and
   without the header.
 
 ## Alternatives rejected

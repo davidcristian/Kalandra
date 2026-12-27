@@ -132,7 +132,7 @@ page. Its **Language** setting must match the game's language. Another game lang
 that language before Kalandra can read its items. A translation of the interface alone is not enough.
 
 The interface text of each language is in
-[`renderer/public/data`](https://github.com/davidcristian/Kalandra/tree/master/renderer/public/data), one
+[`app/renderer/public/data`](https://github.com/davidcristian/Kalandra/tree/master/app/renderer/public/data), one
 `app_i18n.json` per language. Text missing from a language shows in English.
 
 ### Why does the price check show another item with the same name?

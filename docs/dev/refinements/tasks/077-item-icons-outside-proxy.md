@@ -5,12 +5,12 @@
 **Origin:** [ADR-0005](../../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)
 **Verified:** 2026-10-22
 
-The `icon` of each item in `renderer/public/data/<lang>/items.ndjson` is a `https://web.poecdn.com/`
+The `icon` of each item in `app/renderer/public/data/<lang>/items.ndjson` is a `https://web.poecdn.com/`
 address or `%NOT_FOUND%`, and a trade listing's icon is `result.item.icon` from the trade site's
 fetch response (`pathofexile-trade.ts`), which is on the same host in the saved responses under
-`renderer/specs/`. `UiItemImg.vue` and the `<img>` tags of the item search, item editor, filter and
+`app/renderer/specs/`. `UiItemImg.vue` and the `<img>` tags of the item search, item editor, filter and
 unidentified item components put these addresses in `src`, so the page requests them itself.
-`HttpProxy` in `main/src/proxy.ts` never sees them, and `web.poecdn.com` is not in `PROXY_HOSTS`.
+`HttpProxy` in `app/main/src/proxy.ts` never sees them, and `web.poecdn.com` is not in `PROXY_HOSTS`.
 ADR-0005, AGENTS.md and [architecture.md](../../architecture.md) state this as an exception to the
 rule that the renderer reaches other hosts only through `/proxy`.
 

@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** parser
-**Origin:** [renderer/src/web/background/TradeData.ts](../../../../renderer/src/web/background/TradeData.ts)
+**Origin:** [app/renderer/src/web/background/TradeData.ts](../../../../app/renderer/src/web/background/TradeData.ts)
 **Verified:** 2026-10-22
 
 `loadStatData()` and `loadItemData()` in `TradeData.ts` request `www.pathofexile.com` in every app

@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** main
-**Origin:** [main/specs/ConfigStore.test.ts](../../../../main/specs/ConfigStore.test.ts)
+**Origin:** [app/main/specs/ConfigStore.test.ts](../../../../app/main/specs/ConfigStore.test.ts)
 **Verified:** 2026-10-27
 
 In `ConfigStore.test.ts`, the test of a `config.json` that stays open in another program waits

@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/stash-grid.ts](../../../../renderer/src/web/stash-prices/stash-grid.ts)
+**Origin:** [app/renderer/src/web/stash-prices/stash-grid.ts](../../../../app/renderer/src/web/stash-prices/stash-grid.ts)
 **Verified:** 2026-12-23
 
 `GRID_LEFT`, `GRID_TOP` and `GRID_CELL` in `stash-grid.ts` place the grid of a normal tab from

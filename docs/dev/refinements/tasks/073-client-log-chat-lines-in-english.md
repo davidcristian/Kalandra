@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** data
-**Origin:** [renderer/src/web/client-log/client-log-parser.ts](../../../../renderer/src/web/client-log/client-log-parser.ts)
+**Origin:** [app/renderer/src/web/client-log/client-log-parser.ts](../../../../app/renderer/src/web/client-log/client-log-parser.ts)
 **Verified:** 2026-10-26
 
 `parseClientLogText()` in `client-log-parser.ts` matches the level up line of `Client.txt` through
@@ -45,12 +45,12 @@ What remains:
 1. With the maintainer's go-ahead for a data update
    ([runbooks/game-data-update.md](../../runbooks/game-data-update.md)),
    `dataParser/src/constants/client_string_data.py` gets an entry for each text in the table
-   above, `TranslationDict` in `renderer/src/assets/data/interfaces.ts` declares each key, and the
+   above, `TranslationDict` in `app/renderer/src/assets/data/interfaces.ts` declares each key, and the
    update adds one line per key to every language's `client_strings.js`: a regular expression for
    each of the nine Atlas point types that matches both its rows, the autoreply text, and an array
    of the seven NPC names. The keys and the lines go in one commit, because the tool's tests require
    every key it writes to be a `TranslationDict` key. `parseClientLogText()` then matches through
-   `CLIENT_STRINGS`, with a `temple` point type in `SkillPointEvent` in `ipc/types.ts`.
+   `CLIENT_STRINGS`, with a `temple` point type in `SkillPointEvent` in `app/ipc/types.ts`.
 2. [Host task 015](../../host/tasks/015-other-game-languages.md) records real `Client.txt` lines of
    each type from a client in another language, and of a `Temple Atlas` point in English. They
    become cases in `specs/web/client-log.test.ts`, and they show the text of the lines that no

@@ -8,15 +8,15 @@ import ci_paths
 class ClassifyTest(unittest.TestCase):
     def test_sends_each_part_to_its_jobs(self) -> None:
         cases: dict[str, set[str]] = {
-            "renderer/src/parser/Parser.ts": {"renderer"},
-            "main/src/server.ts": {"main"},
-            "ipc/types.ts": {"renderer", "main"},
-            "renderer/public/data/namespaceMap.json": {"renderer", "price_service"},
+            "app/renderer/src/parser/Parser.ts": {"renderer"},
+            "app/main/src/server.ts": {"main"},
+            "app/ipc/types.ts": {"renderer", "main"},
+            "app/renderer/public/data/namespaceMap.json": {"renderer", "price_service"},
             "priceService/tests/fixtures/price_file.json": {"renderer", "price_service"},
             "priceService/price_service/ninja.py": {"price_service"},
             "dataParser/src/main.py": {"dataparser"},
-            "renderer/src/assets/data/interfaces.ts": {"renderer", "dataparser"},
-            "renderer/src/web/trade-host.ts": {"renderer", "dataparser"},
+            "app/renderer/src/assets/data/interfaces.ts": {"renderer", "dataparser"},
+            "app/renderer/src/web/trade-host.ts": {"renderer", "dataparser"},
             "docs/faq.md": {"docs"},
             "docs/dev/index.md": set(),
             "docs/dev/refinements/index.md": {"scripts"},
@@ -42,7 +42,7 @@ class MainTest(unittest.TestCase):
     def test_prints_one_line_per_job_for_the_union_of_the_paths(self) -> None:
         output = io.StringIO()
         with redirect_stdout(output):
-            ci_paths.main(["main/src/main.ts\n", "\n", "docs/index.md\n"])
+            ci_paths.main(["app/main/src/main.ts\n", "\n", "docs/index.md\n"])
         self.assertEqual(
             output.getvalue().splitlines(),
             [

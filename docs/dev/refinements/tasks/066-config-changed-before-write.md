@@ -2,7 +2,7 @@
 
 **Status:** declined 2026-10-26
 **Area:** config
-**Origin:** [main/src/host-files/ConfigStore.ts](../../../../main/src/host-files/ConfigStore.ts)
+**Origin:** [app/main/src/host-files/ConfigStore.ts](../../../../app/main/src/host-files/ConfigStore.ts)
 **Verified:** 2026-10-26
 
 On `CLIENT->MAIN::save-config`, `ConfigStore` queues the write and sends `MAIN->CLIENT::config-changed`
@@ -12,7 +12,7 @@ not on disk.
 
 Sending the event after the write ends would tell clients only about text that is on disk, and would
 send nothing after a failed write. The sender gets the event too, and `initConfig()` in
-`renderer/src/web/Config.ts` replaces the whole config with it. A widget's `wmWants` is part of the
+`app/renderer/src/web/Config.ts` replaces the whole config with it. A widget's `wmWants` is part of the
 config: `show()` in `OverlayWindow.vue` sets it when the price check hotkey opens the price check. The
 overlay saves when it loses focus, so a price check opened before that save's event arrives would
 close again when the event sets the older `wmWants`. Today the event leaves before the write starts.
@@ -24,9 +24,9 @@ Each way to move the event that keeps a newer `wmWants` changes the IPC contract
 behavior in the game, so the maintainer chooses one of these:
 
 - Number each save and send the number with `config-changed`, so a client drops an event older than
-  its last save. This changes `IpcEvent` in `ipc/types.ts`
+  its last save. This changes `IpcEvent` in `app/ipc/types.ts`
   ([ADR-0004](../../adr/ADR-0004-process-boundary.md)).
-- Send the event after the write only to the other clients. `onEventAnyClient` in `main/src/server.ts`
+- Send the event after the write only to the other clients. `onEventAnyClient` in `app/main/src/server.ts`
   does not pass the sending socket, and when two clients save in turn, one can end with the other's
   text while `config.json` has its own.
 - Keep the current order and decline this task. Each client keeps the config the user set, and the

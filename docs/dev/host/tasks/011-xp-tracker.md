@@ -8,15 +8,15 @@
 **Claims.** `Client.txt` is the log file the game writes. The XP tracker reads two lines from it:
 `Generating level <n> area "<id>" with seed <n>` for a new area and
 `<name> (<class>) is now level <n>` for a level up (`LOG_ZONE_GEN` and `LOG_LEVEL_UP` in
-`renderer/public/data/en/client_strings.js`). The real logs in
-`renderer/specs/web/client-log.test.ts` and `FullCampaign.txt` match both patterns. The newest is
+`app/renderer/public/data/en/client_strings.js`). The real logs in
+`app/renderer/specs/web/client-log.test.ts` and `FullCampaign.txt` match both patterns. The newest is
 from April 2026, game version `4.4.0j`. [docs/xp-tracker.md](../../../xp-tracker.md) and
 [docs/settings.md](../../../settings.md) say:
 
 - With PoE log file empty, Kalandra finds the log at
   `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt` for the standalone
   client or at `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt` for
-  Steam (`main/src/host-files/GameLogWatcher.ts`).
+  Steam (`app/main/src/host-files/GameLogWatcher.ts`).
 - While the game runs, the widget changes the level on each level up and the area level on each new
   area. Towns and hideouts leave the area level as it was: `client-log.ts` skips an area id that
   contains `town` or `hideout` in lower case.
@@ -27,7 +27,7 @@ from April 2026, game version `4.4.0j`. [docs/xp-tracker.md](../../../xp-tracker
   character enters it, because only a new character goes there. If a character above level 1 can
   enter it again, the widget shows level 1 there.
 - With the game in Korean, a level up line has `이(가)` as the game's text writes it, which the
-  Korean `LOG_LEVEL_UP` in `renderer/public/data/ko/client_strings.js` matches literally. No test
+  Korean `LOG_LEVEL_UP` in `app/renderer/public/data/ko/client_strings.js` matches literally. No test
   log is Korean.
 
 **Do.** [Section 7 of the runbook](../../runbooks/in-game-check.md#7-clienttxt-for-the-xp-tracker),

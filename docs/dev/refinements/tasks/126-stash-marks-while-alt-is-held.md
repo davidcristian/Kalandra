@@ -2,11 +2,11 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/overlay/OverlayWindow.vue](../../../../renderer/src/web/overlay/OverlayWindow.vue)
+**Origin:** [app/renderer/src/web/overlay/OverlayWindow.vue](../../../../app/renderer/src/web/overlay/OverlayWindow.vue)
 **Verified:** 2026-10-28
 
 `OverlayWindow.vue` hides the stash layer while `hideUI` is set, which follows main's visibility
-event while Alt alone is held (`main/src/windowing/OverlayVisibility.ts`), as it hides every widget.
+event while Alt alone is held (`app/main/src/windowing/OverlayVisibility.ts`), as it hides every widget.
 In the game, Alt also shows the advanced item descriptions, so a user who reads an item's modifiers
 next to its mark loses the mark.
 

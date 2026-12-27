@@ -30,7 +30,7 @@ pip, it also goes into the dependency list of [048](048-dataparser-dependencies.
   the maintainer's documentation practices listed it as an open question.
 - 2026-10-26: Done. The maintainer named the tool: the npm package `pathofexile-dat` from
   [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). A `package-lock.json` in this
-  repo's history, first under `renderer/public/.DS_Store/` and then in `dataParser/`, records 11.0.1
+  repo's history, first under `app/renderer/public/.DS_Store/` and then in `dataParser/`, records 11.0.1
   from the first data tool commit and 14.0.0 from v0.5.0 of January 2025, until the data tool moved
   to a private repo and the file was removed. Version 16.0.0 exported the current game on
   2026-10-25, after two columns in `config.json` got the names of the current schema. The module

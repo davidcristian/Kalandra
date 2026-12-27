@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-search/WidgetStashSearch.vue](../../../../renderer/src/web/stash-search/WidgetStashSearch.vue)
+**Origin:** [app/renderer/src/web/stash-search/WidgetStashSearch.vue](../../../../app/renderer/src/web/stash-search/WidgetStashSearch.vue)
 **Verified:** 2026-10-26
 
 `defaultInstances()` in `WidgetStashSearch.vue` gives `defaultConfig()` two Stash search widgets,

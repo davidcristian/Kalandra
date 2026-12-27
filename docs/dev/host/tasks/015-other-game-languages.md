@@ -10,16 +10,16 @@
 and [docs/client-log-parser.md](../../../client-log-parser.md) say:
 
 - The game copies item text in the language the client runs in.
-- `LANGUAGE_DETECTOR` in `main/src/shortcuts/HostClipboard.ts` holds the first line of copied item
+- `LANGUAGE_DETECTOR` in `app/main/src/shortcuts/HostClipboard.ts` holds the first line of copied item
   text and the rarity line of an uncut gem in each game language. Main accepts clipboard text only
   when it starts with one of them. The Thai and Simplified Chinese entries use the English
   `Rarity: ` for the uncut gem.
-- `LANGUAGE_DETECTOR` in `renderer/src/parser/Parser.ts` holds the item class and rarity lines per
+- `LANGUAGE_DETECTOR` in `app/renderer/src/parser/Parser.ts` holds the item class and rarity lines per
   language. An item copied in a language other than the app's shows
   `POE2 language doesn't match Kalandra` with the game's language
   ([refinement 026](../../refinements/tasks/026-wrong-language-message.md) is a known case).
 - The suffixes `" (implicit)"`, `" (enchant)"`, `" (rune)"` and `" (added rune)"` in
-  `renderer/src/parser/advanced-mod-desc.ts` are English literals. The open question is whether the
+  `app/renderer/src/parser/advanced-mod-desc.ts` are English literals. The open question is whether the
   game writes them in English in every client language.
 - The parser also reads the em dash and the `, ` of a `{ ... }` modifier line, the `, ` between
   weapon damage ranges and the letter `S` of each socket as literals
@@ -34,7 +34,7 @@ and [docs/client-log-parser.md](../../../client-log-parser.md) say:
   only real lines show the slain, `has received` and Passive skill point texts. A `Temple Atlas`
   skill point line in English is also needed.
 
-The item texts in other languages in `renderer/specs/Parser/items.ts` are normal and unique items
+The item texts in other languages in `app/renderer/specs/Parser/items.ts` are normal and unique items
 without modifier lines, sockets or elemental damage.
 
 **Do.** Pick at least one language besides English from Settings, General, Language. Set the game

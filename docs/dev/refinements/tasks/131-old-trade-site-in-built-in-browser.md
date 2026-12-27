@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/price-check/trade/trade-page.ts](../../../../renderer/src/web/price-check/trade/trade-page.ts)
+**Origin:** [app/renderer/src/web/price-check/trade/trade-page.ts](../../../../app/renderer/src/web/price-check/trade/trade-page.ts)
 **Verified:** 2026-12-23
 
 Path of Exile 2 has its own trade site, `pathofexile2.com/trade`, since version 1.0. **Trade** opens it in the default
@@ -16,7 +16,7 @@ site on 2026-12-17 and took that back the same day, since they failed in every l
 
 Done looks like: the maintainer signed in on the new site in the built-in browser and saw whether a private league
 search works. If it does, the built-in browser opens the new site, whose hosts `isTradeSiteUrl()` in
-`main/src/proxy.ts` must then accept. The searches move only when the old API stops or the new one works in every
+`app/main/src/proxy.ts` must then accept. The searches move only when the old API stops or the new one works in every
 language.
 
 ## History

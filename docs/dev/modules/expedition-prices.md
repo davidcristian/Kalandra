@@ -18,7 +18,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `OVERLAY->MAIN::read-text` sends `id` and `image`, a PNG in base64. `MAIN->OVERLAY::text-read` answers with the `id`
   and a `TextReading`: `lines`, each with `text`, `top` and `bottom` in pixels of the image, or `error`.
 
-## The page (`renderer/src/web/expedition-prices/`)
+## The page (`app/renderer/src/web/expedition-prices/`)
 
 - `reward-reader.ts`: `readRewards(frame, viewport, readText)` finds the rows in the frame scaled to a window of 720 lines and
   without a windowed game's title bar, which can be brighter than the paper. It cuts the names out of the same frame at
@@ -55,7 +55,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   ([stash-pricing-mode.md](stash-pricing-mode.md)). `ReadingInput` and `ButtonShield` in main take the click
   ([stash-detection.md](stash-detection.md)).
 
-## Main (`main/src/windowing/`)
+## Main (`app/main/src/windowing/`)
 
 - `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts
   PowerShell with the setting and stops it with the setting, and starts another after a failure.
@@ -73,10 +73,10 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 **Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),
 `usePoeninja()`, and Windows PowerShell 5.1.
 
-**Tests.** `renderer/specs/web/expedition-prices/`: `captures.ts` reads six gray captures of the panel from the game,
+**Tests.** `app/renderer/specs/web/expedition-prices/`: `captures.ts` reads six gray captures of the panel from the game,
 at 998, 1124 and 1440 (both with a controller), 1124 (in German), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
-main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
+main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `app/main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
 Windows with a capture from the specs.

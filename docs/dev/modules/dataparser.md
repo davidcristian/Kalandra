@@ -3,7 +3,7 @@
 **Purpose.** `dataParser/` is a Python tool that builds the game data the app matches copied item text against, for
 each of the nine languages the app supports. It reads an export of the game's own data files and the trade site's
 data endpoints, writes `stats.ndjson`, `items.ndjson` and `client_strings.js` per language, and with `--push` copies
-the first two into `renderer/public/data/<lang>/`. It is the only source of those files
+the first two into `app/renderer/public/data/<lang>/`. It is the only source of those files
 ([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)), and it is maintained here: Exiled Exchange 2
 keeps its own newer copy private. The app's `client_strings.js` is ahead of the tool (see [Outputs](#outputs)). Updating the data for a game patch:
 [game-data-update.md](../runbooks/game-data-update.md). The commands:
@@ -75,7 +75,7 @@ the PATH or a failed export is logged as `Game data export failed: <error>`, and
 
 **The trade data.** `TradeApiProvider` (`src/providers/trade_api.py`) requests the four endpoints for each language
 from the host in `LANG_URLS` (`src/constants/urls.py`), 36 requests one at a time through one `RequestPacer`
-(`src/services/request_pacer.py`). Each language's host is one that `tradeHost()` in `renderer/src/web/trade-host.ts`
+(`src/services/request_pacer.py`). Each language's host is one that `tradeHost()` in `app/renderer/src/web/trade-host.ts`
 returns for it, which `tests/unit/constants/test_urls.py` checks. The requests:
 
 - Each request starts at least 5 seconds after the one before, as the app's trade requests do until the trade site
@@ -172,7 +172,7 @@ inside a value stops the build with a `ValueError`, since `JSON.parse` in the ap
   unless a matcher names that value (`src/services/value_divisors.py`).
 - `client_strings.js`, a JavaScript module whose default export maps app keys such as `RARITY_NORMAL` to the game's
   text in this language, as a string, an array or a regular expression. `TranslationDict` in
-  `renderer/src/assets/data/interfaces.ts` types it. A client string is a piece of text from the game's
+  `app/renderer/src/assets/data/interfaces.ts` types it. A client string is a piece of text from the game's
   `ClientStrings` table. Each key comes from an entry in `CLIENT_STRING_KEY_VALUES`, `CLIENT_STRING_ARRAYS` or
   `CLIENT_STRING_REGEX` in `src/constants/client_string_data.py`, and each key must be a key of `TranslationDict`,
   which `tests/unit/constants/test_client_string_data.py` checks. An entry names the `ClientStrings` ids its text is
@@ -191,14 +191,14 @@ a stat group ...` for a new one to add. The tests of a group are written by hand
 version 1.0.1 are the app's own. `client_strings.js` is not copied, since the app's file has keys and word forms that the build
 lacks ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)).
 
-`--push` writes only those two files per language. The other files in `renderer/public/data/` (`namespaceMap.json`,
+`--push` writes only those two files per language. The other files in `app/renderer/public/data/` (`namespaceMap.json`,
 `item-drop.json`, `item-drop.jsonc`, `patrons.json` and each `app_i18n.json`) are not this tool's output. After a
-push, run `npm run make-index-files` in `renderer/`. It writes the `*.index.bin` lookup files from the two `.ndjson`
+push, run `npm run make-index-files` in `app/renderer/`. It writes the `*.index.bin` lookup files from the two `.ndjson`
 files ([renderer-parser.md](renderer-parser.md#the-game-data)), and git ignores them.
 
 ## Invariants
 
-- The two `.ndjson` files under `renderer/public/data/<lang>/` change only through this tool. A wrong line is fixed in the
+- The two `.ndjson` files under `app/renderer/public/data/<lang>/` change only through this tool. A wrong line is fixed in the
   generator or its inputs, and when this copy cannot produce the fix, stop and ask the maintainer
   ([AGENTS.md](../../../AGENTS.md)).
 - `--pull` and every image mode other than `noLookup` send requests to the official trade sites, so ask the maintainer

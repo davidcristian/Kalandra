@@ -6,8 +6,8 @@
 
 Kalandra keeps all of a user's settings in one JSON file, `apt-data/config.json` in Electron's `userData` folder,
 which is `%APPDATA%\kalandra\apt-data\config.json` on Windows. The main process stores the file as text
-(`ConfigStore` in `main/src/host-files/ConfigStore.ts`). The renderer defines its shape: the `Config` interface in
-`renderer/src/web/Config.ts`, and each widget's config type in `renderer/src/web/overlay/widgets.ts` or in a
+(`ConfigStore` in `app/main/src/host-files/ConfigStore.ts`). The renderer defines its shape: the `Config` interface in
+`app/renderer/src/web/Config.ts`, and each widget's config type in `app/renderer/src/web/overlay/widgets.ts` or in a
 `widget.ts` in the widget's folder.
 
 Users install a new version over the old one and keep the file, and a user can skip any number of versions. On start
@@ -31,7 +31,7 @@ a file has had, so each step runs once for each file.
 order on the next start. A changed step reaches only the users who have not run it yet, so two users on the same
 version would end up with different configs. One change keeps a step's result and is allowed: when a default leaves
 `defaultConfig()`, a step that copied it from there takes a frozen copy of that exact default instead, as
-`renderer/src/web/removed-widgets.ts` holds for the Delve grid and the Cheat sheets strip. Reason: the step would
+`app/renderer/src/web/removed-widgets.ts` holds for the Delve grid and the Cheat sheets strip. Reason: the step would
 otherwise copy `undefined`, and the steps after it would throw on every config older than that step.
 
 **4. A new widget type adds its instance in its step.** The `< 3` step shows the form: it pushes the Cheat sheets
@@ -44,13 +44,13 @@ change to the config shape, so its step moves the saved value to the new name. R
 widget by its `wmType`, and a field read under a new name is `undefined` in every saved config.
 
 **6. The test mock gets every new top-level field.** A new top-level `Config` field and its default go into
-`defaultConfigMock` in `renderer/specs/vitest.setup.ts`. Its `widgets` list holds only the price check widget, so
+`defaultConfigMock` in `app/renderer/specs/vitest.setup.ts`. Its `widgets` list holds only the price check widget, so
 another widget goes there only when a test reads its config. Reason: the tests use that mock in place of
 `defaultConfig()`, so a field missing there is `undefined` in every test, and the mock is a typed `Config` literal,
 so `tsc` fails while a required top-level field is missing from it.
 
 **7. A setting the main process needs goes through `HostConfig`.** `getConfigForHost()` copies it into `HostConfig`
-(`ipc/types.ts`), and `pushHostConfig()` sends it as `CLIENT->MAIN::update-host-config`. Reason: `ConfigStore` loads
+(`app/ipc/types.ts`), and `pushHostConfig()` sends it as `CLIENT->MAIN::update-host-config`. Reason: `ConfigStore` loads
 and saves the file as a string and parses it only to check that it is a JSON object, so `main` sees a setting
 only through that message ([ADR-0004](ADR-0004-process-boundary.md)).
 
@@ -67,7 +67,7 @@ The log line names the cause when a setting behaves differently in the older ver
 - A file that is not a JSON object is moved to a backup beside it, never deleted, and the page starts from
   `defaultConfig()`. A file that cannot be read stays as it was, and no save replaces it until a read succeeds
   ([config.md](../modules/config.md#public-contract)).
-- `renderer/specs/web/config-upgrade.test.ts` upgrades saved configs of six older versions, so a step that leaves out
+- `app/renderer/specs/web/config-upgrade.test.ts` upgrades saved configs of six older versions, so a step that leaves out
   a key of `defaultConfig()`, writes the wrong version or runs again on a current config fails the renderer tests.
 
 ## Alternatives rejected

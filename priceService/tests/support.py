@@ -6,7 +6,7 @@ from price_service.ninja import Reply
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REPO = Path(__file__).resolve().parents[2]
-NAMESPACE_MAP = REPO / "renderer" / "public" / "data" / "namespaceMap.json"
+NAMESPACE_MAP = REPO / "app" / "renderer" / "public" / "data" / "namespaceMap.json"
 
 
 def fixture(name: str) -> bytes:

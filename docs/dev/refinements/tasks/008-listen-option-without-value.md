@@ -2,13 +2,13 @@
 
 **Status:** done 2026-10-18
 **Area:** main
-**Origin:** [main/src/server.ts](../../../../main/src/server.ts)
+**Origin:** [app/main/src/server.ts](../../../../app/main/src/server.ts)
 **Verified:** 2026-10-18
 
 `startServer()` takes the first argument that starts with `--listen` and reads
 `listenOpt.split("=")[1].split(":")`. For `--listen` alone, or `--listen 0.0.0.0` with a space,
 `split("=")[1]` is `undefined`, so `.split(":")` throws a `TypeError`. `startServer()` is awaited in
-the `setTimeout` callback in `main/src/main.ts`, so the rejection ends that callback before
+the `setTimeout` callback in `app/main/src/main.ts`, so the rejection ends that callback before
 `overlay.loadAppPage(port)`. The overlay never loads its page.
 
 The only trace is the `error [unhandledRejection]` line that the handler in `main.ts` writes to the
@@ -22,7 +22,7 @@ and says the server does not start otherwise.
 Done looks like: the option is parsed without throwing, a value that cannot be read is logged and
 the default address is used. The parsing moves into a function outside `server.ts`, which imports
 Electron, so that a test can call it with `--listen`, `--listen=`, `--listen=:9001` and
-`--listen=0.0.0.0:9001`. `main/package.json` has no test script, so this task also decides where
+`--listen=0.0.0.0:9001`. `app/main/package.json` has no test script, so this task also decides where
 that test runs. The sentence in docs/cmd-flags.md changes in the same commit.
 
 ## History
@@ -30,7 +30,7 @@ that test runs. The sentence in docs/cmd-flags.md changes in the same commit.
 - 2026-10-18: Found while docs/cmd-flags.md was rewritten, by reading `startServer()` and the start
   sequence in `main.ts`. The parsing expression, run in Node 24, throws `TypeError` for
   `--listen` and for `--listen 0.0.0.0`, and reads host `x` from `--listener=x`.
-- 2026-10-18: Closed. `readListenOption()` in `main/src/listen-option.ts` parses the option without
+- 2026-10-18: Closed. `readListenOption()` in `app/main/src/listen-option.ts` parses the option without
   throwing, and `startServer()` logs an unreadable value and uses the default address. main's tests
-  now run with Vitest (`npm test` in `main/`, also in the Tests job of `test.yml`), and
-  `main/specs/listen-option.test.ts` covers the cases above. docs/cmd-flags.md says what happens.
+  now run with Vitest (`npm test` in `app/main/`, also in the Tests job of `test.yml`), and
+  `app/main/specs/listen-option.test.ts` covers the cases above. docs/cmd-flags.md says what happens.

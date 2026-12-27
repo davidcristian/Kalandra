@@ -2,10 +2,10 @@
 
 **Status:** done 2026-10-27
 **Area:** main
-**Origin:** [main/src/shortcuts/Shortcuts.ts](../../../../main/src/shortcuts/Shortcuts.ts)
+**Origin:** [app/main/src/shortcuts/Shortcuts.ts](../../../../app/main/src/shortcuts/Shortcuts.ts)
 **Verified:** 2026-10-27
 
-`updateActions()` in `main/src/shortcuts/Shortcuts.ts` adds an action of type `test-only` for the
+`updateActions()` in `app/main/src/shortcuts/Shortcuts.ts` adds an action of type `test-only` for the
 copy keys: `Ctrl + C` merged with the game's advanced item descriptions key, so `Ctrl + Alt + C` by
 default. `register()` registers each action with Electron's `globalShortcut`, writes
 `Failed to register a shortcut "<keys>". It is already registered by another application.` when

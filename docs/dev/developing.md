@@ -39,13 +39,13 @@ npm run dev
 
 You should see:
 
-- `npm run dev` in `renderer/` starts Vite on `http://localhost:5173`. Vite forwards `/config`,
-  `/uploads`, `/proxy` and the `/events` WebSocket to `127.0.0.1:8584` (`renderer/vite.config.mts`).
+- `npm run dev` in `app/renderer/` starts Vite on `http://localhost:5173`. Vite forwards `/config`,
+  `/uploads`, `/proxy` and the `/events` WebSocket to `127.0.0.1:8584` (`app/renderer/vite.config.mts`).
   Vite updates the page when a renderer file changes.
-- `npm run dev` in `main/` runs `main/build/script.mjs`. It bundles `main/src/main.ts` with esbuild
+- `npm run dev` in `app/main/` runs `app/main/build/script.mjs`. It bundles `app/main/src/main.ts` with esbuild
   in watch mode and starts Electron, and starts it again after each rebuild. In this mode main
   listens on port 8584, loads the page from Vite and opens the developer tools in their own window.
-- Main always loads `http://localhost:5173` (`main/build/script.mjs`), so start the renderer
+- Main always loads `http://localhost:5173` (`app/main/build/script.mjs`), so start the renderer
   before any other Vite server, such as `npm run dev` in `docs/`. Vite gives the server started
   second the next free port.
 - The overlay appears only over a window titled `Path of Exile 2`. Without the game, open
@@ -54,34 +54,34 @@ You should see:
 Three more facts about a dev run:
 
 - **The config is its own file.** While `VITE_DEV_SERVER_URL` is set, `ConfigStore`
-  (`main/src/host-files/ConfigStore.ts`) reads and writes `apt-data/config.dev.json` in Electron's
+  (`app/main/src/host-files/ConfigStore.ts`) reads and writes `apt-data/config.dev.json` in Electron's
   `userData` folder, so a dev run never changes the installed app's `config.json`. Until the first
   save writes it, a dev run starts from a copy of `config.json`. Delete `config.dev.json` to start
   again from `config.json`.
 - **The game data needs its index files.** `npm run make-index-files` writes the `*.index.bin`
-  files into `renderer/public/data/<lang>/`, which git ignores. Run it again after any change to
+  files into `app/renderer/public/data/<lang>/`, which git ignores. Run it again after any change to
   the data there. What the files hold, and the list of languages, is in
   [renderer-parser.md](modules/renderer-parser.md#the-game-data).
 - **The page has the packaged app's Content-Security-Policy.** Vite sends the header from
-  `renderer/content-security-policy.ts`, so a policy error in the console is one the packaged app
+  `app/renderer/content-security-policy.ts`, so a policy error in the console is one the packaged app
   has too. One `script-src` error at load is expected: vuedraggable's bundle tries `new Function`
   once and uses `window` when the policy blocks it.
 
-When Electron starts and quits at once, another copy of Kalandra is running: `main/src/main.ts`
+When Electron starts and quits at once, another copy of Kalandra is running: `app/main/src/main.ts`
 calls `app.requestSingleInstanceLock()` and exits when another copy holds it. Quit the other copy
 from its tray icon.
 
-The first `npm run dev` in `main/` downloads the Electron binary into `main/node_modules/electron`,
+The first `npm run dev` in `app/main/` downloads the Electron binary into `app/main/node_modules/electron`,
 since the `electron` package has no install script. When the download fails, `npm run dev` stops
-with `Electron failed to install correctly`; `npx install-electron` in `main/` downloads it again.
+with `Electron failed to install correctly`; `npx install-electron` in `app/main/` downloads it again.
 
 The command-line options the app reads (`--no-overlay`, `--listen` and `--no-updates`) are on the
-user page [docs/cmd-flags.md](../cmd-flags.md). `main/build/script.mjs` starts Electron without
+user page [docs/cmd-flags.md](../cmd-flags.md). `app/main/build/script.mjs` starts Electron without
 options.
 
 ## Update packages and actions
 
-- **npm packages.** In `renderer/`, `main/` and `docs/`, `npm audit` lists the packages with known
+- **npm packages.** In `app/renderer/`, `app/main/` and `docs/`, `npm audit` lists the packages with known
   security holes, and `npm audit fix --package-lock-only --before=<date>` updates them within the
   ranges of `package.json`. Set the date to 3 days ago, since a package that someone took over is
   usually found within days. Then run `npm ci`, `npm audit signatures` and the checks.
@@ -95,55 +95,55 @@ options.
 `python scripts/check.py` runs every check in
 [AGENTS.md, What every change must pass](../../AGENTS.md#what-every-change-must-pass) that it can, one
 after another, and ends with the names of the steps that failed. `python scripts/check.py --list`
-prints the steps and runs none. Run `npm ci` in `renderer/`, `main/` and `docs/` first. To run one
+prints the steps and runs none. Run `npm ci` in `app/renderer/`, `app/main/` and `docs/` first. To run one
 part alone:
 
 | Part | Commands |
 | --- | --- |
 | Pre-commit hooks | `pre-commit run --all-files` in the repo root |
-| Renderer | `npm run make-index-files`, `npm run lint`, `npx vitest run --coverage` and `npm run build` in `renderer/` |
-| Main process | `npm test -- --coverage` and `npm run build` in `main/` |
+| Renderer | `npm run make-index-files`, `npm run lint`, `npx vitest run --coverage` and `npm run build` in `app/renderer/` |
+| Main process | `npm test -- --coverage` and `npm run build` in `app/main/` |
 | Price service | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report`, in `priceService/` |
 | Scripts | the same two commands in `scripts/` |
 | Docs site | `npm run build` in `docs/` |
 | Data tool | `python -m pytest` in `dataParser/`, then `pre-commit run -c dataParser/.pre-commit-config.yaml --all-files` in the repo root |
 
-- `npm test` in `renderer/` starts Vitest in watch mode in an interactive terminal, so use
+- `npm test` in `app/renderer/` starts Vitest in watch mode in an interactive terminal, so use
   `npx vitest run` there.
 - The renderer's `vitest.config.ts` has two projects. `node` builds the modules for the server,
   so a component renders only with `renderToString()`. `client` runs each `*.client.test.ts`
   with `specs/client-environment.ts`, which builds them for the browser, so a spec can mount a
   component with Vue's client renderer, whose watchers run after each change.
   `npx vitest run --project client` runs only those.
-- `npm run build` in `main/` runs `tsc --noEmit`, then the esbuild bundle. Only `npm run dev`
+- `npm run build` in `app/main/` runs `tsc --noEmit`, then the esbuild bundle. Only `npm run dev`
   imports `electron`, so the build works without the Electron binary.
-- `npm run check-types` in `renderer/`, which a pre-commit hook runs, checks `src/` and `specs/`
+- `npm run check-types` in `app/renderer/`, which a pre-commit hook runs, checks `src/` and `specs/`
   with `tsconfig.json`, then `vite.config.mts`, `vitest.config.ts` and
   `content-security-policy.ts` with `tsconfig.node.json`. `npm run build` there checks only `src/`
   and `specs/`.
 - `--coverage` and `coverage report` fail when a suite covers less than the floor in its config:
-  `vitest.config.ts` in `renderer/` and `main/`, and `.coveragerc` in `priceService/` and
+  `vitest.config.ts` in `app/renderer/` and `app/main/`, and `.coveragerc` in `priceService/` and
   `scripts/`. Vitest counts every `.ts` file under `src/`, so a `.ts` file no test loads counts
   as uncovered. The renderer's `.vue` components are not counted.
-- `npm run lint` in `renderer/` or `main/` runs ESLint on `src/` and `specs/`, and in `main/`
+- `npm run lint` in `app/renderer/` or `app/main/` runs ESLint on `src/` and `specs/`, and in `app/main/`
   on `build/script.mjs` too. The pre-commit hooks run the same files with `--fix`, and run main's
-  config on `ipc/` from the repo root with the project in `ipc/tsconfig.json`.
+  config on `app/ipc/` from the repo root with the project in `app/ipc/tsconfig.json`.
 - Both processes run ESLint 9 from their `devDependencies`, with the flat config in their
   `eslint.config.mjs`. Each config adds the `strict` rules of typescript-eslint to a Standard
-  style base: `neostandard` in `main/` and `@vue/eslint-config-standard-with-typescript` in
-  `renderer/`.
-- An ESLint rule turned on after code broke it skips only that code. In `renderer/`,
+  style base: `neostandard` in `app/main/` and `@vue/eslint-config-standard-with-typescript` in
+  `app/renderer/`.
+- An ESLint rule turned on after code broke it skips only that code. In `app/renderer/`,
   `eslint-suppressions.json` holds how many violations of each such rule each file had, and the
   lint fails when a file has more or fewer; `npm run lint -- --prune-suppressions` lowers a count
-  after a fix. In `main/`, `existingOffenders` in `main/eslint.config.mjs` turns a rule off for
+  after a fix. In `app/main/`, `existingOffenders` in `app/main/eslint.config.mjs` turns a rule off for
   the files listed; remove a file once it passes. Both lists only shrink.
-- A renderer test reads a value it expects through `present()` from `renderer/specs/present.ts`,
+- A renderer test reads a value it expects through `present()` from `app/renderer/specs/present.ts`,
   which fails the test when the value is `undefined` or `null`, rather than a non-null assertion.
 - ESLint checks rule 7 of AGENTS.md in both processes: `no-explicit-any`, `ban-ts-comment` for
   `@ts-ignore` and an `@ts-expect-error` without a reason, `no-empty` for an empty `catch`, and
   `no-restricted-syntax` for a cast through `unknown` and an empty `.catch()` handler. No installed
   plugin checks the reason on an `eslint-disable` line, so reading the diff checks it.
-- `no-console` allows only `console.warn` and `console.error`, except in `main/build/script.mjs`.
+- `no-console` allows only `console.warn` and `console.error`, except in `app/main/build/script.mjs`.
   main writes the rest of its messages with `Logger`, which the Debug settings page shows, and
   uses the console only before `Logger` exists.
 - The `actionlint` hook checks `.github/workflows/`: the expressions, the `needs` of each job and
@@ -156,14 +156,14 @@ part alone:
   `dataParser/.venv` ([dataparser.md](modules/dataparser.md#setup)).
 
 [docs/dev/architecture.md](architecture.md#ci) lists what each CI workflow runs and on
-which pushes. No workflow runs `npm run build` in `renderer/` or `main/` on a pull request, and
-Build runs both only on a push to `master` that changes `main/`, `renderer/`, `ipc/`, `main.yml`
+which pushes. No workflow runs `npm run build` in `app/renderer/` or `app/main/` on a pull request, and
+Build runs both only on a push to `master` that changes `app/main/`, `app/renderer/`, `app/ipc/`, `main.yml`
 or `test.yml`. `check.py` runs both, so run it before opening a pull request. Behavior inside the
 game is checked by hand on Windows, following
 [docs/dev/runbooks/in-game-check.md](runbooks/in-game-check.md).
 
-`npm run format` in `main/` or `renderer/` runs Prettier alone, which the pre-commit hooks also run.
-A hook also runs it on `ipc/` with `main/.prettierrc`. It keeps the line endings it finds
+`npm run format` in `app/main/` or `app/renderer/` runs Prettier alone, which the pre-commit hooks also run.
+A hook also runs it on `app/ipc/` with `app/main/.prettierrc`. It keeps the line endings it finds
 (`"endOfLine": "auto"` in each `.prettierrc`). Git for Windows checks files out with CRLF
 (`core.autocrlf=true`) and counts a file rewritten with LF as modified, even when `git diff` shows
 nothing.
@@ -177,12 +177,12 @@ its path, in Git Bash on Windows:
 sh scripts/package.sh
 ```
 
-It deletes `renderer/dist` and `main/dist`, then runs `npm ci`, `npm run make-index-files` and
-`npm run build` in `renderer/`, and `npm ci`, `npm run build` and `npm run package` in `main/`. It
+It deletes `app/renderer/dist` and `app/main/dist`, then runs `npm ci`, `npm run make-index-files` and
+`npm run build` in `app/renderer/`, and `npm ci`, `npm run build` and `npm run package` in `app/main/`. It
 stops at the first command that fails. `npm ci` installs the versions in `package-lock.json`, as
 CI does, and leaves that file unchanged. `npm run package` is electron-builder with the targets in
-`main/electron-builder.yml`, so on Windows it writes the NSIS installer and the portable exe to
-`main/dist/`. Outside CI and without a tag, electron-builder uploads nothing. It signs nothing
+`app/main/electron-builder.yml`, so on Windows it writes the NSIS installer and the portable exe to
+`app/main/dist/`. Outside CI and without a tag, electron-builder uploads nothing. It signs nothing
 either, since the repo sets no certificate.
 
 ## Dependencies
@@ -203,22 +203,22 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
 - The `allowscripts` pre-commit hook fails when an entry names a package that the lock file has at
   another version or without an install script
   ([scripts.md](modules/scripts.md#allowscriptspy)).
-- `renderer/` and `docs/` have no `allowScripts`: Vite 8 in `renderer/` builds with Rolldown and
+- `app/renderer/` and `docs/` have no `allowScripts`: Vite 8 in `app/renderer/` builds with Rolldown and
   does not need esbuild. npm skips the scripts of `vue-demi`, `unrs-resolver` and the esbuild of
   `docs/`, and the tests and builds pass without them.
 - An `overrides` entry has its reason in the module doc of its folder, or here for `docs/`.
 - `overrides` in `docs/package.json` sets `vite` to 6.x. VitePress 1.6.4, the newest stable
   release, depends on Vite 5, whose dev server has advisories that only Vite 6.4.4 and newer fix.
   On Vite 6 the build writes the same pages, and `npm run dev` and `npm run preview` serve them. Remove the override with a VitePress release that depends on Vite 6 or newer.
-- npm lists `postcss-selector-parser` 6.1.5 in `renderer/` and `docs/` as vulnerable to
+- npm lists `postcss-selector-parser` 6.1.5 in `app/renderer/` and `docs/` as vulnerable to
   GHSA-rj75-hqrm-r3gf. Tailwind CSS 3 depends on it through `^6`, and 6.1.5 has the fix
   backported from 7.1.6, but the advisory names only 7.1.6 as fixed. So no override moves
   Tailwind CSS 3 to version 7.
-- `renderer/` keeps vue3-apexcharts on `~1.8.0` and apexcharts on `^4.0.0`. vue3-apexcharts 1.9.0
+- `app/renderer/` keeps vue3-apexcharts on `~1.8.0` and apexcharts on `^4.0.0`. vue3-apexcharts 1.9.0
   and newer, and apexcharts 5.3.0 and newer, are under the ApexCharts license, which limits use by
   an organization's revenue, instead of the MIT License. Moving to them is the maintainer's
   licensing decision.
-- A Vue update in `renderer/` must keep the watchers of a component in the order they are
+- A Vue update in `app/renderer/` must keep the watchers of a component in the order they are
   defined, which `CheckedItem.vue` needs
   ([renderer-price-check.md](modules/renderer-price-check.md)).
   `specs/web/watch-order.test.ts` there fails on a Vue that changes the order.

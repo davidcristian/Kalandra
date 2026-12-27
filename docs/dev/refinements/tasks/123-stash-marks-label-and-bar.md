@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** renderer
-**Origin:** [renderer/src/web/stash-prices/StashHighlights.vue](../../../../renderer/src/web/stash-prices/StashHighlights.vue)
+**Origin:** [app/renderer/src/web/stash-prices/StashHighlights.vue](../../../../app/renderer/src/web/stash-prices/StashHighlights.vue)
 **Verified:** 2026-10-28
 
 `StashHighlights.vue` sets the text at 0.28 of a normal tab's cell (`FONT_CELLS`), and at least 10

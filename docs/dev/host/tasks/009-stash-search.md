@@ -5,12 +5,12 @@
 **Origin:** [docs/stash-search.md](../../../stash-search.md)
 **Verified:** 2026-10-26
 
-**Claims.** `stashSearch` in `main/src/shortcuts/text-box.ts` focuses the game, puts the text on the
+**Claims.** `stashSearch` in `app/main/src/shortcuts/text-box.ts` focuses the game, puts the text on the
 clipboard, and presses Ctrl + F, Ctrl + V and Enter. When the game window does not have the focus
-after that, `focusGameFor` in `main/src/windowing/OverlayWindow.ts` logs
+after that, `focusGameFor` in `app/main/src/windowing/OverlayWindow.ts` logs
 `warn [Overlay] Skipped a stash search because the game window does not have the focus` and nothing
 is pressed. The search text stays on the clipboard, also with Restore clipboard ticked in Settings,
-Hotkeys (`throttle` in `main/src/shortcuts/HostClipboard.ts`). The game does the rest.
+Hotkeys (`throttle` in `app/main/src/shortcuts/HostClipboard.ts`). The game does the rest.
 [docs/stash-search.md](../../../stash-search.md) and [docs/item-info.md](../../../item-info.md)
 say:
 
@@ -22,7 +22,7 @@ say:
   for an item with a price note, types the note in quotes. With Filter by set to Price and Item,
   the dollar sign also adds the name when the note and the name, with their quotes, are at most 50
   characters together (`note.length + name.length < 51` in
-  `renderer/src/web/item-check/hotkeyable-actions.ts`, where both are `JSON.stringify` output).
+  `app/renderer/src/web/item-check/hotkeyable-actions.ts`, where both are `JSON.stringify` output).
   That is 46 characters without the four quotes. The open question is whether the game's search
   box has a length limit, and whether 50 is that limit.
 - The game matches a search against the item text in the language it runs in. So the English
@@ -31,7 +31,7 @@ say:
   language: the first search of a new widget, and `Currency`, `"Martial Weapon"`,
   `"Waystone Tier"`, `"Rarity: Normal"` and `"Number of Trials:"` of `Dump sorting`
   (`entrySearchText` in
-  `renderer/src/web/stash-search/presets.ts`). In English, `"Number of Trials:"` finds the items
+  `app/renderer/src/web/stash-search/presets.ts`). In English, `"Number of Trials:"` finds the items
   that the earlier search `Trials:` found.
 - With Restore clipboard on, a game that stalls before it pastes still pastes the search, never the
   text copied before it.

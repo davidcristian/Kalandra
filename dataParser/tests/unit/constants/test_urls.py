@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from constants.lang import LANGUAGES
 from constants.urls import LANG_URLS
 
-TRADE_HOST = Path(__file__).parents[4] / "renderer" / "src" / "web" / "trade-host.ts"
+TRADE_HOST = Path(__file__).parents[4] / "app" / "renderer" / "src" / "web" / "trade-host.ts"
 
 
 def app_trade_hosts() -> dict[str, set[str]]:

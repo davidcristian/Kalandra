@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** config
-**Origin:** [renderer/src/web/Config.ts](../../../../renderer/src/web/Config.ts)
+**Origin:** [app/renderer/src/web/Config.ts](../../../../app/renderer/src/web/Config.ts)
 **Verified:** 2026-10-27
 
 `upgradeConfig()` runs every step whose number is above the stored `configVersion`. A user can

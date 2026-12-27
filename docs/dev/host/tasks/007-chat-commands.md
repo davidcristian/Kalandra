@@ -5,7 +5,7 @@
 **Origin:** [docs/chat-commands.md](../../../chat-commands.md)
 **Verified:** 2026-10-26
 
-**Claims.** `typeInChat` in `main/src/shortcuts/text-box.ts` only presses keys and pastes text. What
+**Claims.** `typeInChat` in `app/main/src/shortcuts/text-box.ts` only presses keys and pastes text. What
 happens next is the game's behavior. [docs/chat-commands.md](../../../chat-commands.md),
 [docs/quick-start.md](../../../quick-start.md) and [modules/main.md](../../modules/main.md) say:
 

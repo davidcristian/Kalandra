@@ -2,10 +2,10 @@
 
 **Status:** done 2026-10-26
 **Area:** main
-**Origin:** [main/src/shortcuts/HostClipboard.ts](../../../../main/src/shortcuts/HostClipboard.ts)
+**Origin:** [app/main/src/shortcuts/HostClipboard.ts](../../../../app/main/src/shortcuts/HostClipboard.ts)
 **Verified:** 2026-10-26
 
-`typeInChat()` and `stashSearch()` in `main/src/shortcuts/text-box.ts` put their text on the
+`typeInChat()` and `stashSearch()` in `app/main/src/shortcuts/text-box.ts` put their text on the
 clipboard and press the keys inside `restoreShortly()` in `HostClipboard.ts`. With Restore clipboard
 on, `restoreShortly()` writes the previous clipboard text back after a fixed 120 ms
 (`RESTORE_AFTER`), whether or not the game has read the clipboard. A game that handles the
@@ -19,7 +19,7 @@ case rarer but does not rule it out. The Restore clipboard row of
 [settings.md](../../../settings.md) states the risk until this task closes.
 
 Done looks like: a decision for the maintainer, then the change with a test through the fakes of
-`main/specs/fake-chat.ts`, and the user pages updated. The options:
+`app/main/specs/fake-chat.ts`, and the user pages updated. The options:
 
 - Restore when the game window loses focus, so the command text stays on the clipboard while the
   user plays. A paste in the game after a command then pastes the command text, and a game that

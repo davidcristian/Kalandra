@@ -7,7 +7,7 @@
 
 **Claims.** The Map check / Item info row in Settings, Hotkeys sets the `hotkey` of the item check
 widget, which has no default. The widget shows Map check when `isMapLike` in
-`renderer/src/web/item-check/WidgetItemCheck.vue` is true, and Item info otherwise. `isMapLike` is
+`app/renderer/src/web/item-check/WidgetItemCheck.vue` is true, and Item info otherwise. `isMapLike` is
 true for a non-unique item of the category `Map`, which holds Waystones, and for the
 `Expedition Logbook`. [docs/map-check.md](../../../map-check.md) and
 [docs/item-info.md](../../../item-info.md) say:

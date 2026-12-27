@@ -2,7 +2,7 @@
 
 **Status:** open
 **Area:** parser
-**Origin:** [renderer/src/parser/Parser.ts](../../../../renderer/src/parser/Parser.ts)
+**Origin:** [app/renderer/src/parser/Parser.ts](../../../../app/renderer/src/parser/Parser.ts)
 **Verified:** 2026-10-18
 
 When the first line of copied item text is not the item class line of the app's language,
@@ -12,7 +12,7 @@ of `en`, `th` and `cmn-Hans` in that list is `Rarity: `, and `en` comes first. E
 an `itemClassLine`, and no code reads it.
 
 Main passes Thai and Simplified Chinese item text on, because `isPoeItem()` in
-`main/src/shortcuts/HostClipboard.ts` accepts text that starts with their item class lines. The renderer lookup then
+`app/main/src/shortcuts/HostClipboard.ts` accepts text that starts with their item class lines. The renderer lookup then
 returns `en` for both, whatever the app's language. With the app set to English, the window shows
 `POE2 language doesn't match Kalandra` with the help text
 `POE2 is set to English but Kalandra is currently set to English`.

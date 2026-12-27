@@ -2,12 +2,12 @@
 
 **Status:** done 2026-10-27
 **Area:** renderer
-**Origin:** [renderer/src/web/settings/hotkeys.vue](../../../../renderer/src/web/settings/hotkeys.vue)
+**Origin:** [app/renderer/src/web/settings/hotkeys.vue](../../../../app/renderer/src/web/settings/hotkeys.vue)
 **Verified:** 2026-10-27
 
 Settings, Hotkeys has a Map check row and an Item info row. Both edit
 `_configModelValue(itemCheckWidget, "hotkey")` in `hotkeys.vue`, so a key set in one shows in the
-other. `getConfigForHost()` in `renderer/src/web/Config.ts` registers that key as one `copy-item`
+other. `getConfigForHost()` in `app/renderer/src/web/Config.ts` registers that key as one `copy-item`
 action with the target `item-check`. `WidgetItemCheck.vue` shows Map check when `isMapLike` is true
 and Item info for any other item.
 
@@ -16,7 +16,7 @@ The docs already describe the shared key: [docs/settings.md](../../../settings.m
 [runbooks/in-game-check.md](../../runbooks/in-game-check.md#4-the-price-check-keys).
 
 Done looks like: a decision by the maintainer. Either one row replaces the two, its label names both
-uses as a new string in `renderer/public/data/en/app_i18n.json`, and docs/settings.md and
+uses as a new string in `app/renderer/public/data/en/app_i18n.json`, and docs/settings.md and
 docs/map-check.md describe the one row. Or both rows stay, the reason goes into the History and the
 task is declined.
 

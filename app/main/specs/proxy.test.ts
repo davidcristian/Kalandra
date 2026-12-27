@@ -111,7 +111,7 @@ afterAll(() => {
 });
 
 const fetchPath = "/proxy/www.pathofexile.com/api/trade2/fetch/abc";
-// Host.proxy in renderer/src/web/background/IPC.ts sends this header
+// Host.proxy in app/renderer/src/web/background/IPC.ts sends this header
 const PROXY_HEADER = "x-kalandra-proxy";
 
 describe("the /proxy route", () => {

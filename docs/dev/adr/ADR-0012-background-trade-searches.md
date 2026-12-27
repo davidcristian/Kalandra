@@ -20,7 +20,7 @@ that sends them on a timer can reach the limit without the user noticing. On 202
 ## Decision
 
 **1. Only the stash prices reader and pricer send trade requests without a key press or a click.**
-Besides decision 9, they are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
+Besides decision 9, they are `createStashReader()` in `app/renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
 `stash-pricer.ts` beside it. Another trade request without a key press needs a new decision. Reason: few modules
 keep the rules below, and a review sees any new background request.
 
@@ -61,7 +61,7 @@ IP, so a separate limiter set would not count the price checks.
 
 **7. The Expedition gems are searched from one key press, faster, and leave room.** The press that reads the panel starts one
 search for each gem that the price file does not price (`createGemPricer()` in
-`renderer/src/web/expedition-prices/gem-pricer.ts`): the user chooses a reward while the panel is open. It sends one
+`app/renderer/src/web/expedition-prices/gem-pricer.ts`): the user chooses a reward while the panel is open. It sends one
 search at a time, at most every 3 seconds instead of 15, under decisions 4, 5 and 6, and only when more than 5 requests
 are free in each window of more than 10 requests. A trade error stops the gems for a minute. A price is kept for an hour,
 since the same gems return in many panels, and no waiting gem is searched once the prices are hidden. Reason: the limits

@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** main
-**Origin:** [main/src/host-files/GameLogWatcher.ts](../../../../main/src/host-files/GameLogWatcher.ts)
+**Origin:** [app/main/src/host-files/GameLogWatcher.ts](../../../../app/main/src/host-files/GameLogWatcher.ts)
 **Verified:** 2026-10-26
 
 On macOS, `GameLogWatcher` looks for `Client.txt` only in `~/Library/Caches/com.GGG.PathOfExile/Logs/`,

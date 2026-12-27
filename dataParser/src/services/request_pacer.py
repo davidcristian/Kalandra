@@ -9,7 +9,7 @@ from typing import Protocol
 logger = logging.getLogger(__name__)
 
 # The app also starts at one trade request per 5 seconds until the trade site sends its limits
-# (RATE_LIMIT_RULES in renderer/src/web/price-check/trade/common.ts)
+# (RATE_LIMIT_RULES in app/renderer/src/web/price-check/trade/common.ts)
 MIN_INTERVAL_SECONDS = 5.0
 MAX_RETRIES = 3
 DEFAULT_RETRY_SECONDS = 60.0
