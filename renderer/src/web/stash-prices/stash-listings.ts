@@ -3,6 +3,8 @@ import { TradeResponseError } from "@/web/price-check/trade/trade-response";
 /** A trade site fetch result with the fields `readListing` checks; the other fields stay as the site sent them. */
 export interface StashFetchResult {
   id: string;
+  /** True for a listing that was sold or removed. */
+  gone?: unknown;
   item: Record<string, unknown> & { id: string; w: number; h: number };
   listing: Record<string, unknown> & {
     indexed: string;
@@ -37,8 +39,26 @@ export interface StashSearch {
 /** Which of the account's listings a search returns. */
 export type ListingKind = "unpriced" | "priced";
 
-/** Returns the search for every listing of the account that has no price, or that has one, newest first. */
-export function stashSearchBody(accountName: string, kind: ListingKind) {
+/** A part of the account's listings: the lowest and highest item level or stack size, and the site's item category. */
+export interface ItemGroup {
+  levels?: [number, number];
+  stacks?: [number, number];
+  category?: string;
+}
+
+/** What a search of the account's listings returns: those without a price, of every item and newest first by default. */
+export interface AccountSearch {
+  kind?: ListingKind;
+  group?: ItemGroup;
+  oldestFirst?: boolean;
+}
+
+/** Returns the search for the account's listings. */
+export function stashSearchBody(
+  accountName: string,
+  { kind = "unpriced", group = {}, oldestFirst = false }: AccountSearch = {},
+) {
+  const { levels, stacks, category } = group;
   return {
     query: {
       status: { option: "any" },
@@ -50,9 +70,22 @@ export function stashSearchBody(accountName: string, kind: ListingKind) {
             ...(kind === "unpriced" && { sale_type: { option: kind } }),
           },
         },
+        ...((levels || category) && {
+          type_filters: {
+            filters: {
+              ...(levels && { ilvl: { min: levels[0], max: levels[1] } }),
+              ...(category && { category: { option: category } }),
+            },
+          },
+        }),
+        ...(stacks && {
+          misc_filters: {
+            filters: { stack_size: { min: stacks[0], max: stacks[1] } },
+          },
+        }),
       },
     },
-    sort: { indexed: "desc" },
+    sort: { indexed: oldestFirst ? "asc" : "desc" },
   };
 }
 
@@ -104,9 +137,9 @@ function isStashFetchResult(value: unknown): value is StashFetchResult {
   );
 }
 
-/** Returns the listing of a fetch result, or undefined when the result lacks a field the reader needs. */
+/** Returns the listing of a fetch result, or undefined when it is sold or lacks a field the reader needs. */
 export function readListing(result: unknown): StashListing | undefined {
-  if (!isStashFetchResult(result)) return undefined;
+  if (!isStashFetchResult(result) || result.gone === true) return undefined;
   const { item, listing } = result;
   return {
     id: result.id,

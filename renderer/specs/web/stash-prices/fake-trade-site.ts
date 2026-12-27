@@ -64,10 +64,41 @@ function isAccountSearch(body: unknown): boolean {
   return JSON.stringify(body).includes('"account":');
 }
 
+/** Returns true for a listing with the category and the item level that an account search asks for. */
+function isInGroup({ item }: SavedResult, body: unknown): boolean {
+  const { query } = body as {
+    query: {
+      filters: {
+        type_filters?: {
+          filters: {
+            ilvl?: { min: number; max: number };
+            category?: { option: string };
+          };
+        };
+        misc_filters?: {
+          filters: { stack_size: { min: number; max: number } };
+        };
+      };
+    };
+  };
+  const { ilvl, category } = query.filters.type_filters?.filters ?? {};
+  const stacks = query.filters.misc_filters?.filters.stack_size;
+  const level = Number(item.ilvl);
+  const stack = Number(item.stackSize);
+  return (
+    (!ilvl || (level >= ilvl.min && level <= ilvl.max)) &&
+    (!stacks || (stack >= stacks.min && stack <= stacks.max)) &&
+    (!category || `${String(item.category)}.`.startsWith(`${category.option}.`))
+  );
+}
+
+/** The most ids that the site returned for one search of an account on 2026-12-27. */
+export const PAGE = 50;
+
 /**
  * Responds to the searches and fetches of the reader from `listings`, the account's listings without a price, newest
- * first, and the searches of an item from `offers`, cheapest first. A search returns the first 100 ids, as the
- * trade site does.
+ * first, and the searches of an item from `offers`, cheapest first. An account search returns the
+ * first 50 ids, as the trade site does.
  */
 export class FakeTradeSite {
   listings: SavedResult[] = SAVED.map((saved) => structuredClone(saved));
@@ -80,6 +111,8 @@ export class FakeTradeSite {
   fetches: string[][] = [];
   /** The searches the site reports in its 6 hour window after a search. */
   searchesIn6Hours = 1;
+  /** Whether the listings have one time, so that the oldest first can return some of the newest. */
+  isTied = false;
   /** An answer the site sends instead of data, such as an error. */
   failure: Answer | null = null;
   /** Runs after each fetch, before the reader reads the response. */
@@ -97,13 +130,19 @@ export class FakeTradeSite {
       const isAccount = isAccountSearch(body);
       const isUnpriced = JSON.stringify(body).includes('"unpriced"');
       const ofAccount = isUnpriced ? this.listings : this.priced;
-      const found = isAccount ? ofAccount : this.offers;
+      const found = isAccount
+        ? ofAccount.filter((listing) => isInGroup(listing, body))
+        : this.offers;
+      if (JSON.stringify(body).includes('"indexed":"asc"')) {
+        if (this.isTied) found.splice(0, Math.min(37, found.length - PAGE));
+        else found.reverse();
+      }
       const ids = found.map((listing) => listing.id);
       return this.answer({
         status: 200,
         body: JSON.stringify({
           id: `query-${this.searches.length}`,
-          result: ids.slice(0, 100),
+          result: ids.slice(0, isAccount ? PAGE : 100),
           total: (!isAccount && this.offersTotal) || ids.length,
         }),
         headers: headers(

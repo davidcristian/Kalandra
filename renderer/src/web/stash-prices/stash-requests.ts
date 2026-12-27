@@ -7,7 +7,7 @@ import {
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { readTradeData } from "@/web/price-check/trade/trade-response";
 import {
-  type ListingKind,
+  type AccountSearch,
   readListing,
   readSearch,
   stashSearchBody,
@@ -46,28 +46,33 @@ export const RETRY_MS = 30_000;
 /** A reason a background request waits: the price check is open, a request waits in the limiters, or the limiters are full or restricted. */
 export type PauseReason = "price-check-open" | "busy" | "rate-limited";
 
-function sleep(ms: number): Promise<void> {
+export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Waits until a background fetch can go without a wait in the FETCH limiters: 30 seconds at a time while the price
- * check is shown or a fetch waits in the limiters, else the limiters' own wait. Returns null when the fetch can go,
- * the reason when the wait would end after `deadline`, and "stopped" when `stopped()` returns true after a wait.
- */
-export async function holdForFetch(hold: {
+interface RequestHold {
   priceCheckShown: () => boolean;
   deadline: number;
   stopped: () => boolean;
   onPause: (reason: PauseReason) => void;
-}): Promise<PauseReason | "stopped" | null> {
+}
+
+/**
+ * Waits until a background request can go without a wait in its limiters: 30 seconds at a time while the price check is
+ * shown or a request waits in the limiters, else the limiters' own wait. Returns null when the request can go, the
+ * reason when the wait would end after `deadline`, and "stopped" when `stopped()` returns true after a wait.
+ */
+export async function holdRequest(
+  limiters: Set<RateLimiter>,
+  hold: RequestHold,
+): Promise<PauseReason | "stopped" | null> {
   for (;;) {
     const reason: PauseReason | null = hold.priceCheckShown()
       ? "price-check-open"
-      : hasQueue(RATE_LIMIT_RULES.FETCH)
+      : hasQueue(limiters)
         ? "busy"
         : null;
-    const wait = reason ? RETRY_MS : waitTime(RATE_LIMIT_RULES.FETCH);
+    const wait = reason ? RETRY_MS : waitTime(limiters);
     if (wait === 0) return null;
     if (Date.now() + wait > hold.deadline) return reason ?? "rate-limited";
     if (reason) hold.onPause(reason);
@@ -76,11 +81,16 @@ export async function holdForFetch(hold: {
   }
 }
 
-/** Sends the search for the account's listings, those without a price or with one, through the SEARCH limiters. */
+/** Waits until a background fetch can go, as `holdRequest()` does. */
+export async function holdForFetch(hold: RequestHold) {
+  return await holdRequest(RATE_LIMIT_RULES.FETCH, hold);
+}
+
+/** Sends a search of the account's listings through the SEARCH limiters. */
 export async function sendSearch(
   accountName: string,
   leagueId: string,
-  kind: ListingKind = "unpriced",
+  options?: AccountSearch,
 ): Promise<StashSearch> {
   await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
   const response = await Host.proxy(
@@ -91,7 +101,7 @@ export async function sendSearch(
         "Accept": "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(stashSearchBody(accountName, kind)),
+      body: JSON.stringify(stashSearchBody(accountName, options)),
     },
   );
   adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);

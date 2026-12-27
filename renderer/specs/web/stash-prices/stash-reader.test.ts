@@ -323,7 +323,7 @@ describe("the stash tab reader", () => {
     );
   });
 
-  it("reads only the newest 100 listings when the account has more, and counts all of them", async () => {
+  it("reads only the newest 50 listings when the account has over 100, and counts all of them", async () => {
     site.listings = Array.from({ length: 150 }, (_, idx) =>
       copyOf(SAVED[idx % SAVED.length], `listing-${idx}`, idx % 2 ? TAB : "x"),
     );
@@ -331,12 +331,12 @@ describe("the stash tab reader", () => {
     // The account limit allows 6 fetches in 6 seconds, so the reader waits between them
     await checkNow(20_000);
 
-    expect(reader.state).toMatchObject({ total: 150, read: 100 });
-    expect(site.fetches).toHaveLength(10);
+    expect(reader.state).toMatchObject({ total: 150, read: 50, hasMore: true });
+    expect(site.fetches).toHaveLength(5);
     expect(site.fetches.flat()).toEqual(
-      site.listings.slice(0, 100).map((saved) => saved.id),
+      site.listings.slice(0, 50).map((saved) => saved.id),
     );
-    expect(reader.state.listings).toHaveLength(50);
+    expect(reader.state.listings).toHaveLength(25);
     expect(reader.state.status).toBe("waiting");
   });
 

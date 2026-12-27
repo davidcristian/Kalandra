@@ -1,14 +1,13 @@
 import { shallowReactive } from "vue";
 import { logToMain } from "@/web/background/log-to-main";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { readAccount } from "./account-read";
+import { createListingStore } from "./listing-store";
 import type { StashListing } from "./stash-listings";
 import {
   hasQueue,
-  holdForFetch,
   type PauseReason,
   RETRY_MS,
-  sendFetch,
-  sendSearch,
   longSearchCount,
   waitTime,
 } from "./stash-requests";
@@ -18,8 +17,9 @@ import {
   type ReaderSettings,
 } from "./reader-settings";
 
-// The trade site returns at most 10 listings per fetch request
-const FETCH_SIZE = 10;
+/** The most listings of the tab, older than the last search returns, that a check reads again, and that a quick one does. */
+const RECHECK = 200;
+const QUICK_RECHECK = 50;
 
 /** The least time between two checks after the user changed the tab: the site lists an item about a minute later. */
 export const QUICK_MS = 60_000;
@@ -54,15 +54,21 @@ export interface ReaderState {
   tabs: string[];
   /** The count of the account's listings without a price that the last search reported. */
   total: number | null;
-  /** The ids the last search returned, at most 100. */
+  /** How many of them are loaded. */
   read: number;
+  /** Whether the account has more listings than one search returns, so that only `readAll()` reads them all. */
+  hasMore: boolean;
   lastCheckAt: number | null;
   nextCheckAt: number | null;
 }
 
-const NO_LISTINGS = { listings: [], tabs: [], total: null, read: 0 };
-
-type RunEnd = "done" | "stopped" | PauseReason;
+const NO_LISTINGS = {
+  listings: [],
+  tabs: [],
+  total: null,
+  read: 0,
+  hasMore: false,
+};
 
 /** Creates the reader that searches the account's listings without a price when the user enters a hideout or asks for it, and keeps those in the tab. */
 export function createStashReader(sources: ReaderSources) {
@@ -73,10 +79,9 @@ export function createStashReader(sources: ReaderSources) {
     lastCheckAt: null,
     nextCheckAt: null,
   });
-  // Each fetched id, with its listing, or null when the fetch had no readable listing for it
-  const fetched = new Map<string, StashListing | null>();
+  const store = createListingStore();
   let fetchedFor: string | null = null;
-  let order: string[] = [];
+  let readsAll = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let runId = 0;
   let running = false;
@@ -113,7 +118,8 @@ export function createStashReader(sources: ReaderSources) {
   }
 
   function publish(tabName: string) {
-    const readable = order.flatMap((id) => fetched.get(id) ?? []);
+    const readable = store.listings();
+    state.read = Math.min(store.count(), state.total ?? 0);
     state.listings = readable.filter(({ stashName }) => stashName === tabName);
     state.tabs = [...new Set(readable.map(({ stashName }) => stashName))];
   }
@@ -122,53 +128,32 @@ export function createStashReader(sources: ReaderSources) {
     return JSON.stringify(state.listings.map(({ id, x, y }) => [id, x, y]));
   }
 
-  async function read(
-    id: number,
-    settings: ReaderSettings,
-    deadline: number,
-  ): Promise<RunEnd> {
+  async function read(id: number, settings: ReaderSettings, isQuick: boolean) {
     const key = keyOf(settings);
     if (key !== fetchedFor) {
-      fetched.clear();
-      order = [];
+      store.clear();
       fetchedFor = key;
     }
-    const search = await sendSearch(
-      sources.accountName().trim(),
-      sources.leagueId() ?? "",
-    );
-    if (id !== runId) return "stopped";
-
-    const listed = new Set(search.ids);
-    for (const fetchedId of [...fetched.keys()]) {
-      if (!listed.has(fetchedId)) fetched.delete(fetchedId);
-    }
-    order = search.ids;
-    state.total = search.total;
-    state.read = search.ids.length;
-    publish(settings.tabName);
-
-    // The search gives no sign that an item moved, so each check reads every listing's place again
-    for (let start = 0; start < search.ids.length; start += FETCH_SIZE) {
-      const end = await holdForFetch({
-        priceCheckShown: sources.priceCheckShown,
-        deadline,
-        stopped: () => id !== runId,
-        onPause: (reason) => {
-          state.status = reason;
-        },
-      });
-      if (end) return end;
-      state.status = "checking";
-      const chunk = search.ids.slice(start, start + FETCH_SIZE);
-      const listings = await sendFetch(search.queryId, chunk);
-      if (id !== runId) return "stopped";
-      for (const listingId of chunk) {
-        fetched.set(listingId, listings.get(listingId) ?? null);
-      }
-      publish(settings.tabName);
-    }
-    return "done";
+    return await readAccount({
+      store,
+      settings,
+      accountName: sources.accountName().trim(),
+      leagueId: sources.leagueId() ?? "",
+      recheck: isQuick ? QUICK_RECHECK : RECHECK,
+      readAll: readsAll,
+      maxHoldMs: intervalMs(settings),
+      priceCheckShown: sources.priceCheckShown,
+      stopped: () => id !== runId,
+      onSearch: ({ ids, total }) => {
+        state.total = total;
+        state.hasMore = total > ids.length;
+        publish(settings.tabName);
+      },
+      onProgress: (pause) => {
+        state.status = pause ?? "checking";
+        if (!pause) publish(settings.tabName);
+      },
+    });
   }
 
   function fail(error: unknown) {
@@ -208,11 +193,12 @@ export function createStashReader(sources: ReaderSources) {
     state.status = "checking";
     state.error = null;
     const before = places();
+    const isQuick = quickChecks > 0;
     quickChecks = Math.max(0, quickChecks - 1);
     try {
-      const end = await read(id, settings, Date.now() + intervalMs(settings));
+      const end = await read(id, settings, isQuick);
       if (end === "stopped") return;
-      if (end === "done") {
+      if (!end) {
         state.status = "waiting";
         state.lastCheckAt = Date.now();
         loggedError = null;
@@ -220,20 +206,20 @@ export function createStashReader(sources: ReaderSources) {
         if (quickChecks > 0) schedule(QUICK_MS);
       } else {
         state.status = end;
-        schedule(RETRY_MS);
+        if (end !== "budget-reached") schedule(RETRY_MS);
       }
     } catch (error) {
       if (id !== runId) return;
       fail(error);
     } finally {
-      if (id === runId) running = false;
+      if (id === runId) running = readsAll = false;
     }
   }
 
   function forget() {
-    fetched.clear();
+    store.clear();
     fetchedFor = null;
-    order = [];
+    readsAll = false;
     Object.assign(state, NO_LISTINGS);
   }
 
@@ -294,7 +280,21 @@ export function createStashReader(sources: ReaderSources) {
     return check();
   }
 
-  return { state, refresh, enterHideout, tabOpened, checkNow, stop };
+  /** Checks at once and reads every listing of the account, which can take minutes. */
+  function readAll(): Promise<void> {
+    readsAll = !running;
+    return check();
+  }
+
+  return {
+    state,
+    refresh,
+    enterHideout,
+    tabOpened,
+    checkNow,
+    readAll,
+    stop,
+  };
 }
 
 export type StashReader = ReturnType<typeof createStashReader>;

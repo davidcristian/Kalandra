@@ -28,18 +28,16 @@ keep the rules below, and a review sees any new background request.
 turning it off stops the timer and the running check. It also needs the account name and a league. Reason: the
 searches use the user's IP and the user's share of the limit.
 
-**3. It is paced.** The reader sends one search per check. It checks when it starts and when the player enters a hideout,
+**3. It is paced.** The reader sends one search per check, and one more for the oldest
+listings when both together can return them all and some are not loaded. It checks when it starts and when the player enters a hideout,
 at most once per interval: 10 minutes by default and 5 at least. After the hotkey shows the marks it checks up to 3
 times, at least a minute apart, and stops at the first check that finds a change; after the hotkey found another tab it
-checks once. No timer repeats it, so nothing is searched while the user plays without returning to a hideout. It fetches every listing the search returns, 10 per request and one request at a time, so at most 10 requests
-a check. The pricer sends at most one search every 15 seconds, never two at once, and fetches the 20 cheapest listings
+checks once. No timer repeats it, so nothing is searched while the user plays without returning to a hideout. It fetches every listing the search returns, and up to 200 older ones of the tab, 50 in
+a quick check, 10 per request and one request at a time. The pricer sends at most one search every 15 seconds, never two at once, and fetches the 20 cheapest listings
 of it in two requests; an item that the price file prices needs no request. Reason: the search order does not change
 when an item moves within the tab or a whole tab moves, so only a fetch shows an item's place; 15 seconds keeps the
-pricer at 20 of the 30 searches the site allows in 5 minutes. The search is never split, so a check reads at most
-the newest 100 listings of the account, and the panel tells the user to price or make private their other public
-tabs. Reason: on 2026-10-28 a split by item category needed 11 to 64 searches and 138 fetches a check for an account
-of 1373 listings, more than the site allows at the default interval
-([refinement 115](../refinements/tasks/115-stash-prices-reads-the-newest-100.md) has the figures).
+pricer at 20 of the 30 searches the site allows in 5 minutes. A search returns the newest 50 listings of the account (100 before
+2026-12-27), so only decision 10 reads more.
 
 **4. It stays within the user's search budget.** No search goes out while the 6 hour search count is at or above the
 `searchBudget` setting: 400 by default, 0 to 600. The pricer stops earlier, at the budget less the searches the reader
@@ -80,12 +78,20 @@ searches the account's listings with a price and fetches the newest 10, at most 
 decisions 2, 4, 5 and 6. Reason: users set a price that nobody pays on the whole tab, and the reader skips those items, so
 only this search shows that the price is the cause.
 
+**10. The user starts the read of every listing with a click.** **Load all** splits the account's listings by item level, by
+category within one level, by gem type and by the stack size of currency, until the newest and the oldest listings of each
+group are all of it (`full-read.ts`). It sends at most one search every 15 seconds and one fetch every 4, under decisions 4, 5 and
+6, and the pricer waits for it. Reason: a split costs too many requests for each check
+([refinement 115](../refinements/tasks/115-stash-prices-reads-the-newest-100.md)), but the reader keeps what it read and fetches a
+listing by its id without a search, so one split is enough.
+
 ## Consequences
 
 - A price check can find one more search and up to ten more fetches in the limiters from the last background check.
 - Pricing 60 items that need a search takes at least 15 minutes and 60 searches of the budget.
-- An item in the tab that is older than the account's newest 100 listings without a price is not read until the user
-  prices the newer ones or makes their tabs private.
+- An item of the tab that was never among the newest 50 listings, or that moved into the tab later, is not read until the
+  user clicks **Load all**. Neither is one of more than 100 listings with the same level and category.
+- An older item that left the tab stays marked until a check fetches it again, which takes more than one with over 200.
 - `specs/web/stash-prices/stash-reader.test.ts` and `stash-pricer.test.ts` check each decision against a fake trade
   site with fake timers.
 

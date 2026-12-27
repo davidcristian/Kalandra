@@ -69,7 +69,8 @@ These searches do not count toward **Max trade searches per 6 hours**.
 ## The widget
 
 Click the tags icon in the main button bar to see the status, the last and next refresh, the searches used, and the 8
-most valuable items. **Refresh** reads the tab at once.
+most valuable items. **Refresh** reads the tab at once. **Load all** reads all your unpriced items, when you have more than
+one refresh reads.
 
 | Status | What it means |
 | --- | --- |
@@ -140,8 +141,11 @@ sent. With the alternative price checking, each click on an item copies that ite
 
 ## Limits
 
-- Kalandra reads your newest 100 items without a price, in all your public tabs together. If you have more, make your
-  other tabs private.
+- A refresh reads your newest 50 items without a price, in all your public tabs together, and keeps the items of the tab
+  that it read before. With at most 100 such items it usually reads them all.
+- **Load all** reads the rest, once. It takes about 7 minutes and 25 trade searches for 600 items, and waits during your price
+  checks. It can miss some items when more than 100 have the same category and item level.
+- If your other public tabs have many items, make them private, so new items of your tab stay among the newest 50.
 - An Expedition Logbook and an item with mutated modifiers cannot be priced.
 - With an app **Language** other than English, set **Preferred trade site** on the General page to the site for your
   language.

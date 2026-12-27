@@ -216,17 +216,27 @@ describe("the stash prices widget", () => {
     );
   });
 
-  it("shows the error, the newest 100 of more listings with how to read all, and a budget limited to 600", async () => {
+  it("shows the error, how many of more listings are loaded, and a budget limited to 600", async () => {
     const text = await panelText(
       { searchBudget: 900 },
       { status: "error", error: "Rate limit exceeded", total: 150, read: 100 },
     );
 
     expect(text).toContain("/ 600");
-    expect(text).toContain(
-      "Only your newest 100 of 150 unpriced items are loaded. To load the rest, make your other tabs private.",
-    );
+    expect(text).toContain("100 of 150 unpriced items are loaded.");
     expect(text).toContain("Trade site error: Rate limit exceeded");
+  });
+
+  it("shows the button that loads all only when one search does not return all", async () => {
+    const settings = { searchBudget: 400 };
+    const state = { status: "waiting", total: 150, read: 150 } as const;
+
+    expect(await panelText(settings, { ...state, hasMore: true })).toContain(
+      "Load all",
+    );
+    expect(
+      await panelText(settings, { ...state, hasMore: false }),
+    ).not.toContain("Load all");
   });
 
   it.each([

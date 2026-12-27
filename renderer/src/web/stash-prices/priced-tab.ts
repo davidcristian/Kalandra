@@ -56,7 +56,7 @@ export function createPricedLook(sources: ReaderSources) {
       const search = await sendSearch(
         sources.accountName().trim(),
         sources.leagueId() ?? "",
-        "priced",
+        { kind: "priced" },
       );
       const end = await holdForFetch({
         priceCheckShown: sources.priceCheckShown,

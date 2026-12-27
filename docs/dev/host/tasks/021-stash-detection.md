@@ -74,6 +74,7 @@ lines; a constant that is off becomes one with the measured numbers.
    Do it at 1920 x 1080, where the grid lines are thinnest, and at 2560 x 1440. Then turn **Detect tab automatically** off,
    check **Quad tab** and Save: 24 x 24 cells show.
    Then press the key over a quad tab with more than 160 items, of an account with more than 100 listings: the marks show.
+   Click **Load all** in the widget: the loaded count reaches the total, and new items added later keep the older marks.
 10. **A controller.** Turn on **Enable binding controller buttons** and set two buttons for the hotkey. With the controller layout, open a normal and a
    quad tab, each in a folder and outside one, and press them: the marks or the alignment view lie on the cells within 3
    pixels, and a second press hides them. Hold the buttons: they count once. Press them with another program in front:

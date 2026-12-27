@@ -13,9 +13,8 @@
       <div>{{ t(":last_check", { time: lastCheck }) }}</div>
       <div v-if="nextCheck">{{ t(":next_check", { time: nextCheck }) }}</div>
       <div>{{ t(":searches", { count: searches, budget }) }}</div>
-      <div v-if="onlyNewest" class="text-orange-400">
-        {{ t(":only_newest", { read: state.read, total: state.total }) }}
-        {{ t(":price_other_tabs") }}
+      <div v-if="someLoaded" class="text-orange-400">
+        {{ t(":some_loaded", { read: state.read, total: state.total }) }}
       </div>
       <div v-if="noItems" class="text-orange-400">{{ noItems }}</div>
       <div :class="statusClass" class="mt-1">{{ statusText }}</div>
@@ -27,6 +26,14 @@
         @click="checkNow"
       >
         {{ t(":check_now") }}
+      </button>
+      <button
+        v-if="state.hasMore"
+        class="btn mt-2"
+        :disabled="state.status === 'checking'"
+        @click="readAll"
+      >
+        {{ t(":read_all") }}
       </button>
     </div>
   </Widget>
@@ -103,7 +110,7 @@ export default defineComponent({
       ),
       searches: computed(() => longSearchCount(RATE_LIMIT_RULES.SEARCH) ?? "?"),
       budget: computed(() => clampBudget(props.config.searchBudget)),
-      onlyNewest: computed(
+      someLoaded: computed(
         () => state.total !== null && state.total > state.read,
       ),
       noItems: useEmptyTabText(),
@@ -122,6 +129,9 @@ export default defineComponent({
       })),
       checkNow() {
         void reader.checkNow();
+      },
+      readAll() {
+        void reader.readAll();
       },
     };
   },
