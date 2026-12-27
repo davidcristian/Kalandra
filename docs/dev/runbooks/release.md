@@ -5,7 +5,7 @@ A release is a published GitHub release on `davidcristian/Kalandra`. Its files a
 ([ADR-0001](../adr/ADR-0001-kalandra-continues-exiled-exchange-2.md), decision 1). Releasing is the
 maintainer's job. Every push, tag and release below needs the maintainer's go-ahead
 ([AGENTS.md](../../../AGENTS.md#safety)). Setting up a machine:
-[DEVELOPING.md](../../../DEVELOPING.md).
+[developing.md](../developing.md).
 
 Kalandra started from Exiled Exchange 2 version `0.16.3`, and its first release is `0.17.0`.
 `origin` holds 90 tags inherited from Exiled Exchange 2, the newest `v0.16.3`, and each one points

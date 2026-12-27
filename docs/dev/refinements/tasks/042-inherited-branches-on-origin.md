@@ -19,9 +19,9 @@ cherry-pick gets ([ADR-0001](../../adr/ADR-0001-kalandra-continues-exiled-exchan
 
 Done looks like: a decision for the maintainer. Either the inherited branches are deleted from
 `origin`, which is outward facing and needs the maintainer, or `dev` stays and
-[DEVELOPING.md](../../../../DEVELOPING.md) states its role. Then `test.yml` names only the
+[developing.md](../../developing.md) states its role. Then `test.yml` names only the
 branches Kalandra uses. The docs that say `test.yml` runs on `dev` change in the same commit:
-DEVELOPING.md, `docs/dev/architecture.md`, ADR-0008, `docs/dev/modules/price-service.md`,
+developing.md, `docs/dev/architecture.md`, ADR-0008, `docs/dev/modules/price-service.md`,
 `docs/dev/runbooks/release.md` and `docs/dev/runbooks/docs-site.md`.
 
 ## History

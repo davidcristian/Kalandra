@@ -3,7 +3,7 @@
 Every agent and every person working in this repo follows these rules. A change that breaks one of them is **not
 done**, even when it works. This file is the contract. The detail is in `docs/dev/`, starting at
 [docs/dev/index.md](docs/dev/index.md), with the map [docs/dev/architecture.md](docs/dev/architecture.md) and the
-decisions in `docs/dev/adr/`. The development loop is in [DEVELOPING.md](DEVELOPING.md); the user docs are in `docs/`.
+decisions in `docs/dev/adr/`. The development loop is in [developing.md](docs/dev/developing.md); the user docs are in `docs/`.
 
 Read this file, then the module doc in `docs/dev/modules/` and the files of the part you are changing. Needing the
 whole codebase in view to make one change means a boundary is missing: say so rather than reading everything.
@@ -93,7 +93,7 @@ default instead, so its result stays the same. A setting that `main` needs also 
 ## What every change must pass
 
 `python scripts/check.py` runs every step below but the data tool's and names each one that failed: run it, after
-`npm ci` in `renderer/`, `main/` and `docs/`, before calling a change done. [DEVELOPING.md](DEVELOPING.md#checks)
+`npm ci` in `renderer/`, `main/` and `docs/`, before calling a change done. [developing.md](docs/dev/developing.md#checks)
 gives each step's own command. CI runs the same steps on Node 24, each job only for a change that can affect it,
 except the renderer and main builds, which run only on a push to `master`.
 
@@ -124,7 +124,7 @@ except the renderer and main builds, which run only on a push to `master`.
    exceptions, never uses a bare `except` or `eval`, and names the rule and its reason in every `noqa`.
 8. **Documentation is part of done.** A change users can see updates its page in `docs/` (features, widgets, price
    check, FAQ). A change to a module's contract updates its doc in `docs/dev/modules/`, a change to a procedure
-   updates its runbook in `docs/dev/runbooks/` or DEVELOPING.md, and work deliberately left for later gets a task
+   updates its runbook in `docs/dev/runbooks/` or developing.md, and work deliberately left for later gets a task
    file in [docs/dev/refinements/](docs/dev/refinements/index.md). A change that makes a rule here false updates
    this file in the same commit.
 9. **The game is out of reach; everything else is not.** An agent cannot run Path of Exile 2, so hotkeys, overlay

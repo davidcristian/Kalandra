@@ -5,7 +5,7 @@ The user docs are a VitePress site built from `docs/` and served at
 under the base path `/Kalandra/`. The developer docs in `docs/dev/` are left out of the site and
 read on GitHub ([ADR-0008](../adr/ADR-0008-developer-docs-layout.md)). The prose rules for every
 page are in [AGENTS.md](../../../AGENTS.md#prose). Setting up a machine:
-[DEVELOPING.md](../../../DEVELOPING.md).
+[developing.md](../developing.md).
 
 ## Setup
 

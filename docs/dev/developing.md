@@ -1,8 +1,8 @@
 # Developing Kalandra
 
 How to set up a machine, run the app from source, run the checks and package it. The rules every
-change follows are in [AGENTS.md](AGENTS.md). The developer docs start at
-[docs/dev/index.md](docs/dev/index.md), and [docs/dev/architecture.md](docs/dev/architecture.md)
+change follows are in [AGENTS.md](../../AGENTS.md). The developer docs start at
+[docs/dev/index.md](index.md), and [docs/dev/architecture.md](architecture.md)
 describes the parts of the app and how they talk to each other.
 
 ## What you need
@@ -10,7 +10,7 @@ describes the parts of the app and how they talk to each other.
 - **Node 24 and npm.** Every CI job that runs Node sets up version 24.
 - **Python 3.12 or newer.** `priceService/` uses only the standard library, and CI tests it on
   3.12. `dataParser/` imports `typing.override`, which Python added in 3.12, and the packages in
-  `dataParser/requirements.txt` ([dataparser.md](docs/dev/modules/dataparser.md#setup)).
+  `dataParser/requirements.txt` ([dataparser.md](modules/dataparser.md#setup)).
 - **pre-commit and coverage**, for example `pip install pre-commit coverage`. Run
   `pre-commit install` once in the repo, and again after `default_install_hook_types` in
   `.pre-commit-config.yaml` changes. It installs the pre-commit hooks and the commit-msg hooks,
@@ -61,7 +61,7 @@ Three more facts about a dev run:
 - **The game data needs its index files.** `npm run make-index-files` writes the `*.index.bin`
   files into `renderer/public/data/<lang>/`, which git ignores. Run it again after any change to
   the data there. What the files hold, and the list of languages, is in
-  [renderer-parser.md](docs/dev/modules/renderer-parser.md#the-game-data).
+  [renderer-parser.md](modules/renderer-parser.md#the-game-data).
 - **The page has the packaged app's Content-Security-Policy.** Vite sends the header from
   `renderer/content-security-policy.ts`, so a policy error in the console is one the packaged app
   has too. One `script-src` error at load is expected: vuedraggable's bundle tries `new Function`
@@ -76,7 +76,7 @@ since the `electron` package has no install script. When the download fails, `np
 with `Electron failed to install correctly`; `npx install-electron` in `main/` downloads it again.
 
 The command-line options the app reads (`--no-overlay`, `--listen` and `--no-updates`) are on the
-user page [docs/cmd-flags.md](docs/cmd-flags.md). `main/build/script.mjs` starts Electron without
+user page [docs/cmd-flags.md](../cmd-flags.md). `main/build/script.mjs` starts Electron without
 options.
 
 ## Update packages and actions
@@ -93,7 +93,7 @@ options.
 ## Checks
 
 `python scripts/check.py` runs every check in
-[AGENTS.md, What every change must pass](AGENTS.md#what-every-change-must-pass) that it can, one
+[AGENTS.md, What every change must pass](../../AGENTS.md#what-every-change-must-pass) that it can, one
 after another, and ends with the names of the steps that failed. `python scripts/check.py --list`
 prints the steps and runs none. Run `npm ci` in `renderer/`, `main/` and `docs/` first. To run one
 part alone:
@@ -153,14 +153,14 @@ part alone:
   repo root, `docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12` runs the same
   check with shellcheck.
 - `check.py` leaves out the data tool, whose tests and Pyright hook need the packages in
-  `dataParser/.venv` ([dataparser.md](docs/dev/modules/dataparser.md#setup)).
+  `dataParser/.venv` ([dataparser.md](modules/dataparser.md#setup)).
 
-[docs/dev/architecture.md](docs/dev/architecture.md#ci) lists what each CI workflow runs and on
+[docs/dev/architecture.md](architecture.md#ci) lists what each CI workflow runs and on
 which pushes. No workflow runs `npm run build` in `renderer/` or `main/` on a pull request, and
 Build runs both only on a push to `master` that changes `main/`, `renderer/`, `ipc/`, `main.yml`
 or `test.yml`. `check.py` runs both, so run it before opening a pull request. Behavior inside the
 game is checked by hand on Windows, following
-[docs/dev/runbooks/in-game-check.md](docs/dev/runbooks/in-game-check.md).
+[docs/dev/runbooks/in-game-check.md](runbooks/in-game-check.md).
 
 `npm run format` in `main/` or `renderer/` runs Prettier alone, which the pre-commit hooks also run.
 A hook also runs it on `ipc/` with `main/.prettierrc`. It keeps the line endings it finds
@@ -202,7 +202,7 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
 - `npm install-scripts prune` removes the entries whose package is gone or has no install script.
 - The `allowscripts` pre-commit hook fails when an entry names a package that the lock file has at
   another version or without an install script
-  ([scripts.md](docs/dev/modules/scripts.md#allowscriptspy)).
+  ([scripts.md](modules/scripts.md#allowscriptspy)).
 - `renderer/` and `docs/` have no `allowScripts`: Vite 8 in `renderer/` builds with Rolldown and
   does not need esbuild. npm skips the scripts of `vue-demi`, `unrs-resolver` and the esbuild of
   `docs/`, and the tests and builds pass without them.
@@ -220,12 +220,12 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
   licensing decision.
 - A Vue update in `renderer/` must keep the watchers of a component in the order they are
   defined, which `CheckedItem.vue` needs
-  ([renderer-price-check.md](docs/dev/modules/renderer-price-check.md)).
+  ([renderer-price-check.md](modules/renderer-price-check.md)).
   `specs/web/watch-order.test.ts` there fails on a Vue that changes the order.
 
 ## Procedures
 
-The runbooks are listed in [docs/dev/index.md](docs/dev/index.md#runbooks).
+The runbooks are listed in [docs/dev/index.md](index.md#runbooks).
 
-How to run and test the price service is in [priceService/README.md](priceService/README.md), and
-the data tool's options are in [dataParser/README.md](dataParser/README.md).
+How to run and test the price service is in [priceService/README.md](../../priceService/README.md), and
+the data tool's options are in [dataParser/README.md](../../dataParser/README.md).

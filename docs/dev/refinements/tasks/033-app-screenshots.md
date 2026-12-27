@@ -25,7 +25,7 @@ need new ones:
 
 None of these needs the game. Kalandra started with `--no-overlay` opens its page in the default
 browser, and the tray item Open in Browser opens it again ([docs/cmd-flags.md](../../../cmd-flags.md)).
-A dev run ([DEVELOPING.md](../../../../DEVELOPING.md)) reads `config.json` but never writes it, so
+A dev run ([developing.md](../../developing.md)) reads `config.json` but never writes it, so
 a setting changed for a shot is not saved. It reads the same `%APPDATA%\kalandra\apt-data\config.json`
 as an installed Kalandra, because `main/package.json` names the app `kalandra`. So it shows the
 defaults, which the Chat shot needs, only when that file does not exist.

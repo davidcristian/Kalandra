@@ -1,7 +1,7 @@
 # Developer docs index
 
 Start here. The rules for working in this repo are in [AGENTS.md](../../AGENTS.md). Setting up a machine, running
-the app from source, running the checks and packaging it are in [DEVELOPING.md](../../DEVELOPING.md). The user
+the app from source, running the checks and packaging it are in [developing.md](developing.md). The user
 documentation is the site at <https://davidcristian.github.io/Kalandra/>, which VitePress builds from `docs/`
 without `docs/dev/`. These developer docs are plain GitHub markdown and are read on GitHub
 ([ADR-0008](adr/ADR-0008-developer-docs-layout.md)).

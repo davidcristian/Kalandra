@@ -22,7 +22,7 @@ class ClassifyTest(unittest.TestCase):
             "docs/dev/refinements/index.md": {"scripts"},
             "docs/dev/refinements/tasks/001-a-task.md": set(),
             "AGENTS.md": {"scripts"},
-            "DEVELOPING.md": set(),
+            "README.md": set(),
             ".github/ISSUE_TEMPLATE/bug-report.yml": set(),
         }
         for path, jobs in cases.items():

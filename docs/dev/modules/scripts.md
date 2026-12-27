@@ -6,7 +6,7 @@
 the developer docs, `versioncheck.py` checks that the five version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
 CI jobs a change affects. `package.sh` builds the installers on the local machine
-([DEVELOPING.md](../../../DEVELOPING.md#package-locally)).
+([developing.md](../developing.md#package-locally)).
 The other scripts are Python, use only the standard library, and run from the repo root. The decision is
 [ADR-0010](../adr/ADR-0010-scripts-check-the-written-rules.md).
 
@@ -108,7 +108,7 @@ the newest with the dmg. A file it cannot read, or no such release, exits with 2
 The pre-commit hook runs `python scripts/allowscripts.py` when a `package.json`, a `package-lock.json` or the script
 changes. It reads each `package.json` that git lists with a `package-lock.json` next to it, and checks every key of
 its `allowScripts` field against the lock's `packages` that have `"hasInstallScript": true`
-([DEVELOPING.md](../../../DEVELOPING.md#dependencies)).
+([developing.md](../developing.md#dependencies)).
 
 - A key `name@version` with an exact version must match a locked package of that name and version. A key with no
   version or with a range, such as `pkg@1 || 2`, must match the name alone. A locked alias counts under its folder

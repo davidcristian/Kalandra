@@ -13,7 +13,7 @@ not match that:
 - The Safety section of [AGENTS.md](../../../../AGENTS.md#safety) says a push to `master` runs the
   Build workflow, with no exception. A push that changes only files under `docs/` or `README.md`
   does not run it.
-- A push that changes only `priceService/`, `dataParser/`, `DEVELOPING.md` or `AGENTS.md` does run
+- A push that changes only `priceService/`, `dataParser/`, `developing.md` or `AGENTS.md` does run
   it, although none of them is part of the packaged app.
 
 Done looks like: a decision for the maintainer on which paths skip Build, then `paths-ignore` and

@@ -52,7 +52,7 @@ def missing(root: Path, step: Step) -> str | None:
         return f"{step.folder}/node_modules is missing, so run npm ci in {step.folder}/ first"
     module = step.command[2] if step.command[1:2] == ("-m",) and step.command[2:] else None
     if tool == PYTHON and module is not None and importlib.util.find_spec(module.partition(".")[0]) is None:
-        return f"{tool} has no module named {module}, so install it as DEVELOPING.md says"
+        return f"{tool} has no module named {module}, so install it as docs/dev/developing.md says"
     return None
 
 

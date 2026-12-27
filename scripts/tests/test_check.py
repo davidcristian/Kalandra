@@ -76,7 +76,7 @@ class PythonModuleTest(unittest.TestCase):
         self.assertEqual(code, 1)
         for step in (NO_MODULE, NO_PACKAGE):
             module = step.command[2]
-            reason = f"{sys.executable} has no module named {module}, so install it as DEVELOPING.md says"
+            reason = f"{sys.executable} has no module named {module}, so install it as docs/dev/developing.md says"
             self.assertIn(f"check: {step.name} cannot start: {reason}\n", output)
 
     def test_a_python_step_with_its_module_can_start(self) -> None:

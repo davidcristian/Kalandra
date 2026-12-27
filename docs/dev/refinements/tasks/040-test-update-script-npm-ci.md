@@ -16,7 +16,7 @@ The script also has no `set -e`, so a failed step does not stop it. When the ren
 the script still runs `npm run package`, although `renderer/dist`, which `main/electron-builder.yml`
 packages, is missing or incomplete.
 
-[DEVELOPING.md](../../../../DEVELOPING.md#package-locally) describes the script under Package
+[DEVELOPING.md](../../developing.md#package-locally) describes the script under Package
 locally, and warns that `npm install` can rewrite `package-lock.json`.
 
 Done looks like: the script runs `npm ci` in both folders and stops at the first failed command,
