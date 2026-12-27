@@ -18,7 +18,7 @@ entries it reads from the game log to `client-log.ndjson`, in the same folder as
 
    ![The Enable experimental features checkbox on the General settings page](/reference-images/expFeatures.png)
 
-3. Click **Save**.
+3. Click **Save** if it shows.
 
 A book icon then appears in the main button bar, the row of icons that starts with the cog icon. Click it to show the
 Library widget. Turning Item Data Collection off ends a running session.
@@ -27,7 +27,7 @@ Library widget. Turning Item Data Collection off ends a running session.
 
 ## Settings
 
-Hover the Library widget and click **edit** to open its settings page, named **Library**. Click **Save** after a
+Hover the Library widget and click **edit** to open its settings page, named **Library**. Click **Save** if it shows after a
 change.
 
 ![The buttons that show when you hover a widget](/reference-images/editWidget.png)

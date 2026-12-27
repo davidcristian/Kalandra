@@ -77,7 +77,10 @@
           </button>
         </div>
         <div class="text-gray-100 grow layout-column bg-gray-900">
-          <div class="grow overflow-y-auto bg-gray-800 rounded-tl">
+          <div
+            class="grow overflow-y-auto bg-gray-800 rounded-tl"
+            @focusout="leaveField"
+          >
             <component
               v-if="configClone"
               :is="selectedComponent"
@@ -88,6 +91,7 @@
           </div>
           <div
             class="border-t bg-gray-900 border-gray-600 p-2 flex justify-end gap-x-2"
+            :class="{ [$style.saving]: isAutomatic }"
           >
             <button @click="save" class="px-3 bg-gray-800 rounded">
               {{ t("Save") }}
@@ -136,6 +140,7 @@ import SettingsExpeditionPrices from "../expedition-prices/settings-expedition-p
 import SettingsRitualPrices from "../stash-prices/settings-ritual-prices.vue";
 import SettingsStashPrices from "../stash-prices/settings-stash-prices.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
+import { useAutosave } from "./autosave";
 import { settingsDraft } from "./draft";
 import { saveSettings } from "./save-settings";
 import { isSubPage, menuPages, type SettingsPage } from "./menu";
@@ -218,6 +223,10 @@ export default defineComponent({
     const patrons = shallowRef<Array<typeof APP_PATRONS>>([]);
 
     const configClone = settingsDraft.copy;
+    const autosave = useAutosave();
+    watch(wm.active, () => {
+      autosave.flush();
+    });
     watch(
       () => props.config.wmWants,
       (wmWants) => {
@@ -227,6 +236,7 @@ export default defineComponent({
             shuffle(APP_PATRONS.filter((row) => row.style === i)),
           );
         } else {
+          autosave.flush();
           settingsDraft.close(AppConfig());
           if (selectedWmId.value != null) {
             selectedWmId.value = null;
@@ -342,7 +352,12 @@ export default defineComponent({
       cancel() {
         wm.hide(props.config.wmId);
       },
-      quit,
+      quit() {
+        autosave.flush();
+        quit();
+      },
+      isAutomatic: autosave.isAutomatic,
+      leaveField: autosave.leaveField,
       /** Opens a page of the whole menu, since the menu of one widget may not list it. */
       openPage(page: SettingsPage) {
         selectedWmId.value = null;
@@ -436,6 +451,11 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
     @apply text-red-400;
     @apply border-red-400;
   }
+}
+
+/* The buttons keep their space */
+.saving > button {
+  visibility: hidden;
 }
 
 .below {

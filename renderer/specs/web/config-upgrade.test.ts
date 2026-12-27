@@ -931,6 +931,21 @@ describe("upgradeConfig", () => {
     expect(upgrade(config).disableSettingsAnimation).toBe(false);
   });
 
+  it.each([
+    [undefined, false],
+    [true, true],
+  ])(
+    "leaves the Save button to a version 66 config, with the automatic saving %s",
+    (saved, expected) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 66;
+      Object.assign(config, { autoSaveSettings: saved });
+
+      expect(actual.defaultConfig().autoSaveSettings).toBe(true);
+      expect(upgrade(config).autoSaveSettings).toBe(expected);
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;

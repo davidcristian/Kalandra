@@ -106,13 +106,6 @@ export default defineComponent({
       });
     });
 
-    Host.onEvent("MAIN->CLIENT::config-changed", () => {
-      const widget = topmostOrExclusiveWidget.value;
-      if (widget.wmType === "settings") {
-        hide(widget.wmId);
-      }
-    });
-
     const { isCopying, isOn: isPricing } = usePricingMode();
     // A controller that uses only the buttons of the prices has the focus, but the game shows as without the overlay
     const showsOnlyPrices = computed(

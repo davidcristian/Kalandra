@@ -49,6 +49,8 @@ import { tradeHost } from "./trade-host";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
+// main sends each saved config back to every page, also to the one that saved it
+const _ownSaves = new Set<string>();
 
 export function AppConfig(): Config;
 export function AppConfig<T extends widget.Widget>(type: string): T | undefined;
@@ -65,9 +67,9 @@ export function updateConfig(updates: Config) {
   document.documentElement.style.fontSize = `${config.fontSize}px`;
 }
 
-export function saveConfig() {
-  if (!_config.value) return;
-  const rawConfig = toRaw(_config.value);
+export function saveConfig(config = _config.value) {
+  if (!config) return;
+  const rawConfig = toRaw(config);
   if (
     rawConfig.widgets.some(
       (w) => w.wmZorder === "exclusive" && w.wmWants === "show",
@@ -78,9 +80,11 @@ export function saveConfig() {
 
   if (!isDeepEqual(rawConfig, _lastSavedConfig)) {
     _lastSavedConfig = JSON.parse(JSON.stringify(rawConfig));
+    const contents = JSON.stringify(rawConfig);
+    _ownSaves.add(contents);
     Host.sendEvent({
       name: "CLIENT->MAIN::save-config",
-      payload: { contents: JSON.stringify(AppConfig()) },
+      payload: { contents },
     });
   }
 }
@@ -94,6 +98,7 @@ export function pushHostConfig() {
 
 export async function initConfig() {
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
+    if (_ownSaves.delete(e.contents)) return;
     _lastSavedConfig = JSON.parse(e.contents);
     updateConfig(JSON.parse(e.contents));
   });
@@ -136,6 +141,7 @@ export interface Config {
   overlayBackgroundClose: boolean;
   alwaysShowOverlay: boolean;
   disableSettingsAnimation: boolean;
+  autoSaveSettings: boolean;
   hideOverlayOnBlur: boolean;
   restoreClipboard: boolean;
   commands: Array<{
@@ -172,13 +178,14 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 66,
+  configVersion: 67,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
   overlayAlwaysClose: false,
   alwaysShowOverlay: false,
   disableSettingsAnimation: false,
+  autoSaveSettings: true,
   hideOverlayOnBlur: false,
   restoreClipboard: true,
   showAttachNotification: true,
@@ -867,6 +874,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 66) {
     delete config.showReferral;
     config.configVersion = 66;
+  }
+
+  if (config.configVersion < 67) {
+    config.autoSaveSettings ??= false;
+    config.configVersion = 67;
   }
 
   return config as Config;

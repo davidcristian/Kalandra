@@ -79,7 +79,7 @@ Hover over the widget and click `edit` to open its page in the Settings window. 
 - Give a search a `friendly name` and a hotkey, as the next section explains.
 - Click `Add` to add an empty search.
 
-Click `Save` to apply the changes.
+Click `Save` if it shows to apply the changes.
 
 ![The Map rolling page in the Settings window with four searches](/reference-images/StashSearchMapRollingEditor.png)
 

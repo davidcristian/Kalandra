@@ -20,13 +20,13 @@ default.
 
 `Allow` checks `Allow reading of Client.txt file` on the `General` page, and is gone once it is checked. The `XP` button is in the main button
 bar only while `Allow reading of Client.txt file` is checked and saved. A click on `Save` while it is unchecked also
-hides the widget. Checking it again and clicking `Save` adds the button back, and Kalandra reads the log again.
+hides the widget. Checking it again and clicking `Save` if it shows adds the button back, and Kalandra reads the log again.
 
 ### Find the log file
 
 When `PoE log file` is empty, Kalandra looks for `Client.txt` in the default game folders of Windows and Linux,
 which [Settings](/settings#general) lists. On macOS it has no default folder, so enter the full path of your
-`Client.txt` in `PoE log file` on the `General` page and click `Save`.
+`Client.txt` in `PoE log file` on the `General` page and click `Save` if it shows.
 
 If the widget does not update, open the Settings window and go to `Debug`:
 
@@ -37,7 +37,7 @@ If the widget does not update, open the Settings window and go to `Debug`:
 - `Failed to watch file: <reason>` means that Kalandra could not open the log file. The reason starts with an error
   code, such as `ENOENT` when the file does not exist or `EACCES` when Kalandra has no permission to read it.
 
-In each case, enter the full path of your `Client.txt` in `PoE log file` and click `Save`. Each click on `Save`
+In each case, enter the full path of your `Client.txt` in `PoE log file` and click `Save` if it shows. Each click on `Save`
 looks for the file again, even when the field has not changed, for example after the game has created the file.
 
 ### What Kalandra reads

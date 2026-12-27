@@ -162,12 +162,12 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    it.
 4. `saveConfig()` sends `CLIENT->MAIN::save-config` with the whole config as JSON when it differs from the last
    one sent or received, and never while an exclusive widget is shown. It runs when the overlay window loses
-   focus, after an exclusive widget other than the settings window closes, and on Save in the settings window.
+   focus, after an exclusive widget other than the settings window closes, on Save in the settings window, and after a change in it with the automatic saving on ([config.md](modules/config.md)).
    Save runs `saveSettings()` in `renderer/src/web/settings/save-settings.ts`. It applies the edited copy, hides
    the window, which is itself an exclusive widget, and then calls `saveConfig()` and `pushHostConfig()`, so main
    writes the file and applies the new settings at once.
-5. `ConfigStore` sends `MAIN->CLIENT::config-changed` to every client, and each client replaces its config with
-   the one sent. It writes the file after any earlier save, so the last save is the one on disk. In development,
+5. `ConfigStore` sends `MAIN->CLIENT::config-changed` to every client, and each client but the one that saved it replaces its config
+   with the one sent. It writes the file after any earlier save, so the last save is the one on disk. In development,
    main writes no file.
 
 ## The game data, from patch to parser

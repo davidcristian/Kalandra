@@ -4,8 +4,12 @@ title: Settings
 
 The settings window holds Kalandra's options. To open it, press the overlay key in Path of Exile 2 (`Shift + Space`
 by default) and click the cog icon in the main button bar, the row of icons that the overlay shows for opening
-its widgets. Click **Save** at the bottom of the window to apply your changes and store them in `config.json`
-([where it is](/download#where-kalandra-keeps-your-settings)), or **Cancel** to close the window without them.
+its widgets.
+
+In a new install, Kalandra applies your changes and stores them in `config.json`
+([where it is](/download#where-kalandra-keeps-your-settings)) half a second after the last one. It saves a text field when you leave it, and
+everything when you close the window. With **Save Kalandra settings automatically** off on the General page, as after an update from
+an older version, click **Save** at the bottom of the window to save them, or **Cancel** to close the window without them.
 
 Drag the title bar to move the window together with the panels under it. It stays there until Kalandra restarts, and comes
 back into view when the size or the scale of the screen changes.
@@ -95,13 +99,14 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
 | **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. |
+| **Save Kalandra settings automatically** | On | Saves your changes by itself, and hides the **Save** and **Cancel** buttons. It is off after an update from a version without it. Settings that you import still wait for **Save**. |
 | **Disable the settings window sliding animation** | Off | When on, the Settings window shows at once instead of sliding in from the top for a second. |
 | **Keep active widget buttons visible** | Off | When on, the main button bar also has a button for each open widget, which hides it. |
 | **Always fully close the overlay instead of hiding it** | Off | When on, closing the price check window or clicking the background always returns to the game. When off, closing the price check window while it shows the [built-in browser](/quick-start#terms) closes only that window. |
 | **Always show the overlay, even when the game is not active** | Off | When on, the overlay stays in view over the other programs while you use them, and your clicks go through it to them. It takes clicks again when you return to the game. The hotkeys still work only while the game is active. A price check that you did not click into closes when the cursor moves away from it, as in the game. |
 | **Fully hide overlay when it loses focus instead of making it transparent.** | Off | When on, Kalandra hides the overlay window while the game is active and no widget is shown. When off, the window stays over the game and draws nothing. On or off, the overlay window hides while another program is active, unless **Always show the overlay, even when the game is not active** is on. The hint under it says this can improve performance on some systems and can cause flickering. |
 | **Enable experimental features** | Off | Shows the **Item Data Collection** checkbox. Checking it adds the Library widget, which writes items to a CSV file, to the main button bar. [Item data](/item-data) documents it. |
-| **Import settings from Exiled Exchange 2** | | Loads the settings of Exiled Exchange 2 into this window, when it has some on this computer. **Save** uses them. See [Moving from Exiled Exchange 2](/download#moving-from-exiled-exchange-2). |
+| **Import settings from Exiled Exchange 2** | | Loads the settings of Exiled Exchange 2 into this window, when it has some on this computer. **Save** uses them, also with the automatic saving on. See [Moving from Exiled Exchange 2](/download#moving-from-exiled-exchange-2). |
 
 When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:
 

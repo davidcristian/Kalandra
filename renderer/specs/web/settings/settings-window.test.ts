@@ -49,6 +49,26 @@ describe("the Settings window", () => {
     },
   );
 
+  it.each([true, false])(
+    "hides Save and Cancel, which keep their space, with the automatic saving: %s",
+    async (autoSaveSettings) => {
+      setupTests();
+      const config = { ...hotkeyConfig(), autoSaveSettings };
+      vi.stubGlobal("document", { documentElement: { lang: "" } });
+      settingsDraft.open(config);
+      const app = createSSRApp(SettingsWindow, {
+        config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
+      }).use(await init("en"));
+      app.provide("wm", { widgets: shallowRef(config.widgets), ...SCREEN });
+
+      const html = await renderToString(app);
+
+      const [, bar] = /class="([^"]*)"><button[^>]*> *Save *</.exec(html) ?? [];
+      expect(present(bar).includes("_saving_")).toBe(autoSaveSettings);
+      expect(html).toMatch(/> *Cancel *</);
+    },
+  );
+
   it("opens the page that a button of another page names, with it selected in the menu", async () => {
     setupTests();
     const config = hotkeyConfig();

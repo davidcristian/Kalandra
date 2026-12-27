@@ -105,6 +105,9 @@
     <ui-checkbox class="mb-4" v-model="showAttachNotification">{{
       t(":show_overlay_ready")
     }}</ui-checkbox>
+    <ui-checkbox class="mb-4" v-model="autoSaveSettings">{{
+      t(":auto_save")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-4" v-model="disableSettingsAnimation">{{
       t(":disable_settings_animation")
     }}</ui-checkbox>
@@ -215,6 +218,10 @@ export default defineComponent({
       showAttachNotification: configModelValue(
         () => props.config,
         "showAttachNotification",
+      ),
+      autoSaveSettings: configModelValue(
+        () => props.config,
+        "autoSaveSettings",
       ),
       disableSettingsAnimation: configModelValue(
         () => props.config,

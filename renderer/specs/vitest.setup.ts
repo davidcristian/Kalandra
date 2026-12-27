@@ -180,6 +180,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     readClientLog: false,
     alwaysShowOverlay: false,
     disableSettingsAnimation: false,
+    autoSaveSettings: false,
     hideOverlayOnBlur: false,
     controller: { enabled: false, bindings: {} },
     screenReading: {

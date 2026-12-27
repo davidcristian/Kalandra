@@ -82,7 +82,9 @@ export function useSettingsImport() {
     try {
       const contents = await Host.importSettings();
       const settingsId = findWidget("settings", AppConfig())?.wmId ?? 0;
-      settingsDraft.replace(convertSettings(contents, settingsId));
+      const { autoSaveSettings } = AppConfig();
+      const imported = convertSettings(contents, settingsId);
+      settingsDraft.replace({ ...imported, autoSaveSettings });
       state.value = "loaded";
     } catch (error) {
       logFailure(error);

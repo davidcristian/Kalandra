@@ -141,6 +141,8 @@ describe("useSettingsImport", () => {
     expect(titles()).not.toContain("Vendor");
     const copy = present(settingsDraft.copy.value);
     expect(settingsOf(copy).wmId).toBe(wmId);
+    expect(copy.autoSaveSettings).toBe(true);
+    expect(settingsDraft.isImported.value).toBe(true);
 
     saveSettings(copy, () => {});
     expect(titles()).toContain("Vendor");

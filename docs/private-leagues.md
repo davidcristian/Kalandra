@@ -16,7 +16,7 @@ that is signed in, so you sign in through Kalandra's [built-in browser](/price-c
 
    ![The Enable builtin browser setting](/reference-images/builtin-browser.png)
 
-3. Click **Save**.
+3. Click **Save** if it shows.
 4. Price check any item and click **Trade**. The trade site opens in the built-in browser.
 
    ![The Trade button](/reference-images/builtin-browser-button.png)

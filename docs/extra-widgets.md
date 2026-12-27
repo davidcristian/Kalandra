@@ -60,7 +60,7 @@ arrow resets the time.
 ![A running stopwatch with the mouse over the pause button](/reference-images/StopwatchPause.png)
 
 To control the stopwatch while you play, click `edit` on it. Its page in the Settings window has two hotkeys,
-`Start and Pause` and `Reset`, which start as `Not Set`. Set them and click `Save`. The hotkeys work while the game
+`Start and Pause` and `Reset`, which start as `Not Set`. Set them and click `Save` if it shows. The hotkeys work while the game
 window is active, without opening the overlay.
 
 ![The Stopwatch settings page with the Start and Pause and Reset hotkeys](/reference-images/StopwatchHotkeys.png)

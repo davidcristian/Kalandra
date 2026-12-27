@@ -12,7 +12,7 @@ study a play session afterwards, for example to time a campaign run from its `lo
 1. Press `Shift + Space`, the default overlay key, to open the overlay. Click the cog icon to open the settings.
 2. On the **General** page, check **Allow reading of Client.txt file** and **Enable experimental features**, then
    check **Item Data Collection** below it.
-3. Click **Save**.
+3. Click **Save** if it shows.
 
 Kalandra writes `client-log.ndjson` to the **Output Folder** of the Library widget, which is
 `%APPDATA%\kalandra\apt-data\csv-data` on Windows by default. [Item data](/item-data) describes that setting.

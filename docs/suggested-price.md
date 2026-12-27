@@ -11,7 +11,7 @@ versions.
 ## Turn it off
 
 The estimated value is on by default. To turn it off, uncheck **Show estimated value (experimental)** in
-Settings, **Estimated value** page, and click **Save**. While it is on, the price check also searches the trade site at
+Settings, **Estimated value** page, and click **Save** if it shows. While it is on, the price check also searches the trade site at
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
 under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
