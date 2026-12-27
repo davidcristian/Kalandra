@@ -24,6 +24,7 @@ import {
   itemIsModifiable,
   EditorItem,
 } from "./ParsedItem";
+import { withoutBlight } from "./blighted-name";
 import { magicBasetype } from "./magic-name";
 import { recordsMatchingItem } from "./match-records";
 import {
@@ -249,16 +250,10 @@ function normalizeName(item: NamePlateState) {
   }
 
   if (item.rarity === ItemRarity.Normal || item.rarity === ItemRarity.Rare) {
-    const blight = [
-      _$REF.MAP_BLIGHTED,
-      _$REF.MAP_BLIGHT_RAVAGED,
-      _$.MAP_BLIGHTED,
-      _$.MAP_BLIGHT_RAVAGED,
-    ];
     if (item.baseType) {
-      item.baseType = firstCapture(item.baseType, blight);
+      item.baseType = withoutBlight(item.baseType);
     } else {
-      item.name = firstCapture(item.name, blight);
+      item.name = withoutBlight(item.name);
     }
   }
 

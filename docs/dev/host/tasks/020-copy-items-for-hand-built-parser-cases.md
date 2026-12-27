@@ -23,6 +23,7 @@ copies, and one copy serves both tasks.
 | A Temple Tablet | `TempleTablet` |
 | A life flask and a mana flask | nothing: a new case each, which the poedb flask case in `specs/web/item-check.test.ts` then reads in place of the bases of the item data |
 | The boots or helmet with a keystone rune, and the Flesh Crucible, of [019](019-keystone-lines.md) | `KeystoneRuneLine`, `RandomKeystoneLine` |
+| In Russian: a rare and a normal Irradiated Tablet | `RuIrradiatedTablet`, `RuNormalIrradiatedTablet` |
 | In Japanese: Arrayed Focus, Array Buckler, Vagabond Armour, Atziri's Disdain and Atziri's Contempt. In German: Plated Vestments, Plated Raiment, Couture of Crimson and Coat of Red | the case for the same item in the `SharedNameItems` region, such as `JaArrayedFocus` |
 
 Some copied cases have lines that a later commit changed, and the commit does not say whether the

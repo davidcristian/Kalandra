@@ -1736,6 +1736,34 @@ function sharedNameItem(
   return item;
 }
 
+// #region BlightedNameItems
+// From TwoLineOneImplicitItem
+export const RuIrradiatedTablet = sharedNameItem(
+  `Класс предмета: Плитка
+Редкость: Редкий
+Planar Challenge
+Заражённая плитка
+--------
+Уровень предмета: 84
+`,
+  "Irradiated Tablet",
+  ItemCategory.Tablet,
+  ItemRarity.Rare,
+);
+
+export const RuNormalIrradiatedTablet = sharedNameItem(
+  `Класс предмета: Плитка
+Редкость: Обычный
+Заражённая плитка
+--------
+Уровень предмета: 84
+`,
+  "Irradiated Tablet",
+  ItemCategory.Tablet,
+  ItemRarity.Normal,
+);
+// #endregion BlightedNameItems
+
 // #region SharedNameItems
 // From NormalItem
 export const JaArrayedFocus = sharedNameItem(
