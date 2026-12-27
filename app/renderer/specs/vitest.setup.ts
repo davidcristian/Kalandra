@@ -160,7 +160,6 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     restoreClipboard: false,
     commands: [],
     clientLog: null,
-    gameConfig: null,
     windowTitle: "Test Window",
     logKeys: false,
     alternativePricing: false,

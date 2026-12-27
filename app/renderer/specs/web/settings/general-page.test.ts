@@ -65,7 +65,6 @@ it("has the settings of the game together, and changes whether the main button b
     "PoE window title",
     "Kalandra restart required",
     "PoE log file",
-    "PoE config file",
     "Allow reading of Client.txt",
     "Background when the Overlay is clickable",
   ];

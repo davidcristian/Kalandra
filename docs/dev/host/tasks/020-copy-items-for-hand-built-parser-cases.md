@@ -40,8 +40,8 @@ item data lacks: `RequiresUnknownFormat`, `ModifierLineUnknownFormat`,
 `NormalOnTradeOnlyBase`, `MagicNameWithHashOfAnotherItem`, `JaAtziriOnOtherBase` and
 `HybridDefenceRing` ([refinement 061](../../refinements/tasks/061-carapace-catalyst-defences-tag.md)).
 
-**Do.** Copy each item with the advanced descriptions key, as
-[section 3 of the runbook](../../runbooks/in-game-check.md#3-clipboard-capture-with-the-advanced-descriptions-key)
+**Do.** Copy each item with Ctrl + C, as
+[section 3 of the runbook](../../runbooks/in-game-check.md#3-clipboard-capture-with-the-advanced-descriptions)
 says, and paste the text unchanged. For a German or Japanese copy, set the game to that language
 first. Keep no account or character name in the text.
 

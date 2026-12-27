@@ -308,7 +308,6 @@
     "overlay_bg_focus_game": "Hacer clic en el fondo enfoca el juego",
     "overlay_always_close": "Cerrar siempre completamente la superposición en lugar de ocultarla",
     "poe_log_file": "Archivo de log de PoE",
-    "poe_cfg_file": "Archivo de configuración de PoE",
     "restore_clipboard": "Restaurar portapapeles",
     "show_overlay_ready": "Mostrar una notificación cuando la Superposición detecte una ventana de PoE",
     "debug_hotkeys": "Registrar todas las teclas presionadas",

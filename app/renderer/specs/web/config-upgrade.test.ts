@@ -151,7 +151,6 @@ function keysWithoutStep(config: Config) {
     language: config.language,
     restoreClipboard: config.restoreClipboard,
     clientLog: config.clientLog,
-    gameConfig: config.gameConfig,
     craftOfExileKey: field(widget("item-check"), "craftOfExileKey"),
     ocrGemsKey: field(widget("item-search"), "ocrGemsKey"),
   };
@@ -1097,6 +1096,17 @@ describe("upgradeConfig", () => {
       config.configVersion = version;
 
       expect(upgrade(config)).toStrictEqual(expected);
+    },
+  );
+
+  it.each([38, 73])(
+    "removes the path of the game's config file, which the app no longer reads, from a version %i config",
+    (version) => {
+      const saved = asSaved(actual.defaultConfig());
+      const config = { ...saved, gameConfig: "D:/poe2_production_Config.ini" };
+      config.configVersion = version;
+
+      expect(upgrade(config)).not.toHaveProperty("gameConfig");
     },
   );
 

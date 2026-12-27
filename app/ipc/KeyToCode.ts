@@ -106,10 +106,6 @@ export const KeyToCode = {
   Quote: 222,
 };
 
-export const CodeToKey = Object.fromEntries(
-  Object.entries(KeyToCode).map(([key, code]) => [code, key]),
-);
-
 export const KeyToElectron = {
   Backspace: "Backspace",
   Tab: "Tab",
@@ -243,12 +239,6 @@ export function hotkeyToString(
   return mod && keys.length
     ? `${mod} + ${keys.join(" + ")}`
     : keys.join(" + ") || mod;
-}
-
-export function mergeTwoHotkeys(str1: string, str2: string): string {
-  return hotkeyToString(
-    Array.from(new Set([...str1.split(" + "), ...str2.split(" + ")])),
-  );
 }
 
 export function isModKey(key: string) {

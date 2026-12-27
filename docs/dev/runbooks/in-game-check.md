@@ -100,16 +100,11 @@ Four lines from `app/main/src/shortcuts/` apply to every key below:
 - **Logs:** `debug [Shortcuts] Action type: toggle-overlay` with key recording on. The overlay key
   is required, and main keeps it even when another action uses the same key.
 
-## 3. Clipboard capture with the Advanced Descriptions key
+## 3. Clipboard capture with the advanced descriptions
 
-Every key that reads an item makes main press Ctrl, the game's show advanced item descriptions key
-and C, so the game copies the item with its advanced descriptions. Main reads that key from
-`show_advanced_item_descriptions` under `[ACTION_KEYS]` in
-`Documents\My Games\Path of Exile 2\poe2_production_Config.ini` ("PoE config file" in Settings,
-General, sets another path), and uses Alt when the file does not set it
-(`app/main/src/host-files/GameConfig.ts`). With the game's defaults the copy keys are Ctrl + Alt + C.
+Every key that reads an item makes main press Ctrl + C, and the game copies the item with its advanced descriptions.
 
-- **Press:** with the cursor on an item, press Ctrl + Alt + C yourself and paste into a text
+- **Press:** with the cursor on an item, press Ctrl + C yourself and paste into a text
   editor. Then press Ctrl + D on the same item.
 - **See:** the pasted text starts with `Item Class: `, and each modifier has a line above it such
   as `{ Prefix Modifier "Crackling" (Tier: 7) — Damage, Elemental, Lightning, Attack }` (this line
@@ -120,12 +115,8 @@ General, sets another path), and uses Alt when the file does not set it
 - **Logs:**
   - `warn [ClipboardPoller] No item text found.` when no item text reaches the clipboard within
     about half a second (`POLL_LIMIT` in `app/main/src/shortcuts/HostClipboard.ts`). Another program
-    uses Ctrl + Alt + C, or the game did not copy: the user page
+    uses Ctrl + C, or the game did not copy: the user page
     [Nothing happens](../../nothing-happens.md) lists the usual causes.
-  - `error [GameConfig] Failed to find game configuration file in the default location.`,
-    `error [GameConfig] Failed to read game configuration file: <reason>`,
-    `error [GameConfig] Failed to read key: <value>.` or
-    `error [GameConfig] Failed to read modifier key: <value>.` when main cannot read the key.
 - **Setting:** main starts reading the clipboard 48 ms after the copy, "Initial clipboard check
   delay(after copy-item keybind is pressed)" in Settings, Price check.
 

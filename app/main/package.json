@@ -26,7 +26,6 @@
     "uiohook-napi": "1.5.x"
   },
   "devDependencies": {
-    "@types/ini": "^4.1.0",
     "@types/node": "24.x.x",
     "@types/ws": "^8.5.3",
     "@vitest/coverage-v8": "^4.1.12",
@@ -37,7 +36,6 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
-    "ini": "^6.0.0",
     "neostandard": "^0.14.1",
     "prettier": "3.4.2",
     "typescript": "5.9.x",

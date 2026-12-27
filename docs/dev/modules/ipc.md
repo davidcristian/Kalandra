@@ -71,7 +71,6 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `overlayKey`, `windowTitle`, `alwaysShowOverlay`, `hideOverlayOnBlur` | the setting of the same name | `OverlayWindow.updateOpts()` |
 | `controllerActions` | `ControllerAction[]`: the `buttons` and the `action` of each binding | `Shortcuts.updateActions()` |
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
-| `gameConfig` | `gameConfig` (`null` for the default path) | `GameConfig.readConfig()` |
 | `logItems` | the setting of the same name | `FileWriter.restart()` |
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
 | `stashCapture` | `overlayPrices()`: the stash prices with `captureEnabled`, or the Ritual prices | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
@@ -103,10 +102,8 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 `KeyToCode.ts`:
 
-- `KeyToCode` maps a key name to its numeric key code (`Backspace` is 8, `Enter` is 13), and `CodeToKey` is the
-  reverse, which `GameConfig` uses to read the key codes in the game's config file. `KeyToElectron` maps a key name
-  to Electron's accelerator name. `hotkeyToString(keys, ctrl, shift, alt)` writes a hotkey string,
-  `mergeTwoHotkeys(a, b)` joins two of them (main adds the advanced description key to `Ctrl + C` with it), and
+- `KeyToCode` maps a key name to its numeric key code (`Backspace` is 8, `Enter` is 13), and `KeyToElectron`
+  to Electron's accelerator name. `hotkeyToString(keys, ctrl, shift, alt)` writes a hotkey string, and
   `isModKey(key)` is true for `Ctrl`, `Shift` and `Alt`. `HotkeyInput.vue` in the renderer records a hotkey with
   `KeyToCode` and `hotkeyToString()`.
 
@@ -180,7 +177,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 **Dependencies.** None: `KeyToCode.ts`, `library.ts`, `hotkeys.ts`, `renderer-log.ts` and `config-problem.ts`
 import nothing, and `types.ts` imports only those four. main imports them in `server.ts`, `AppUpdater.ts`,
-`Shortcuts.ts`, `registrable-actions.ts`, `GameConfig.ts`, `FileWriter.ts`, `ConfigStore.ts` and `renderer-log.ts`;
+`Shortcuts.ts`, `registrable-actions.ts`, `FileWriter.ts`, `ConfigStore.ts` and `renderer-log.ts`;
 the renderer in `IPC.ts`, `Config.ts`, `client-log/`, `LoadingAnimation.vue`, `HotkeyInput.vue`,
 `settings/hotkey-conflicts.ts`, `library/session.ts` and `log-to-main.ts`.
 

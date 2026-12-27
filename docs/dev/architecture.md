@@ -105,9 +105,8 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
 1. The player points at an item in the game and presses the price check hotkey, `Ctrl + D` by default (`hotkeyHold`
    plus `hotkey` in the price check widget's config). `Shortcuts` in `app/main/src/shortcuts/Shortcuts.ts` registers every
    hotkey with Electron's `globalShortcut` while the game window is active.
-2. main starts `HostClipboard.readItemText()` and presses the game's copy keys through `uiohook-napi`: `Ctrl + C`
-   together with the game's advanced item description key, which `GameConfig` reads from
-   `poe2_production_Config.ini` (`Alt` when the file sets none). The game copies the item text to the clipboard.
+2. main starts `HostClipboard.readItemText()` and presses the game's copy keys, `Ctrl + C`, through `uiohook-napi`. The
+   game copies the item text to the clipboard, with its advanced item descriptions.
 3. `HostClipboard` polls the clipboard every 48 ms, starting after the price check's `initialDelay` (48 ms by
    default) and stopping after 500 ms of polling, until the text starts the way copied item text starts in one of
    the game's languages. With Restore clipboard on, it then writes the previous clipboard text back, or empty

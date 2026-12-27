@@ -153,7 +153,6 @@ export interface Config {
     send: boolean;
   }>;
   clientLog: string | null;
-  gameConfig: string | null;
   windowTitle: string;
   logKeys: boolean;
   accountName: string;
@@ -182,7 +181,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 73,
+  configVersion: 74,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -226,7 +225,6 @@ export const defaultConfig = (): Config => ({
     },
   ],
   clientLog: null,
-  gameConfig: null,
   windowTitle: "Path of Exile 2",
   logKeys: false,
   accountName: "",
@@ -270,6 +268,7 @@ export function upgradeConfig(_config: Config): Config {
   const config = _config as Omit<Config, "widgets"> & {
     widgets: Array<Record<string, any>>;
     showReferral?: boolean;
+    gameConfig?: string | null;
     enableAlphas?: boolean;
     alphas?: string[];
   };
@@ -917,6 +916,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 73;
   }
 
+  if (config.configVersion < 74) {
+    delete config.gameConfig;
+    config.configVersion = 74;
+  }
+
   return config as Config;
 }
 
@@ -933,7 +937,6 @@ function getConfigForHost(): HostConfig {
     controllerActions: hotkeys.controller,
     restoreClipboard: config.restoreClipboard,
     clientLog: config.clientLog,
-    gameConfig: config.gameConfig,
     stashScroll: config.stashScroll,
     overlayKey: config.overlayKey,
     logKeys: config.logKeys,

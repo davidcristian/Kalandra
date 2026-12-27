@@ -50,14 +50,6 @@ class FakeGameLogWatcher {
   }
 }
 
-class FakeGameConfig {
-  filePath: string | null = null;
-
-  async readConfig(filePath: string): Promise<void> {
-    this.filePath = filePath;
-  }
-}
-
 class FakeFileWriter {
   enabled = false;
   outputPath: string | null = null;
@@ -101,7 +93,6 @@ function createServices() {
     overlay: new FakeOverlay(),
     shortcuts: new FakeShortcuts(),
     gameLogWatcher: new FakeGameLogWatcher(),
-    gameConfig: new FakeGameConfig(),
     fileWriter: new FakeFileWriter(),
     gameCapture: new FakeGameCapture(),
     textReader: new FakeTextReader(),
@@ -116,8 +107,6 @@ const CONFIG: HostConfig = {
   shortcuts: [{ shortcut: "F5", action: { type: "toggle-overlay" } }],
   restoreClipboard: false,
   clientLog: "D:/Games/Path of Exile 2/logs/Client.txt",
-  gameConfig:
-    "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
   controllerActions: [],
   stashScroll: false,
   overlayKey: "Alt + Q",
@@ -184,9 +173,6 @@ describe("passHostConfig", () => {
     expect(sent.gameLogWatcher.logFile).toBe(
       "D:/Games/Path of Exile 2/logs/Client.txt",
     );
-    expect(sent.gameConfig.filePath).toBe(
-      "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
-    );
     expect(sent.fileWriter.outputPath).toBe("D:/Library");
     expect(switchesOn(sent)).toEqual([]);
     expect(sent.logger.lines).toEqual([]);
@@ -201,16 +187,14 @@ describe("passHostConfig", () => {
     },
   );
 
-  it("passes empty paths for the log file and the game config the settings leave empty", async () => {
+  it("passes an empty path for the log file that the settings leave empty", async () => {
     const sent = await sendConfig({
       ...CONFIG,
       clientLog: null,
-      gameConfig: null,
       libraryOutputPath: null,
     });
 
     expect(sent.gameLogWatcher.logFile).toBe("");
-    expect(sent.gameConfig.filePath).toBe("");
     expect(sent.fileWriter.outputPath).toBeNull();
   });
 
@@ -223,9 +207,6 @@ describe("passHostConfig", () => {
     expect(sent.logger.lines).toEqual([
       "error [GameLogWatcher] Cannot restart: EACCES: permission denied",
     ]);
-    expect(sent.gameConfig.filePath).toBe(
-      "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
-    );
     expect(sent.fileWriter.outputPath).toBe("D:/Library");
   });
 });

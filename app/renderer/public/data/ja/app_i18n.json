@@ -285,7 +285,6 @@
     "overlay_bg_focus_game": "背景をクリックするとゲームにフォーカス",
     "overlay_always_close": "オーバーレイを隠すのではなく常に完全に閉じる",
     "poe_log_file": "PoEログファイル",
-    "poe_cfg_file": "PoE設定ファイル",
     "restore_clipboard": "クリップボードを復元",
     "show_overlay_ready": "オーバーレイがPoEウィンドウを検出したときに通知を表示",
     "debug_hotkeys": "すべてのキー押下を記録",

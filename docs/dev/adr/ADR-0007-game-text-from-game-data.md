@@ -5,7 +5,7 @@
 ## Context
 
 A price check starts from the text the game puts on the clipboard for an item. The main process presses the copy
-keys (`Ctrl + C` plus the game's key for advanced item descriptions, `Alt` unless the game config sets another) and
+keys (`Ctrl + C`) and
 sends the text to the renderer, whose parser in `app/renderer/src/parser/` turns it into a `ParsedItem`. The text is in
 the language the game client runs in, and a game patch can change its lines. The app supports the nine game
 languages in `LANGUAGES` in `app/renderer/src/assets/make-index-files.mjs`: `en`, `ru`, `cmn-Hant`, `ko`, `ja`, `de`,

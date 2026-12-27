@@ -44,7 +44,7 @@ time. These lines name a problem and its fix:
 
   Another program uses this key combination. Choose another hotkey on the **Hotkeys** settings page, or change the
   shortcut in the other program. The settings window outlines the hotkey's field in red. This line names only your
-  hotkeys and never the copy keys, such as `Ctrl + Alt + C`: for those, read
+  hotkeys and never the copy keys, `Ctrl + C`: for those, read
   [Another program takes the copy keys](#another-program-takes-the-copy-keys).
 
 - `error [Shortcuts] Hotkey "<keys>" reserved by the game will not be registered.`
@@ -62,12 +62,6 @@ time. These lines name a problem and its fix:
   The hotkey in `config.json` names a key that Kalandra does not know, for example after the file was edited by
   hand. Kalandra still registers the other hotkeys. Choose this hotkey again in the settings, where its field has a
   red outline.
-
-- `error [GameConfig] Failed to find game configuration file in the default location.`
-
-  Kalandra cannot find the game's config file, so it does not know the game's advanced item descriptions key. Read
-  [No item text found](#no-item-text-found). The other lines that start with `error [GameConfig]` are explained in
-  [Causes](/no-item-mods#causes) on the No stats to select page.
 
 - `error [Overlay] PoE2 is running with administrator rights`
 
@@ -90,17 +84,10 @@ warn [ClipboardPoller] No item text found.
 
 This line means that Kalandra pressed the copy keys, but no item text reached the clipboard in time.
 
-Kalandra copies an item with the game's advanced copy: it presses `Ctrl`, the game's advanced item descriptions key
-and `C`. The advanced item descriptions key is the key bound to **Show Advanced Item Descriptions** in the game's key
-bindings. Kalandra reads that key from the game's config file `poe2_production_Config.ini`, which is in
-`Documents\My Games\Path of Exile 2` on Windows. When Kalandra cannot read the file or the key, it uses `Alt`, so the
-copy keys are `Ctrl + Alt + C` by default. Kalandra reads the file when it starts, so restart Kalandra after you change
-the key in the game. If the file is in another folder, set its path in **PoE config file** on the **General** settings
-page.
+Kalandra copies an item with the game's own copy keys, `Ctrl + C`.
 
-Test the copy yourself. In the game, hover over an item and press `Ctrl + Alt + C`, with your advanced item
-descriptions key in place of `Alt`. Paste the clipboard into a text editor. In English the text starts with
-`Item Class:`, and each modifier has its own line in braces, like this:
+Test the copy yourself. In the game, hover over an item and press `Ctrl + C`. Paste the clipboard into a text editor. In
+English the text starts with `Item Class:`, and each modifier has its own line in braces, like this:
 
 ```
 { Prefix Modifier "Crackling" (Tier: 7) — Damage, Elemental, Lightning, Attack }
@@ -114,22 +101,13 @@ read the next section.
 
 ## Another program takes the copy keys
 
-Many programs use `Ctrl + Alt + C` as a global shortcut. When one of them has it, the game does not receive the key
-press and copies nothing. No log line shows this: Kalandra presses the copy keys but does not register them as a
-hotkey, so it does not find out that another program uses them.
+Some programs use `Ctrl + C` as a global shortcut. When one of them has it, the game does not receive the key press and
+copies nothing. No log line shows this: Kalandra presses the copy keys but does not register them as a hotkey, so it does
+not find out that another program uses them.
 
-Look for `Ctrl + Alt + C`, or your own copy keys, in the shortcut settings of the programs you run, and change it
+Look for `Ctrl + C` in the shortcut settings of the programs you run, and change it
 there. If you find none, close programs one at a time until the copy works, then change that program's shortcut.
-Players have reported these programs:
-
-- ASUS GPU Tweak II
-- Radeon™ Software
-- Display Pilot (BenQ)
-- AutoHotkey (AHK) scripts
-- Discord, with its clip shortcut
-
-You can also bind the advanced item descriptions key in the game to another key. Kalandra then presses `Ctrl`, that
-key and `C` after it restarts.
+Scripts, such as those of AutoHotkey (AHK), can take the keys too.
 
 ## What a working price check logs
 
@@ -141,15 +119,13 @@ log then shows lines like these, with your own times:
 [10:31:23 AM] debug [Shortcuts] Keydown Ctrl + D
 [10:31:23 AM] debug [Shortcuts] Action type: copy-item
 [10:31:23 AM] debug [Shortcuts] Keyup D
-[10:31:23 AM] debug [Shortcuts] Keydown Alt
-[10:31:23 AM] debug [Shortcuts] Keydown Ctrl + Alt + C
+[10:31:23 AM] debug [Shortcuts] Keydown Ctrl + C
 [10:31:23 AM] debug [Shortcuts] Keyup C
-[10:31:23 AM] debug [Shortcuts] Keyup Alt
 [10:31:23 AM] debug [Shortcuts] Keyup D
 [10:31:23 AM] debug [Shortcuts] Keyup Ctrl
 ```
 
-The `Action type: copy-item` line shows that the hotkey reached Kalandra. The five lines after it are the keys
-Kalandra presses: it releases `D`, then presses `Alt` and `C` while you hold `Ctrl`. The last two lines are you
+The `Action type: copy-item` line shows that the hotkey reached Kalandra. The three lines after it are the
+keys Kalandra presses: it releases `D`, then presses `C` while you hold `Ctrl`. The last two lines are you
 releasing `D` and `Ctrl`. If the `Action type` line is missing, the hotkey did not reach Kalandra: check the sections
 above. If a `warn [ClipboardPoller] No item text found.` line follows, the game did not copy the item.

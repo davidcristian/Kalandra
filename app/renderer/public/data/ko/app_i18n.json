@@ -272,7 +272,6 @@
     "overlay_bg_none": "투명",
     "overlay_bg_focus_game": "배경을 클릭하면 게임 화면으로 돌아갑니다",
     "poe_log_file": "PoE 로그 파일",
-    "poe_cfg_file": "PoE 설정 파일",
     "restore_clipboard": "클립보드 복사 내용 복구",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
     "debug_hotkeys": "모든 키 스트로크 기록"

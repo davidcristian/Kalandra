@@ -38,8 +38,7 @@ does not accept a key combination that contains `F12`, which Windows reserves fo
 | **Stash tab scrolling** | Ctrl + MouseWheel | While you hold `Ctrl` and the cursor is not over the stash grid, Kalandra presses the Right or Left arrow key for each step of the mouse wheel, which switches stash tabs. Turn off **Mousewheel Zoom** in the game's options (Options, UI) to use it. **Disabled** turns off Kalandra's stash tab scrolling. |
 
 Kalandra does not register a key that the game uses: `Ctrl + C`, `Ctrl + V`, `Ctrl + A`, `Ctrl + F`,
-`Ctrl + Enter`, `Home`, `Delete`, `Enter`, `ArrowUp`, `ArrowRight`, `ArrowLeft`, and `Ctrl + C` together with the
-game's advanced item descriptions key (`Ctrl + Alt + C` with the game's default `Alt`). When two actions use the
+`Ctrl + Enter`, `Home`, `Delete`, `Enter`, `ArrowUp`, `ArrowRight` and `ArrowLeft`. When two actions use the
 same key, Kalandra registers neither of them, except the **Overlay** key. When another program already uses a key,
 Kalandra cannot register it. In each case Kalandra writes an error to the [Debug](#debug) log, and the settings
 window shows the key in red with a red outline, in each field that has it on any page, with a tooltip that says why.
@@ -94,7 +93,6 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Font size** | 16 px | The base text size of the overlay, from 10 to 40 px. A number outside that range is stored as the nearest limit, and text that is not a number leaves the size unchanged. |
 | **PoE window title** (Kalandra restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders, and on Windows and Linux in the Steam library folders. |
-| **PoE config file** | Empty | The path of the game's `poe2_production_Config.ini`, which Kalandra reads to learn the game's advanced item descriptions key. When empty, Kalandra looks in the default folders. |
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [price overlay](#price-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the price overlay off. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
@@ -108,21 +106,16 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Enable the Library widget (logs items to a CSV file)** | Off | Adds the Library widget, which writes items to a CSV file while a session runs in it, to the main button bar. The line under it names the folder. [Item data](/item-data) documents it. |
 | **Import settings from Exiled Exchange 2** | | Loads the settings of Exiled Exchange 2 into this window, when it has some on this computer. **Save** uses them, also with the automatic saving on. See [Moving from Exiled Exchange 2](/download#moving-from-exiled-exchange-2). |
 
-When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:
+When **PoE log file** is empty, Kalandra looks for `Client.txt` in these folders:
 
 - **A Steam library on another drive.** On Windows and Linux, Kalandra also looks for `Client.txt` in the library
   folders that Steam lists, such as `D:/SteamLibrary`.
 - **Windows.** `Client.txt` in `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\` or
-  `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\`. The config file in
-  `Documents\My Games\Path of Exile 2\`.
+  `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\`.
 - **Linux.** `Client.txt` in `~/.wine/drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/` or
-  `~/.local/share/Steam/steamapps/common/Path of Exile 2/logs/`. The config file in
-  `~/Documents/My Games/Path of Exile 2/` or in the same folder inside the game's Proton prefix,
-  `~/.local/share/Steam/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2/`.
-  Proton is the Steam tool that runs Windows games on Linux.
-- **macOS.** `~/Library/Application Support/Path of Exile 2/`, the folder of the Mac version of the game: `Client.txt` in
-  `Cache/Logs/` and the config file in `Preferences/`. When you run the Windows version on a Mac, enter the paths of both
-  files yourself. Without the config file, Kalandra uses `Alt` as the advanced item descriptions key.
+  `~/.local/share/Steam/steamapps/common/Path of Exile 2/logs/`.
+- **macOS.** `~/Library/Application Support/Path of Exile 2/Cache/Logs/`, in the folder of the Mac version of the game. When
+  you run the Windows version on a Mac, enter the path yourself.
 
 When a file exists in more than one of these folders, as with a second install of the game, Kalandra uses the one that the
 game wrote last. To use another one, enter its path.

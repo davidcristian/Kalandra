@@ -1,7 +1,6 @@
 import type { Rectangle } from "electron";
 import { OverlayController } from "electron-overlay-window";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
 import { GameWindow } from "../src/windowing/GameWindow";
@@ -214,13 +213,7 @@ describe("the overlay's place on Windows", () => {
     const target = showGame(5120, 2160, 1.5);
     const logger = new Logger(server);
     const overlay = createOverlay();
-    const shortcuts = new Shortcuts(
-      logger,
-      overlay,
-      game,
-      new GameConfig(logger),
-      server,
-    );
+    const shortcuts = new Shortcuts(logger, overlay, game, server);
     shortcuts.updateActions({
       shortcuts: [
         {

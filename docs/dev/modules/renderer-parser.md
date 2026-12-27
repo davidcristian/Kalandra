@@ -3,8 +3,7 @@
 **Purpose.** The parser turns the item text that the game puts on the clipboard into a `ParsedItem`, the typed
 record that the price check, item check and library widgets read and that the item search widget builds. Item text
 is the block of lines the game copies for an item, split into sections by lines of `--------`. The main process
-makes the game copy it by pressing Ctrl + C together with the game's key for advanced item descriptions
-(`show_advanced_item_descriptions` in the game config, `Alt` when unset), so each modifier comes with a `{ ... }`
+makes the game copy it by pressing Ctrl + C, with the advanced item descriptions, so each modifier comes with a `{ ... }`
 line that names its type, tier and tags ([main.md](main.md)). The parser sends no request. It reads the game
 data that [app/renderer/src/assets/data/](../../../app/renderer/src/assets/data/index.ts) loads, which the second half of
 this doc describes.

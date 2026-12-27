@@ -57,7 +57,6 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.overlayKey = "Alt + Space";
     config.restoreClipboard = true;
     config.clientLog = "D:\\PoE2\\logs\\Client.txt";
-    config.gameConfig = "D:\\Documents\\poe2_production_Config.ini";
     config.stashScroll = false;
     config.logKeys = true;
     config.windowTitle = "Path of Exile 2 (window)";
@@ -79,7 +78,6 @@ describe("the settings that pushHostConfig() sends to main", () => {
       controllerActions: [],
       restoreClipboard: true,
       clientLog: "D:\\PoE2\\logs\\Client.txt",
-      gameConfig: "D:\\Documents\\poe2_production_Config.ini",
       stashScroll: false,
       overlayKey: "Alt + Space",
       logKeys: true,

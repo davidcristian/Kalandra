@@ -306,7 +306,6 @@
     "overlay_bg_focus_game": "點擊背景聚焦遊戲",
     "overlay_always_close": "總是完整關閉輔助介面而不是隱藏",
     "poe_log_file": "PoE 日誌文件",
-    "poe_cfg_file": "PoE 配置文件",
     "restore_clipboard": "恢復剪貼板",
     "show_overlay_ready": "當輔助介面檢測到 PoE 窗口時顯示通知",
     "debug_hotkeys": "記錄所有按鍵",

@@ -48,7 +48,7 @@ window each time you press their hotkey, and keeps none. The
 key press.
 
 Kalandra sends key presses to the game only after you press a key, click or turn the mouse wheel. For example, it
-presses `Ctrl + Alt + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
+presses `Ctrl + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
 step when stash tab scrolling is on. Read the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
 to decide.
 
@@ -108,9 +108,8 @@ the item, follow [No item text found](/nothing-happens#no-item-text-found).
 
 ### Why does a sound play when I price check an item?
 
-Discord's clip shortcut reacts to the keys Kalandra presses to copy an item: `Ctrl`, the game's advanced item
-descriptions key (`Alt` by default) and `C`. In Discord, change the clip shortcut to keys that do not include
-`Alt + C`.
+Another program, such as Discord with its clip shortcut, reacts to the keys Kalandra presses to copy an item: `Ctrl + C`,
+or your hotkey's own keys. In that program, change the shortcut to other keys.
 
 ## Game and language
 

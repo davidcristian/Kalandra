@@ -67,7 +67,7 @@ export function addKeysWithoutStep(
   // Off is the default of the versions that lack it
   config.restoreClipboard ??= false;
   if (config.clientLog === undefined) config.clientLog = defaults.clientLog;
-  if (config.gameConfig === undefined) config.gameConfig = defaults.gameConfig;
+  if (config.gameConfig === undefined) config.gameConfig = null;
 
   const itemCheck = defaultWidget<ItemCheckWidget>(defaults, "item-check");
   const delveGrid = defaultWidget<DelveGridWidget>(defaults, "delve-grid");

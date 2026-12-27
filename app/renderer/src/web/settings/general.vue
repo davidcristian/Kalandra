@@ -58,20 +58,12 @@
         class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
       />
     </div>
-    <div class="mb-2">
+    <div class="mb-4">
       <div class="flex-1 mb-1">{{ t(":poe_log_file") }}</div>
       <input
         v-model.trim="clientLog"
         class="rounded bg-gray-900 px-1 block w-full font-sans"
         placeholder="...?/Grinding Gear Games/Path of Exile 2/logs/Client.txt"
-      />
-    </div>
-    <div class="mb-4">
-      <div class="flex-1 mb-1">{{ t(":poe_cfg_file") }}</div>
-      <input
-        v-model.trim="gameConfig"
-        class="rounded bg-gray-900 px-1 block w-full font-sans"
-        placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
       />
     </div>
     <ui-checkbox class="mb-1" v-model="readClientLog">{{
@@ -176,7 +168,6 @@ export default defineComponent({
         "overlayBackground",
       ),
       clientLog: configModelValue(() => props.config, "clientLog"),
-      gameConfig: configModelValue(() => props.config, "gameConfig"),
       language: computed<typeof props.config.language>({
         get() {
           return props.config.language;

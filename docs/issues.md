@@ -28,8 +28,7 @@ Try these steps in order when Kalandra does not work. The sections after them co
 8. **Report the problem** if none of this helps: [open an issue](https://github.com/davidcristian/Kalandra/issues)
    on GitHub. Include what you did and what happened, the Kalandra version from the **About** settings page and the
    lines from the **Debug** settings page. If the problem is about an item, also include its text: hover over the item
-   in the game, press `Ctrl + Alt + C` and paste. If you bound the game's advanced item descriptions key to another
-   key, press that key in place of `Alt`.
+   in the game, press `Ctrl + C` and paste.
 
 ## Price check
 

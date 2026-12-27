@@ -15,8 +15,7 @@ install Kalandra and check the game settings it needs, see [Download](/download)
   edit, hide and delete them.
 - **Price check window**: the window that a price check opens. It lists the item's stats as filters and the matching
   items on the trade site with their prices.
-- **Advanced item descriptions key**: the game's key that shows advanced item descriptions, with each mod's tier and
-  value range.
+- **Advanced item descriptions**: the item text with each mod's tier and value range.
 - **Built-in browser**: a browser that Kalandra shows in the overlay, beside the price check window. It is off until
   you tick **Enable builtin browser** in Settings, **Price check** page. [Price check](/price-check#built-in-browser)
   explains what opens in it and why Kalandra's trade requests use its sign-in.
@@ -27,8 +26,8 @@ install Kalandra and check the game settings it needs, see [Download](/download)
 
 When you press a hotkey that reads an item, such as `Ctrl + D`, Kalandra makes the game copy the text of the item
 under the cursor, with its advanced item descriptions, to the clipboard. Kalandra reads that text and shows the result
-on the overlay. [Nothing happens](/nothing-happens#no-item-text-found) lists the keys that Kalandra presses for the
-copy and where it reads the advanced item descriptions key.
+on the overlay. [Nothing happens](/nothing-happens#no-item-text-found) names the keys that Kalandra presses for the
+copy.
 
 Item text copied anywhere else also works: paste it into the **Price check (Ctrl + V)** box in the main button bar.
 

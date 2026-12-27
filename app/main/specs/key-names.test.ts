@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  CodeToKey,
   KeyToCode,
   KeyToElectron,
   hotkeyToString,
   isModKey,
-  mergeTwoHotkeys,
 } from "../../ipc/KeyToCode";
 import { shortcutToElectron } from "../src/shortcuts/accelerator";
 
@@ -27,17 +25,6 @@ describe("hotkeyToString", () => {
   });
 });
 
-describe("mergeTwoHotkeys", () => {
-  it.each([
-    ["Ctrl + C", "Alt", "Ctrl + Alt + C"],
-    ["Ctrl + C", "Ctrl", "Ctrl + C"],
-    ["Ctrl + C", "C", "Ctrl + C"],
-    ["Ctrl + C", "Shift + Alt", "Ctrl + Shift + Alt + C"],
-  ])("merges %s and %s into %s", (first, second, merged) => {
-    expect(mergeTwoHotkeys(first, second)).toBe(merged);
-  });
-});
-
 describe("isModKey", () => {
   it("is true for Ctrl, Shift and Alt only", () => {
     const names = ["Ctrl", "Shift", "Alt", "A", "Space", "Meta", "ctrl"];
@@ -50,10 +37,9 @@ describe("isModKey", () => {
 });
 
 describe("the key tables", () => {
-  it("give each key a code of its own, so CodeToKey returns the key of each code", () => {
-    for (const [key, code] of Object.entries(KeyToCode)) {
-      expect(CodeToKey[code]).toBe(key);
-    }
+  it("give each key a code of its own", () => {
+    const codes = Object.values(KeyToCode);
+    expect(new Set(codes).size).toBe(codes.length);
   });
 
   it("have an Electron accelerator for each key the Hotkeys settings accept", () => {

@@ -1,6 +1,6 @@
 import { screen, globalShortcut } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
-import { isModKey, mergeTwoHotkeys } from "../../../ipc/KeyToCode";
+import { isModKey } from "../../../ipc/KeyToCode";
 import { typeInChat, stashSearch } from "./text-box";
 import { shortcutToElectron } from "./accelerator";
 import { registrableActions } from "./registrable-actions";
@@ -15,7 +15,6 @@ import type {
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
-import type { GameConfig } from "../host-files/GameConfig";
 import type { ServerEvents } from "../server";
 
 type UiohookKeyT = keyof typeof UiohookKey;
@@ -46,7 +45,6 @@ export class Shortcuts {
     private logger: Logger,
     private overlay: OverlayWindow,
     private poeWindow: GameWindow,
-    private gameConfig: GameConfig,
     private server: ServerEvents,
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
@@ -101,11 +99,7 @@ export class Shortcuts {
     this.stashScroll = settings.stashScroll;
     this.logKeys = settings.logKeys;
     this.clipboard.updateOptions(settings.restoreClipboard);
-    const registrable = registrableActions(
-      settings.shortcuts,
-      this.gameConfig.showModsKey,
-      this.logger,
-    );
+    const registrable = registrableActions(settings.shortcuts, this.logger);
     this.actions = registrable.actions;
     this.unregistered = registrable.unregistered;
     this.taken = this.taken.filter((shortcut) =>
@@ -200,7 +194,7 @@ export class Shortcuts {
 
       this.clipboard
         .readItemText(() => {
-          pressKeysToCopyItemText(heldModKeys, this.gameConfig.showModsKey);
+          pressKeysToCopyItemText(heldModKeys);
         })
         .then((clipboard) => {
           this.areaTracker.removeListeners();
@@ -225,7 +219,7 @@ export class Shortcuts {
   readonly copyItemText = async (): Promise<string | null> => {
     try {
       return await this.clipboard.readItemText(() => {
-        pressKeysToCopyItemText([], this.gameConfig.showModsKey);
+        pressKeysToCopyItemText([]);
       });
     } catch (error) {
       this.logCopyFailure(error);
@@ -260,30 +254,18 @@ export class Shortcuts {
   }
 }
 
-function pressKeysToCopyItemText(
-  pressedModKeys: string[],
-  showModsKey: string,
-) {
-  let keys = mergeTwoHotkeys("Ctrl + C", showModsKey).split(" + ");
-  keys = keys.filter((key) => key !== "C");
-  if (process.platform !== "darwin") {
-    // On macOS the held keys are pressed again too: without that, a shortcut such as
-    // "Alt + any letter" does not copy the advanced mod descriptions.
-    keys = keys.filter((key) => !pressedModKeys.includes(key));
-  }
-
-  for (const key of keys) {
-    uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "down");
-  }
+function pressKeysToCopyItemText(pressedModKeys: string[]) {
+  // On macOS a held Ctrl is pressed again: without that, the game copied no modifier descriptions there
+  const pressesCtrl =
+    process.platform === "darwin" || !pressedModKeys.includes("Ctrl");
+  if (pressesCtrl) uIOhook.keyToggle(UiohookKey.Ctrl, "down");
 
   uIOhook.keyTap(UiohookKey.C);
 
-  // The game dropped key releases sent right after the copy key, so they are sent 10 ms later
+  if (!pressesCtrl) return;
+  // The game dropped a key release sent right after the copy key, so it is sent 10 ms later
   setTimeout(() => {
-    keys.reverse();
-    for (const key of keys) {
-      uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
-    }
+    uIOhook.keyToggle(UiohookKey.Ctrl, "up");
   }, 10);
 }
 

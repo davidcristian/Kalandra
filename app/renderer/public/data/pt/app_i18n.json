@@ -300,7 +300,6 @@
     "overlay_bg_focus_game": "Clicar no fundo foca o jogo",
     "overlay_always_close": "Sempre fechar completamente a sobreposição em vez de ocultá-la",
     "poe_log_file": "Arquivo de log do PoE",
-    "poe_cfg_file": "Arquivo de configuração do PoE",
     "restore_clipboard": "Restaurar área de transferência",
     "show_overlay_ready": "Mostrar uma notificação quando a Sobreposição detectar uma janela do PoE",
     "debug_hotkeys": "Registrar todas as teclas pressionadas",

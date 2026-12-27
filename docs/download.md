@@ -119,9 +119,7 @@ Windows:
 
 1. Download the Windows installer above and install Kalandra.
 2. Start Kalandra.
-3. Start Path of Exile 2, so that the game writes its config file
-   `Documents\My Games\Path of Exile 2\poe2_production_Config.ini`. Kalandra reads that file to learn the game's
-   advanced item descriptions key.
+3. Start Path of Exile 2.
 4. When the notification "Is ready and running in background" appears over the game, quit Path of Exile 2 and
    Kalandra.
 5. Copy the `apt-data` folder from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\kalandra`, replacing the one there if

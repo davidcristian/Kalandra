@@ -412,7 +412,6 @@
     "overlay_bg_focus_game": "Klick auf den Hintergrund fokussiert das Spiel",
     "overlay_always_close": "Overlay immer vollständig schließen anstatt es zu verstecken",
     "poe_log_file": "PoE-Protokolldatei",
-    "poe_cfg_file": "PoE-Konfigurationsdatei",
     "restore_clipboard": "Zwischenablage wiederherstellen",
     "show_overlay_ready": "Benachrichtigung anzeigen, wenn Overlay ein PoE-Fenster erkennt",
     "debug_hotkeys": "Alle Tastenanschläge aufzeichnen",

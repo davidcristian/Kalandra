@@ -3,7 +3,6 @@ export interface HostConfig {
   controllerActions: Array<import("./hotkeys").ControllerAction>;
   restoreClipboard: boolean;
   clientLog: string | null;
-  gameConfig: string | null;
   stashScroll: boolean;
   overlayKey: string;
   logKeys: boolean;

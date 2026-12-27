@@ -15,7 +15,7 @@ old one and keep that file, so a saved config must survive every update: this is
 
 - `Config` is the type of the whole config. Its fields: `configVersion`, `leagueId?`, `overlayKey`,
   `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `alwaysShowOverlay`, `disableSettingsAnimation`, `autoSaveSettings`, `hideOverlayOnBlur`, `restoreClipboard`,
-  `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`, `gameConfig`,
+  `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`,
   `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `logItems` (whether the Library widget can write items to a CSV file), `exactGemLevels`,
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.

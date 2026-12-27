@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShortcutAction } from "../../ipc/types";
-import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
 import { GameWindow } from "../src/windowing/GameWindow";
@@ -81,13 +80,7 @@ beforeEach(async () => {
   process.argv.push("--no-overlay");
   overlay = new OverlayWindow(server, logger, game);
   process.argv.pop();
-  shortcuts = new Shortcuts(
-    logger,
-    overlay,
-    game,
-    new GameConfig(logger),
-    server,
-  );
+  shortcuts = new Shortcuts(logger, overlay, game, server);
 });
 
 afterEach(() => {
@@ -151,9 +144,7 @@ describe("the copy item hotkey", () => {
       "D up",
       "Ctrl up",
       "Ctrl down",
-      "Alt down",
       "C tap",
-      "Alt up",
       "Ctrl up",
     ]);
     expect(itemTexts()).toEqual([
@@ -167,15 +158,15 @@ describe("the copy item hotkey", () => {
   });
 
   it.each([
-    ["win32", ["D up", "Ctrl down", "C tap", "Ctrl up"]],
-    ["darwin", ["D up", "Ctrl down", "Alt down", "C tap", "Alt up", "Ctrl up"]],
+    ["win32", ["D up", "C tap"]],
+    ["darwin", ["D up", "Ctrl down", "C tap", "Ctrl up"]],
   ] as const)(
-    "on %s, presses again the held modifier keys of the hotkey %j",
+    "on %s, with Ctrl held for the hotkey, presses %j",
     async (platform, pressed) => {
       onPlatform(platform);
-      await registerOnFocus([copyItem("Alt + D", { keepModKeys: true })]);
+      await registerOnFocus([copyItem("Ctrl + D", { keepModKeys: true })]);
 
-      await pressHotkey("Alt+D");
+      await pressHotkey("Ctrl+D");
 
       expect(hook.pressed).toEqual(pressed);
     },

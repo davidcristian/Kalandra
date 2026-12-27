@@ -1,4 +1,3 @@
-import { mergeTwoHotkeys } from "../../../ipc/KeyToCode";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { UnregisteredHotkey } from "../../../ipc/hotkeys";
 import type { Logger } from "../RemoteLogger";
@@ -16,11 +15,9 @@ export interface RegistrableActions {
  */
 export function registrableActions(
   actions: ShortcutAction[],
-  showModsKey: string,
   logger: Logger,
 ): RegistrableActions {
   const unregistered: UnregisteredHotkey[] = [];
-  const copyItemShortcut = mergeTwoHotkeys("Ctrl + C", showModsKey);
   const known = withKnownKeys(actions, logger);
   for (const action of actions) {
     if (!known.includes(action)) {
@@ -40,7 +37,6 @@ export function registrableActions(
     "ArrowUp",
     "ArrowRight",
     "ArrowLeft",
-    copyItemShortcut,
   ]);
 
   for (const action of actions) {

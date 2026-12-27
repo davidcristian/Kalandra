@@ -15,7 +15,7 @@ The entry, the server and the app services, in `app/main/src/`:
   on macOS and turns on Electron's sandbox. It passes the startup to `startWhenReady()` in `startup.ts`, which on macOS
   waits up to 15 seconds for the accessibility permission and quits without it. It then awaits `app.whenReady()`, which
   also resolves when Electron emitted `ready` during that wait, and runs the start function, which creates `Logger`,
-  `AppTray`, `GameConfig`, `GameWindow`, `AppUpdater`, `HttpProxy`, `FileWriter` and `GameLogWatcher`, and adds the
+  `AppTray`, `GameWindow`, `AppUpdater`, `HttpProxy`, `FileWriter` and `GameLogWatcher`, and adds the
   `/uploads/` routes. After a timer, 1 second on Linux, where the window is black instead of transparent otherwise, and
   0 elsewhere, it creates `OverlayWindow`, `OverlayVisibility`, `Shortcuts`, `TextReader` ([expedition-prices.md](expedition-prices.md)), `GameCapture`, which
   handles the page's `getDisplayMedia()` requests, and `ReadingInput` ([stash-detection.md](stash-detection.md)). It passes the services to
@@ -90,7 +90,7 @@ The entry, the server and the app services, in `app/main/src/`:
 
 `shortcuts/`:
 
-- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, gameConfig, server)` holds the hotkeys.
+- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server)` holds the hotkeys.
   `updateActions(settings)` replaces them with the `shortcuts` field and reads `stashScroll`, `logKeys` and
   `restoreClipboard` by name (`ShortcutSettings`), and `updateDelay(delay)` sets the clipboard's first poll delay. Each
   hotkey is registered with Electron's `globalShortcut` only while the game window is active. `registrableActions()` in
@@ -181,13 +181,6 @@ The entry, the server and the app services, in `app/main/src/`:
   `<img>`, such as `.png` or `.jpg`, in any case, and returns 415 with a `warn [uploads]` log line otherwise. It closes
   the connection of a body over 16,000,000 bytes and stores nothing. A failed write returns 500 and logs
   `error [uploads] <message>`. Any method but `GET` and `POST` gets 405.
-- `GameConfig.ts`: `GameConfig.readConfig(filePath)` reads `show_advanced_item_descriptions` in `[ACTION_KEYS]` of
-  `poe2_production_Config.ini`, from the path in settings or the locations `defaultConfigFiles(platform)` returns:
-  `My Games/Path of Exile 2/` under Documents on Windows and Linux, the Steam Proton prefix of app 2694490 on
-  Linux, and `Path of Exile 2/Preferences/` under the application data folder on macOS. It reads the
-  newest one when the file exists in more than one of them.
-  `showModsKey` is that key, or `Alt` when none was read. Each `CLIENT->MAIN::update-host-config` reads the file
-  again until a read succeeds; after that, only a new path reads it again.
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
   With no path it takes the newest log of `defaultLogFiles(platform)` and Steam's other libraries (`steam-logs.ts`),
   and looks again at each restart while that log is outdated. Each restart sends `MAIN->CLIENT::log-problem`: `outdated` for a log an hour old, until the game writes to it. When it opens the file, it sends the line of the player's area
@@ -233,7 +226,7 @@ The entry, the server and the app services, in `app/main/src/`:
 **Dependencies.** `app/ipc/types.ts`, `app/ipc/KeyToCode.ts` and `app/renderer/content-security-policy.ts`, by relative path. At run
 time Electron 44, and the native modules `electron-overlay-window` 4.0.2 and `uiohook-napi` 1.5.x, which the bundle
 leaves out with `electron`. Both modules load prebuilt Node-API binaries, which load in a new Electron version without a
-rebuild. The bundle includes `electron-updater`, `ws` and `ini`. `main.ts` imports `electron-devtools-installer`
+rebuild. The bundle includes `electron-updater` and `ws`. `main.ts` imports `electron-devtools-installer`
 inside its `VITE_DEV_SERVER_URL` check, which the production build defines as `null`, so only a development bundle has
 it. `build/script.mjs` bundles `dist/main.js` with esbuild; in development it sets `VITE_DEV_SERVER_URL` to
 `http://localhost:5173` and restarts Electron after each rebuild. `electron-builder.yml` packages `dist/main.js` and

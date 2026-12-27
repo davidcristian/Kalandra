@@ -24,7 +24,6 @@ import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { SettingsWindow } from "./windowing/SettingsWindow";
-import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
@@ -84,7 +83,6 @@ void startWhenReady(
       settingsWindow.open();
     });
     logRendererEntries(eventPipe, logger);
-    const gameConfig = new GameConfig(logger);
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe, logger);
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
@@ -111,13 +109,7 @@ void startWhenReady(
       const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
       // eslint-disable-next-line no-new -- the instance listens to key events from its constructor
       new OverlayVisibility(eventPipe, overlay);
-      const shortcuts = new Shortcuts(
-        logger,
-        overlay,
-        poeWindow,
-        gameConfig,
-        eventPipe,
-      );
+      const shortcuts = new Shortcuts(logger, overlay, poeWindow, eventPipe);
       const gameCapture = new GameCapture(logger, overlay, desktopCapturer);
       session.defaultSession.setDisplayMediaRequestHandler(
         gameCapture.handleRequest,
@@ -142,7 +134,6 @@ void startWhenReady(
         overlay,
         shortcuts,
         gameLogWatcher,
-        gameConfig,
         fileWriter,
         gameCapture,
         textReader: new TextReader(eventPipe, logger),

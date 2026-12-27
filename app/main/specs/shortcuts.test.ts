@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ControllerAction } from "../../ipc/hotkeys";
 import type { ShortcutAction } from "../../ipc/types";
-import { GameConfig } from "../src/host-files/GameConfig";
 import { Logger } from "../src/RemoteLogger";
 import { HostClipboard, NoItemTextError } from "../src/shortcuts/HostClipboard";
 import { Shortcuts, type ShortcutSettings } from "../src/shortcuts/Shortcuts";
@@ -52,8 +51,7 @@ beforeEach(async () => {
   process.argv.push("--no-overlay");
   overlay = new OverlayWindow(server, logger, game);
   process.argv.pop();
-  const gameConfig = new GameConfig(logger);
-  shortcuts = new Shortcuts(logger, overlay, game, gameConfig, server);
+  shortcuts = new Shortcuts(logger, overlay, game, server);
 });
 
 afterEach(() => {
@@ -181,12 +179,12 @@ describe("updateActions", () => {
     }
   });
 
-  it("leaves out the copy keys, which add the game's show mods key, Alt by default", async () => {
+  it("leaves out the copy keys", async () => {
     await registerOnFocus([trigger("Ctrl + Alt + C"), trigger("Ctrl + C")]);
 
-    expect(registered()).toEqual([]);
+    expect(registered()).toEqual(["Ctrl+Alt+C"]);
     expect(logger.history).toContain(
-      'error [Shortcuts] Hotkey "Ctrl + Alt + C" reserved by the game will not be registered.',
+      'error [Shortcuts] Hotkey "Ctrl + C" reserved by the game will not be registered.',
     );
   });
 
@@ -235,7 +233,7 @@ describe("the hotkeys main sends as not registered", () => {
     await registerOnFocus([
       trigger("Ctrl + Foo"),
       trigger("Ctrl + F"),
-      trigger("Ctrl + Alt + C"),
+      trigger("Ctrl + C"),
       trigger("F5"),
       trigger("F5"),
       trigger("F6"),
@@ -245,7 +243,7 @@ describe("the hotkeys main sends as not registered", () => {
       [
         { shortcut: "Ctrl + Foo", reason: "unknown-key" },
         { shortcut: "Ctrl + F", reason: "game-key" },
-        { shortcut: "Ctrl + Alt + C", reason: "game-key" },
+        { shortcut: "Ctrl + C", reason: "game-key" },
       ],
     ]);
   });
@@ -417,7 +415,7 @@ describe("Shortcuts.copyItemText", () => {
     vi.restoreAllMocks();
   });
 
-  it("presses the copy keys of the advanced descriptions once, returns the text and releases the keys", async () => {
+  it("presses the copy keys once, returns the text and releases the keys", async () => {
     vi.spyOn(HostClipboard.prototype, "readItemText").mockImplementation(
       async (press) => {
         press();
@@ -427,7 +425,7 @@ describe("Shortcuts.copyItemText", () => {
 
     expect(await shortcuts.copyItemText()).toBe("Item Class: Rings");
     expect(hook.pressed.filter((key) => key === "C tap")).toHaveLength(1);
-    expect(hook.pressed).toContain("Ctrl down");
+    expect(hook.pressed).toEqual(["Ctrl down", "C tap"]);
     // The keys go up 10 ms later, which would otherwise add them to the presses of a later test
     await vi.waitFor(() => {
       expect(hook.pressed.at(-1)).toBe("Ctrl up");
