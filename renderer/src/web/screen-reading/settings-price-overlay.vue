@@ -11,6 +11,15 @@
       use="prices"
       @open-general="$emit('open-page', 'general')"
     />
+    <div
+      v-if="!suggestedPrice"
+      class="mb-4 flex items-center gap-x-4 rounded bg-gray-900 p-2"
+    >
+      <div class="flex-1">{{ t("price_overlay.estimate_needed") }}</div>
+      <button class="btn shrink-0" @click="suggestedPrice = true">
+        {{ t("price_overlay.estimate_turn_on") }}
+      </button>
+    </div>
     <ui-checkbox
       class="mb-4"
       :class="{ 'opacity-50': !canSwitch }"
@@ -82,7 +91,7 @@ import HotkeyInput from "../settings/HotkeyInput.vue";
 import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
 import ClientLogBox from "./ClientLogBox.vue";
-import { priceOverlayModel } from "./price-overlay";
+import { priceOverlayModel, suggestedPriceModel } from "./price-overlay";
 
 /** The settings that the stash and the Expedition prices share. */
 export default defineComponent({
@@ -102,13 +111,17 @@ export default defineComponent({
     const stashPrices = computed(() =>
       requireWidget<StashPricesWidget>("stash-prices", props.config),
     );
+    const suggestedPrice = suggestedPriceModel(() => props.config);
 
     return {
       t,
       hasController: useControllerFields(),
-      // Without the log it can still be turned off, for a config from before the log was needed
+      suggestedPrice,
+      // Without them it can still be turned off, for a config from before they were needed
       canSwitch: computed(
-        () => props.config.readClientLog || props.config.priceOverlay,
+        () =>
+          (props.config.readClientLog && suggestedPrice.value) ||
+          props.config.priceOverlay,
       ),
       priceOverlay: priceOverlayModel(() => props.config),
       key: configModelValue(() => props.config.screenReading, "key"),

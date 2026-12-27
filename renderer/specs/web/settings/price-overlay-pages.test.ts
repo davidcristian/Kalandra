@@ -104,12 +104,16 @@ describe("the game log that the price overlay needs", () => {
   const NOT_FOUND = "Client.txt was not found";
 
   /** Renders the page with the settings, and returns whether the switch is off limits, its HTML and the box. */
-  async function page(readClientLog: boolean, priceOverlay: boolean) {
+  async function page(
+    readClientLog: boolean,
+    priceOverlay: boolean,
+    suggestedPrice = true,
+  ) {
     setupTests({
       readClientLog,
       priceOverlay,
       widgets: [
-        priceCheckWidgetMock(),
+        priceCheckWidgetMock({ suggestedPrice }),
         Object.assign(stashPricesDefault(), { wmId: 3 }),
       ],
     });
@@ -149,6 +153,25 @@ describe("the game log that the price overlay needs", () => {
     const allowed = await page(true, false);
     expect(allowed.html).not.toContain(NEEDED);
     expect(allowed.isLocked).toBe(false);
+  });
+
+  it("locks the switch until the button of another box turns the estimated value on", async () => {
+    type Page = ComponentPublicInstance & { suggestedPrice: boolean };
+    const text = "Turn on the estimated value";
+    const off = await page(true, false, false);
+    expect(off.html).toContain(text);
+    expect(off.isLocked).toBe(true);
+    expect(off.isLocked && (await page(true, true, false)).isLocked).toBe(
+      false,
+    );
+
+    const { model } = await render<Page>(PriceOverlay, "suggestedPrice");
+    model.suggestedPrice = false;
+    model.suggestedPrice = true;
+    expect(AppConfig().widgets[0]).toMatchObject({ suggestedPrice: true });
+    const on = await page(true, false);
+    expect(on.html).not.toContain(text);
+    expect(on.isLocked).toBe(false);
   });
 
   it("does not lock a switch that is on, from before the log was needed", async () => {
@@ -244,7 +267,10 @@ describe("the side of the button above the XP bar", () => {
   /** Returns whether each side is chosen, by its label, as the page shows it. */
   async function sidesOf(showButton: boolean, buttonOnRight: boolean) {
     setupTests({
-      widgets: [Object.assign(stashPricesDefault(), { wmId: 3 })],
+      widgets: [
+        priceCheckWidgetMock({ suggestedPrice: true }),
+        Object.assign(stashPricesDefault(), { wmId: 3 }),
+      ],
     });
     Object.assign(AppConfig().screenReading, { showButton, buttonOnRight });
     const page = createSSRApp(PriceOverlay, { config: AppConfig() });
@@ -311,7 +337,12 @@ it.each([
 );
 
 it.each([
-  ["Estimated value", EstimatedValue, "suggestedPrice", "Required for stash"],
+  [
+    "Estimated value",
+    EstimatedValue,
+    "suggestedPrice",
+    "Required for the price",
+  ],
   ["Price overlay", PriceOverlay, "alternativePricing", "Show / hide prices"],
 ])(
   "warns about the estimated value on the %s page, and links the issue form with the version",
@@ -335,18 +366,18 @@ it.each([
 );
 
 describe("the Estimated value page", () => {
-  it("turns the stash prices off with the estimated value", async () => {
+  it("turns the price overlay off with the estimated value", async () => {
     const { html, model } = await render<Estimate>(
       EstimatedValue,
       "suggestedPrice",
       { enabled: true },
     );
-    expect(html).toContain("Required for stash prices.");
+    expect(html).toContain("Required for the price overlay.");
 
     model.suggestedPrice = false;
-    expect(AppConfig().widgets).toMatchObject([
-      { suggestedPrice: false },
-      { enabled: false },
-    ]);
+    expect(AppConfig()).toMatchObject({
+      priceOverlay: false,
+      widgets: [{ suggestedPrice: false }, { enabled: true }],
+    });
   });
 });

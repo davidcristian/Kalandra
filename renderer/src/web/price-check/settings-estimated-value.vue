@@ -7,7 +7,7 @@
       {{ t(":suggested_price_note") }}
     </div>
     <div class="mb-4 italic text-gray-500">
-      {{ t(":suggested_price_stash") }}
+      {{ t(":suggested_price_overlay") }}
     </div>
     <estimate-note />
   </div>
@@ -18,7 +18,7 @@ import { defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp } from "../settings/utils";
-import { suggestedPriceModel } from "../stash-prices/widget";
+import { suggestedPriceModel } from "../screen-reading/price-overlay";
 import EstimateNote from "./EstimateNote.vue";
 
 export default defineComponent({

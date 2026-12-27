@@ -5,13 +5,11 @@ import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig, type Config } from "@/web/Config";
 import { init } from "@/web/i18n";
-import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { requireWidget } from "@/web/settings/utils";
 import StashPricesOption from "@/web/stash-prices/StashPricesOption.vue";
 import {
   stashPricesDefault,
   type StashPricesWidget,
-  suggestedPriceModel,
 } from "@/web/stash-prices/widget";
 
 type Option = ComponentPublicInstance & { enabled: boolean };
@@ -28,11 +26,11 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-function configWith(suggestedPrice: boolean, stashPrices = true): Config {
+function configWith(suggestedPrice: boolean): Config {
   setupTests({
     widgets: [
       priceCheckWidgetMock({ suggestedPrice }),
-      ...(stashPrices ? [{ ...stashPricesDefault(), wmId: 3 }] : []),
+      { ...stashPricesDefault(), wmId: 3 },
     ],
   });
   return AppConfig();
@@ -88,41 +86,5 @@ describe("the stash prices switch", () => {
       enabled: false,
       wmFlags: ["invisible-on-blur", "menu::skip"],
     });
-  });
-});
-
-describe("the estimated value setting", () => {
-  it("turns stash prices off when it turns off, and leaves it off when it turns on again", () => {
-    const config = configWith(true);
-    const suggestedPrice = suggestedPriceModel(() => config);
-    expect(suggestedPrice.value).toBe(true);
-    stashPricesOf(config).enabled = true;
-    stashPricesOf(config).wmFlags = ["invisible-on-blur"];
-
-    suggestedPrice.value = false;
-    expect(
-      requireWidget<PriceCheckWidget>("price-check", config).suggestedPrice,
-    ).toBe(false);
-    expect(stashPricesOf(config)).toMatchObject({
-      enabled: false,
-      wmFlags: ["invisible-on-blur", "menu::skip"],
-    });
-
-    suggestedPrice.value = true;
-    expect(
-      requireWidget<PriceCheckWidget>("price-check", config).suggestedPrice,
-    ).toBe(true);
-    expect(stashPricesOf(config).enabled).toBe(false);
-  });
-
-  it("turns off in a config without the stash prices widget", () => {
-    const config = configWith(true, false);
-    const suggestedPrice = suggestedPriceModel(() => config);
-
-    suggestedPrice.value = false;
-
-    expect(
-      requireWidget<PriceCheckWidget>("price-check", config).suggestedPrice,
-    ).toBe(false);
   });
 });

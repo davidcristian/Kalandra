@@ -132,19 +132,20 @@ path of the one you play.
 This page sets the league, your account name, how stat filters are filled, how prices are shown, the built-in
 browser and the timing of price checks. [Price check](/price-check#settings) documents this page.
 
-- **Estimated value** turns the [estimated value](/suggested-price) on or off.
+- **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the price overlay off too.
 
 ## Price overlay
 
 The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
 league and enter your account name. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
 needs to know your area. When Kalandra finds no `Client.txt`, or more than one, or the game wrote nothing to it for an hour before Kalandra read it,
-as with one that an old install left, the box says so.
+as with one that an old install left, the box says so. When the [estimated value](/suggested-price) is off, another box has **Turn on**,
+since the price overlay needs it too.
 
 | Label | Default | What it changes |
 | --- | --- | --- |
 | **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
-| **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file**. While it is off, their switches do nothing. |
+| **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On, **Left** | Does the same as the hotkey with a click. **Left** and **Right** choose the side of the Ritual tribute it is on. |
 | **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
 | **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. 0 turns the automatic searches off. |

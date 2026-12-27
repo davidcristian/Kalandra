@@ -78,6 +78,21 @@ export function readLogModel(
   });
 }
 
+/** Returns the estimated value setting of the price check. The price overlay needs it, so it goes off with it. */
+export function suggestedPriceModel(
+  getConfig: () => Config,
+): WritableComputedRef<boolean> {
+  const priceCheck = () =>
+    requireWidget<PriceCheckWidget>("price-check", getConfig());
+  return computed({
+    get: () => priceCheck().suggestedPrice,
+    set: (value: boolean) => {
+      priceCheck().suggestedPrice = value;
+      if (!value) priceOverlayModel(getConfig).value = false;
+    },
+  });
+}
+
 /** Adds the switch of version 63 to a saved config: on when any of the prices is. */
 export function addPriceOverlay(
   config: Pick<Config, "ritualPrices"> & {

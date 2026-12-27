@@ -177,7 +177,7 @@ are the only code that sends trade requests without a key press, under the rules
 prices** calls `setStashPricesEnabled()` in `widget.ts`, which sets `enabled` and removes `menu::skip` with
 `enableWidget()`, or adds it and hides the widget with `disableWidget()`. While the estimated value is off, the checkbox is
 disabled and its setter keeps `enabled` false, since the pricer prices with it. `settings-estimated-value.vue` uses
-`suggestedPriceModel()` from `widget.ts`, which turns stash prices off when it turns off, so no runtime check is needed. `price-check/EstimateNote.vue`, there and on the Price overlay page, links `wrong-estimate.yml` of the issue forms.
+`suggestedPriceModel()` from `screen-reading/price-overlay.ts`, which turns the price overlay off when it turns off, so no runtime check is needed. `price-check/EstimateNote.vue`, there and on the Price overlay page, links `wrong-estimate.yml` of the issue forms.
 
 **Stash tab name** is trimmed, **Quad tab** sets `quadTab`, and **Refresh at most every**
 goes through `clampInterval()` when the field loses focus. **Max trade searches per 6 hours**, through `clampBudget()`, is on the
@@ -231,7 +231,7 @@ lines, and the settings changes.
 English for each status. `priced-tab.test.ts` runs the look for priced items with it. It also checks that `useStashPricer()` follows the reader's listings and stops with it, and
 renders the pricing block: the progress, the next search, the most valuable first, and the text of each pricer status.
 `stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the estimated value
-is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings
+is off. `stash-prices-settings.test.ts` renders the settings
 page and checks its switch, the settings it hides, the limits of the number fields, the account name warning, the two highlight
 buttons, the threshold's currencies, the quad tab setting and the alignment view.
 `stash-listings.test.ts` checks `readSearch()`, `readListing()`, `longSearchCount()` and the setting limits. `item-text.test.ts` writes and parses the 23 saved listings of `specs/docs/fetchResponses.json` and

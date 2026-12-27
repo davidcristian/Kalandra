@@ -29,7 +29,7 @@ lines; a constant that is off becomes one with the measured numbers.
    **Enable stash prices** and Save. Pass: the tags icon appears; it
    shows the widget at the top left under the bar; the widget hides when the game gets the focus and shows again with
    the overlay key. The Stash prices page shows its settings without text cut off. Uncheck the estimated value and Save: the tags icon goes, the
-   switch is grayed out, and the Stash prices page says that it requires the estimated value.
+   price overlay is off, and its page asks for the estimated value.
 2. **Reading the tab.** Put at least 10 items without a price in the tab: a rare, a magic and a normal item, a unique,
    a stack of 20 or more of one currency, a gem, an uncut gem, a waystone and an Expedition Logbook. Restart Kalandra.
    Pass: within a minute of the league list loading, the widget says `Up to date`, `Items:` counts the

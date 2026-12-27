@@ -13,7 +13,7 @@ prices show over the items. It is off by default.
    league and enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
 3. On the **Price overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and refresh the
    tab when you enter your hideout. Then check **Enable price overlay**, see that **Enable stash prices** is checked on the
-   **Stash prices** page, and click **Save** if it shows. Stash prices need the
+   **Stash prices** page, and click **Save** if it shows. The price overlay needs the
    [estimated value](/suggested-price), which is on by default.
 
 New items take a few minutes to appear on the trade site, so Kalandra cannot price them before that.

@@ -15,9 +15,8 @@ Settings, **Estimated value** page, and click **Save** if it shows. While it is 
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
 under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
-**Enable stash prices**, on the **Stash prices** page, turns on, with the [price overlay](/settings#price-overlay) on, [stash prices](/stash-prices), which prices the items of a
-public stash tab of yours with the estimated value. It is off by default, and unchecking the estimated value turns it
-off too.
+The [price overlay](/settings#price-overlay) needs the estimated value to price items in your stash, Expeditions and Rituals.
+Unchecking the estimated value turns the price overlay off too, and it cannot go on again without it.
 
 For a rare item, it also turns on the filters of the stats that set most of an item's price, at any tier: skill
 levels, Critical Hit Chance and Critical Damage Bonus, Spell Damage, elemental and attack damage, damage gained as extra damage, Attack and Cast

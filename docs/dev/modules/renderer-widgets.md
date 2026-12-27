@@ -80,7 +80,7 @@ window edits, two widgets get the flag from a setting when the window opens and 
 tracker has it while "Allow reading of Client.txt file" is off, and the library while "Enable the
 Library widget" is off (`enableWidget` and `disableWidget` in `settings/utils.ts`). Adding the
 flag also hides the widget. The Stash prices page removes the flag when "Enable stash prices" is checked
-and adds it when it or the estimated value is unchecked. The price check is in
+and adds it when it is unchecked or the price overlay goes off. The price check is in
 [renderer-price-check.md](renderer-price-check.md), and the stash prices widget in
 [renderer-stash-prices.md](renderer-stash-prices.md).
 
