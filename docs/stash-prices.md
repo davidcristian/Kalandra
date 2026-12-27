@@ -100,7 +100,7 @@ hidden, since it does not use them.
 | **Remind me of the hotkey in my hideout** | Off | Shows the hotkey for 5 seconds when you enter a hideout. |
 | **Detect tab automatically (Windows)** | On | Finds the open tab and its position when you press the hotkey. |
 | **Quad tab** | Off | Set it when the tab is a quad one and is not detected, as on Linux and macOS. |
-| **Tab in a folder** | On | Turn it off for a tab outside a folder that is not detected. |
+| **Tab in a folder** | Off | Set it when the tab is in a folder and is not detected. |
 | **Controller layout** | Off | Set it when the game shows its controller layout and the tab is not detected. |
 | **Adjust position** | 0 | Moves the prices when they are not over the items. |
 | **Show grid** | Off | Draws the grid, to help you adjust the position. |

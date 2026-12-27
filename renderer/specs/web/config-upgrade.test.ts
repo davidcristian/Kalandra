@@ -703,8 +703,10 @@ describe("upgradeConfig", () => {
     expect(stashPricesOf(expected).quadTab).toBe(false);
   });
 
-  it("adds the place of the tab, in a folder with the usual layout, to a version 63 config", () => {
+  it("adds the place of the tab, in a folder with the usual layout, to a version 63 config with stash prices", () => {
     const expected = asSaved(actual.defaultConfig());
+    Object.assign(stashPricesOf(expected), { enabled: true, folderTab: true });
+    expected.priceOverlay = true;
     const config = asSaved(expected);
     config.configVersion = 63;
     Reflect.deleteProperty(stashPricesOf(config), "folderTab");
@@ -716,6 +718,27 @@ describe("upgradeConfig", () => {
       controllerLayout: false,
     });
   });
+
+  it.each<[string, Partial<StashPricesWidget>, boolean]>([
+    ["off", {}, false],
+    ["on", { enabled: true }, true],
+    [
+      "off and a grid the user placed",
+      { gridCorrection: { unit: "px", left: 0, top: -50, cell: 0 } },
+      true,
+    ],
+  ])(
+    "changes the folder default in a version 64 config with stash prices %s",
+    (_, settings, folderTab) => {
+      const expected = asSaved(actual.defaultConfig());
+      Object.assign(stashPricesOf(expected), { ...settings, folderTab });
+      const config = asSaved(expected);
+      config.configVersion = 64;
+      stashPricesOf(config).folderTab = true;
+
+      expect(upgrade(config)).toEqual(expected);
+    },
+  );
 
   it("keeps the place of the tab a version 63 config has", () => {
     const expected = asSaved(actual.defaultConfig());

@@ -1,3 +1,5 @@
+import type { GridCorrection } from "./stash-grid";
+
 /** Adds the settings of version 46 to each stash prices widget of a saved config, with that version's defaults. */
 export function addDetectionSettings(
   widgets: Array<Record<string, unknown>>,
@@ -29,6 +31,17 @@ export function addTabPlace(widgets: Array<Record<string, unknown>>): void {
     if (widget.wmType !== "stash-prices") continue;
     widget.folderTab ??= true;
     widget.controllerLayout ??= false;
+  }
+}
+
+/** Takes the tab out of a folder, the default of version 65, where stash prices are off and nobody placed the grid. */
+export function resetUnusedFolder(
+  widgets: Array<Record<string, unknown>>,
+): void {
+  for (const widget of widgets) {
+    if (widget.wmType !== "stash-prices" || widget.enabled) continue;
+    const { left, top, cell } = widget.gridCorrection as GridCorrection;
+    if (!left && !top && !cell) widget.folderTab = false;
   }
 }
 

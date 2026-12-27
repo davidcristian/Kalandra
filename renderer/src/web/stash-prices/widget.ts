@@ -58,7 +58,7 @@ export function stashPricesDefault(): StashPricesWidget {
     enabled: false,
     tabName: DEFAULT_TAB_NAME,
     quadTab: false,
-    folderTab: true,
+    folderTab: false,
     controllerLayout: false,
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
     searchBudget: DEFAULT_SEARCH_BUDGET,

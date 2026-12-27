@@ -199,6 +199,7 @@ describe("the highlights over the stash", () => {
     Object.assign(useStashDetector().state, {
       open: true,
       quad: false,
+      folder: true,
       size: { columns: 12, rows: 12 },
       grid: GRID,
       ...detection,

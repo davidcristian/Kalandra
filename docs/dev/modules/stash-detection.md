@@ -167,8 +167,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 ### The settings (`widget.ts`, `DetectionSettings.vue`)
 
-- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false), `folderTab` (true), `controllerLayout` (false) and
-  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46`, `< 50` and `< 64` steps add
+- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false), `folderTab` (false), `controllerLayout` (false) and
+  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46`, `< 50`, `< 64` and `< 65` steps set
   ([config.md](config.md)).
 - `DetectionSettings.vue` has the capture checkbox, the quad tab, folder and controller settings while the capture does not find the tab, and the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
