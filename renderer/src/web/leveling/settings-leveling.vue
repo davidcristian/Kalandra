@@ -1,22 +1,10 @@
 <template>
   <div class="max-w-md p-2">
-    <div class="mb-4">{{ t(":enable_read_client_logs") }}</div>
-    <div class="mb-2">
-      <div class="flex-1 mb-1">{{ t("settings.poe_log_file") }}</div>
-      <input
-        v-model.trim="clientLog"
-        class="rounded bg-gray-900 px-1 block w-full font-sans"
-        placeholder="...?/Grinding Gear Games/Path of Exile 2/logs/Client.txt"
-      />
-    </div>
-    <ui-checkbox class="mb-1" v-model="readClientLog">{{
-      t("settings.read_client_log")
-    }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
-      {{ t("settings.client_log_explain") }}
-    </div>
-    <div class="mb-4 border-b min-w-full" />
-
+    <client-log-box
+      :config="config"
+      use="xp"
+      @open-general="$emit('open-page', 'general')"
+    />
     <div class="text-lg">{{ t(":exp_tracking") }}</div>
     {{ t(":exp_tracking_help_tldr") }}
     <div class="italic text-gray-500 mb-4">
@@ -44,7 +32,8 @@
 <script lang="ts">
 import { defineComponent, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
-import { readLogModel } from "@/web/screen-reading/price-overlay";
+import ClientLogBox from "@/web/screen-reading/ClientLogBox.vue";
+import type { SettingsPage } from "@/web/settings/menu";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import {
   configModelValue,
@@ -55,8 +44,9 @@ import { XpWidget } from "./widget.js";
 
 export default defineComponent({
   name: "leveling.name",
-  components: { UiCheckbox },
+  components: { ClientLogBox, UiCheckbox },
   props: configProp(),
+  emits: { "open-page": (page: SettingsPage) => typeof page === "string" },
   setup(props) {
     const configXpWidget = computed(() =>
       requireWidget<XpWidget>("experience-tracker", props.config),
@@ -66,8 +56,6 @@ export default defineComponent({
 
     return {
       t,
-      readClientLog: readLogModel(() => props.config),
-      clientLog: configModelValue(() => props.config, "clientLog"),
       showExp: configModelValue(() => configXpWidget.value, "showExp"),
     };
   },

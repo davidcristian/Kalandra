@@ -18,6 +18,7 @@ import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { init } from "@/web/i18n";
+import Leveling from "@/web/leveling/settings-leveling.vue";
 import EstimatedValue from "@/web/price-check/settings-estimated-value.vue";
 import PriceOverlay from "@/web/screen-reading/settings-price-overlay.vue";
 import StashPrices from "@/web/stash-prices/settings-stash-prices.vue";
@@ -168,6 +169,20 @@ describe("the game log that the price overlay needs", () => {
       expect(opened).toEqual(["general"]);
     },
   );
+
+  it("is asked for on the Leveling page too, for the XP", async () => {
+    const [off, on] = await Promise.all(
+      [false, true].map(async (readClientLog) => {
+        const xp = { wmId: 9, wmType: "experience-tracker" };
+        const widgets = [{ ...stashPricesDefault(), ...xp }];
+        const config = { ...AppConfig(), readClientLog, widgets };
+        const app = createSSRApp(Leveling, { config }).use(plugin);
+        return await renderToString(app);
+      }),
+    );
+    expect(off).toContain("so Kalandra can track your XP");
+    expect(on).not.toContain("Client.txt");
+  });
 
   it("does not say that the log is not found before the user saves the setting", async () => {
     Host.logProblem.value = "not-found";

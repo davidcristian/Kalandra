@@ -8,6 +8,7 @@
     </div>
     <client-log-box
       :config="config"
+      use="prices"
       @open-general="$emit('open-page', 'general')"
     />
     <ui-checkbox

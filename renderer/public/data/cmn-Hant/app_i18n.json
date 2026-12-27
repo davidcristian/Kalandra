@@ -385,7 +385,6 @@
   },
   "leveling": {
     "name": "升級",
-    "enable_read_client_logs": "升級小工具需要允許讀取客戶端日誌",
     "exp_tracking": "經驗值追蹤器",
     "show_exp": "顯示經驗值獲取率",
     "exp_tracking_help_tldr": "簡單來說：盡量將 \"Over\" 維持在 0 或 1",

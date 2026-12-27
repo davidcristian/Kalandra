@@ -366,7 +366,6 @@
     "tip_26": "Você pode adicionar teclas de atalhos com comandos customizados para o chat nas opções"
   },
   "leveling": {
-    "enable_read_client_logs": "Os widgets de Leveling exigem a leitura dos logs do client",
     "exp_tracking": "Rastreador de Experiência",
     "show_exp": "Mostrar porcentagem de ganho de experiência",
     "exp_tracking_help_tldr": "TLDR: Tente manter 'Over' em 0 ou 1",

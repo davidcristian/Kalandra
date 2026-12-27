@@ -388,7 +388,6 @@
     "width": "Breite:"
   },
   "leveling": {
-    "enable_read_client_logs": "Leveling-Widgets erfordern die Erlaubnis, die Client-Log-Datei zu lesen",
     "exp_astrict": "Die prozentualen Erfahrungserträge, wenn du über Stufe 95 bist, das Monsterlevel über 70 liegt oder du nicht 100 % Erfahrungszuwachs bekommst, sind möglicherweise nicht vollständig getestet und ungenau.",
     "exp_inspire": "Basierend auf: ",
     "exp_tracking": "Erfahrungstracker",

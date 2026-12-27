@@ -88,8 +88,10 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Realm** | International | Shown when **Language** is 正體中文 (Traditional Chinese). The other choice, **Hotcool**, is the Taiwan realm, whose trade site is `pathofexile.tw`. |
 | **Font size** | 16 px | The base text size of the overlay, from 10 to 40 px. A number outside that range is stored as the nearest limit, and text that is not a number leaves the size unchanged. |
 | **Restore clipboard** | On | When on, Kalandra puts back the text that was on the clipboard before it copied an item. When that text was item text, such as an item you copied yourself, a key that copies an item leaves the clipboard empty instead. After a [chat command](/chat-commands#how-kalandra-types-a-command) or a [stash search](/stash-search#how-a-search-runs), the clipboard keeps the text Kalandra pasted even with this on. Kalandra cannot see when the game pastes, so a game that stalls would paste your previous text in its place, and a chat command that presses Enter would send that text to chat. |
+| **PoE window title** (Kalandra restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
 | **PoE log file** | Empty | The path of the game's log file, `Client.txt`. When empty, Kalandra looks in the default install folders and the Steam library folders on Windows and Linux. On macOS, enter the path. |
 | **PoE config file** | Empty | The path of the game's `poe2_production_Config.ini`, which Kalandra reads to learn the game's advanced item descriptions key. When empty, Kalandra looks in the default folders on Windows and Linux. On macOS, enter the path. |
+| **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [price overlay](#price-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the price overlay off. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
 | **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. |
@@ -98,8 +100,6 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Always fully close the overlay instead of hiding it** | Off | When on, closing the price check window or clicking the background always returns to the game. When off, closing the price check window while it shows the [built-in browser](/quick-start#terms) closes only that window. |
 | **Always show the overlay, even when the game is not active** | Off | When on, the overlay stays in view over the other programs while you use them, and your clicks go through it to them. It takes clicks again when you return to the game. The hotkeys still work only while the game is active. A price check that you did not click into closes when the cursor moves away from it, as in the game. |
 | **Fully hide overlay when it loses focus instead of making it transparent.** | Off | When on, Kalandra hides the overlay window while the game is active and no widget is shown. When off, the window stays over the game and draws nothing. On or off, the overlay window hides while another program is active, unless **Always show the overlay, even when the game is not active** is on. The hint under it says this can improve performance on some systems and can cause flickering. |
-| **PoE window title** (Restart required) | `Path of Exile 2` | The title of the game window that Kalandra attaches the overlay to. A change takes effect after Kalandra restarts. |
-| **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [price overlay](#price-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the price overlay off. |
 | **Enable experimental features** | Off | Shows the **Item Data Collection** checkbox. Checking it adds the Library widget, which writes items to a CSV file, to the main button bar. [Item data](/item-data) documents it. |
 | **Import settings from Exiled Exchange 2** | | Loads the settings of Exiled Exchange 2 into this window, when it has some on this computer. **Save** uses them. See [Moving from Exiled Exchange 2](/download#moving-from-exiled-exchange-2). |
 
@@ -160,8 +160,8 @@ for items with the same price. [Item info](/item-info#settings) documents this p
 
 ## Leveling
 
-This page repeats the two Client.txt options from General and adds **Show experience gain percentage** for the XP
-tracker widget. [XP tracker](/xp-tracker) documents this page.
+This page has **Show experience gain percentage** for the XP tracker widget. A box says when the widget cannot read `Client.txt`:
+**Allow** turns the reading on, and **Open General** opens the page with the path of the file. [XP tracker](/xp-tracker) documents this page.
 
 ## Help
 
@@ -211,8 +211,7 @@ The **edit** button of these widgets opens the settings window with only the pag
 - **Library**: the hotkey that logs an item, the output folder and which mods a recording keeps.
   [Item data](/item-data) documents it.
 - **Stash prices**: the **Stash prices** and **Price overlay** pages. [Stash prices](/stash-prices) documents it.
-- **XP tracker**: the **Leveling** page, with **PoE log file**, **Allow reading of Client.txt file** and
-  **Show experience gain percentage**. [XP tracker](/xp-tracker) documents it.
+- **XP tracker**: the **Leveling** page, with **Show experience gain percentage**. [XP tracker](/xp-tracker) documents it.
 
 The **edit** button of the Map check and Item info window opens the **Item info** and **Map check** pages. A click on
 the title of the price check window opens the **Price check** and **Estimated value** pages.

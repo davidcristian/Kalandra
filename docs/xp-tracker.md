@@ -15,12 +15,10 @@ The widget reads the game's log file, `Client.txt`, which the game writes while 
 default.
 
 1. Open the overlay, click the cog icon in the main button bar to open the Settings window, and go to `Leveling`.
-2. Check `Allow reading of Client.txt file` and click `Save`.
+2. Click `Allow`, and then `Save`.
 3. Open the overlay and click `XP` in the main button bar.
 
-![The PoE log file field and the Allow reading of Client.txt file checkbox](/reference-images/LevelingSettings1.png)
-
-The same checkbox and the `PoE log file` field are also on the `General` page. The `XP` button is in the main button
+`Allow` checks `Allow reading of Client.txt file` on the `General` page, and is gone once it is checked. The `XP` button is in the main button
 bar only while `Allow reading of Client.txt file` is checked and saved. A click on `Save` while it is unchecked also
 hides the widget. Checking it again and clicking `Save` adds the button back, and Kalandra reads the log again.
 
@@ -28,7 +26,7 @@ hides the widget. Checking it again and clicking `Save` adds the button back, an
 
 When `PoE log file` is empty, Kalandra looks for `Client.txt` in the default game folders of Windows and Linux,
 which [Settings](/settings#general) lists. On macOS it has no default folder, so enter the full path of your
-`Client.txt` in `PoE log file` and click `Save`.
+`Client.txt` in `PoE log file` on the `General` page and click `Save`.
 
 If the widget does not update, open the Settings window and go to `Debug`:
 

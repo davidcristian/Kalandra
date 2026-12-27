@@ -390,7 +390,6 @@
   },
   "leveling": {
     "name": "Montée en niveau",
-    "enable_read_client_logs": "Les widgets de progression nécessitent l'autorisation de lire les journaux client",
     "exp_tracking": "Suivi d'expérience",
     "show_exp": "Afficher le pourcentage de gain d'expérience",
     "exp_tracking_help_tldr": "TLDR : essayez de maintenir « Over » à 0 ou 1",

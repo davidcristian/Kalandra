@@ -196,7 +196,7 @@ General, sets another path), and uses Alt when the file does not set it
 
 `Client.txt` is the log file the game writes. The XP tracker reads area changes and level ups from it.
 
-- **Setting:** "Allow reading of Client.txt file" in Settings, Leveling or Settings, General, off
+- **Setting:** "Allow reading of Client.txt file" in Settings, General, off
   by default. With "PoE log file" empty, main looks in the Windows folders that
   [Settings](../../settings.md#general) lists (`main/src/host-files/GameLogWatcher.ts`). Save.
 - **Press:** open the overlay and click XP in the main button bar. Enter a new area, then gain a level.

@@ -49,6 +49,18 @@
     <ui-checkbox class="mb-4" v-model="restoreClipboard">{{
       t(":restore_clipboard")
     }}</ui-checkbox>
+    <div class="mb-4">
+      <div class="flex-1 mb-1">
+        {{ t(":window_title") }}
+        <span class="bg-gray-200 text-gray-900 rounded px-1">{{
+          t(":restart_required")
+        }}</span>
+      </div>
+      <input
+        v-model="windowTitle"
+        class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
+      />
+    </div>
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":poe_log_file") }}</div>
       <input
@@ -64,6 +76,12 @@
         class="rounded bg-gray-900 px-1 block w-full font-sans"
         placeholder="...?/My Games/Path of Exile 2/poe2_production_Config.ini"
       />
+    </div>
+    <ui-checkbox class="mb-1" v-model="readClientLog">{{
+      t(":read_client_log")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4">
+      {{ t(":client_log_explain") }}
     </div>
     <hr class="mb-4 mx-8 border-gray-700" />
     <div class="mb-2">
@@ -104,24 +122,6 @@
     }}</ui-checkbox>
     <div class="italic text-gray-500 mb-4">
       {{ t(":hide_overlay_on_blur_hint") }}
-    </div>
-    <div class="mb-4">
-      <div class="flex-1 mb-1">
-        {{ t(":window_title") }}
-        <span class="bg-gray-200 text-gray-900 rounded px-1">{{
-          t("Restart required")
-        }}</span>
-      </div>
-      <input
-        v-model="windowTitle"
-        class="rounded bg-gray-900 px-1 block w-full mb-1 font-poe"
-      />
-    </div>
-    <ui-checkbox class="mb-1" v-model="readClientLog">{{
-      t(":read_client_log")
-    }}</ui-checkbox>
-    <div class="italic text-gray-500 mb-4">
-      {{ t(":client_log_explain") }}
     </div>
     <div class="mb-4" :class="{ 'p-2 bg-slate-800 rounded': enableAlphas }">
       <ui-checkbox class="mb-4" v-model="enableAlphas">{{

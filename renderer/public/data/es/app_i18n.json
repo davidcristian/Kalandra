@@ -390,7 +390,6 @@
   },
   "leveling": {
     "name": "Nivelación",
-    "enable_read_client_logs": "Los widgets de nivelación requieren permitir la lectura de los registros del cliente",
     "exp_tracking": "Rastreador de experiencia",
     "show_exp": "Mostrar porcentaje de ganancia de experiencia",
     "exp_tracking_help_tldr": "En resumen: intenta mantener 'Más de' en 0 o 1",

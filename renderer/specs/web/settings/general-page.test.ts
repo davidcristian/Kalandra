@@ -22,7 +22,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-it("changes whether the main button bar has buttons for open widgets", async () => {
+it("has the settings of the game together, and changes whether the main button bar has buttons for open widgets", async () => {
   const menu: WidgetMenu = {
     wmId: 1,
     wmType: "menu",
@@ -44,6 +44,18 @@ it("changes whether the main button bar has buttons for open widgets", async () 
   const html = await renderToString(app);
 
   expect(html).toContain("Keep active widget buttons visible");
+  const labels = [
+    "Restore clipboard",
+    "PoE window title",
+    "Kalandra restart required",
+    "PoE log file",
+    "PoE config file",
+    "Allow reading of Client.txt",
+    "Background when the Overlay is clickable",
+  ];
+  const places = labels.map((label) => html.indexOf(label));
+  expect(places).not.toContain(-1);
+  expect(places).toEqual(places.toSorted((a, b) => a - b));
   expect(present(page).showOpenWidgets).toBe(false);
   present(page).showOpenWidgets = true;
   expect(AppConfig().widgets).toMatchObject([{ alwaysShow: true }]);

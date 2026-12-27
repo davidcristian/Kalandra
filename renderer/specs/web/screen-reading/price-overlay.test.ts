@@ -11,7 +11,6 @@ import {
   readLogModel,
 } from "@/web/screen-reading/price-overlay";
 import { init } from "@/web/i18n";
-import Leveling from "@/web/leveling/settings-leveling.vue";
 import type { Widget } from "@/web/overlay/widgets";
 import General from "@/web/settings/general.vue";
 import { findWidget } from "@/web/settings/utils";
@@ -125,27 +124,21 @@ describe("the setting that lets main read the game's log", () => {
     expect(config).toMatchObject({ readClientLog: true, priceOverlay: false });
   });
 
-  it.each([
-    ["General", General],
-    ["Leveling", Leveling],
-  ])("is the one that the %s page changes", async (_, page) => {
+  it("is the one that the General page changes", async () => {
     const config = configWith(true, ALL);
     config.readClientLog = true;
-    config.widgets.push(
-      ...["menu", "experience-tracker"].map(
-        (wmType, at): Widget => ({
-          wmId: 8 + at,
-          wmType,
-          wmTitle: "",
-          wmWants: "hide",
-          wmZorder: null,
-          wmFlags: [],
-        }),
-      ),
-    );
+    const menu: Widget = {
+      wmId: 8,
+      wmType: "menu",
+      wmTitle: "",
+      wmWants: "hide",
+      wmZorder: null,
+      wmFlags: [],
+    };
+    config.widgets.push(menu);
     type Page = ComponentPublicInstance & { readClientLog: boolean };
     let model: Page | undefined;
-    const app = createSSRApp(page, { config });
+    const app = createSSRApp(General, { config });
     app.mixin({
       created(this: ComponentPublicInstance) {
         if ("readClientLog" in this) model = this as Page;
