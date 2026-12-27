@@ -103,6 +103,7 @@ export async function sendSearch(
       },
       body: JSON.stringify(stashSearchBody(accountName, options)),
     },
+    "queue",
   );
   adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
   return readSearch(await readTradeData<unknown>(response), response.status);
@@ -116,6 +117,8 @@ export async function sendFetch(
   await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
   const response = await Host.proxy(
     `${getTradeEndpoint()}/api/trade2/fetch/${ids.join(",")}?query=${queryId}`,
+    undefined,
+    "queue",
   );
   adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
   const data = await readTradeData<{ result?: unknown }>(response);

@@ -29,6 +29,7 @@ export const usePicturePricer = createGlobalState(() => {
       await searchPrice(item, {
         league,
         accountName: AppConfig().accountName,
+        sender: "main",
         holdFetch,
         isAgain,
       }),

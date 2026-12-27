@@ -46,10 +46,10 @@ let stash: StashPricesWidget;
 async function start() {
   const { Host } = await import("@/web/background/IPC");
   const { PRICE_HOST } = await import("@/web/background/price-source");
-  vi.mocked(Host.proxy).mockImplementation(async (url, init) =>
+  vi.mocked(Host.proxy).mockImplementation(async (url, init, sender) =>
     String(url).startsWith(PRICE_HOST)
       ? new Response(fs.readFileSync(PRICE_FILE))
-      : await site.proxy(url, init),
+      : await site.proxy(url, init, sender),
   );
   const { usePoeninja } = await import("@/web/background/Prices");
   const poeninja = usePoeninja();
@@ -112,6 +112,16 @@ describe("useGemPricer", () => {
     expect(JSON.stringify(site.searches[0].body)).not.toContain('"max":20');
     const price = pricer.priceOf(NOVA);
     expect(price?.status === "priced" && price.value).toBeCloseTo(10 * EXALTED);
+    expect(site.senders).toEqual(["queue", "queue"]);
+  });
+
+  it("searches as main when only a click on a gem's button searches it", async () => {
+    AppConfig().alternativePricing = true;
+    const pricer = await start();
+    pricer.ask(NOVA);
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+
+    expect(site.senders).toEqual(["main", "main"]);
   });
 
   it.each([20, 12])(

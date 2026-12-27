@@ -152,8 +152,10 @@ describe("the stash pricer", () => {
     file = priceFile();
     const { Host } = await import("@/web/background/IPC");
     const { PRICE_HOST } = await import("@/web/background/price-source");
-    vi.mocked(Host.proxy).mockImplementation(async (url, init) => {
-      if (!String(url).startsWith(PRICE_HOST)) return site.proxy(url, init);
+    vi.mocked(Host.proxy).mockImplementation(async (url, init, sender) => {
+      if (!String(url).startsWith(PRICE_HOST)) {
+        return site.proxy(url, init, sender);
+      }
       return file ? new Response(file) : new Response("", { status: 404 });
     });
     const { usePoeninja } = await import("@/web/background/Prices");
@@ -232,6 +234,14 @@ describe("the stash pricer", () => {
       status: "done",
       counts: { listings: 2, done: 2, priced: 2 },
     });
+  });
+
+  it("sends its search and fetches as the queue", async () => {
+    site.offers = offers(Array.from({ length: 12 }, (_, at) => 800 + at));
+    await show([listing("hammer", HAMMER)], 60_000);
+
+    expect(priceOf("hammer")?.status).toBe("priced");
+    expect(site.senders).toEqual(["queue", "queue", "queue"]);
   });
 
   describe("a unique with high rolls", () => {
@@ -327,6 +337,7 @@ describe("the stash pricer", () => {
       const searching = searchPrice(item, {
         league: "Standard",
         accountName: "",
+        sender: "queue",
         holdFetch: async () => null,
         isAgain,
       });

@@ -53,7 +53,8 @@ waits in a limiter's queue: the reader and the pricer check `RateLimiter.estimat
 seconds later. Reason: a price check sent after a queued background request would wait, or `preventQueueCreation`
 would fail it with `Retry after N seconds`.
 
-**6. It goes through the same proxy and limiter sets as a price check.** Each search and fetch waits on
+**6. It goes through the same proxy and limiter sets as a price check.** Its User-Agent has the name `kalandra-queue`, and
+`kalandra-main` for the items the user clicks. Each search and fetch waits on
 `RATE_LIMIT_RULES.SEARCH` or `.FETCH` and calls `adjustRateLimits` with the response headers. A trade error, a 429
 included, ends the check, or stops pricing for the interval, and the limiters then hold every later request for the
 time the site gave. Reason: [ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 4; the site counts per

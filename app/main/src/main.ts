@@ -34,6 +34,7 @@ import { HttpProxy } from "./proxy";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import { FileWriter } from "./host-files/FileWriter";
 import { startWhenReady } from "./startup";
+import { nameUserAgent } from "./user-agent";
 import { errorText, logUncaughtErrors } from "./uncaught-errors";
 
 if (!app.requestSingleInstanceLock()) {
@@ -44,6 +45,7 @@ if (process.platform !== "darwin") {
   app.disableHardwareAcceleration();
 }
 app.enableSandbox();
+nameUserAgent(app);
 let tray: AppTray;
 
 async function ensureAccessibilityPermission(): Promise<boolean> {

@@ -1,5 +1,6 @@
 /** Prices one item of the stash tab as the price check does: from the price file, or from the cheapest listings. */
 
+import type { RequestSender } from "@ipc/request-sender";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
@@ -110,6 +111,8 @@ export function priceWithoutSearch(
 export interface SearchRequest {
   league: string;
   accountName: string;
+  /** Who the User-Agent names: `main` for an item the user clicked, or `queue`. */
+  sender: RequestSender;
   holdFetch: () => Promise<PauseReason | "stopped" | null>;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
@@ -142,7 +145,11 @@ export async function searchPrice(
   }
   const body = createTradeRequest(preset.filters, preset.stats, item);
   if (request.isAgain) forgetTradeResults(body, request.league);
-  const search = await requestTradeResultList(body, request.league);
+  const search = await requestTradeResultList(
+    body,
+    request.league,
+    request.sender,
+  );
   const ids = search.result.slice(0, COMPARED);
   const listings: PricingResult[] = [];
   for (let start = 0; start < ids.length; start += FETCH_SIZE) {
@@ -152,7 +159,7 @@ export async function searchPrice(
       ...(await requestResults(
         search.id,
         ids.slice(start, start + FETCH_SIZE),
-        { accountName: request.accountName },
+        { accountName: request.accountName, sender: request.sender },
       )),
     );
   }

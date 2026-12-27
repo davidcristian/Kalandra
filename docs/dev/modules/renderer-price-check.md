@@ -7,7 +7,7 @@ under `/api/trade2/`. The price file is the hourly JSON file that `services/pric
 league ([price-service.md](price-service.md)). This doc also covers the background modules the window reads:
 `web/background/Prices.ts`, `price-source.ts` and `Leagues.ts`. Every request below to another host goes through
 `Host.proxy("<host>/<path>")`, which fetches `/proxy/<host>/<path>` from main with the `x-kalandra-proxy` header
-that the route needs ([main.md](main.md)).
+that the route needs, `main` or `queue` ([main.md](main.md)).
 
 ## Public contract
 

@@ -139,6 +139,7 @@ export function createStashPricer(sources: PricerSources) {
       const result = await searchPrice(next.item, {
         league,
         accountName: sources.accountName(),
+        sender: "queue",
         holdFetch: () =>
           holdForFetch({
             priceCheckShown: sources.priceCheckShown,

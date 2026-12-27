@@ -119,6 +119,14 @@ describe("the stash tab reader", () => {
     ]);
   });
 
+  it("sends its search and fetches as the queue", async () => {
+    await checkNow(60_000);
+
+    expect(site.searches.length).toBeGreaterThan(0);
+    expect(site.fetches.length).toBeGreaterThan(0);
+    expect(new Set(site.senders)).toEqual(new Set(["queue"]));
+  });
+
   it("names each tab that holds a listing once, in the order of the search", async () => {
     site.listings = [
       copyOf(SAVED[0], "a", "Rings"),

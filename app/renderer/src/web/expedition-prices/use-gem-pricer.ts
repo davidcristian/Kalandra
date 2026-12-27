@@ -62,6 +62,8 @@ export const useGemPricer = createGlobalState(() => {
         {
           league,
           accountName: AppConfig().accountName,
+          // With this setting on, only a click on a gem's button searches it
+          sender: AppConfig().alternativePricing ? "main" : "queue",
           holdFetch,
           exactGemLevel: exactLevel,
         },

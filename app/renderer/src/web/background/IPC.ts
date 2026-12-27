@@ -12,6 +12,7 @@ import {
   type ImportSource,
 } from "@ipc/settings-import";
 import type { UnregisteredHotkey } from "@ipc/hotkeys";
+import { type RequestSender, SENDER_HEADER } from "@ipc/request-sender";
 import { SETTINGS_EVENTS, SETTINGS_HASH } from "@ipc/settings-window";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
@@ -182,10 +183,10 @@ class HostTransport {
   proxy = async (
     hostAndPath: string,
     init?: RequestInit,
+    sender: RequestSender = "main",
   ): Promise<Response> => {
     const headers = new Headers(init?.headers);
-    // main's /proxy route returns 403 without it (PROXY_HEADER in app/main/src/proxy.ts)
-    headers.set("x-kalandra-proxy", "1");
+    headers.set(SENDER_HEADER, sender);
     return await window.fetch(`/proxy/${hostAndPath}`, { ...init, headers });
   };
 

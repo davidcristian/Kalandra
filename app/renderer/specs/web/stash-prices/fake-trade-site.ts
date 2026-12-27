@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import type { RequestSender } from "@ipc/request-sender";
 
 /** A saved fetch result, with the fields the tests change. */
 export interface SavedResult {
@@ -109,6 +110,8 @@ export class FakeTradeSite {
   offersTotal: number | null = null;
   searches: Array<{ url: string; method?: string; body: unknown }> = [];
   fetches: string[][] = [];
+  /** The sender of each search and fetch. */
+  senders: Array<RequestSender | undefined> = [];
   /** The searches the site reports in its 6 hour window after a search. */
   searchesIn6Hours = 1;
   /** Whether the listings have one time, so that the oldest first can return some of the newest. */
@@ -118,7 +121,12 @@ export class FakeTradeSite {
   /** Runs after each fetch, before the reader reads the response. */
   afterFetch: (() => void) | null = null;
 
-  proxy = async (hostAndPath: string, init?: RequestInit) => {
+  proxy = async (
+    hostAndPath: string,
+    init?: RequestInit,
+    sender?: RequestSender,
+  ) => {
+    this.senders.push(sender);
     if (hostAndPath.startsWith(SEARCH)) {
       this.searches.push({
         url: hostAndPath,

@@ -1,7 +1,9 @@
 import type { HttpRoutes } from "./server";
 import { app, net, session } from "electron";
 import { Readable, Writable } from "stream";
+import { SENDER_HEADER } from "../../ipc/request-sender";
 import type { Logger } from "./RemoteLogger";
+import { userAgentOf } from "./user-agent";
 
 // An official trade site gets the session's cookies, which hold the sign-in and the bot check passed in the
 // built-in browser; no other host needs them
@@ -19,10 +21,6 @@ const PROXY_HOSTS = [
   { host: "kalandra.ashoal.com", official: false },
 ];
 
-// A page on another site cannot send this header: a fetch that sets it needs a
-// CORS preflight, which the Origin check rejects, and an image, a script or a link sends none
-const PROXY_HEADER = "x-kalandra-proxy";
-
 /** Returns whether `url` is an `https:` address on one of the official trade sites. */
 export function isTradeSiteUrl(url: string): boolean {
   const parsed = URL.parse(url);
@@ -37,7 +35,10 @@ export class HttpProxy {
   constructor(routes: HttpRoutes, logger: Logger) {
     routes.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
-      if (req.headers[PROXY_HEADER] === undefined) {
+      // A page on another site cannot send this header: a fetch that sets it needs a
+      // CORS preflight, which the Origin check rejects, and an image, a script or a link sends none
+      const sender = req.headers[SENDER_HEADER];
+      if (sender === undefined) {
         res.statusCode = 403;
         res.end();
         return;
@@ -57,7 +58,7 @@ export class HttpProxy {
           key === "content-length" ||
           // The page's cookies are those of Kalandra's server, which no remote host needs
           key === "cookie" ||
-          key === PROXY_HEADER
+          key === SENDER_HEADER
         ) {
           // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- the loop removes the headers the remote host must not receive
           delete req.headers[key];
@@ -69,7 +70,7 @@ export class HttpProxy {
         method: req.method,
         headers: {
           ...req.headers,
-          "user-agent": app.userAgentFallback,
+          "user-agent": userAgentOf(sender === "queue" ? "queue" : "main", app),
         },
         useSessionCookies: official,
         referrerPolicy: "no-referrer-when-downgrade",
