@@ -3,6 +3,7 @@ import * as os from "os";
 import * as path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AREA_MAX_AGE_MS,
   GameLogWatcher,
   defaultLogFiles,
   type FileWatch,
@@ -159,6 +160,22 @@ describe("the last area of the log", () => {
         : [{ name: "MAIN->CLIENT::last-area", payload: { line: area } }],
     );
     expect(server.gameLogLines()).toEqual([]);
+  });
+
+  it.each([
+    ["an hour ago", AREA_MAX_AGE_MS + 1000, 0],
+    ["less than an hour ago", AREA_MAX_AGE_MS - 60_000, 1],
+  ])("sends the area of a log last written %s: %i", async (_, age, count) => {
+    await fs.writeFile(file, `${MAP}\n`);
+    const written = new Date(Date.now() - age);
+    await fs.utimes(file, written, written);
+
+    await watcher.restart(file, true);
+
+    expect(
+      server.sent.filter(({ name }) => name.endsWith("last-area")),
+    ).toHaveLength(count);
+    expect(files.watched).toEqual([file]);
   });
 });
 

@@ -34,6 +34,9 @@ export function defaultLogFiles(platform: NodeJS.Platform): string[] {
   return [];
 }
 
+/** Below this time since the last line, the game that wrote the log can still run, and the player be in its last area. */
+export const AREA_MAX_AGE_MS = 60 * 60 * 1000;
+
 // The path holds no file between a delete and the game writing the file again. Windows fails an
 // open with EPERM while the delete runs (measured on Node 24).
 async function ifExists<T>(operation: Promise<T>): Promise<T | null> {
@@ -129,7 +132,9 @@ export class GameLogWatcher {
     try {
       const file = await fs.open(logFile, "r");
       const stats = await file.stat();
-      const line = await lastAreaLine(file, stats.size);
+      // A log that another install of the game left keeps its last area for good
+      const isRecent = Date.now() - stats.mtimeMs < AREA_MAX_AGE_MS;
+      const line = isRecent ? await lastAreaLine(file, stats.size) : null;
       if (line !== null) {
         this.server.sendEventTo("broadcast", {
           name: "MAIN->CLIENT::last-area",

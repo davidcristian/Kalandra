@@ -87,8 +87,8 @@ message says so. The [stash prices](/stash-prices) work without it, except for p
 - The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
 - It never presses a key and never clicks for this.
 - Holding the hotkey counts as one press, and so does a second press within a second.
-- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-prices). Kalandra knows the area only
-  with **Allow reading of Client.txt file** on, and otherwise looks for the panel first and then for your stash tab.
+- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-prices). Kalandra knows the area from
+  the game's log file. Elsewhere it looks for the panel first and then for your stash tab.
 
 Windows can draw a yellow border around the game for a moment while Kalandra takes the picture.
 

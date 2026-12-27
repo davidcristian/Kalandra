@@ -278,6 +278,22 @@ describe("the hotkey that reads the game window", () => {
     },
   );
 
+  it("finds a stash where the log names a map, but only in the picture", async () => {
+    const { marks, note } = await start();
+    await enter("MapWharf");
+    await press(STASH);
+    expect(marks.open).toBe(true);
+    expect(reader.calls).toEqual(["opened 3"]);
+    expect(game.readings).toBe(1);
+
+    await press(STASH);
+    const { AppConfig } = await import("@/web/Config");
+    Object.assign(AppConfig().widgets[1], { captureEnabled: false });
+    await press(STASH);
+    expect(marks.open).toBe(false);
+    expect(note.value?.text).toBe("screen_reading.no_panel");
+  });
+
   it("finds the items of a Ritual in a map, with only the Ritual prices on", async () => {
     const { marks, note } = await start({
       rewards: false,

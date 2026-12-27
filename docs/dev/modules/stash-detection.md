@@ -34,7 +34,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
   in `ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
-  as after a start without an area in the end of the log, it tries both. It reads nothing when no feature can use the frame.
+  as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives

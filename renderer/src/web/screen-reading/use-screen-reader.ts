@@ -111,21 +111,20 @@ export const useScreenReader = createGlobalState(() => {
   async function read(): Promise<ScreenNote | null> {
     const { wantsRewards, wantsRitual, wantsStash } = wanted();
     if (!wantsRewards && !wantsRitual && !wantsStash) return null;
-    const seesStash = wantsStash && stash().captureEnabled && canCapture();
+    const seesStash =
+      overlayPrices(AppConfig()).stash &&
+      stash().captureEnabled &&
+      canCapture();
     const hadRewards = expedition.rows.value.length > 0;
-    const usesFrame = wantsRewards || wantsRitual || seesStash;
+    const usesFrame = wantsRewards || wantsRitual || (wantsStash && seesStash);
     const frame = usesFrame ? await readGameWindow() : null;
     if (frame && wantsRewards && (await expedition.read(frame))) return null;
     if (frame && wantsRitual && detector.showRitual(frame)) return null;
-    if (!wantsStash) {
-      if (hadRewards) return null;
-      return {
-        text: wantsRitual
-          ? "screen_reading.nothing_found"
-          : "screen_reading.no_panel",
-      };
-    }
-    const seen = detector.show(seesStash ? frame : null);
+    // The log can be that of another install, so a frame without the rest is also searched for the stash in a map
+    const seen =
+      wantsStash || seesStash
+        ? detector.show(seesStash ? frame : null)
+        : "no-grid";
     if (seen === "tab") {
       if (!usesPicture()) reader.tabOpened();
       return null;
@@ -134,9 +133,11 @@ export const useScreenReader = createGlobalState(() => {
       if (hadRewards) return null;
       return {
         text:
-          wantsRewards || wantsRitual
+          wantsRitual || (wantsRewards && wantsStash)
             ? "screen_reading.nothing_found"
-            : "screen_reading.no_tab",
+            : wantsRewards
+              ? "screen_reading.no_panel"
+              : "screen_reading.no_tab",
       };
     }
     // The items can have changed since the last check
