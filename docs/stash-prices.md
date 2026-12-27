@@ -8,7 +8,7 @@ prices show over the items. It is off by default.
 ## Set it up
 
 1. In the game, make a premium stash tab public and name it `kalandra`. A normal or a quad tab works. Set no price on
-   the tab or its items: Kalandra skips items that have one.
+   the tab or its items, not even a very high one: Kalandra skips items that have one.
 2. Press the overlay key (`Shift + Space` by default) and click the cog icon. On the **Price check** page, select your
    league and enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
 3. On the **Price overlay** page, check **Enable price overlay**, see that **Enable stash prices** is checked on the
@@ -76,6 +76,7 @@ most valuable items. **Refresh** reads the tab at once.
 | --- | --- |
 | Set your account name on the Price check page. | The **Account name** is empty. |
 | No unpriced items found for Name#1234 in Standard. | Check the account name and the league, and that the tab is public. |
+| Your items in "kalandra" have a price. | Remove the price of the tab and of its items, also a very high one that nobody pays. |
 | No unpriced items in "kalandra". Yours are in: | Rename your tab, or enter its name as **Stash tab name**. |
 | Your account name needs its number. | Enter it with the number, such as `Name#1234`. |
 | Paused during price check | It continues when you close the price check. |

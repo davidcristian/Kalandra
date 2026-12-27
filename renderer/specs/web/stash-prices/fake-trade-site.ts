@@ -72,6 +72,8 @@ function isAccountSearch(body: unknown): boolean {
 export class FakeTradeSite {
   listings: SavedResult[] = SAVED.map((saved) => structuredClone(saved));
   offers: SavedResult[] = [];
+  /** The account's listings with a price, newest first. */
+  priced: SavedResult[] = [];
   /** How many listings an item search reports, when that is more than `offers`. */
   offersTotal: number | null = null;
   searches: Array<{ url: string; method?: string; body: unknown }> = [];
@@ -91,8 +93,11 @@ export class FakeTradeSite {
         body: JSON.parse(String(init?.body)),
       });
       if (this.failure) return this.answer(this.failure);
-      const isAccount = isAccountSearch(this.searches.at(-1)?.body);
-      const found = isAccount ? this.listings : this.offers;
+      const { body } = this.searches[this.searches.length - 1];
+      const isAccount = isAccountSearch(body);
+      const isUnpriced = JSON.stringify(body).includes('"unpriced"');
+      const ofAccount = isUnpriced ? this.listings : this.priced;
+      const found = isAccount ? ofAccount : this.offers;
       const ids = found.map((listing) => listing.id);
       return this.answer({
         status: 200,
@@ -116,7 +121,7 @@ export class FakeTradeSite {
       if (this.failure) return this.answer(this.failure);
       const result = ids.map(
         (id) =>
-          [...this.listings, ...this.offers].find(
+          [...this.listings, ...this.offers, ...this.priced].find(
             (listing) => listing.id === id,
           ) ?? null,
       );

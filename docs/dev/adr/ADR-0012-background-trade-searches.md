@@ -20,7 +20,7 @@ that sends them on a timer can reach the limit without the user noticing. On 202
 ## Decision
 
 **1. Only the stash prices reader and pricer send trade requests without a key press or a click.**
-They are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
+Besides decision 9, they are `createStashReader()` in `renderer/src/web/stash-prices/stash-reader.ts` and `createStashPricer()` in
 `stash-pricer.ts` beside it. Another trade request without a key press needs a new decision. Reason: few modules
 keep the rules below, and a review sees any new background request.
 
@@ -74,6 +74,11 @@ of the tab are off on Windows, and a click on an item in the hotkey's picture co
 gems wait for their button. Those searches follow decisions 5 and 6, at most one every 3 seconds,
 and not the budget, since the user asks for each one. Reason: the rules of Grinding Gear Games can change, and a user may
 want to choose what is searched.
+
+**9. A check that finds no item in the tab can send one more search.** `createPricedLook()` in `priced-tab.ts` beside the reader
+searches the account's listings with a price and fetches the newest 10, at most once per interval for the same tab, under
+decisions 2, 4, 5 and 6. Reason: users set a price that nobody pays on the whole tab, and the reader skips those items, so
+only this search shows that the price is the cause.
 
 ## Consequences
 

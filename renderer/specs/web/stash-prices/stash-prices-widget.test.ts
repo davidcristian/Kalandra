@@ -201,7 +201,7 @@ describe("the stash prices widget", () => {
     const text = await panelText({ tabName: "Q1" }, { status: "waiting" });
 
     expect(text).toContain(
-      "No unpriced items found for Seller05#0005 in Standard. Check the account name, and that the tab is public. New items take a few minutes to appear. | Up to date",
+      "No unpriced items found for Seller05#0005 in Standard. Check the account name, and that the tab is public and has no price. New items take a few minutes to appear. | Up to date",
     );
   });
 

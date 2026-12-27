@@ -23,7 +23,7 @@ are the only code that sends trade requests without a key press, under the rules
   `budget-reached`, `rate-limited` (a request would wait for the limiters), `checking`, `waiting` (the last check
   worked) or `error`.
 - A check, when every condition below holds, sends one search with the body of `stashSearchBody(accountName)` in
-  `stash-listings.ts`: the account in `trade_filters.account`, `sale_type` `unpriced` and status `any`, sorted by
+  `stash-listings.ts`: the account in `trade_filters.account`, `sale_type` `unpriced` (none for the listings with a price) and status `any`, sorted by
   `indexed` descending, posted to `/api/trade2/search/<leagueId>` as the price check posts its searches. It drops
   each fetched id that the result no longer lists, then fetches every id the result lists, 10 per request
   (`/api/trade2/fetch/<ids>?query=<id>`), one request at a time, and keeps each listing whose `listing.stash.name`
@@ -117,7 +117,7 @@ are the only code that sends trade requests without a key press, under the rules
 - `useStashReader()` in `use-stash-reader.ts` returns the app's one reader, a `createGlobalState`. Its sources are
   the widget's config through `requireWidget`, `AppConfig().accountName`, `useLeagues().selectedId`, which has a
   league only after the league list loaded, and `priceCheckConfig().wmWants === "show"`. Code that needs the
-  listings of the tab reads `useStashReader().state`.
+  listings of the tab reads `useStashReader().state`. After a check that found no item in the tab, `usePricedTab()` (`use-priced-tab.ts`, `priced-tab.ts`) looks for listings with a price in it, for the line `priced_tab`: one search and one fetch of the newest 10, under decision 9 of [ADR-0012](../adr/ADR-0012-background-trade-searches.md).
 - `WidgetStashPrices.vue` (wmType `stash-prices`, single) is mounted at start like every widget
   ([renderer-widgets.md](renderer-widgets.md)), so the reader runs while the panel is hidden: a watcher calls
   `refresh()` at once and whenever `enabled`, `tabName`, `intervalMinutes`, `searchBudget`, the account name or the
@@ -228,7 +228,7 @@ moved within it, an unreadable fetch result, the newest 100 of 150 listings, the
 the pauses for the price check and the limiter queue, a restriction during the fetches, the trade errors and their log
 lines, and the settings changes.
 `stash-prices-widget.test.ts` runs `useStashReader()` on the test config with the fake site, and renders the panel in
-English for each status. It also checks that `useStashPricer()` follows the reader's listings and stops with it, and
+English for each status. `priced-tab.test.ts` runs the look for priced items with it. It also checks that `useStashPricer()` follows the reader's listings and stops with it, and
 renders the pricing block: the progress, the next search, the most valuable first, and the text of each pricer status.
 `stash-prices-option.test.ts` renders the switch and checks its flags and that it stays off while the estimated value
 is off, and that `suggestedPriceModel()` turns stash prices off. `stash-prices-settings.test.ts` renders the settings

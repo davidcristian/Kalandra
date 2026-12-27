@@ -7,6 +7,7 @@ import {
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { readTradeData } from "@/web/price-check/trade/trade-response";
 import {
+  type ListingKind,
   readListing,
   readSearch,
   stashSearchBody,
@@ -75,10 +76,11 @@ export async function holdForFetch(hold: {
   }
 }
 
-/** Sends the search for the account's listings without a price through the SEARCH limiters. */
+/** Sends the search for the account's listings, those without a price or with one, through the SEARCH limiters. */
 export async function sendSearch(
   accountName: string,
   leagueId: string,
+  kind: ListingKind = "unpriced",
 ): Promise<StashSearch> {
   await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
   const response = await Host.proxy(
@@ -89,7 +91,7 @@ export async function sendSearch(
         "Accept": "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(stashSearchBody(accountName)),
+      body: JSON.stringify(stashSearchBody(accountName, kind)),
     },
   );
   adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);

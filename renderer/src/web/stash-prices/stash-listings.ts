@@ -34,8 +34,11 @@ export interface StashSearch {
   total: number;
 }
 
-/** Returns the search for every listing of the account that has no price, newest first. */
-export function stashSearchBody(accountName: string) {
+/** Which of the account's listings a search returns. */
+export type ListingKind = "unpriced" | "priced";
+
+/** Returns the search for every listing of the account that has no price, or that has one, newest first. */
+export function stashSearchBody(accountName: string, kind: ListingKind) {
   return {
     query: {
       status: { option: "any" },
@@ -43,7 +46,8 @@ export function stashSearchBody(accountName: string) {
         trade_filters: {
           filters: {
             account: { input: accountName },
-            sale_type: { option: "unpriced" },
+            // Without this filter the site returns the listings with a price
+            ...(kind === "unpriced" && { sale_type: { option: kind } }),
           },
         },
       },

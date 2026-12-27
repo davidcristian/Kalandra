@@ -51,10 +51,16 @@ const MAX_TABS = 5;
 /** Returns the line that says why a check of the tab found no item, or null. */
 export function emptyTabText(
   state: Pick<ReaderState, "status" | "listings" | "tabs">,
-  { tab, league, account }: { tab: string; league: string; account: string },
+  {
+    tab,
+    league,
+    account,
+    isPriced,
+  }: { tab: string; league: string; account: string; isPriced: boolean },
   t: Translate,
 ): string | null {
   if (state.status !== "waiting" || state.listings.length > 0) return null;
+  if (isPriced) return t("stash_prices.priced_tab", { tab });
   if (state.tabs.length > 0) {
     const tabs = state.tabs.slice(0, MAX_TABS).map((name) => `"${name}"`);
     if (state.tabs.length > MAX_TABS) tabs.push("...");
