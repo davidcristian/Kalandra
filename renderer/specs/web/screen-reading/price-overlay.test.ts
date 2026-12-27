@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { type ComponentPublicInstance, createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig, type Config } from "@/web/Config";
@@ -6,7 +8,12 @@ import {
   type OverlayPrices,
   overlayPrices,
   priceOverlayModel,
+  readLogModel,
 } from "@/web/screen-reading/price-overlay";
+import { init } from "@/web/i18n";
+import Leveling from "@/web/leveling/settings-leveling.vue";
+import type { Widget } from "@/web/overlay/widgets";
+import General from "@/web/settings/general.vue";
 import { findWidget } from "@/web/settings/utils";
 import { listingSettings } from "@/web/stash-prices/picture-mode";
 import {
@@ -100,5 +107,55 @@ describe("the switch of the price overlay", () => {
     priceOverlayModel(() => config).value = true;
 
     expect(overlayPrices(config)).toEqual({ ...ALL, stash: false });
+  });
+});
+
+describe("the setting that lets main read the game's log", () => {
+  it("turns the price overlay off with it, and not on again", () => {
+    const config = configWith(true, ALL);
+    const readLog = readLogModel(() => config);
+    readLog.value = true;
+    expect(config).toMatchObject({ readClientLog: true, priceOverlay: true });
+
+    readLog.value = false;
+    expect(config).toMatchObject({ readClientLog: false, priceOverlay: false });
+    expect(flagsOf(config)).toContain(SKIPPED);
+
+    readLog.value = true;
+    expect(config).toMatchObject({ readClientLog: true, priceOverlay: false });
+  });
+
+  it.each([
+    ["General", General],
+    ["Leveling", Leveling],
+  ])("is the one that the %s page changes", async (_, page) => {
+    const config = configWith(true, ALL);
+    config.readClientLog = true;
+    config.widgets.push(
+      ...["menu", "experience-tracker"].map(
+        (wmType, at): Widget => ({
+          wmId: 8 + at,
+          wmType,
+          wmTitle: "",
+          wmWants: "hide",
+          wmZorder: null,
+          wmFlags: [],
+        }),
+      ),
+    );
+    type Page = ComponentPublicInstance & { readClientLog: boolean };
+    let model: Page | undefined;
+    const app = createSSRApp(page, { config });
+    app.mixin({
+      created(this: ComponentPublicInstance) {
+        if ("readClientLog" in this) model = this as Page;
+      },
+    });
+    vi.stubGlobal("document", { documentElement: { lang: "" } });
+    await renderToString(app.use(await init("en")));
+    vi.unstubAllGlobals();
+
+    present(model).readClientLog = false;
+    expect(config.priceOverlay).toBe(false);
   });
 });

@@ -46,10 +46,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
   (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
-  of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page.
+  of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on both its pages, turns the main one off with it.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
-  else F6, or none when the config uses F6 for something else. `settings-price-overlay.vue` is the
+  else F6, or none when the config uses F6 for something else. `ClientLogBox.vue` asks for `readClientLog`, without which the main switch cannot go on, and names a log that main did not find. `settings-price-overlay.vue` is the
   page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
   the settings of each feature.
 

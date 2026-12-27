@@ -578,7 +578,11 @@
     "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",
     "league_account": "Select your league and enter your account name (not your character name) on the Price check page.",
-    "open_price_check": "Open Price check"
+    "open_price_check": "Open Price check",
+    "log_needed": "Allow reading of Client.txt, so Kalandra knows when you enter your hideout.",
+    "log_allow": "Allow",
+    "log_not_found": "Client.txt was not found, or there is more than one. Set its path on the General page.",
+    "log_open_general": "Open General"
   },
   "screen_reading": {
     "key": "Show / hide prices",

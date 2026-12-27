@@ -12,8 +12,8 @@ Korean and Traditional Chinese, Windows needs the [text recognition of that lang
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page check
-**Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. To have only some of them,
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page click **Allow**, so
+Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. To have only some of them,
 uncheck the others on their own pages. Click **Save**.
 
 Open a Remnant in the game and press the hotkey **Show / hide prices**, `F6` by default. The prices show right of the

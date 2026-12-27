@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   type Component,
   type ComponentPublicInstance,
@@ -8,6 +16,7 @@ import { renderToString } from "vue/server-renderer";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
+import { Host } from "@/web/background/IPC";
 import { init } from "@/web/i18n";
 import EstimatedValue from "@/web/price-check/settings-estimated-value.vue";
 import PriceOverlay from "@/web/screen-reading/settings-price-overlay.vue";
@@ -83,6 +92,83 @@ describe("the Price overlay page", () => {
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 600 });
     model.searchBudget = -3;
     expect(AppConfig().widgets[1]).toMatchObject({ searchBudget: 0 });
+  });
+});
+
+describe("the game log that the price overlay needs", () => {
+  type Box = ComponentPublicInstance & { solve: () => void };
+  const NEEDED = "Allow reading of Client.txt";
+  const NOT_FOUND = "Client.txt was not found";
+
+  /** Renders the page with the settings, and returns whether the switch is off limits, its HTML and the box. */
+  async function page(readClientLog: boolean, priceOverlay: boolean) {
+    setupTests({
+      readClientLog,
+      priceOverlay,
+      widgets: [
+        priceCheckWidgetMock(),
+        Object.assign(stashPricesDefault(), { wmId: 3 }),
+      ],
+    });
+    const opened: string[] = [];
+    let box: Box | undefined;
+    const app = createSSRApp(PriceOverlay, {
+      config: AppConfig(),
+      onOpenPage: (name: string) => opened.push(name),
+    }).use(plugin);
+    app.mixin({
+      created(this: ComponentPublicInstance) {
+        if ("solve" in this) box = this as Box;
+      },
+    });
+    const html = await renderToString(app);
+    return {
+      html,
+      opened,
+      box: present(box),
+      isLocked: /<button[^>]* disabled/.test(html),
+    };
+  }
+
+  afterEach(() => {
+    Host.isLogFound.value = true;
+  });
+
+  it("locks the switch until the button of the box allows it", async () => {
+    const { html, box, isLocked } = await page(false, false);
+    expect(html).toMatch(
+      /Select your league[\s\S]*Allow reading of Client.txt[\s\S]*Enable price overlay/,
+    );
+    expect(isLocked).toBe(true);
+
+    box.solve();
+    expect(AppConfig().readClientLog).toBe(true);
+    const allowed = await page(true, false);
+    expect(allowed.html).not.toContain(NEEDED);
+    expect(allowed.isLocked).toBe(false);
+  });
+
+  it("does not lock a switch that is on, from before the log was needed", async () => {
+    const { html, isLocked } = await page(false, true);
+    expect(html).toContain(NEEDED);
+    expect(isLocked).toBe(false);
+  });
+
+  it("opens the General page when the log is not found, and keeps the switch", async () => {
+    Host.isLogFound.value = false;
+    const { html, box, opened, isLocked } = await page(true, false);
+    expect(html).toContain(NOT_FOUND);
+    expect(isLocked).toBe(false);
+    box.solve();
+    expect(opened).toEqual(["general"]);
+  });
+
+  it("does not say that the log is not found before the user saves the setting", async () => {
+    Host.isLogFound.value = false;
+    setupTests({ readClientLog: false, widgets: AppConfig().widgets });
+    const draft = { ...AppConfig(), readClientLog: true };
+    const app = createSSRApp(PriceOverlay, { config: draft }).use(plugin);
+    expect(await renderToString(app)).not.toContain(NOT_FOUND);
   });
 });
 

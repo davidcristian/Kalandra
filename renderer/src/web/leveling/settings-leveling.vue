@@ -44,6 +44,7 @@
 <script lang="ts">
 import { defineComponent, computed } from "vue";
 import { useI18nNs } from "@/web/i18n";
+import { readLogModel } from "@/web/screen-reading/price-overlay";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import {
   configModelValue,
@@ -65,7 +66,7 @@ export default defineComponent({
 
     return {
       t,
-      readClientLog: configModelValue(() => props.config, "readClientLog"),
+      readClientLog: readLogModel(() => props.config),
       clientLog: configModelValue(() => props.config, "clientLog"),
       showExp: configModelValue(() => configXpWidget.value, "showExp"),
     };

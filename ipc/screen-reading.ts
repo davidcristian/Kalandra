@@ -80,7 +80,14 @@ interface IpcLastArea {
   payload: { line: string };
 }
 
+/** Whether main follows the game's `Client.txt`, which is true too while the user does not let it. */
+interface IpcLogFound {
+  name: "MAIN->CLIENT::log-found";
+  payload: { isFound: boolean };
+}
+
 export type IpcScreenReading =
+  | IpcLogFound
   | IpcLastArea
   | IpcReadingShown
   | IpcCloseReading

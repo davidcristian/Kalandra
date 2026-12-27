@@ -39,6 +39,8 @@ class HostTransport {
   updateInfo = shallowRef<UpdateInfo>({ state: "initial" });
   /** The hotkeys of the saved config that main did not register, which the Settings window marks. */
   unregisteredHotkeys = shallowRef<UnregisteredHotkey[]>([]);
+  /** False while main cannot find the game's log, or finds more than one. */
+  isLogFound = shallowRef(true);
   /** Why main sent no saved config at start although config.json exists, which the start message names. */
   configProblem = shallowRef<ConfigProblem | null>(null);
   /** The focus of the game window and the overlay that main sent last, also sent to each page that connects. */
@@ -59,6 +61,9 @@ class HostTransport {
     });
     this.onEvent("MAIN->CLIENT::unregistered-hotkeys", (e) => {
       this.unregisteredHotkeys.value = e.hotkeys;
+    });
+    this.onEvent("MAIN->CLIENT::log-found", ({ isFound }) => {
+      this.isLogFound.value = isFound;
     });
     this.onEvent("MAIN->OVERLAY::focus-change", (focus) => {
       this.focus.value = focus;

@@ -7,8 +7,8 @@ about, and Kalandra shows their prices over the window. It works on Windows and 
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page check
-**Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. Click **Save**. The Ritual
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page click **Allow**, so
+Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. Click **Save**. The Ritual
 prices work on their own too: uncheck the others on their own pages.
 
 ## Price an item

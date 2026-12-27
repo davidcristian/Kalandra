@@ -65,6 +65,19 @@ export function priceOverlayModel(
   });
 }
 
+/** Returns the setting that lets main read the game's log. The price overlay needs it, so it goes off with it. */
+export function readLogModel(
+  getConfig: () => Config,
+): WritableComputedRef<boolean> {
+  return computed({
+    get: () => getConfig().readClientLog,
+    set: (value: boolean) => {
+      getConfig().readClientLog = value;
+      if (!value) priceOverlayModel(getConfig).value = false;
+    },
+  });
+}
+
 /** Adds the switch of version 63 to a saved config: on when any of the prices is. */
 export function addPriceOverlay(
   config: Pick<Config, "ritualPrices"> & {

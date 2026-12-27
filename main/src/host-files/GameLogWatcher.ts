@@ -92,7 +92,16 @@ export class GameLogWatcher {
     private steamLibraries = steamLibraryFile(process.platform),
   ) {}
 
+  /** Follows the log at the path, or in a default folder, and tells the page whether it does. */
   async restart(logFile: string, readLog: boolean) {
+    await this.follow(logFile, readLog);
+    this.server.sendEventTo("broadcast", {
+      name: "MAIN->CLIENT::log-found",
+      payload: { isFound: !readLog || this._state !== null },
+    });
+  }
+
+  private async follow(logFile: string, readLog: boolean) {
     if (!readLog) {
       this.logger.write("info [GameLogWatcher] disabled");
       this._wantedPath = null;

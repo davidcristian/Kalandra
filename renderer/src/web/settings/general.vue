@@ -150,6 +150,7 @@ import {
 } from "./utils";
 import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
 import { settingsDraft } from "./draft";
+import { readLogModel } from "@/web/screen-reading/price-overlay";
 import { tradeHost } from "@/web/trade-host";
 
 export default defineComponent({
@@ -237,7 +238,7 @@ export default defineComponent({
       ),
       windowTitle: configModelValue(() => props.config, "windowTitle"),
       enableAlphas: configModelValue(() => props.config, "enableAlphas"),
-      readClientLog: configModelValue(() => props.config, "readClientLog"),
+      readClientLog: readLogModel(() => props.config),
       libraryAlpha: alphaModelValue(() => props.config, "library"),
     };
   },

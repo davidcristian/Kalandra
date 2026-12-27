@@ -6,9 +6,17 @@
         {{ t("price_overlay.open_price_check") }}
       </button>
     </div>
-    <ui-checkbox class="mb-4" v-model="priceOverlay">{{
-      t("price_overlay.enabled")
-    }}</ui-checkbox>
+    <client-log-box
+      :config="config"
+      @open-general="$emit('open-page', 'general')"
+    />
+    <ui-checkbox
+      class="mb-4"
+      :class="{ 'opacity-50': !canSwitch }"
+      :disabled="!canSwitch"
+      v-model="priceOverlay"
+      >{{ t("price_overlay.enabled") }}</ui-checkbox
+    >
     <div class="flex items-center mb-4" :class="{ 'mt-6': hasController }">
       <label class="flex-1">{{ t("screen_reading.key") }}</label>
       <div class="relative">
@@ -70,12 +78,19 @@ import { useControllerFields } from "../controller/controller-fields";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
+import ClientLogBox from "./ClientLogBox.vue";
 import { priceOverlayModel } from "./price-overlay";
 
 /** The settings that the stash and the Expedition prices share. */
 export default defineComponent({
   name: "price_overlay.name",
-  components: { UiCheckbox, HotkeyInput, BindingInput, BindingLabels },
+  components: {
+    UiCheckbox,
+    HotkeyInput,
+    BindingInput,
+    BindingLabels,
+    ClientLogBox,
+  },
   props: configProp(),
   emits: { "open-page": (page: SettingsPage) => typeof page === "string" },
   setup(props) {
@@ -87,6 +102,10 @@ export default defineComponent({
     return {
       t,
       hasController: useControllerFields(),
+      // Without the log it can still be turned off, for a config from before the log was needed
+      canSwitch: computed(
+        () => props.config.readClientLog || props.config.priceOverlay,
+      ),
       priceOverlay: priceOverlayModel(() => props.config),
       key: configModelValue(() => props.config.screenReading, "key"),
       keyButtons: configModelValue(

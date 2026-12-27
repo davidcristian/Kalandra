@@ -179,6 +179,36 @@ describe("the last area of the log", () => {
   });
 });
 
+describe("whether the page knows that the log is followed", () => {
+  const found = () =>
+    server.sent.flatMap((event) =>
+      event.name === "MAIN->CLIENT::log-found" ? [event.payload.isFound] : [],
+    );
+
+  it("is told at each restart, also at one that changes nothing", async () => {
+    await fs.writeFile(file, "");
+    await watcher.restart(file, true);
+    await watcher.restart(file, true);
+    expect(found()).toEqual([true, true]);
+  });
+
+  it("is told that no log is there, and again once the user turns it off", async () => {
+    await watcher.restart(file, true);
+    expect(found()).toEqual([false]);
+    await watcher.restart(file, false);
+    expect(found()).toEqual([false, true]);
+  });
+
+  it("is told that none is followed when two are there", async () => {
+    const second = path.join(folder, "Second.txt");
+    await fs.writeFile(file, "");
+    await fs.writeFile(second, "");
+    createWatcher([file, second]);
+    await watcher.restart("", true);
+    expect(found()).toEqual([false]);
+  });
+});
+
 describe("GameLogWatcher.restart", () => {
   it("follows the file again after reading is turned off and on with the same path", async () => {
     await fs.writeFile(file, "an old line\n");
