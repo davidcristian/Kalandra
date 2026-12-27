@@ -1,7 +1,7 @@
 import { stat } from "@/assets/data";
 
-// The damage, speed and critical hit modifiers of a jewel in the game's modifier table, without those that
-// VALUABLE_STATS has for every item
+// The damage, speed, critical hit, ailment and Rage modifiers of a jewel in the game's modifier table, without those
+// that VALUABLE_STATS has for every item
 export const VALUABLE_JEWEL_STATS = new Set([
   stat("#% increased Attack Damage"),
   stat("#% increased Global Physical Damage"),
@@ -33,4 +33,17 @@ export const VALUABLE_JEWEL_STATS = new Set([
   stat("#% increased Critical Damage Bonus with Spears"),
   stat("Minions have #% increased Critical Damage Bonus"),
   stat("Minions have #% increased Critical Hit Chance"),
+  stat("#% increased Magnitude of Ailments you inflict"),
+  stat("#% increased Magnitude of Bleeding you inflict"),
+  stat("#% increased Magnitude of Poison you inflict"),
+  stat("#% increased Magnitude of Shock you inflict"),
+  stat("#% increased Ignite Magnitude"),
+  stat(
+    "#% increased Magnitude of Damaging Ailments you inflict with Critical Hits",
+  ),
+  stat("Damage Penetrates #% Cold Resistance"),
+  stat("Damage Penetrates #% Fire Resistance"),
+  stat("Damage Penetrates #% Lightning Resistance"),
+  stat("# to Maximum Rage"),
+  stat("Gain # Rage on Melee Hit"),
 ]);

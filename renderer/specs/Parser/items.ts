@@ -1969,6 +1969,52 @@ RareDagger.rarity = ItemRarity.Rare;
 RareDagger.itemLevel = 82;
 // #endregion RareDagger
 
+// #region RareRageRuby
+export const RareRageRuby = new TestItem(`Item Class: Jewels
+Rarity: Rare
+Oblivion Stone
+Ruby
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Angry" (Tier: 1) }
++1(1-2) to Maximum Rage
+{ Prefix Modifier "Clashing" (Tier: 1) — Damage, Attack }
+12(8-12)% increased Melee Damage
+{ Suffix Modifier "of Ignition" (Tier: 1) — Elemental, Fire, Ailment }
+13(12-18)% increased Flammability Magnitude
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+RareRageRuby.category = ItemCategory.Jewel;
+RareRageRuby.rarity = ItemRarity.Rare;
+RareRageRuby.itemLevel = 80;
+// #endregion RareRageRuby
+
+// #region RareBleedingRuby
+export const RareBleedingRuby = new TestItem(`Item Class: Jewels
+Rarity: Rare
+Armageddon Vessel
+Ruby
+--------
+Item Level: 80
+--------
+{ Prefix Modifier "Haemorrhaging" (Tier: 1) — Damage, Physical, Attack, Ailment }
+12(8-12)% increased Magnitude of Bleeding you inflict
+{ Prefix Modifier "Clashing" (Tier: 1) — Damage, Attack }
+10(8-12)% increased Melee Damage
+{ Suffix Modifier "of Inspiring" (Tier: 1) }
+Banner Skills have 21(16-24)% increased Duration
+{ Suffix Modifier "of Raging" (Tier: 1) — Attack }
+Gain 1 Rage on Melee Hit
+--------
+Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.
+`);
+RareBleedingRuby.category = ItemCategory.Jewel;
+RareBleedingRuby.rarity = ItemRarity.Rare;
+RareBleedingRuby.itemLevel = 80;
+// #endregion RareBleedingRuby
+
 // #region MagicFineBelt
 export const MagicFineBelt = new TestItem(`Item Class: Belts
 Rarity: Magic

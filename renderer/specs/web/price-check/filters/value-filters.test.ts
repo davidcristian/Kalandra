@@ -12,11 +12,13 @@ import {
   MagicJewel,
   MagicWarlordCuirass,
   Map8ModDropChance,
+  RareBleedingRuby,
   RareDagger,
   RareEmerald,
   RareGoldAmulet,
   RareGoldRing,
   RareMap,
+  RareRageRuby,
   RareRubyRing,
   RareSpiritAmulet,
   RareWand,
@@ -238,6 +240,18 @@ describe("enableValuableFilters", () => {
     expect(tickedExplicits(parsed(RareEmerald.rawText), true)).toEqual([
       "#% increased Damage with Bows",
       "#% increased Attack Speed",
+    ]);
+  });
+
+  it("searches a rare jewel by its Rage and ailments too, and not by a banner's duration", () => {
+    expect(tickedExplicits(parsed(RareRageRuby.rawText), true)).toEqual([
+      "# to Maximum Rage",
+      "#% increased Melee Damage",
+    ]);
+    expect(tickedExplicits(parsed(RareBleedingRuby.rawText), true)).toEqual([
+      "#% increased Magnitude of Bleeding you inflict",
+      "#% increased Melee Damage",
+      "Gain # Rage on Melee Hit",
     ]);
   });
 

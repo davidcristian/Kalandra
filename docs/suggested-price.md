@@ -38,7 +38,8 @@ filter instead, so the search leaves out cheap bases of a lower level. A tablet 
 a Waystone does not get the filter, since its item level does not matter.
 
 A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
-For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows.
+For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows, and so do
+Maximum Rage, Rage on Melee Hit, the magnitude of ailments such as Bleeding, and damage that penetrates resistances.
 
 A rare Waystone is searched by its bonuses: pack size, drop chance, monster rarity, monster effectiveness and item rarity.
 Its modifiers stay off. If that finds too few listings, turn off the bonuses you care about least.
