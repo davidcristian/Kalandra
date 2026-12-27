@@ -5,16 +5,7 @@
   >
     <div class="bg-gray-900 py-1 px-4 text-center">{{ itemName }}</div>
     <div class="flex gap-1 py-1 bg-gray-900 items-center">
-      <button class="btn flex-1" @click="openWiki">wiki</button>
-      <button class="btn flex-1" @click="openPoedb">poedb</button>
-      <button
-        v-if="showFilterBlade"
-        class="btn flex-1"
-        @click="openFilterBlade"
-      >
-        filterblade
-      </button>
-      <button v-if="showCoE" class="btn flex-1" @click="openCoE">CoE</button>
+      <item-links :item="item" />
       <i class="fa-solid fa-ellipsis-vertical text-gray-600"></i>
       <button class="btn flex-1 whitespace-nowrap" @click="stashSearch">
         {{ t("item.find_in_stash") }}
@@ -47,6 +38,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ParsedItem } from "@/parser";
 import * as actions from "./hotkeyable-actions";
+import ItemLinks from "./ItemLinks.vue";
 
 const props = defineProps<{
   item: ParsedItem;
@@ -57,25 +49,9 @@ const { t } = useI18n();
 function stashSearch() {
   actions.findSimilarItems(props.item);
 }
-function openWiki() {
-  actions.openWiki(props.item);
-}
-function openPoedb() {
-  actions.openPoedb(props.item);
-}
-function openCoE() {
-  actions.openCoE(props.item);
-}
-function openFilterBlade() {
-  actions.openFilterBlade(props.item);
-}
 function findByPrice() {
   actions.findSamePricedItems(props.item);
 }
-
-const showFilterBlade = computed(() => actions.canOpenFilterBlade());
-
-const showCoE = computed(() => actions.canOpenCoE(props.item));
 
 const showPrice = computed(() => props.item.note);
 

@@ -238,6 +238,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Show Currency Exchange volume per hour:** | **Both** | **None**, **Currency / Hour**, **Items / Hour** or **Both**. |
 | **Show memorized cursor position** | on | Draws a circle where the cursor was when you pressed the hotkey. |
 | **Show item when hovering over price** | **SHIFT + hover** | **off**, **SHIFT + hover** or **hover** to see a listed item. |
+| **Show buttons that open the item on other sites** | off | Adds the **wiki**, **poedb**, **filterblade** and **CoE** buttons of [Item info](/item-info#buttons) at the bottom of the window. |
 | **Default all filters to enabled** | off | Turns on every stat filter at the start. |
 | **Always show tier** | off | Shows the tier of every modifier, not only tiers 1 and 2. |
 | **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). |
@@ -246,5 +247,4 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Extra time to prevent spurious Rate limiting** | 2 seconds | Added to each limit window the trade site reports, from 0.5 to 10. |
 | **Initial clipboard check delay(after copy-item keybind is pressed)** | 48 milliseconds | How long Kalandra waits before it first reads the clipboard, from 5 to 400. |
 
-The trade site Kalandra uses follows the app language. For a language other than English, **Preferred trade site**
-in the General settings switches it to the English site. See [Settings](/settings).
+The trade site follows the app language. **Preferred trade site** in [General](/settings) can switch it to the English site.

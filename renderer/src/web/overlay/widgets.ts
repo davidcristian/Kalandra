@@ -68,6 +68,8 @@ export interface PriceCheckWidget extends Widget {
   /** The buyout currency that a price check starts with, or null for any. */
   defaultCurrency: string | null;
   listingType: DefaultListingType;
+  /** Whether the price check has buttons that open the item on other sites. Exiled Exchange 2 has it by this name. */
+  showItemCheck: boolean;
   initialDelay: number;
   suggestedPrice: boolean;
   /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */

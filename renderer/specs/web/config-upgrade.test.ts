@@ -1009,6 +1009,20 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, true])(
+    "keeps the item links of a version 71 config at %s, and off without the setting",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(priceCheckOf(config).showItemCheck).toBe(false);
+      Object.assign(priceCheckOf(config), { showItemCheck: saved });
+      config.configVersion = 71;
+
+      const upgraded = upgrade(asSaved(config));
+
+      expect(priceCheckOf(upgraded).showItemCheck).toBe(saved ?? false);
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;

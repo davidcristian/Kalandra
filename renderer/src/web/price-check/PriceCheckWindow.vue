@@ -210,6 +210,7 @@ export default defineComponent({
         currencyVolume: "both",
         defaultCurrency: null,
         listingType: "securable",
+        showItemCheck: false,
         initialDelay: 48,
         suggestedPrice: true,
         expeditionPrices: false,

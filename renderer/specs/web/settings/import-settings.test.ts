@@ -79,7 +79,11 @@ describe("convertSettings", () => {
     expect((vendor as StashSearchWidget).entries).toEqual([VENDOR]);
     expect(
       config.widgets.find((w) => w.wmType === "price-check"),
-    ).toMatchObject({ listingType: "available", defaultCurrency: "divine" });
+    ).toMatchObject({
+      listingType: "available",
+      defaultCurrency: "divine",
+      showItemCheck: true,
+    });
   });
 
   it("runs the steps whose numbers the other app uses for its own", () => {

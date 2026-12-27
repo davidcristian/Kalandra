@@ -469,6 +469,7 @@
     "use_tooltip_always": "hover",
     "use_tooltip_off": "off",
     "always_show_tier": "Always show tier",
+    "show_item_links": "Show buttons that open the item on other sites",
     "default_listing": "Default listing type",
     "default_currency": "Default buyout currency",
     "core_currency": "Primary base currency:",

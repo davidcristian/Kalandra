@@ -16,6 +16,9 @@ For a Waystone that is not unique and for an Expedition Logbook, the same key op
 
 ## Buttons
 
+The first four buttons can also show in the price check window: turn on **Show buttons that open the item on other sites**
+in Settings, **Price check** page.
+
 The top line shows the item's base type, or the unique's name for a unique. The buttons under it are:
 
 | Button | What it does |

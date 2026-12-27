@@ -143,6 +143,9 @@
       </div>
     </div>
 
+    <ui-checkbox class="mb-4" v-model="showItemCheck">{{
+      t(":show_item_links")
+    }}</ui-checkbox>
     <ui-checkbox class="mb-4" v-model="defaultAllSelected">{{
       t(":default_all_selected")
     }}</ui-checkbox>
@@ -334,6 +337,10 @@ export default defineComponent({
       tooltipHover: configModelValue(
         () => configWidget.value,
         "itemHoverTooltip",
+      ),
+      showItemCheck: configModelValue(
+        () => configWidget.value,
+        "showItemCheck",
       ),
       alwaysShowTier: configModelValue(
         () => configWidget.value,

@@ -35,17 +35,22 @@
       </div>
     </div>
     <stack-value :filters="itemFilters" :item="item" />
-    <div v-if="showSupportLinks" class="mt-auto border border-dashed p-2">
-      <i18n-t keypath="app.thanks_3rd_party" tag="div">
-        <a
-          href="https://poe.ninja/support"
-          target="_blank"
-          class="bg-gray-900 px-1 rounded"
-          >poe.ninja</a
-        >
-      </i18n-t>
+    <div class="mt-auto">
+      <div v-if="showSupportLinks" class="border border-dashed p-2">
+        <i18n-t keypath="app.thanks_3rd_party" tag="div">
+          <a
+            href="https://poe.ninja/support"
+            target="_blank"
+            class="bg-gray-900 px-1 rounded"
+            >poe.ninja</a
+          >
+        </i18n-t>
+      </div>
+      <tip v-else-if="showTip" :selected="showTip" />
+      <div v-if="showItemLinks" class="mt-2 flex gap-1">
+        <item-links :item="item" />
+      </div>
     </div>
-    <tip v-else-if="showTip" :selected="showTip" />
   </div>
 </template>
 
@@ -71,6 +76,7 @@ import { createPresets } from "./filters/create-presets";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
 import Tip from "../help/Tip.vue";
+import ItemLinks from "../item-check/ItemLinks.vue";
 import { searchPage } from "./trade/trade-page";
 import { searchesAtOnce } from "./initial-search";
 import { AppConfig } from "@/web/Config";
@@ -94,6 +100,7 @@ export default defineComponent({
     FilterName,
     StackValue,
     Tip,
+    ItemLinks,
   },
   props: {
     item: {
@@ -273,6 +280,7 @@ export default defineComponent({
 
     return {
       t,
+      showItemLinks: computed(() => widget.value.showItemCheck),
       itemFilters,
       itemStats,
       doSearch,
