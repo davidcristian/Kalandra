@@ -43,7 +43,6 @@ RULES = (
     Rule("pyrightconfig.json", NONE),
     Rule(".gitignore", NONE),
     Rule("LICENSE", NONE),
-    Rule("kalandra.code-workspace", NONE),
     Rule("testUpdate.sh", NONE),
 )
 
