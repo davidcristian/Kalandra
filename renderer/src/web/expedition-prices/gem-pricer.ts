@@ -9,6 +9,8 @@ export interface GemReward {
   name: string;
   /** The gem's level, or undefined when the panel names none. */
   level: number | undefined;
+  /** Whether only gems of this very level count, not those of a higher one. */
+  exactLevel?: boolean;
 }
 
 /** Creates the pricer of the panel's gems. */
@@ -17,7 +19,8 @@ export function createGemPricer(
 ) {
   return createSearchQueue<GemReward>({
     ...sources,
-    keyOf: ({ name, level }) => `${name}|${level ?? ""}`,
+    keyOf: ({ name, level, exactLevel }) =>
+      `${name}|${level ?? ""}|${exactLevel ? "exact" : ""}`,
     label: "an Expedition gem",
   });
 }

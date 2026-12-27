@@ -64,8 +64,9 @@ function fakeGemPricer() {
   return createGemPricer({
     leagueId: () => "Standard",
     pause: () => (trade.budgetReached ? "budget-reached" : null),
-    search: async ({ name, level }) => {
-      trade.searched.push(`${name} ${level ?? "any"}`);
+    search: async ({ name, level, exactLevel }) => {
+      const exact = exactLevel ? " exact" : "";
+      trade.searched.push(`${name} ${level ?? "any"}${exact}`);
       return await new Promise((resolve, reject) => {
         trade.answer = (status) => {
           if (status === "error") reject(new Error("no answer"));
@@ -310,6 +311,25 @@ describe("useExpeditionPrices", () => {
     expect(trade.searched).toEqual(["Frostflame Nova 20"]);
   });
 
+  it("searches the gems again when the setting for exact levels changes, and none with the old one", async () => {
+    page.lines = GEM_LINES;
+    const { rows, show } = await start();
+    await show(openPanel());
+    AppConfig().exactGemLevels = true;
+    await vi.advanceTimersByTimeAsync(0);
+    trade.answer("priced");
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    trade.answer("priced");
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+
+    expect(trade.searched).toEqual([
+      "Frostflame Nova 20",
+      "Frostflame Nova 20 exact",
+      "Repulsion any exact",
+    ]);
+    expect(rows.value[0].price).toBe("3 div");
+  });
+
   it("with buttons, searches no row that needs no search", async () => {
     mode.onClick = true;
     page.lines = GEM_LINES;
@@ -442,6 +462,33 @@ describe("a gem in ExpeditionPrices.vue", () => {
 });
 
 describe("settings-expedition-prices.vue", () => {
+  it.each([true, false])(
+    "has the exact gem levels, off at first, only while the prices are on: %s",
+    async (on) => {
+      setupTests({ widgets: [priceCheckWidgetMock({ expeditionPrices: on })] });
+      const { init } = await import("@/web/i18n");
+      const { default: page } = await import(
+        "@/web/expedition-prices/settings-expedition-prices.vue"
+      );
+      const app = createSSRApp(page, { config: AppConfig() });
+      let model: (Option & { exactGemLevels: boolean }) | undefined;
+      app.use(await init("en")).mixin({
+        created(this: ComponentPublicInstance) {
+          if ("exactGemLevels" in this) model = this as typeof model;
+        },
+      });
+
+      const html = await renderToString(app);
+
+      expect(/Look up exact gem levels[^]*Early in a league/.test(html)).toBe(
+        on,
+      );
+      expect(model?.exactGemLevels).toBe(false);
+      if (model) model.exactGemLevels = true;
+      expect(AppConfig().exactGemLevels).toBe(true);
+    },
+  );
+
   it.each([false, true])(
     "turns the setting from %s to the other value",
     async (on) => {

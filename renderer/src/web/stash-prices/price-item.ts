@@ -113,6 +113,8 @@ export interface SearchRequest {
   holdFetch: () => Promise<PauseReason | "stopped" | null>;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
+  /** Whether a gem is compared only with gems of its own level. */
+  exactGemLevel?: boolean;
 }
 
 /**
@@ -130,6 +132,14 @@ export async function searchPrice(
   const preset = highRolls ?? searchPreset(item, request.league);
   if (!preset) return { status: "cannot-read", reason: NO_ESTIMATE };
 
+  if (request.exactGemLevel && item.gemLevel !== undefined) {
+    const { gemLevel } = item;
+    preset.filters.gemLevel = {
+      value: gemLevel,
+      max: gemLevel,
+      disabled: false,
+    };
+  }
   const body = createTradeRequest(preset.filters, preset.stats, item);
   if (request.isAgain) forgetTradeResults(body, request.league);
   const search = await requestTradeResultList(body, request.league);

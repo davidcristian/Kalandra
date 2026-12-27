@@ -50,7 +50,7 @@ export const useGemPricer = createGlobalState(() => {
     leagueId: () => leagues.selectedId.value,
     pause,
     waitMs: searchWait,
-    search: async ({ name, level }, league) => {
+    search: async ({ name, level, exactLevel }, league) => {
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };
       return await searchPrice(
@@ -63,6 +63,7 @@ export const useGemPricer = createGlobalState(() => {
           league,
           accountName: AppConfig().accountName,
           holdFetch,
+          exactGemLevel: exactLevel,
         },
       );
     },

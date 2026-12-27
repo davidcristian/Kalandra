@@ -109,9 +109,30 @@ describe("useGemPricer", () => {
         filters: { misc_filters: { filters: { gem_level: { min: 20 } } } },
       },
     });
+    expect(JSON.stringify(site.searches[0].body)).not.toContain('"max":20');
     const price = pricer.priceOf(NOVA);
     expect(price?.status === "priced" && price.value).toBeCloseTo(10 * EXALTED);
   });
+
+  it.each([20, 12])(
+    "compares a level %i gem only with that level when it is asked to",
+    async (level) => {
+      const pricer = await start();
+      pricer.ask({ ...NOVA, level, exactLevel: true });
+      await vi.advanceTimersByTimeAsync(HELD_MS);
+
+      expect(site.searches[0].body).toMatchObject({
+        query: {
+          filters: {
+            misc_filters: {
+              filters: { gem_level: { min: level, max: level } },
+            },
+          },
+        },
+      });
+      expect(pricer.priceOf({ ...NOVA, level })).toBeUndefined();
+    },
+  );
 
   it("searches any level of a gem whose row names none", async () => {
     const pricer = await start();

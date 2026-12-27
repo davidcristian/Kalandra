@@ -70,7 +70,11 @@ export const useExpeditionPrices = createGlobalState(() => {
   function gemToSearch(reward: RewardText): GemReward | null {
     const query = rewardQuery(gameDataIndex(), reward);
     if (query?.ns !== "GEM" || priceOf(query) !== undefined) return null;
-    return { name: query.name, level: reward.level ?? undefined };
+    return {
+      name: query.name,
+      level: reward.level ?? undefined,
+      exactLevel: AppConfig().exactGemLevels,
+    };
   }
 
   function searchState(gem: GemReward | null): SearchState | null {
@@ -168,8 +172,11 @@ export const useExpeditionPrices = createGlobalState(() => {
         rewards.value,
         poeninja.loadedAt.value,
         AppConfig().alternativePricing,
+        AppConfig().exactGemLevels,
       ] as const,
-    ([, loaded, onClick]) => {
+    ([, loaded, onClick, exact], [, , , wasExact]) => {
+      // The gems that wait were asked for with the other levels
+      if (exact !== wasExact) gems.dropQueue();
       // Only the price file tells which gems need a search
       if (loaded && !onClick) searchAll();
     },

@@ -41,8 +41,8 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   an unread level, another level, or a word of the game that the close name lacks give none, and so does a name of two items.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
-- `gem-pricer.ts`: `createGemPricer()` is the search queue of the stash prices (`createSearchQueue()`) with a gem's name and level as
-  its key. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
+- `gem-pricer.ts`: `createGemPricer()` is the search queue of the stash prices (`createSearchQueue()`) with a gem's name, level and
+  `exactLevel` (`Config.exactGemLevels`) as its key. With it, `searchPrice()` sets the level filter's `min` and `max` to the gem's level. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
   price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()` stops it after
   the running search.
 - `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md). It waits while the

@@ -150,7 +150,8 @@ as with one that an old install left, the box says so.
 | **Max trade searches per 6 hours** | 400 | Kalandra stops its automatic searches at this number, which includes your own price checks. The trade site allows 600. 0 turns the automatic searches off. |
 
 - **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
-- **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off.
+- **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off, and sets whether
+  [gems](/expedition-prices#skill-and-support-gems) are compared by their exact level.
 - **Ritual prices** turns the [Ritual prices](/ritual-prices) on or off.
 
 ## Map check

@@ -173,12 +173,14 @@ export interface Config {
   alternativePricing: boolean;
   /** Whether the hotkey finds the items of a Ritual, which the user prices one by one. */
   ritualPrices: boolean;
+  /** Whether an Expedition gem is compared only with gems of its own level. */
+  exactGemLevels: boolean;
   /** Whether the overlay shows prices over the game: the stash, Expedition and Ritual prices whose own switch is on. */
   priceOverlay: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 68,
+  configVersion: 69,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -257,6 +259,7 @@ export const defaultConfig = (): Config => ({
   controller: controllerDefault(),
   alternativePricing: false,
   ritualPrices: false,
+  exactGemLevels: false,
   priceOverlay: false,
 });
 
@@ -889,6 +892,11 @@ export function upgradeConfig(_config: Config): Config {
     delete config.enableAlphas;
     delete config.alphas;
     config.configVersion = 68;
+  }
+
+  if (config.configVersion < 69) {
+    config.exactGemLevels ??= false;
+    config.configVersion = 69;
   }
 
   return config as Config;

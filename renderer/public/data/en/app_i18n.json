@@ -524,6 +524,8 @@
   "expedition_prices": {
     "name": "Expedition prices",
     "enabled": "Enable Expedition prices (Windows)",
+    "exact_levels": "Look up exact gem levels instead of greater than or equal",
+    "exact_levels_note": "Early in a league, exact levels may be more valuable.",
     "each": "{0} each",
     "no_price": "no price",
     "queued": "waiting",

@@ -58,7 +58,7 @@ them, from the top. The other rows have their prices at once and do not wait for
   the time until its search, which the trade site's limits can make longer. **`waiting`**: it is searched after the ones above it, or your
   price check goes first.
 - The price is the [estimated value](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
-  gems of level 20 and up, and a gem without a level in the panel with every level of it.
+  gems of level 20 and up, a gem below level 19 with every level of it, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
 - **`search limit reached`**: the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
   [Price overlay](/settings#price-overlay) page. Set it to 0 to turn the gem searches off.
@@ -66,6 +66,9 @@ them, from the top. The other rows have their prices at once and do not wait for
 A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
 searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
 always leave a few searches free for you.
+
+**Look up exact gem levels instead of greater than or equal**, on the **Expedition prices** settings page, compares a gem only
+with gems of its own level. It is off by default. Early in a league, few gems have a high level, and an exact level may be worth more.
 
 ### Search the gems one by one
 
