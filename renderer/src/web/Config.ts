@@ -13,6 +13,7 @@ import { HostConfig } from "@ipc/types";
 import type * as widget from "./overlay/widgets";
 import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
+import { addSearchDefaults } from "./price-check/saved-search-defaults";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
@@ -180,7 +181,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 69,
+  configVersion: 70,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -530,13 +531,6 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 21;
   }
 
-  const priceCheck = config.widgets.find(
-    (w) => w.wmType === "price-check",
-  ) as widget.PriceCheckWidget;
-  if (priceCheck.rememberCurrency === undefined) {
-    priceCheck.rememberCurrency = false;
-  }
-
   for (const widget of config.widgets) {
     if (widget.wmType === "stash-search") {
       (widget as StashSearchWidget).enableHotkeys ??= true;
@@ -677,10 +671,9 @@ export function upgradeConfig(_config: Config): Config {
 
   if (config.configVersion < 31) {
     // NOTE: v0.15.0 || poe0.4.0k
-    const priceCheck = config.widgets.find(
+    config.widgets.find(
       (w) => w.wmType === "price-check",
-    ) as widget.PriceCheckWidget;
-    priceCheck.rememberListingType = false;
+    )!.rememberListingType = false;
 
     config.configVersion = 31;
   }
@@ -897,6 +890,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 69) {
     config.exactGemLevels ??= false;
     config.configVersion = 69;
+  }
+
+  if (config.configVersion < 70) {
+    addSearchDefaults(config.widgets);
+    config.configVersion = 70;
   }
 
   return config as Config;

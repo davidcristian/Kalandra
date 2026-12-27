@@ -10,7 +10,6 @@ import {
   upgradeConfig,
 } from "@/web/Config";
 import { addMissingWidgets } from "@/web/missing-widgets";
-import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { settingsDraft } from "./draft";
 import { findWidget } from "./utils";
 
@@ -45,10 +44,6 @@ export function convertSettings(contents: string, settingsId: number): Config {
   }
   addMissingWidgets(config, defaultConfig().widgets);
   const upgraded = upgradeConfig(config);
-
-  // Its new configs lack the setting, which a later version of it removed
-  const priceCheck = findWidget<PriceCheckWidget>("price-check", upgraded);
-  if (priceCheck) priceCheck.rememberListingType ??= false;
   keepSettingsId(upgraded, settingsId);
   return upgraded;
 }

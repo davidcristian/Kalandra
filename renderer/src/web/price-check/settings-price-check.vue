@@ -102,18 +102,7 @@
         </ui-radio>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="rememberCurrency">{{
-      t(":remember_currency")
-    }}</ui-checkbox>
-
-    <div class="mb-2">
-      <ui-checkbox class="mb-1" v-model="rememberListingType">{{
-        t(":remember_listing")
-      }}</ui-checkbox>
-      <div class="mb-4 italic text-gray-500">
-        {{ t(":remember_listing_note") }}
-      </div>
-    </div>
+    <search-defaults :config="config" />
 
     <ui-checkbox class="mb-4" v-model="activateStockFilter">{{
       t(":select_stock")
@@ -241,6 +230,7 @@ import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
+import SearchDefaults from "./SearchDefaults.vue";
 
 export default defineComponent({
   name: "price_check.name",
@@ -250,6 +240,7 @@ export default defineComponent({
     UiToggle,
     UiErrorBox,
     UiItemImg,
+    SearchDefaults,
   },
   props: configProp(),
   setup(props) {
@@ -303,14 +294,6 @@ export default defineComponent({
       lockedInitialSearch: configModelValue(
         () => configWidget.value,
         "lockedInitialSearch",
-      ),
-      rememberCurrency: configModelValue(
-        () => configWidget.value,
-        "rememberCurrency",
-      ),
-      rememberListingType: configModelValue(
-        () => configWidget.value,
-        "rememberListingType",
       ),
       coreCurrency: configModelValue(() => configWidget.value, "coreCurrency"),
       currencyVolume: configModelValue(

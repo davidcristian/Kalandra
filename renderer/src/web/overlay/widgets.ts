@@ -1,4 +1,5 @@
 import type { SavedAugments } from "@/parser/settings";
+import type { DefaultListingType } from "../price-check/search-defaults";
 
 export interface Widget {
   wmId: number;
@@ -59,13 +60,14 @@ export interface PriceCheckWidget extends Widget {
   activateStockFilter: boolean;
   showCursor: boolean;
   builtinBrowser: boolean;
-  rememberCurrency: boolean;
   defaultAllSelected: boolean;
   itemHoverTooltip: "off" | "keybind" | "always";
   alwaysShowTier: boolean;
   coreCurrency: "exalted" | "chaos";
   currencyVolume: "none" | "value" | "item" | "both";
-  rememberListingType: boolean;
+  /** The buyout currency that a price check starts with, or null for any. */
+  defaultCurrency: string | null;
+  listingType: DefaultListingType;
   initialDelay: number;
   suggestedPrice: boolean;
   /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */

@@ -966,6 +966,30 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    [{ rememberCurrency: true, rememberListingType: true }, null, "securable"],
+    // As Exiled Exchange 2 saves them
+    [{ defaultCurrency: "divine", listingType: "any" }, "divine", "any"],
+  ])(
+    "gives a version 69 config with %o its search defaults",
+    (saved, defaultCurrency, listingType) => {
+      const config = asSaved(actual.defaultConfig());
+      const widget = priceCheckOf(config);
+      Reflect.deleteProperty(widget, "defaultCurrency");
+      Reflect.deleteProperty(widget, "listingType");
+      Object.assign(widget, saved);
+      config.configVersion = 69;
+
+      const upgraded = priceCheckOf(upgrade(config));
+
+      expect(upgraded).toEqual({
+        ...priceCheckOf(asSaved(actual.defaultConfig())),
+        defaultCurrency,
+        listingType,
+      });
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;
@@ -1247,7 +1271,7 @@ describe("initConfig", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = CURRENT + 1;
     config.overlayKey = "Alt + Space";
-    priceCheckOf(config).rememberCurrency = true;
+    priceCheckOf(config).defaultAllSelected = true;
     Object.assign(config, { settingOfANewerVersion: { enabled: true } });
     config.widgets.push({
       wmId: 900,

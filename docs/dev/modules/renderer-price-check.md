@@ -23,7 +23,7 @@ that the route needs ([main.md](main.md)).
   After the auto-hide key the window sends `OVERLAY->MAIN::track-area` with its screen area, the hold key and a distance,
   which main uses to hide the window or give it the focus ([main.md](main.md)). `window-area.ts` computes the window's
   side and place, inside the overlay at any size ([overlay-placement.md](overlay-placement.md)).
-- [CheckedItem.vue](../../../renderer/src/web/price-check/CheckedItem.vue) builds the presets for each item with
+- [CheckedItem.vue](../../../renderer/src/web/price-check/CheckedItem.vue) takes the listing type and currency of `search-defaults.ts` and builds the presets for each item with
   `presetOptions()` (`preset-options.ts`), chooses the search API with `apiToSatisfySearch`, and either searches at
   once or waits for the Search button. `apiToSatisfySearch` returns `trade` when a stat filter is enabled. For a
   divination card or a map with a stack size filter, it returns `bulk` when that filter is enabled. Otherwise it

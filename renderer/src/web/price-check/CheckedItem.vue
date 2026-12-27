@@ -76,6 +76,7 @@ import { searchesAtOnce } from "./initial-search";
 import { AppConfig } from "@/web/Config";
 import { priceCheckConfig, suggestedPriceEnabled } from "./price-check-config";
 import { presetOptions } from "./preset-options";
+import { searchDefaults } from "./search-defaults";
 import { useLeagues } from "@/web/background/Leagues";
 import { createTipSchedule } from "../help/tips";
 
@@ -131,25 +132,15 @@ export default defineComponent({
       (item, prevItem) => {
         const prevCurrency =
           presets.value != null ? itemFilters.value.trade.currency : undefined;
-        const prevListingType =
-          presets.value != null
-            ? itemFilters.value.trade.listingType
-            : undefined;
 
         presets.value = createPresets(
           item,
           presetOptions({
             league: leagues.selectedId.value ?? "",
-            currency:
-              widget.value.rememberCurrency ||
-              (prevItem &&
-                item.info.namespace === prevItem.info.namespace &&
-                item.info.refName === prevItem.info.refName)
-                ? prevCurrency
-                : undefined,
-            listingType: widget.value.rememberListingType
-              ? prevListingType
-              : undefined,
+            ...searchDefaults(
+              item,
+              prevItem && { item: prevItem, currency: prevCurrency },
+            ),
           }),
         );
 

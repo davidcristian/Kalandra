@@ -42,8 +42,8 @@ function theirSettings(change: (config: Saved) => void = () => {}): string {
   delete priceCheck.rememberListingType;
   delete priceCheck.rememberCurrency;
   Object.assign(priceCheck, {
-    listingType: "securable",
-    defaultCurrency: null,
+    listingType: "available",
+    defaultCurrency: "divine",
     showItemCheck: true,
     savedAugments: {},
   });
@@ -79,7 +79,7 @@ describe("convertSettings", () => {
     expect((vendor as StashSearchWidget).entries).toEqual([VENDOR]);
     expect(
       config.widgets.find((w) => w.wmType === "price-check"),
-    ).toMatchObject({ rememberListingType: false, rememberCurrency: false });
+    ).toMatchObject({ listingType: "available", defaultCurrency: "divine" });
   });
 
   it("runs the steps whose numbers the other app uses for its own", () => {

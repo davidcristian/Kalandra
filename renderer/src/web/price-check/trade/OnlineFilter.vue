@@ -28,18 +28,13 @@
       <div class="flex gap-x-8 p-2 bg-gray-800 text-gray-400">
         <div class="flex flex-col gap-y-1">
           <template v-if="api === 'trade'">
-            <ui-radio v-model="filters.trade.listingType" value="available">{{
-              t("Instant or Online")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listingType" value="securable">{{
-              t("Instant")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listingType" value="online">{{
-              t("Online")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.listingType" value="any">{{
-              t(":offline_toggle")
-            }}</ui-radio>
+            <ui-radio
+              v-for="type of listingTypes"
+              :key="type.value"
+              v-model="filters.trade.listingType"
+              :value="type.value"
+              >{{ t(type.label) }}</ui-radio
+            >
           </template>
           <template v-else>
             <ui-radio
@@ -91,23 +86,13 @@
           >
           <template v-if="byTime">
             <ui-radio
-              class="mt-3"
+              v-for="currency of buyoutCurrencies"
+              :key="currency.label"
+              :class="{ 'mt-3': currency.value === null }"
               v-model="filters.trade.currency"
-              :value="undefined"
-              >{{ t(":currency_any") }}</ui-radio
+              :value="currency.value ?? undefined"
+              >{{ t(currency.label) }}</ui-radio
             >
-            <ui-radio v-model="filters.trade.currency" value="exalted">{{
-              t(":currency_only_exalted")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="chaos">{{
-              t(":currency_only_chaos")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="divine">{{
-              t(":currency_only_div")
-            }}</ui-radio>
-            <ui-radio v-model="filters.trade.currency" value="exalted_divine">{{
-              t(":currency_exalted_div")
-            }}</ui-radio>
           </template>
         </div>
       </div>
@@ -122,6 +107,7 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import type { ItemFilters } from "../filters/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
+import { BUYOUT_CURRENCIES, LISTING_TYPES } from "../search-defaults";
 
 export default defineComponent({
   components: { UiRadio, UiPopover },
@@ -145,6 +131,8 @@ export default defineComponent({
 
     return {
       t,
+      listingTypes: LISTING_TYPES,
+      buyoutCurrencies: BUYOUT_CURRENCIES,
       tradeLeagues: leagues.list,
       showLeagueName: () =>
         leagues.selectedId.value !== props.filters.trade.league,
