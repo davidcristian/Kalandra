@@ -1,0 +1,59 @@
+name: Wrong estimated value
+description: Report an estimated value that looks wrong, or the wrong modifiers selected for an item.
+title: "[Estimate]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The estimated value is experimental, and reports like this one make it better. Please report one item per issue.
+  - type: checkboxes
+    id: problem
+    attributes:
+      label: What is wrong?
+      options:
+        - label: The estimated value is too high
+        - label: The estimated value is too low
+        - label: The wrong modifiers are selected
+  - type: textarea
+    id: item
+    attributes:
+      label: Item text
+      description: Hover over the item in the game, press `Ctrl + Alt + C`, and paste the text here.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: Shown estimate
+      description: The estimated value that Kalandra shows, with its range.
+      placeholder: 12 ex (8 to 20 ex)
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected estimate
+      description: What you think the item is worth.
+      placeholder: 2 div
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Why?
+      description: Which modifiers should be selected or not, similar items on the trade site, or what the item sold for. A screenshot of the price check helps.
+  - type: input
+    id: league
+    attributes:
+      label: League
+      placeholder: Standard
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kalandra version
+      description: You can see this in Settings -> About.
+    validations:
+      required: true
