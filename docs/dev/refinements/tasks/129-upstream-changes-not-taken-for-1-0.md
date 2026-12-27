@@ -18,15 +18,15 @@ The data for game version 1.0, the code it needs and the bug fixes on `upstream/
 - **Search defaults** (`e131141f`, `0b6b65cb`, `676124fc`, `def51b1a`): a corrupted item leaves out
   twice corrupted ones, the rarity button can be turned off, the Base item tab shows for a crafted
   item, and the number of unrevealed modifiers can be edited.
-- **Settings** (`420f2a60` with `3a33b2b4`, `62d1cea5`): a saved online filter, and augments left
-  out of the lists. Both add config fields.
-- **Links** (`16abd209`, `499035b3`, `96bf427e`): the beta of Craft of Exile, FilterBlade, and the
-  item check links in the price check window. The first two add config fields.
-- **Thai** (`a45979b8`): a tenth language, with its own trade host for `PROXY_HOSTS`.
+- **Thai** (`a45979b8`): a tenth language, with its own trade host for `PROXY_HOSTS`. It waits for a
+  player who asks for it and can test it.
 - **X11 on Linux** (`7bb7ba86`): the AppImage starts with X11, through a patch of the packager.
 
 Not needed: version bumps, the format of the Tailwind classes, the index files as a Vite plugin, the
 upstream docs pages, and `83b76fbf` and `88dfc8c0`, whose bugs Kalandra does not have.
+
+Declined: the list of saved augments (`62d1cea5`), since **Clear** in the item editor empties the
+set of each item type, and the beta of Craft of Exile (`16abd209`), since the main site has 1.0.
 
 Done looks like: each change is taken as [the runbook](../../runbooks/cherry-pick-upstream.md)
 describes, or declined here with the reason.
@@ -34,3 +34,5 @@ describes, or declined here with the reason.
 ## History
 
 - 2026-12-22: Filed when the changes for game version 1.0 were taken.
+- 2026-12-27: Built the default search settings, FilterBlade and the links in the price check window here, and
+  declined two changes.
