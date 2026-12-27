@@ -19,9 +19,9 @@ old one and keep that file, so a saved config must survive every update: this is
   `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `enableAlphas`, `alphas` (the experimental features turned on: `library`),
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
-- `defaultConfig()` returns a new default config with `configVersion` 61. Among its defaults: `overlayKey` is
+- `defaultConfig()` returns a new default config with `configVersion` 65. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
-  `stashScroll` is true, and `restoreClipboard`, `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
+  `stashScroll` and `restoreClipboard` are true, and `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
   `commands` has six entries: `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`,
   `/tradewith @last` and `/hideout @last` with no hotkey. `widgets` has one `initInstance()` of each single
   instance widget and the `defaultInstances()` of each multi instance one, in the order of

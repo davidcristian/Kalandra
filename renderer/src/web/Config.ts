@@ -181,7 +181,7 @@ export const defaultConfig = (): Config => ({
   alwaysShowOverlay: false,
   disableSettingsAnimation: false,
   hideOverlayOnBlur: false,
-  restoreClipboard: false,
+  restoreClipboard: true,
   showAttachNotification: true,
   commands: [
     {

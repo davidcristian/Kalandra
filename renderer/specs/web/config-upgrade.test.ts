@@ -258,9 +258,18 @@ describe("upgradeConfig", () => {
     (version) => {
       const upgraded = upgrade(readSaved(version));
 
-      expect(keysWithoutStep(upgraded)).toStrictEqual(
-        keysWithoutStep(actual.defaultConfig()),
-      );
+      expect(keysWithoutStep(upgraded)).toStrictEqual({
+        ...keysWithoutStep(actual.defaultConfig()),
+        restoreClipboard: false,
+      });
+    },
+  );
+
+  it.each(VERSIONS)(
+    "leaves Restore clipboard off in a version %i config, while a new config has it on",
+    (version) => {
+      expect(upgrade(readSaved(version)).restoreClipboard).toBe(false);
+      expect(actual.defaultConfig().restoreClipboard).toBe(true);
     },
   );
 

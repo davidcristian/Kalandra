@@ -58,15 +58,14 @@ export interface ConfigKeysWithoutStep {
   widgets: SavedWidget[];
 }
 
-/** Sets each key that entered `defaultConfig()` without a step to its value in `defaults`, where the saved config has none. */
+/** Sets each key that entered `defaultConfig()` without a step to its value in `defaults`, or `restoreClipboard` to false, where the saved config has none. */
 export function addKeysWithoutStep(
   config: ConfigKeysWithoutStep,
   defaults: Config,
 ): void {
   if (config.language === undefined) config.language = defaults.language;
-  if (config.restoreClipboard === undefined) {
-    config.restoreClipboard = defaults.restoreClipboard;
-  }
+  // Off is the default of the versions that lack it
+  config.restoreClipboard ??= false;
   if (config.clientLog === undefined) config.clientLog = defaults.clientLog;
   if (config.gameConfig === undefined) config.gameConfig = defaults.gameConfig;
 
