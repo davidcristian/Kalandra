@@ -15,11 +15,10 @@ interface MenuItem {
   click?: () => void;
 }
 
-// Stands in for the desktop: keeps the tray, its menu and every window, link, folder and quit the app opens,
-// or with failure set rejects each window, link and folder with it
+// Stands in for the desktop: keeps the tray, its menu and every link, folder and quit the app opens,
+// or with failure set rejects each link and folder with it
 const desktop = vi.hoisted(() => ({
   trays: [] as Array<{ image: FakeImage; toolTip: string; menu: MenuItem[] }>,
-  messages: [] as Array<{ title: string; message: string }>,
   opened: [] as string[],
   quits: 0,
   failure: null as Error | null,
@@ -68,13 +67,6 @@ vi.mock("electron", () => {
         return "";
       },
     },
-    dialog: {
-      showMessageBox: async (box: { title: string; message: string }) => {
-        if (desktop.failure) throw desktop.failure;
-        desktop.messages.push(box);
-        return { response: 0 };
-      },
-    },
   };
 });
 
@@ -87,11 +79,13 @@ function onPlatform(platform: NodeJS.Platform) {
 function createTray() {
   const server = new FakeServer();
   const logger = new Logger(server);
-  const tray = new AppTray(server, logger);
+  const openSettings = vi.fn();
+  const tray = new AppTray(server, logger, openSettings);
   return {
     server,
     logger,
     tray,
+    openSettings,
     shown: desktop.trays[desktop.trays.length - 1],
   };
 }
@@ -116,7 +110,6 @@ function click(menu: MenuItem[], label: string) {
 beforeEach(() => {
   vi.stubEnv("STATIC", "icons");
   desktop.trays = [];
-  desktop.messages = [];
   desktop.opened = [];
   desktop.quits = 0;
   desktop.failure = null;
@@ -148,7 +141,7 @@ describe("AppTray", () => {
     const { shown } = createTray();
 
     expect(shown.menu.map((item) => item.label ?? item.type)).toEqual([
-      "Settings/League",
+      "Settings",
       "Open in Browser",
       "separator",
       "Open config folder",
@@ -156,22 +149,16 @@ describe("AppTray", () => {
     ]);
   });
 
-  it("opens the page main gives it and names the overlay key set after the menu was built", () => {
-    const { tray, shown } = createTray();
+  it("opens the settings, and the page main gives it", () => {
+    const { tray, openSettings, shown } = createTray();
     tray.pageUrl = "http://192.168.1.20:4321";
-    tray.overlayKey = "Ctrl + Space";
+
+    click(shown.menu, "Settings");
+    expect(openSettings).toHaveBeenCalledOnce();
+    expect(desktop.opened).toEqual([]);
 
     click(shown.menu, "Open in Browser");
-    click(shown.menu, "Settings/League");
-
     expect(desktop.opened).toEqual(["http://192.168.1.20:4321"]);
-    expect(desktop.messages).toEqual([
-      {
-        title: "Settings",
-        message:
-          'Open Path of Exile 2 and press "Ctrl + Space". Click on the button with cog icon there.',
-      },
-    ]);
   });
 
   it("opens no page before the server listens", () => {
@@ -190,19 +177,17 @@ describe("AppTray", () => {
     expect(desktop.opened).toEqual([path.join("/home/userData", "apt-data")]);
   });
 
-  it("logs a message, a page and a folder that the desktop fails to open", async () => {
+  it("logs a page and a folder that the desktop fails to open", async () => {
     const { logger, tray, shown } = createTray();
     tray.pageUrl = "http://localhost:4321";
     desktop.failure = new Error("no application is set to open it");
 
-    click(shown.menu, "Settings/League");
     click(shown.menu, "Open in Browser");
     click(shown.menu, "Open config folder");
     await rejectionsHandled();
 
     const folder = path.join("/home/userData", "apt-data");
     expect(loggedLines(logger)).toEqual([
-      "error [AppTray] Cannot show a message: no application is set to open it",
       "error [AppTray] Cannot open http://localhost:4321: no application is set to open it",
       `error [AppTray] Cannot open ${folder}: no application is set to open it`,
     ]);

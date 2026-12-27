@@ -18,7 +18,7 @@ class FakeWebSocket {
   onclose: (e: { code: number }) => void = () => {};
   readonly isOpen: Promise<void>;
 
-  constructor() {
+  constructor(readonly url: string) {
     FakeWebSocket.created.push(this);
     this.isOpen = new Promise((resolve) => {
       queueMicrotask(() => {
@@ -55,6 +55,21 @@ beforeAll(async () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   FakeWebSocket.sent.length = 0;
+});
+
+describe("the address of Host.init()", () => {
+  it.each([
+    ["", "ws://localhost:4000/events"],
+    ["#settings", "ws://localhost:4000/events?settings"],
+  ])("for a page that ends in %j is %s", async (hash, url) => {
+    vi.resetModules();
+    vi.stubGlobal("window", { location: { host: "localhost:4000", hash } });
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    vi.stubGlobal("navigator", { userAgent: OVERLAY_USER_AGENT });
+    const page = await vi.importActual<typeof IPC>("@/web/background/IPC");
+    await page.Host.init();
+    expect(FakeWebSocket.created.pop()?.url).toBe(url);
+  });
 });
 
 // Sends an overlay event and a client event from a page with this User-Agent, and returns the names sent to main

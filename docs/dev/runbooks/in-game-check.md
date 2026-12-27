@@ -24,7 +24,7 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
 - **Settings, Debug** shows the last 1000 lines main has written since it started (`Logger` in
   `main/src/RemoteLogger.ts`), as `[<local time>] <level> [<area>] <message>`. A line the page sends to main has the
   area `renderer` (`main/src/renderer-log.ts`). To open Settings, press the overlay key (Shift + Space) and click the
-  cog icon in the main button bar. The tray item Settings/League only shows a message that says this.
+  cog icon in the main button bar. The tray item Settings opens them in a window of their own.
 - **Record all key presses**, a checkbox in Settings, Debug, makes main log every key pressed while the game window is
   active as `debug [Shortcuts] Keydown <keys>` and `debug [Shortcuts] Keyup <key>`, and every hotkey it handles as
   `debug [Shortcuts] Action type: <type>`, where the type is `copy-item`, `toggle-overlay`, `paste-in-chat`,

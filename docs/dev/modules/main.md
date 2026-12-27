@@ -83,9 +83,9 @@ The entry, the server and the app services, in `main/src/`:
   whenever it is set. The constructor's optional `platform` defaults to `process.platform`, so a test can pass one. An
   `error` event logs `error [AppUpdater] Update failed:` and the first line of the error's message, since the next lines
   are response headers, which can contain cookies. A check that fails without an `error` event logs the same line.
-- `AppTray.ts`: `AppTray` shows the tray icon (tooltip `Kalandra v<version>`) and its menu: Settings/League, a message
-  box that says to press the overlay key; Open in Browser, which opens `pageUrl` once `main.ts` sets it after the server
-  listens; Open config folder (`apt-data`); and Quit. A message box, page or folder that fails to open logs
+- `AppTray.ts`: `AppTray` shows the tray icon (tooltip `Kalandra v<version>`) and its menu: Settings, which opens the
+  [settings window](settings-window.md); Open in Browser, which opens `pageUrl` once `main.ts` sets it after the server
+  listens; Open config folder (`apt-data`); and Quit. A page or folder that fails to open logs
   `error [AppTray] Cannot ...`.
 
 `shortcuts/`:

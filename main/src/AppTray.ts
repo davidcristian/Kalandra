@@ -1,16 +1,16 @@
 import path from "path";
-import { app, Tray, Menu, shell, nativeImage, dialog } from "electron";
+import { app, Tray, Menu, shell, nativeImage } from "electron";
 import type { ServerEvents } from "./server";
 import { type Logger, logRejection } from "./RemoteLogger";
 
 export class AppTray {
-  public overlayKey = "Shift + Space";
   private tray: Tray;
   pageUrl?: string;
 
   constructor(
     server: ServerEvents,
     private readonly logger: Logger,
+    private readonly openSettings: () => void,
   ) {
     let trayImage = nativeImage.createFromPath(
       path.join(
@@ -40,15 +40,8 @@ export class AppTray {
   rebuildMenu() {
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: "Settings/League",
-        click: () => {
-          dialog
-            .showMessageBox({
-              title: "Settings",
-              message: `Open Path of Exile 2 and press "${this.overlayKey}". Click on the button with cog icon there.`,
-            })
-            .catch(logRejection(this.logger, "AppTray", "show a message"));
-        },
+        label: "Settings",
+        click: this.openSettings,
       },
       {
         label: "Open in Browser",

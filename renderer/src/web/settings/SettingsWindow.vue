@@ -407,8 +407,8 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   left: 0;
   right: 0;
   margin: 0 auto;
-  max-width: 50rem;
-  max-height: 40.5rem;
+  max-width: var(--settings-width, 50rem);
+  max-height: var(--settings-height, 40.5rem);
   overflow: hidden;
   @apply bg-gray-800;
   @apply rounded-b;
@@ -464,7 +464,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   right: 0;
   margin: 0 auto;
   max-width: 50rem;
-  display: flex;
+  display: var(--settings-below, flex);
 
   &:global {
     animation-name: slideInDown;

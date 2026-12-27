@@ -1,11 +1,16 @@
 <template>
   <div id="app" class="text-sm font-poe-sc">
-    <OverlayWindow />
+    <SettingsPage v-if="isSettings" />
+    <OverlayWindow v-else />
   </div>
 </template>
 
 <script setup lang="ts">
+import { SETTINGS_HASH } from "@ipc/settings-window";
 import OverlayWindow from "./overlay/OverlayWindow.vue";
+import SettingsPage from "./settings/SettingsPage.vue";
+
+const isSettings = window.location.hash === SETTINGS_HASH;
 </script>
 
 <style lang="postcss">

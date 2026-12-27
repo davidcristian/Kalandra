@@ -12,6 +12,7 @@ import {
   type ImportSource,
 } from "@ipc/settings-import";
 import type { UnregisteredHotkey } from "@ipc/hotkeys";
+import { SETTINGS_EVENTS, SETTINGS_HASH } from "@ipc/settings-window";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
 
@@ -71,8 +72,10 @@ class HostTransport {
     this.onEvent("MAIN->OVERLAY::focus-change", (focus) => {
       this.focus.value = focus;
     });
+    const { host, hash } = window.location;
+    const events = hash === SETTINGS_HASH ? SETTINGS_EVENTS : "/events";
     await new Promise((resolve) => {
-      this.socket = new Sockette(`ws://${window.location.host}/events`, {
+      this.socket = new Sockette(`ws://${host}${events}`, {
         onmessage: (e) => {
           this.selfDispatch(JSON.parse(e.data));
         },

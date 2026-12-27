@@ -6,7 +6,7 @@ title: FAQ
 
 ### Where can I change the settings and the league?
 
-In Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the cog icon. The league is on the
+In Path of Exile 2, press the overlay key (`Shift + Space` by default) and click the cog icon, or click **Settings** in the [tray menu](/settings#tray-menu). The league is on the
 **Price check** page. A click on the title bar of the price check window opens that page directly.
 [Settings](/settings) describes every page.
 

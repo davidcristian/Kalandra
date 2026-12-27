@@ -17,6 +17,7 @@ import {
   server,
   startServer,
 } from "../src/server";
+import { SETTINGS_EVENTS } from "../../ipc/settings-window";
 import { FakeServer } from "./fake-server";
 import { EventClient } from "./request";
 
@@ -59,8 +60,11 @@ afterAll(() => {
 });
 
 // Opens a client and reads the three events main sends to each new client
-async function connect(userAgent?: string): Promise<EventClient> {
-  const client = await EventClient.open(port, userAgent);
+async function connect(
+  userAgent?: string,
+  urlPath?: string,
+): Promise<EventClient> {
+  const client = await EventClient.open(port, userAgent, urlPath);
   opened.push(client);
   await client.next();
   await client.next();
@@ -157,5 +161,22 @@ describe("the last active client", () => {
     sendEventTo("last-active", action("last active"));
 
     expect(await remaining.next()).toEqual(action("last active"));
+  });
+
+  it("is never the settings window, also when it connected last or another client closes", async () => {
+    const overlayWindow = await connect(OVERLAY_USER_AGENT);
+    const settings = await connect(OVERLAY_USER_AGENT, SETTINGS_EVENTS);
+    sendEventTo("last-active", action("last active"));
+    expect(await overlayWindow.next()).toEqual(action("last active"));
+
+    const closing = await connect();
+    const handled = nextUsedRecently();
+    closing.close();
+    expect(await handled).toBe(true);
+    sendEventTo("last-active", action("after a close"));
+    sendEventTo("broadcast", action("everyone"));
+
+    expect(await overlayWindow.next()).toEqual(action("after a close"));
+    expect(await settings.next()).toEqual(action("everyone"));
   });
 });

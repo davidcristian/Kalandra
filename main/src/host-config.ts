@@ -1,4 +1,3 @@
-import type { AppTray } from "./AppTray";
 import type { FileWriter } from "./host-files/FileWriter";
 import type { GameConfig } from "./host-files/GameConfig";
 import type { GameLogWatcher } from "./host-files/GameLogWatcher";
@@ -15,7 +14,6 @@ export interface HostConfigServices {
   shortcuts: Pick<Shortcuts, "updateActions" | "updateDelay">;
   gameLogWatcher: Pick<GameLogWatcher, "restart">;
   gameConfig: Pick<GameConfig, "readConfig">;
-  tray: Pick<AppTray, "overlayKey">;
   fileWriter: Pick<FileWriter, "restart">;
   gameCapture: Pick<GameCapture, "update">;
   textReader: Pick<TextReader, "update">;
@@ -32,7 +30,6 @@ export function passHostConfig(
     shortcuts,
     gameLogWatcher,
     gameConfig,
-    tray,
     fileWriter,
     gameCapture,
     textReader,
@@ -45,7 +42,6 @@ export function passHostConfig(
       .restart(cfg.clientLog ?? "", cfg.readClientLog)
       .catch(logRejection(services.logger, "GameLogWatcher", "restart"));
     void gameConfig.readConfig(cfg.gameConfig ?? ""); // logs a failed read
-    tray.overlayKey = cfg.overlayKey;
     void fileWriter.restart(cfg.logItems, cfg.libraryOutputPath); // logs a failed write
     gameCapture.update(
       cfg.stashCapture || cfg.expeditionPrices,

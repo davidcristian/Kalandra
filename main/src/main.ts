@@ -23,6 +23,7 @@ import { ReadingInput } from "./windowing/ReadingInput";
 import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
+import { SettingsWindow } from "./windowing/SettingsWindow";
 import { GameConfig } from "./host-files/GameConfig";
 import { Shortcuts } from "./shortcuts/Shortcuts";
 import { AppUpdater } from "./AppUpdater";
@@ -76,7 +77,10 @@ void startWhenReady(
   ensureAccessibilityPermission,
   async () => {
     const logger = new Logger(eventPipe);
-    tray = new AppTray(eventPipe, logger);
+    const settingsWindow = new SettingsWindow(logger);
+    tray = new AppTray(eventPipe, logger, () => {
+      settingsWindow.open();
+    });
     logRendererEntries(eventPipe, logger);
     const gameConfig = new GameConfig(logger);
     const poeWindow = new GameWindow();
@@ -137,7 +141,6 @@ void startWhenReady(
         shortcuts,
         gameLogWatcher,
         gameConfig,
-        tray,
         fileWriter,
         gameCapture,
         textReader: new TextReader(eventPipe, logger),
@@ -158,6 +161,8 @@ void startWhenReady(
       logger.write(`info ${os.type()} ${os.release} / v${app.getVersion()}`);
       overlay.loadAppPage(address);
       tray.pageUrl = pageUrl(address);
+      settingsWindow.pageUrl =
+        process.env.VITE_DEV_SERVER_URL || `${tray.pageUrl}/index.html`;
     };
     setTimeout(
       () => {

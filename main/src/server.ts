@@ -10,6 +10,7 @@ import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { IMPORT_ROUTE } from "../../ipc/settings-import";
+import { SETTINGS_EVENTS } from "../../ipc/settings-window";
 import { ConfigStore } from "./host-files/ConfigStore";
 import { defaultCsvFolder } from "./host-files/csv-folder";
 import { addSettingsImportRoutes } from "./host-files/settings-import";
@@ -46,6 +47,7 @@ export const server = createServer((req, res) => {
 const websocketServer = new WebSocketServer({ noServer: true });
 let lastActiveClient: WebSocket;
 const overlayClients = new WeakSet<WebSocket>();
+const settingsClients = new WeakSet<WebSocket>();
 
 // The /config route in startServer(), addFileUploadRoutes() and HttpProxy answer these paths
 function hasOwnRoute(url: string): boolean {
@@ -147,7 +149,7 @@ function readClientMessage(text: string): ClientMessage {
 }
 
 server.on("upgrade", (req, socket, head) => {
-  if (req.url !== "/events") {
+  if (req.url !== "/events" && req.url !== SETTINGS_EVENTS) {
     return req.destroy();
   }
   if (!isAllowedRequest(req.headers, true)) {
@@ -187,8 +189,10 @@ export async function startServer(
   });
 
   websocketServer.on("connection", (socket, req: IncomingMessage) => {
-    lastActiveClient = socket;
-    const isOverlay = isOverlayWindow(req.headers);
+    const isSettings = req.url === SETTINGS_EVENTS;
+    if (isSettings) settingsClients.add(socket);
+    else lastActiveClient = socket;
+    const isOverlay = !isSettings && isOverlayWindow(req.headers);
     if (isOverlay) overlayClients.add(socket);
     socket.on("message", (bytes) => {
       // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the socket keeps the default nodebuffer binary type, so bytes is a Buffer
@@ -235,27 +239,32 @@ export async function startServer(
       }
     });
     socket.on("close", () => {
-      const clients = websocketServer.clients;
-      const remaining = clients.values().next().value;
+      if (isSettings) return;
+      const [remaining, ...others] = [...websocketServer.clients].filter(
+        (client) => !settingsClients.has(client),
+      );
       // OverlayWindow keeps isOverlay from the last used-recently, which the closed client may have sent
-      if (clients.size === 1 && remaining) {
+      if (remaining && !others.length) {
         lastActiveClient = remaining;
         evBus.emit("CLIENT->MAIN::used-recently", {
           isOverlay: overlayClients.has(lastActiveClient),
         });
       }
     });
-    sendEventTo("last-active", {
+    const send = (event: IpcEvent) => {
+      socket.send(JSON.stringify(event));
+    };
+    send({
       name: "MAIN->CLIENT::log-entry",
       payload: { message: logger.history },
     });
     // The first update check starts before the page loads, so the state can change after GET /config
-    sendEventTo("last-active", {
+    send({
       name: "MAIN->CLIENT::updater-state",
       payload: appUpdater.info,
     });
     // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
-    sendEventTo("last-active", {
+    send({
       name: "MAIN->OVERLAY::focus-change",
       payload: overlay.focus,
     });

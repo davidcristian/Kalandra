@@ -161,7 +161,8 @@ Details: [Settings](/settings#hotkeys).
 
 ## Settings
 
-Press `Shift + Space` and click the cog icon in the main button bar to open the Settings window. Right-click the
-Kalandra icon in the system tray for its menu, which also opens the config folder and quits Kalandra.
+Press `Shift + Space` and click the cog icon in the main button bar to open the Settings window. Without the game,
+right-click the Kalandra icon in the system tray and click **Settings**. The same menu opens the config folder and quits
+Kalandra.
 
 Details: [Settings](/settings) and [Command-line options](/cmd-flags).

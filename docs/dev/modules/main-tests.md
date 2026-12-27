@@ -13,6 +13,8 @@ replaces it with `vi.mock("electron", ...)`.
 - `AppTray.test.ts` builds the tray through a fake Electron on each platform, clicks each menu entry, Open in Browser
   also before the server listens and with a desktop that fails to open each one, and sends `CLIENT->MAIN::user-action`
   messages.
+- `settings-window.test.ts` opens the [settings window](settings-window.md) on a fake desktop, twice, after a close,
+  before the server listens and with a page that does not load.
 - `AppUpdater.test.ts` creates the updater with a fake electron-updater whose check finds a new version, finds none or
   fails, with or without an `error` event. It sends each user action and checks again after 16 hours of fake time.
   The fake downloads only while `autoDownload` is on, and the test passes each platform in, with and without
@@ -24,7 +26,7 @@ replaces it with `vi.mock("electron", ...)`.
 - `event-clients.test.ts` opens several `/events` clients and checks the events a new client receives first (the log
   history, the updater state and the focus), and which client receives a `last-active` event after a connect, a
   `CLIENT->MAIN::used-recently` message and a close. After a close that leaves one client, it checks the `isOverlay`
-  main reports for a browser and the overlay window.
+  main reports for a browser and the overlay window. It also checks that the settings window never becomes that client.
 - `client-log-writer.test.ts` picks the writer from lists of fake clients.
 - `server.test.ts` starts the server and sends `..` paths, foreign origins and host names to the HTTP routes and to
   `/events`, paths and methods that no route serves, and an upgrade request to another path. It reads each directive

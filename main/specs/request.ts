@@ -178,8 +178,12 @@ export class EventClient {
   }
 
   // The message listener is added before the socket opens, so no event main sends on connect is missed
-  static async open(port: number, userAgent?: string): Promise<EventClient> {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}/events`, {
+  static async open(
+    port: number,
+    userAgent?: string,
+    urlPath = "/events",
+  ): Promise<EventClient> {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}${urlPath}`, {
       origin: `http://127.0.0.1:${port}`,
       headers: userAgent ? { "user-agent": userAgent } : {},
     });

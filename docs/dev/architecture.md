@@ -87,8 +87,8 @@ and Electron's `<webview>` add `<style>` elements, and the built-in browser's fr
 `frame-src` does not apply to the `<webview>`: in Electron 44 it loaded pages from two other origins under
 `frame-src 'none'`. A new host or inline script the page needs is a change to that policy.
 
-A *client* is a page connected to `/events`: the overlay window, or a browser tab. Each event name starts with
-its direction:
+A *client* is a page connected to `/events`: the overlay window, the
+[settings window](modules/settings-window.md) or a browser tab. Each event name starts with its direction:
 
 | Prefix | Sent by | Received by |
 | --- | --- | --- |

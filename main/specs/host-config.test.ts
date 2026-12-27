@@ -102,7 +102,6 @@ function createServices() {
     shortcuts: new FakeShortcuts(),
     gameLogWatcher: new FakeGameLogWatcher(),
     gameConfig: new FakeGameConfig(),
-    tray: { overlayKey: "Shift + Space" },
     fileWriter: new FakeFileWriter(),
     gameCapture: new FakeGameCapture(),
     textReader: new FakeTextReader(),
@@ -179,7 +178,6 @@ describe("passHostConfig", () => {
     expect(sent.overlay.overlayKey).toBe("Alt + Q");
     expect(sent.overlay.windowTitle).toBe("Path of Exile 2");
     expect(sent.gameCapture.windowTitle).toBe("Path of Exile 2");
-    expect(sent.tray.overlayKey).toBe("Alt + Q");
     expect(sent.textReader.language).toBe("ko");
     expect(sent.shortcuts.actions).toEqual(CONFIG.shortcuts);
     expect(sent.shortcuts.delay).toBe(120);
@@ -225,7 +223,6 @@ describe("passHostConfig", () => {
     expect(sent.logger.lines).toEqual([
       "error [GameLogWatcher] Cannot restart: EACCES: permission denied",
     ]);
-    expect(sent.tray.overlayKey).toBe("Alt + Q");
     expect(sent.gameConfig.filePath).toBe(
       "D:/Documents/My Games/Path of Exile 2/poe2_production_Config.ini",
     );
