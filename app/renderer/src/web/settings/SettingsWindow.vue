@@ -23,15 +23,20 @@
       :style="panelStyle"
       :onMouseenter="showPodium"
     >
-      <div
-        class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
-      >
-        {{ t("settings.apt_patrons") }}
+      <div class="flex gap-1">
+        <div
+          class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
+        >
+          {{ t("settings.apt_patrons") }}
+        </div>
+        <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
+          <span :class="$style.patronsLine">{{ patronsString[0] }}</span
+          ><br />
+          <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
+        </div>
       </div>
-      <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
-        <span :class="$style.patronsLine">{{ patronsString[0] }}</span
-        ><br />
-        <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
+      <div class="bg-gray-800 rounded py-1 px-2 mt-1 mx-auto w-fit text-center">
+        {{ t("settings.ee2_thanks") }}
       </div>
     </div>
     <div
@@ -457,14 +462,14 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 }
 
 .below {
-  @apply bg-gray-900 p-1 rounded gap-1;
+  @apply bg-gray-900 p-1 rounded;
   position: absolute;
   top: 42.5rem;
   left: 0;
   right: 0;
   margin: 0 auto;
   max-width: 50rem;
-  display: var(--settings-below, flex);
+  display: var(--settings-below, block);
 
   &:global {
     animation-name: slideInDown;

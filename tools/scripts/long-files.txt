@@ -22,4 +22,4 @@
 362 app/renderer/src/web/price-check/settings-price-check.vue
 400 app/renderer/src/web/price-check/trade/TooltipItem.vue
 1838 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
-579 app/renderer/src/web/settings/SettingsWindow.vue
+584 app/renderer/src/web/settings/SettingsWindow.vue

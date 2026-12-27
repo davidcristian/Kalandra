@@ -18,7 +18,7 @@ The menu on the left lists the pages in this order: Hotkeys, Chat, General, Pric
 overlay with Stash prices, Expedition prices and Ritual prices under it, Map check, Item info, Leveling, Help, Debug and About. The **Quit** button under the menu closes Kalandra.
 
 A bar under the window scrolls the names of Awakened PoE Trade's patrons, as thanks to the project that Kalandra is
-built on. Move the mouse over the bar to see all the names at once.
+built on, and thanks Kvan7, the maintainer of Exiled Exchange 2. Move the mouse over the bar to see all the names at once.
 
 ## Hotkeys
 
