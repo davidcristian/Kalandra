@@ -46,7 +46,7 @@ export function passHostConfig(
       .catch(logRejection(services.logger, "GameLogWatcher", "restart"));
     void gameConfig.readConfig(cfg.gameConfig ?? ""); // logs a failed read
     tray.overlayKey = cfg.overlayKey;
-    void fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath); // logs a failed write
+    void fileWriter.restart(cfg.logItems, cfg.libraryOutputPath); // logs a failed write
     gameCapture.update(
       cfg.stashCapture || cfg.expeditionPrices,
       cfg.windowTitle,

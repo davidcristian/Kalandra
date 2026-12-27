@@ -118,9 +118,7 @@ export default defineComponent({
   },
   setup(props) {
     const { t } = useI18nNs("library");
-    const libEnabled = computed(
-      () => AppConfig().enableAlphas && AppConfig().alphas.includes("library"),
-    );
+    const libEnabled = computed(() => AppConfig().logItems);
 
     const session = createLibrarySession();
     const inSession = computed(() => session.state.value === "active");

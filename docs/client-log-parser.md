@@ -3,15 +3,15 @@ title: Client log file
 ---
 
 The game writes a log file, `Client.txt`, with debug lines and chat messages. When reading this file is allowed,
-Kalandra reads each line the game adds to it. With Item Data Collection also on, Kalandra writes each line that
+Kalandra reads each line the game adds to it. With **Enable the Library widget** also on, Kalandra writes each line that
 matches one of the entry types below, as one entry, to a file of its own: `client-log.ndjson`. Use that file to
 study a play session afterwards, for example to time a campaign run from its `load-zone` and `level-up` entries.
 
 ## Turn it on
 
 1. Press `Shift + Space`, the default overlay key, to open the overlay. Click the cog icon to open the settings.
-2. On the **General** page, check **Allow reading of Client.txt file** and **Enable experimental features**, then
-   check **Item Data Collection** below it.
+2. On the **General** page, check **Allow reading of Client.txt file** and **Enable the
+   Library widget**.
 3. Click **Save** if it shows.
 
 Kalandra writes `client-log.ndjson` to the **Output Folder** of the Library widget, which is
@@ -27,7 +27,7 @@ the file in **PoE log file** to fix this.
 
 - The file is NDJSON (newline-delimited JSON): each line is one JSON object, which holds one entry.
 - Kalandra reads only the lines the game adds to `Client.txt` while Kalandra runs, not the lines already in it.
-- Kalandra empties the file when the first entry arrives after Kalandra starts, after Item Data Collection is turned
+- Kalandra empties the file when the first entry arrives after Kalandra starts, after the logging is turned
   on again, or after a new **Output Folder** is saved, which starts the file in that folder. So the file holds the
   entries since the latest of these.
 - The entries are in the order of their lines in `Client.txt`.

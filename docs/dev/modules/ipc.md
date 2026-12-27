@@ -72,7 +72,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `controllerActions` | `ControllerAction[]`: the `buttons` and the `action` of each binding | `Shortcuts.updateActions()` |
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
 | `gameConfig` | `gameConfig` (`null` for the default path) | `GameConfig.readConfig()` |
-| `libraryAlpha` | `enableAlphas` with `library` in `alphas` | `FileWriter.restart()` |
+| `logItems` | the setting of the same name | `FileWriter.restart()` |
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
 | `stashCapture` | `overlayPrices()`: the stash prices with `captureEnabled`, or the Ritual prices | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
 | `expeditionPrices` | `overlayPrices()`: the Expedition prices | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
@@ -93,12 +93,12 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
   `version` and `noDownloadReason`: `not-supported`, `disabled-by-flag` or `null`), `update-downloaded` (with
   `version`), and `update-not-available` or `error` (with `checkedAt`).
 - `HostState` is the body of `GET /config`: `contents` (the text of `config.json`, or `null`), `configProblem`,
-  `version` and `updater`.
+  `version`, `csvFolder` (the folder of the Library widget's files when it sets none) and `updater`.
 - `ClientLogEvent` is the union of the entries the renderer's client log parser (`renderer/src/web/client-log/`)
   makes from `Client.txt` lines. Each has `ts`, `ms` and `type`: `GeneralLogEvent` (`log`, `game-start`),
   `LoadZoneEvent`, `LevelUpEvent`, `GameVersionEvent`, `AltTabEvent`, `NpcEvent`, `PlayerDeathEvent`,
   `PassiveTreeEvent`, `PermanentBonusEvent`, `SkillPointEvent`, `MapNavEvent` and `AfkEvent`. Every entry but
-  `log` goes to main in `write-data`. While `libraryAlpha` is on, `FileWriter` writes each one as a JSON line of
+  `log` goes to main in `write-data`. While `logItems` is on, `FileWriter` writes each one as a JSON line of
   `client-log.ndjson`, whose format the user page [client-log-parser.md](../../client-log-parser.md) documents.
 
 `KeyToCode.ts`:

@@ -1,8 +1,8 @@
 import path from "path";
-import { app } from "electron";
 import { ServerEvents } from "../server";
 import { promises as fs, existsSync } from "fs";
 import { Logger } from "../RemoteLogger";
+import { defaultCsvFolder } from "./csv-folder";
 import type { IpcLibrarySession } from "../../../ipc/library";
 import type { IpcEventPayload } from "../../../ipc/types";
 
@@ -26,14 +26,7 @@ function isValidFileName(name: string): boolean {
 }
 
 export class FileWriter {
-  // The folder holds more than CSV files, but keeps its name so existing output stays in it
-  private defaultUploadsPath = path.join(
-    app.getPath("userData"),
-    "apt-data",
-    "csv-data",
-  );
-
-  private uploadsPath = this.defaultUploadsPath;
+  private uploadsPath = defaultCsvFolder();
 
   private _state: {
     itemFile: fs.FileHandle | null;
@@ -64,9 +57,7 @@ export class FileWriter {
 
   async restart(enabled: boolean, outputPath: string | null): Promise<void> {
     await this.inOrder(async () => {
-      const uploadsPath = outputPath?.length
-        ? outputPath
-        : this.defaultUploadsPath;
+      const uploadsPath = outputPath?.length ? outputPath : defaultCsvFolder();
       const folderChanged = uploadsPath !== this.uploadsPath;
       this._enabled = enabled;
       this.uploadsPath = uploadsPath;
@@ -146,7 +137,7 @@ export class FileWriter {
   ): Promise<IpcLibrarySession["payload"]["result"]> {
     if (!this._enabled) {
       this.logger.write(
-        "error [FileWriter] Item Data Collection is off, so no session starts.",
+        "error [FileWriter] Logging items to a CSV file is off, so no session starts.",
       );
       return "failed";
     }

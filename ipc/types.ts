@@ -9,7 +9,7 @@ export interface HostConfig {
   logKeys: boolean;
   windowTitle: string;
   readClientLog: boolean;
-  libraryAlpha: boolean;
+  logItems: boolean;
   libraryOutputPath: string | null;
   initialDelay: number;
   alwaysShowOverlay: boolean;
@@ -68,6 +68,7 @@ export interface HostState {
   contents: string | null;
   configProblem: import("./config-problem").ConfigProblem | null;
   version: string;
+  csvFolder: string;
   updater: UpdateInfo;
 }
 

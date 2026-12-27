@@ -25,16 +25,13 @@ describe("priceCheckConfig", () => {
 });
 
 describe("suggestedPriceEnabled", () => {
-  it("follows the setting of the price check widget, whether experimental features are on or off", () => {
+  it("follows the setting of the price check widget", () => {
     defaultConfigMock({
-      enableAlphas: false,
       widgets: [priceCheckWidgetMock({ suggestedPrice: true })],
     });
     expect(suggestedPriceEnabled()).toBe(true);
 
     defaultConfigMock({
-      enableAlphas: true,
-      alphas: ["library"],
       widgets: [priceCheckWidgetMock({ suggestedPrice: false })],
     });
     expect(suggestedPriceEnabled()).toBe(false);

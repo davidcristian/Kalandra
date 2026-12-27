@@ -134,6 +134,7 @@ describe("startServer", () => {
       updater: { state: "checking-for-update" },
       contents: null,
       configProblem: null,
+      csvFolder: path.join(app.getPath("userData"), "apt-data", "csv-data"),
     });
   });
 

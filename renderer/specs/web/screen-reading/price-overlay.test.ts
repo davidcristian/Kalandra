@@ -135,7 +135,8 @@ describe("the setting that lets main read the game's log", () => {
       wmZorder: null,
       wmFlags: [],
     };
-    config.widgets.push(menu);
+    const library = { ...menu, wmId: 9, wmType: "library" };
+    config.widgets.push(menu, library);
     type Page = ComponentPublicInstance & { readClientLog: boolean };
     let model: Page | undefined;
     const app = createSSRApp(General, { config });

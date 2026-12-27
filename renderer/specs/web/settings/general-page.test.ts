@@ -5,10 +5,26 @@ import { present } from "@specs/present";
 import { setupFetchMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
 import { init } from "@/web/i18n";
+import { Host } from "@/web/background/IPC";
+import { libraryDefaultWithModOptions } from "@/web/library/saved-mod-options";
 import type { WidgetMenu } from "@/web/overlay/widgets";
 import General from "@/web/settings/general.vue";
 
-type Page = ComponentPublicInstance & { showOpenWidgets: boolean };
+type Page = ComponentPublicInstance & {
+  showOpenWidgets: boolean;
+  logItems: boolean;
+};
+
+const menu: WidgetMenu = {
+  wmId: 1,
+  wmType: "menu",
+  wmTitle: "",
+  wmWants: "show",
+  wmZorder: 1,
+  wmFlags: [],
+  anchor: { pos: "tl", x: 5, y: 5 },
+  alwaysShow: false,
+};
 
 let plugin: Awaited<ReturnType<typeof init>>;
 
@@ -22,18 +38,14 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-it("has the settings of the game together, and changes whether the main button bar has buttons for open widgets", async () => {
-  const menu: WidgetMenu = {
-    wmId: 1,
-    wmType: "menu",
-    wmTitle: "",
-    wmWants: "show",
-    wmZorder: 1,
-    wmFlags: [],
-    anchor: { pos: "tl", x: 5, y: 5 },
-    alwaysShow: false,
+/** Renders the page with the output folder of the Library widget, and returns its HTML and its component. */
+async function renderPage(libraryOutputPath: string | null = null) {
+  const library = {
+    ...libraryDefaultWithModOptions(),
+    wmId: 2,
+    libraryOutputPath,
   };
-  setupTests({ widgets: [menu] });
+  setupTests({ widgets: [{ ...menu }, library] });
   let page: Page | undefined;
   const app = createSSRApp(General, { config: AppConfig() }).use(plugin);
   app.mixin({
@@ -42,6 +54,11 @@ it("has the settings of the game together, and changes whether the main button b
     },
   });
   const html = await renderToString(app);
+  return { html, page: present(page) };
+}
+
+it("has the settings of the game together, and changes whether the main button bar has buttons for open widgets", async () => {
+  const { html, page } = await renderPage();
 
   expect(html).toContain("Keep active widget buttons visible");
   const labels = [
@@ -55,7 +72,27 @@ it("has the settings of the game together, and changes whether the main button b
   const places = labels.map((label) => html.indexOf(label));
   expect(places).not.toContain(-1);
   expect(places).toEqual(places.toSorted((a, b) => a - b));
-  expect(present(page).showOpenWidgets).toBe(false);
-  present(page).showOpenWidgets = true;
-  expect(AppConfig().widgets).toMatchObject([{ alwaysShow: true }]);
+  expect(page.showOpenWidgets).toBe(false);
+  page.showOpenWidgets = true;
+  expect(AppConfig().widgets).toMatchObject([{ alwaysShow: true }, {}]);
 });
+
+it.each([
+  [null, "/home/a/csv-data"],
+  ["D:/Crafting", "D:/Crafting"],
+])(
+  "changes the logging of items, and names its folder with the output folder %s",
+  async (outputFolder, shown) => {
+    Host.csvFolder.value = "/home/a/csv-data";
+    const { html, page } = await renderPage(outputFolder);
+
+    expect(html).toMatch(
+      new RegExp(
+        `Enable the Library widget \\(logs items to a CSV file\\)[^]*Saved to ${shown} while`,
+      ),
+    );
+    expect(html).not.toContain("experimental");
+    page.logItems = true;
+    expect(AppConfig().logItems).toBe(true);
+  },
+);

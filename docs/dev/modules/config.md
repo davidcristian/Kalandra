@@ -17,11 +17,11 @@ old one and keep that file, so a saved config must survive every update: this is
   `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `alwaysShowOverlay`, `disableSettingsAnimation`, `autoSaveSettings`, `hideOverlayOnBlur`, `restoreClipboard`,
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`, `gameConfig`,
   `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
-  `widgets`, `enableAlphas`, `alphas` (the experimental features turned on: `library`),
+  `widgets`, `logItems` (whether the Library widget can write items to a CSV file),
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
-- `defaultConfig()` returns a new default config with `configVersion` 67. Among its defaults: `overlayKey` is
+- `defaultConfig()` returns a new default config with `configVersion` 68. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
-  `stashScroll`, `restoreClipboard` and `autoSaveSettings` are true, and `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `enableAlphas` are false.
+  `stashScroll`, `restoreClipboard` and `autoSaveSettings` are true, and `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `logItems` are false.
   `commands` has six entries: `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`,
   `/tradewith @last` and `/hideout @last` with no hotkey. `widgets` has one `initInstance()` of each single
   instance widget and the `defaultInstances()` of each multi instance one, in the order of
@@ -81,7 +81,7 @@ old one and keep that file, so a saved config must survive every update: this is
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
   `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, `addTabPlace()` in `< 64` its `folderTab` to true and `controllerLayout` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
-  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, `< 60` `alwaysShowOverlay` to false, `< 61` `disableSettingsAnimation` to false, `< 62` `screenReading.buttonOnRight` to false, and `addPriceOverlay()` in `< 63` `priceOverlay` to whether any prices over the game are on. `resetUnusedFolder()` in `< 65` sets `folderTab` to false while stash prices are off and the grid correction is 0, since a config in use keeps its place. `< 66` removes `showReferral`, and `< 67` sets `autoSaveSettings` to false.
+  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, `< 60` `alwaysShowOverlay` to false, `< 61` `disableSettingsAnimation` to false, `< 62` `screenReading.buttonOnRight` to false, and `addPriceOverlay()` in `< 63` `priceOverlay` to whether any prices over the game are on. `resetUnusedFolder()` in `< 65` sets `folderTab` to false while stash prices are off and the grid correction is 0, since a config in use keeps its place. `< 66` removes `showReferral`, `< 67` sets `autoSaveSettings` to false, and `< 68` replaces `enableAlphas` and `alphas` by `logItems`.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows
@@ -233,8 +233,7 @@ grid still throw. It reads the `log-entry` events that `initConfig()` sends: a c
 with a field and a widget the app does not have, loads unchanged and sends one warning with both numbers, and a saved or
 current config sends none. It takes the last step version from `defaultConfig()`, so a new step needs no change to the
 spec. `renderer/specs/web/host-config.test.ts` sets configs with the real `updateConfig()` and checks the `HostConfig`
-that `pushHostConfig()` sends: each field, from the config and its price check and library widgets, and `libraryAlpha`,
-which is true only when `enableAlphas` is on and `alphas` includes `library`.
+that `pushHostConfig()` sends: each field, from the config and its price check and library widgets.
 `renderer/specs/web/settings/save-settings.test.ts` runs `saveSettings()` on the real module and checks that Save sends
 `save-config` with the edited copy and the window hidden, then `update-host-config`. `autosave.test.ts` beside it runs the automatic saving on that module.
 `renderer/specs/web/shortcut-actions.test.ts` checks the hotkey list that `shortcutActions()` builds.

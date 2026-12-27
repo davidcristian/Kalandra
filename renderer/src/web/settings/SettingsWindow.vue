@@ -290,9 +290,7 @@ export default defineComponent({
     );
 
     watch(
-      () =>
-        configClone.value?.enableAlphas &&
-        configClone.value?.alphas.includes("library"),
+      () => configClone.value?.logItems,
       (curr) => {
         if (curr === undefined || !configClone.value) return;
         const library = findWidget("library", configClone.value);

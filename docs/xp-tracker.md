@@ -54,9 +54,9 @@ When Kalandra fails to read a line, it skips the line and reads the lines after 
 starts writes `Skipped a Client.txt line that failed: <reason>` to the `Debug` page.
 [Report it on GitHub](https://github.com/davidcristian/Kalandra/issues) with the lines of that page.
 
-Kalandra does not store the log. If you also turn on the experimental `Item Data Collection` feature, Kalandra writes
-the events it reads, such as level ups, area changes and deaths, to `client-log.ndjson` in the output folder of that
-feature. By default this is the `apt-data\csv-data` folder of Kalandra's data folder (`%APPDATA%\kalandra` on
+Kalandra does not store the log. If you also turn on `Enable the Library widget`, Kalandra writes
+the events it reads, such as level ups, area changes and deaths, to `client-log.ndjson` in the output folder of
+the Library widget. By default this is the `apt-data\csv-data` folder of Kalandra's data folder (`%APPDATA%\kalandra` on
 Windows). [Client log file](/client-log-parser) describes the file.
 
 ## Read the widget

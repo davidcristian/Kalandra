@@ -144,10 +144,10 @@ Details: [Extra widgets](/extra-widgets).
 
 ## Item data
 
-Item Data Collection is an experimental feature that adds the Library widget, which collects crafting results. Start
+The Library widget collects crafting results. Start
 a session in the widget, and each press of its **Log item to csv** hotkey adds the item under the cursor to the
-session's CSV file. The feature is off until you turn on **Enable experimental features** and then
-**Item Data Collection** in Settings, General. A book icon in the main button bar then shows the widget. While the
+session's CSV file. The feature is off until you turn on
+**Enable the Library widget** in Settings, General. A book icon in the main button bar then shows the widget. While the
 feature is on and Kalandra reads `Client.txt`, Kalandra also writes the entries it reads from that log to
 `client-log.ndjson` in the same folder.
 

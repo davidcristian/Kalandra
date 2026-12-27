@@ -125,7 +125,7 @@ const CONFIG: HostConfig = {
   logKeys: false,
   windowTitle: "Path of Exile 2",
   readClientLog: false,
-  libraryAlpha: false,
+  logItems: false,
   libraryOutputPath: "D:/Library",
   initialDelay: 120,
   alwaysShowOverlay: false,
@@ -145,7 +145,7 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
   stashScroll: (services) => services.shortcuts.stashScroll,
   logKeys: (services) => services.shortcuts.logKeys,
   readClientLog: (services) => services.gameLogWatcher.readLog,
-  libraryAlpha: (services) => services.fileWriter.enabled,
+  logItems: (services) => services.fileWriter.enabled,
   alwaysShowOverlay: (services) => services.overlay.alwaysShowOverlay,
   hideOverlayOnBlur: (services) => services.overlay.hideOverlayOnBlur,
   stashCapture: (services) =>

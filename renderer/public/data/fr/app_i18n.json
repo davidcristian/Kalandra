@@ -319,8 +319,6 @@
     "show_overlay_ready": "Afficher une notification lorsque la superposition détecte une fenêtre PoE",
     "debug_hotkeys": "Enregistrer toutes les pressions de touches",
     "preferred_trade_site": "Site de commerce préféré",
-    "enable_alphas": "Activer les fonctionnalités expérimentales",
-    "alpha_library": "Collecte de données d'objets",
     "help": "Aide",
     "show_tips_frequency": "Fréquence d'affichage des astuces lors de la vérification des prix",
     "tip_frequency_1": "Toujours",

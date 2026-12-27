@@ -77,8 +77,8 @@ https://davidcristian.github.io/Kalandra/ (each link opens the page's source).
 
 The menu, price check, item check, library and stash prices start with `menu::skip`. In the copy that the settings
 window edits, two widgets get the flag from a setting when the window opens and when the setting changes: the XP
-tracker has it while "Allow reading of Client.txt file" is off, and the library unless both "Enable experimental
-features" and "Item Data Collection" are on (`enableWidget` and `disableWidget` in `settings/utils.ts`). Adding the
+tracker has it while "Allow reading of Client.txt file" is off, and the library while "Enable the
+Library widget" is off (`enableWidget` and `disableWidget` in `settings/utils.ts`). Adding the
 flag also hides the widget. The Stash prices page removes the flag when "Enable stash prices" is checked
 and adds it when it or the estimated value is unchecked. The price check is in
 [renderer-price-check.md](renderer-price-check.md), and the stash prices widget in

@@ -30,7 +30,7 @@ The main button bar is the widget in the top left corner of the overlay.
 - **A button for each hidden widget.** Click it to show that widget. The button shows the widget title or an icon:
   the cog opens the [Settings window](/settings), the magnifier shows Item search, `XP` shows the
   [XP tracker](/xp-tracker) while `Allow reading of Client.txt file` is checked in Settings, the book shows the
-  Library widget while the experimental Item Data Collection feature is on, and the tags icon shows
+  Library widget while `Enable the Library widget` is checked, and the tags icon shows
   [Stash prices](/stash-prices) while it and `Enable price overlay` are checked. A widget with no title
   shows `#` and a number.
 - **The three dots.** Hover over them to show the `add widget…` menu, then click a name to add a new widget of that
@@ -114,4 +114,4 @@ register because it presses them itself to copy items and to type into the game.
 - [Stash prices](/stash-prices) prices the items in a public stash tab of yours.
 - [XP tracker](/xp-tracker) shows your experience multiplier while you level.
 - [Extra widgets](/extra-widgets) covers the image strip, stopwatch, notepad and item search.
-- [Item data](/item-data) covers the Library widget of the experimental Item Data Collection feature.
+- [Item data](/item-data) covers the Library widget.

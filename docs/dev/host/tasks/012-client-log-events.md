@@ -40,7 +40,7 @@ same commit as this file's History line.
 - 2026-10-18: Filed from the meanings the writer of docs/client-log-parser.md read from the fixture
   and could not compare with the game.
 - 2026-10-18: Checked against the code. The check reads `Client.txt` directly, because
-  `client-log.ndjson` also needs Enable experimental features and an existing output folder, and
+  `client-log.ndjson` also needs Enable the Library widget and an existing output folder, and
   drops its first entry ([refinement 011](../../refinements/tasks/011-client-log-file-writer.md)).
   Removed the `Millis rolled over` claim: `client-log.ts` logs it when `ms` is below the last
   `game-start` entry's, which is code.

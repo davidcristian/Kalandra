@@ -5,7 +5,7 @@
 **Origin:** [main/src/host-files/FileWriter.ts](../../../../main/src/host-files/FileWriter.ts)
 **Verified:** 2026-10-19
 
-With Item Data Collection on, `FileWriter` in `main/src/host-files/FileWriter.ts` writes each
+With Enable the Library widget on, `FileWriter` in `main/src/host-files/FileWriter.ts` writes each
 `client-log-event` to `client-log.ndjson` in the Library output folder. It has three defects:
 
 - The `client-log-event` branch calls `this.openChannel(filePath, FileChannel.ClientLog, true)`

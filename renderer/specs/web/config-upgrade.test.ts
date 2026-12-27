@@ -946,6 +946,26 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    [true, ["library"], true],
+    [false, ["library"], false],
+    [true, [], false],
+  ])(
+    "logs items after version 67 only with both old switches on: %s with %s",
+    (enableAlphas, alphas, expected) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(config.logItems).toBe(false);
+      Reflect.deleteProperty(config, "logItems");
+      Object.assign(config, { enableAlphas, alphas, configVersion: 67 });
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.logItems).toBe(expected);
+      expect(upgraded).not.toHaveProperty("enableAlphas");
+      expect(upgraded).not.toHaveProperty("alphas");
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;

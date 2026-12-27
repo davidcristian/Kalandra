@@ -44,6 +44,8 @@ class HostTransport {
   logProblem = shallowRef<LogProblem | null>(null);
   /** Why main sent no saved config at start although config.json exists, which the start message names. */
   configProblem = shallowRef<ConfigProblem | null>(null);
+  /** The folder of the Library widget's CSV files when its Output Folder is empty. */
+  csvFolder = shallowRef("");
   /** The focus of the game window and the overlay that main sent last, also sent to each page that connects. */
   focus = shallowRef<IpcEventPayload<"MAIN->OVERLAY::focus-change">>({
     game: false,
@@ -142,6 +144,7 @@ class HostTransport {
     this.version.value = config.version;
     this.updateInfo.value = config.updater;
     this.configProblem.value = config.configProblem;
+    this.csvFolder.value = config.csvFolder;
     return config.contents;
   }
 

@@ -163,8 +163,8 @@ export interface Config {
   fontSize: number;
   showAttachNotification: boolean;
   overlayAlwaysClose: boolean;
-  enableAlphas: boolean;
-  alphas: Array<"library">;
+  /** Whether the Library widget can write items to a CSV file. */
+  logItems: boolean;
   tipsFrequency: TipsFrequency;
   readClientLog: boolean;
   screenReading: ScreenReadingConfig;
@@ -178,7 +178,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 67,
+  configVersion: 68,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -250,8 +250,7 @@ export const defaultConfig = (): Config => ({
     },
     [],
   ),
-  enableAlphas: false,
-  alphas: [],
+  logItems: false,
   tipsFrequency: TipsFrequency.Normal,
   readClientLog: false,
   screenReading: screenReadingDefault(),
@@ -266,6 +265,8 @@ export function upgradeConfig(_config: Config): Config {
   const config = _config as Omit<Config, "widgets"> & {
     widgets: Array<Record<string, any>>;
     showReferral?: boolean;
+    enableAlphas?: boolean;
+    alphas?: string[];
   };
 
   if (config.configVersion < 3) {
@@ -881,6 +882,15 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 67;
   }
 
+  if (config.configVersion < 68) {
+    config.logItems ??= Boolean(
+      config.enableAlphas && config.alphas?.includes("library"),
+    );
+    delete config.enableAlphas;
+    delete config.alphas;
+    config.configVersion = 68;
+  }
+
   return config as Config;
 }
 
@@ -903,7 +913,7 @@ function getConfigForHost(): HostConfig {
     logKeys: config.logKeys,
     windowTitle: config.windowTitle,
     readClientLog: config.readClientLog,
-    libraryAlpha: config.enableAlphas && config.alphas.includes("library"),
+    logItems: config.logItems,
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     alwaysShowOverlay: config.alwaysShowOverlay,

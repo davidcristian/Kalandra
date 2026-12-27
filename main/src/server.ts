@@ -11,6 +11,7 @@ import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { IMPORT_ROUTE } from "../../ipc/settings-import";
 import { ConfigStore } from "./host-files/ConfigStore";
+import { defaultCsvFolder } from "./host-files/csv-folder";
 import { addSettingsImportRoutes } from "./host-files/settings-import";
 import {
   type ListenAddress,
@@ -170,6 +171,7 @@ async function sendHostState(
     updater: appUpdater.info,
     contents,
     configProblem: problem,
+    csvFolder: defaultCsvFolder(),
   };
   res.end(JSON.stringify(resBody));
 }

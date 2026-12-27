@@ -66,8 +66,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.readClientLog = true;
     config.alwaysShowOverlay = true;
     config.hideOverlayOnBlur = true;
-    config.enableAlphas = true;
-    config.alphas = ["library"];
+    config.logItems = true;
     widgetOf<PriceCheckWidget>(config, "price-check").initialDelay = 120;
     widgetOf<PriceCheckWidget>(config, "price-check").expeditionPrices = true;
     widgetOf<LibraryWidget>(config, "library").libraryOutputPath =
@@ -86,7 +85,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       logKeys: true,
       windowTitle: "Path of Exile 2 (window)",
       readClientLog: true,
-      libraryAlpha: true,
+      logItems: true,
       libraryOutputPath: "D:\\Library",
       initialDelay: 120,
       alwaysShowOverlay: true,
@@ -129,23 +128,6 @@ describe("the settings that pushHostConfig() sends to main", () => {
 
       config.priceOverlay = false;
       expect(pushedHostConfig(config).stashCapture).toBe(false);
-    },
-  );
-
-  it.each([
-    { enableAlphas: false, alphas: ["library"], libraryAlpha: false },
-    { enableAlphas: true, alphas: [], libraryAlpha: false },
-    { enableAlphas: true, alphas: ["library"], libraryAlpha: true },
-  ] satisfies Array<
-    Pick<Config, "enableAlphas" | "alphas"> & { libraryAlpha: boolean }
-  >)(
-    "sends libraryAlpha $libraryAlpha when enableAlphas is $enableAlphas and alphas is $alphas",
-    ({ enableAlphas, alphas, libraryAlpha }) => {
-      const config = actual.defaultConfig();
-      config.enableAlphas = enableAlphas;
-      config.alphas = alphas;
-
-      expect(pushedHostConfig(config).libraryAlpha).toBe(libraryAlpha);
     },
   );
 });

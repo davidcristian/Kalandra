@@ -123,13 +123,11 @@
     <div class="italic text-gray-500 mb-4">
       {{ t(":hide_overlay_on_blur_hint") }}
     </div>
-    <div class="mb-4" :class="{ 'p-2 bg-slate-800 rounded': enableAlphas }">
-      <ui-checkbox class="mb-4" v-model="enableAlphas">{{
-        t(":enable_alphas")
-      }}</ui-checkbox>
-      <ui-checkbox v-model="libraryAlpha" v-if="enableAlphas">{{
-        t(":alpha_library")
-      }}</ui-checkbox>
+    <ui-checkbox class="mb-1" v-model="logItems">{{
+      t(":log_items")
+    }}</ui-checkbox>
+    <div class="italic text-gray-500 mb-4 break-words">
+      {{ t(":log_items_folder", { folder: csvFolder }) }}
     </div>
     <import-settings />
   </div>
@@ -141,13 +139,10 @@ import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import ImportSettings from "./ImportSettings.vue";
+import { Host } from "@/web/background/IPC";
+import type { LibraryWidget } from "@/web/library/widget";
 import type { WidgetMenu } from "@/web/overlay/widgets";
-import {
-  alphaModelValue,
-  configModelValue,
-  configProp,
-  requireWidget,
-} from "./utils";
+import { configModelValue, configProp, requireWidget } from "./utils";
 import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
 import { settingsDraft } from "./draft";
 import { readLogModel } from "@/web/screen-reading/price-overlay";
@@ -237,9 +232,13 @@ export default defineComponent({
         "hideOverlayOnBlur",
       ),
       windowTitle: configModelValue(() => props.config, "windowTitle"),
-      enableAlphas: configModelValue(() => props.config, "enableAlphas"),
+      logItems: configModelValue(() => props.config, "logItems"),
+      csvFolder: computed(
+        () =>
+          requireWidget<LibraryWidget>("library", props.config)
+            .libraryOutputPath || Host.csvFolder.value,
+      ),
       readClientLog: readLogModel(() => props.config),
-      libraryAlpha: alphaModelValue(() => props.config, "library"),
     };
   },
 });

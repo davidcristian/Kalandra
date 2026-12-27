@@ -273,7 +273,7 @@ describe("a Library session start", () => {
     expect(logger.history).toContain("Failed to create session file: ");
   });
 
-  it("replies that it failed while Item Data Collection is off", async () => {
+  it("replies that it failed while logging items is off", async () => {
     await writer.restart(false, folder);
     await sendSessionStart("rolls");
 
@@ -364,7 +364,7 @@ describe("a Library session", () => {
   });
 });
 
-describe("FileWriter while Item Data Collection is off", () => {
+describe("FileWriter while logging items is off", () => {
   it("writes no row and no client log entry", async () => {
     await writer.restart(false, folder);
 

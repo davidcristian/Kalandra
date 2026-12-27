@@ -2,26 +2,23 @@
 title: Item data
 ---
 
-Item Data Collection is an experimental feature that adds the Library widget. While a session runs, each press of the
+The setting **Enable the Library widget (logs items to a CSV file)** adds that widget. While a session runs, each press of the
 **Log item to csv** key copies the item under the cursor and writes one row about it to a CSV (comma-separated
-values) file. Use it to record what each use of a crafting currency changed on an item. The feature is off by
-default.
+values) file. Use it to record what each use of a crafting currency changed on an item. The setting is off by
+default, and a price check writes nothing to the file.
 
-While Item Data Collection is on and **Allow reading of Client.txt file** is checked, Kalandra also writes the
+While the setting is on and **Allow reading of Client.txt file** is checked, Kalandra also writes the
 entries it reads from the game log to `client-log.ndjson`, in the same folder as the CSV files.
 [Client log file](/client-log-parser) describes that file.
 
 ## Turn it on
 
 1. Press `Shift + Space`, the default overlay key, to open the overlay. Click the cog icon to open the settings.
-2. On the **General** page, check **Enable experimental features**, then check **Item Data Collection** below it.
-
-   ![The Enable experimental features checkbox on the General settings page](/reference-images/expFeatures.png)
-
+2. On the **General** page, check **Enable the Library widget (logs items to a CSV file)**. The line under it names the folder of the files.
 3. Click **Save** if it shows.
 
 A book icon then appears in the main button bar, the row of icons that starts with the cog icon. Click it to show the
-Library widget. Turning Item Data Collection off ends a running session.
+Library widget. Turning the setting off ends a running session.
 
 ![The main button bar with the book icon of the Library widget circled](/reference-images/libraryWidgetIcon.png)
 

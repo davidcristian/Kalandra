@@ -313,8 +313,6 @@
     "show_overlay_ready": "Mostrar una notificación cuando la Superposición detecte una ventana de PoE",
     "debug_hotkeys": "Registrar todas las teclas presionadas",
     "preferred_trade_site": "Sitio de comercio preferido",
-    "enable_alphas": "Habilitar funciones experimentales",
-    "alpha_library": "Recopilación de datos de los objetos",
     "help": "Ayuda",
     "show_tips_frequency": "¿Con qué frecuencia se deben mostrar las propinas al consultar los precios?",
     "tip_frequency_1": "Siempre",

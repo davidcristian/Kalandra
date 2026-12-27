@@ -20,8 +20,7 @@ The page also has two CSV samples, and `docs/public/LargeDemo.csv` holds a large
 `renderer/src/web/library/widget.ts`). `grep -c generation docs/public/LargeDemo.csv` prints `0`,
 and the page says so in a note.
 
-**Do.** In Settings, General, check Enable experimental features and then Item Data Collection, and
-click Save. Show the Library widget, click edit on it, set Log item to csv to a key with Shift and
+**Do.** In Settings, General, check Enable the Library widget, and click Save if it shows. Show the Library widget, click edit on it, set Log item to csv to a key with Shift and
 click Save. Start a session with the play button. Hold Shift with a currency on the cursor, apply
 it to an item and press the log key, several times. Then open the session's CSV file in the output
 folder, `%APPDATA%\kalandra\apt-data\csv-data` unless Output Folder sets another.

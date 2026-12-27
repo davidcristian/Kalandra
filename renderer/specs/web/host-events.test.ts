@@ -259,6 +259,7 @@ describe("Host.getConfig", () => {
   it("returns the saved config and keeps main's version and updater state", async () => {
     const state: HostState = {
       version: "1.2.3",
+      csvFolder: "/home/a/csv",
       updater: { state: "checking-for-update" },
       contents: '{"configVersion":1}',
       configProblem: null,
@@ -273,6 +274,7 @@ describe("Host.getConfig", () => {
     expect(Host.version.value).toBe("1.2.3");
     expect(Host.updateInfo.value).toEqual({ state: "checking-for-update" });
     expect(Host.configProblem.value).toBeNull();
+    expect(Host.csvFolder.value).toBe("/home/a/csv");
   });
 
   it("keeps why main sent no saved config", async () => {
@@ -283,6 +285,7 @@ describe("Host.getConfig", () => {
     };
     const state: HostState = {
       version: "1.2.3",
+      csvFolder: "/home/a/csv",
       updater: { state: "initial" },
       contents: null,
       configProblem: problem,
