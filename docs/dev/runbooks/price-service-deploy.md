@@ -59,6 +59,18 @@ from the build context. So a change to either path reaches the service only thro
 and `history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs its
 first cycle.
 
+### Move a server from priceService/
+
+A checkout from before the service moved into `services/prices/` has the untracked `.env` in `priceService/`, and git
+leaves it there when it checks out a later commit. Once, before the first deploy from the new folder:
+
+1. Check out the commit to deploy, then run `mv priceService/.env services/prices/.env` in the repo root.
+2. Change `priceService` to `services/prices` in everything on the machine that names the folder, such as a timer or
+   `COMPOSE_FILE` in `.env`.
+3. In `services/prices/`, `docker compose config --volumes` lists `prices` and `history`, and `docker compose ps` lists
+   the running containers. The project name is in `compose.yaml`, so the new folder uses the same volumes.
+4. Deploy as above, then run [Check it](#check-it).
+
 ### Update an image
 
 `compose.yaml` and `Dockerfile` name each image by an exact version, so a deploy on a new machine or after

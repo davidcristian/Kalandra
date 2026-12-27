@@ -151,5 +151,8 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
   Re-run all jobs; the new uploads replace the files with the same names.
 - **The macOS run fails with `The job was not acquired by Runner`.** No hosted macOS runner was free. Choose Re-run
   all jobs later; the other downloads are not affected.
+- **The macOS run started by hand fails at its first `npm ci`.** The tag is older than the move of the app into `app/`,
+  and the workflow on `master` looks for the new folders. Start the workflow from that tag instead of from `master`:
+  `gh workflow run macos.yml --ref <tag> -f tag=<tag>`.
 - **A download link returns 404 after publishing.** A file name in the release differs from the
   name `docs/download.md` builds. Compare the two.
