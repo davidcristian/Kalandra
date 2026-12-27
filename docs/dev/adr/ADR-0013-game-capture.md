@@ -74,7 +74,7 @@ turns it off. Reason: a player with one hand on the mouse can then use the price
 
 **11. With a controller, a press on an item puts the mouse on it and copies it.** The user moves the overlay's own cursor to the
 item, and one press gives one move of the mouse and one copy. Reason: the game copies what is under the mouse, and finding the
-selection of the game would need more pictures. `Cursor.Position` of .NET moves the mouse, and nothing listens to it.
+selection of the game would need more pictures. `SetCursorPos` of Windows moves the mouse, and nothing listens to it.
 
 ## Consequences
 

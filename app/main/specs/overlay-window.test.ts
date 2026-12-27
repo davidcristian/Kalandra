@@ -523,9 +523,7 @@ describe("OverlayWindow", () => {
 
     expect(desktop.focus).toEqual(["overlay", "game", "overlay", "game"]);
 
-    await server.emit("OVERLAY->MAIN::focus-overlay", {
-      byController: false,
-    });
+    await server.emit("OVERLAY->MAIN::focus-overlay", undefined);
     expect(desktop.focus.at(-1)).toBe("overlay");
     expect(overlay.isInteractable).toBe(true);
   });

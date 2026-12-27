@@ -71,7 +71,7 @@ export const usePricingMode = createGlobalState(() => {
         isOn.value = true;
         Host.sendEvent({
           name: "OVERLAY->MAIN::focus-overlay",
-          payload: { byController: pricesUse.value !== null },
+          payload: undefined,
         });
       }
     } else if (isOn.value && findItem(id) && pricer.startCopy(id)) {

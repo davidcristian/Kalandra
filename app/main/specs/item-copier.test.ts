@@ -43,7 +43,6 @@ beforeEach(() => {
     },
     async () => await copy(),
     {
-      prepare: () => steps.push("prepare"),
       move: async ({ x, y }) => {
         steps.push(`move ${x},${y}`);
         if (canMove) Object.assign(cursor, { x, y });
@@ -121,13 +120,6 @@ describe("ItemCopier", () => {
 
     expect(steps).toEqual(["game", "move 296,396", "overlay"]);
     expect(server.sent[0].payload).toMatchObject({ text: null });
-  });
-
-  it("prepares to move the mouse only for a controller", async () => {
-    await server.emit("OVERLAY->MAIN::focus-overlay", { byController: false });
-    expect(steps).toEqual([]);
-    await server.emit("OVERLAY->MAIN::focus-overlay", { byController: true });
-    expect(steps).toEqual(["prepare"]);
   });
 
   it("copies one item after another", async () => {

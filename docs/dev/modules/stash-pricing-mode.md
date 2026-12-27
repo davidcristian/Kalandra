@@ -89,8 +89,7 @@ The page hears from main that a controller asked for the prices (`byController`)
 `OverlayFocus` in main takes the focus for the overlay, here and for the overlay key. Windows can refuse it to a program without input of
 its own, as after a press of a controller, so it first sends the release of `F24`, and tries again up to four times while the game keeps the focus.
 
-`CursorMover` writes the place to `MOVE_SCRIPT` in PowerShell, which sets `Cursor.Position` of .NET and ends after 5 minutes without a
-use. PowerShell does not scale, so `unscaled()` gives its pixels. A press that cannot move the mouse copies nothing, since the
+`CursorMover` calls `SetCursorPos` of Windows through `user32.ts` and `koffi`, with the real pixels of the place. A press that cannot move the mouse copies nothing, since the
 game could copy the item that it has selected itself.
 
 ## What it draws

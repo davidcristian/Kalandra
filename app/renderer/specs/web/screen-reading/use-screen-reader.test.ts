@@ -346,7 +346,7 @@ describe("the hotkey that reads the game window", () => {
       await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
       expect(sent).toContainEqual({
         name: "OVERLAY->MAIN::focus-overlay",
-        payload: { byController: false },
+        payload: undefined,
       });
     },
   );

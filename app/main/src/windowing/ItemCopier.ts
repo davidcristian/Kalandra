@@ -38,7 +38,6 @@ interface Overlay {
 
 /** Moves the mouse, as far as this file uses it. */
 interface Mouse {
-  prepare: () => void;
   move: (place: Point) => Promise<boolean>;
 }
 
@@ -60,12 +59,6 @@ export class ItemCopier {
     private readonly copyItemText: () => Promise<string | null>,
     private readonly mouse: Mouse,
   ) {
-    this.server.onEventAnyClient(
-      "OVERLAY->MAIN::focus-overlay",
-      ({ byController }) => {
-        if (byController) this.mouse.prepare();
-      },
-    );
     this.server.onEventAnyClient("OVERLAY->MAIN::copy-item", ({ id, at }) => {
       this.last = this.last.then(async () => {
         await this.copy(id, at);

@@ -65,7 +65,7 @@ export function useControllerPrices(): (byController: boolean) => void {
       pricesUse.value = { back, close };
       Host.sendEvent({
         name: "OVERLAY->MAIN::focus-overlay",
-        payload: { byController: true },
+        payload: undefined,
       });
     }
   });

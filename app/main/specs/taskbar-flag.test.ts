@@ -1,41 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { LineProgram } from "../src/windowing/line-program";
-import { FLAG_SCRIPT, showTaskbarBeside } from "../src/windowing/taskbar-flag";
+import { showTaskbarBeside } from "../src/windowing/taskbar-flag";
 
 const PLATFORM = process.platform;
-let answer: string | Error;
-let started: string[];
-let inputs: string[];
-let running: number;
+let isSet: boolean;
+let failure: Error | null;
+let flags: Array<[bigint, string, number]>;
 let lines: string[];
 
-/** Stands in for PowerShell: keeps each input, and answers it or fails. */
-function start(program: string, args: readonly string[]): LineProgram {
-  started.push(program, ...args);
-  running += 1;
-  return {
-    ended: false,
-    ask: async (input) => {
-      inputs.push(input);
-      if (answer instanceof Error) throw answer;
-      return answer;
-    },
-    stop: () => {
-      running -= 1;
-    },
-  };
+function windowWith(handle: bigint) {
+  const bytes = Buffer.alloc(8);
+  bytes.writeBigInt64LE(handle);
+  return { getNativeWindowHandle: () => bytes };
 }
 
-async function show(platform: NodeJS.Platform, handle = 0x1a2b3cn) {
+const logger = { write: (line: string) => lines.push(line) };
+
+async function show(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
-  const bytes = Buffer.alloc(8);
-  bytes.writeBigUInt64LE(handle);
-  const overlay = { getNativeWindowHandle: () => bytes };
-  await showTaskbarBeside(overlay, { write: (l) => lines.push(l) }, start);
+  await showTaskbarBeside(windowWith(0x1a2b3cn), logger, async () => {
+    if (failure) throw failure;
+    return {
+      setProp: (...flag) => {
+        flags.push(flag);
+        return isSet;
+      },
+    };
+  });
 }
 
 beforeEach(() => {
-  [answer, started, inputs, running, lines] = ["True", [], [], 0, []];
+  [isSet, failure, flags, lines] = [true, null, [], []];
 });
 
 afterEach(() => {
@@ -43,52 +37,38 @@ afterEach(() => {
 });
 
 describe("showTaskbarBeside", () => {
-  it("gives the handle of the overlay to the PowerShell of Windows, and ends it", async () => {
+  it("sets the flag of Windows on the overlay", async () => {
     await show("win32");
-
-    expect(started[0]).toMatch(/System32\\WindowsPowerShell\\v1.0/i);
-    expect(started.at(-1)).toBe(FLAG_SCRIPT);
-    expect(inputs).toEqual(["1715004"]);
-    expect(running).toBe(0);
+    expect(flags).toEqual([[0x1a2b3cn, "NonRudeHWND", 1]]);
     expect(lines).toEqual([]);
   });
 
-  it.each([
-    ["False", "Windows did not set the flag"],
-    [new Error("the program ended with 1"), "the program ended with 1"],
-  ])(
-    "writes to the log that %s left the taskbar as it was",
-    async (given, reason) => {
-      answer = given;
-      await show("win32");
-
-      expect(lines).toEqual([
-        `warn [Overlay] The taskbar can stay behind the game: ${reason}`,
-      ]);
-      expect(running).toBe(0);
-    },
-  );
+  it("writes to the log why the taskbar stays as it was", async () => {
+    isSet = false;
+    await show("win32");
+    failure = new Error("not found");
+    await show("win32");
+    expect(lines).toEqual([
+      "warn [Overlay] The taskbar can stay behind the game: Windows did not set the flag",
+      "warn [Overlay] The taskbar can stay behind the game: not found",
+    ]);
+  });
 
   it.each(["linux", "darwin"] as const)(
-    "starts nothing on %s",
+    "sets nothing on %s",
     async (platform) => {
       await show(platform);
-      expect(started).toEqual([]);
+      expect(flags).toEqual([]);
     },
   );
 
   it.runIf(PLATFORM === "win32")(
-    "runs in the real PowerShell, which sets no flag on a window that does not exist",
+    "calls the real Windows, which sets no flag on a window that does not exist",
     async () => {
-      const bytes = Buffer.alloc(8);
-      bytes.writeBigUInt64LE(0n);
-      const overlay = { getNativeWindowHandle: () => bytes };
-      await showTaskbarBeside(overlay, { write: (l) => lines.push(l) });
-
+      await showTaskbarBeside(windowWith(0n), logger);
       expect(lines).toEqual([
         "warn [Overlay] The taskbar can stay behind the game: Windows did not set the flag",
       ]);
     },
-    20_000,
   );
 });

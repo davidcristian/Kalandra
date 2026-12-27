@@ -48,7 +48,7 @@ interface IpcReadingButton {
 /** Gives the overlay the focus, so the clicks of the pricing mode, or the buttons of a controller, do not reach the game. */
 interface IpcFocusOverlay {
   name: "OVERLAY->MAIN::focus-overlay";
-  payload: { byController: boolean };
+  payload: undefined;
 }
 
 /**
