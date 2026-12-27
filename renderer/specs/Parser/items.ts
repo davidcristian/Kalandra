@@ -2343,3 +2343,34 @@ Place this item into the belt womb on the Genesis Tree. Right click to retrieve 
 Wombgift.category = ItemCategory.Wombgift;
 Wombgift.itemLevel = 65;
 // #endregion Wombgift
+
+// #region RareManaBoots
+export const RareManaBoots = new TestItem(`Item Class: Boots
+Rarity: Rare
+Pandemonium Road
+Sekhema Sandals
+--------
+Energy Shield: 183 (augmented)
+--------
+Requires: Level 80, 108 Int
+--------
+Item Level: 81
+--------
+{ Prefix Modifier "Chalybeous" (Tier: 1) — Mana }
++105(105-124) to maximum Mana
+{ Prefix Modifier "Indomitable" (Tier: 2) — Energy Shield }
+85(80-91)% increased Energy Shield
+{ Prefix Modifier "Djinn's" (Tier: 2) }
+35(33-38)% increased Energy Shield
++87(64-94) to Stun Threshold
+{ Suffix Modifier "of the Polar Bear" (Tier: 3) — Elemental, Cold, Resistance }
++35(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Virtuoso" (Tier: 1) — Attribute }
++33(31-33) to Intelligence
+{ Suffix Modifier "of Magma" (Tier: 2) — Elemental, Fire, Resistance }
++39(36-40)% to Fire Resistance
+`);
+RareManaBoots.category = ItemCategory.Boots;
+RareManaBoots.rarity = ItemRarity.Rare;
+RareManaBoots.itemLevel = 81;
+// #endregion RareManaBoots

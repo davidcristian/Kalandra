@@ -17,6 +17,7 @@ import {
   RareEmerald,
   RareGoldAmulet,
   RareGoldRing,
+  RareManaBoots,
   RareMap,
   RareRageRuby,
   RareRubyRing,
@@ -367,6 +368,48 @@ describe("enableValuableFilters", () => {
       "#% increased Cast Speed",
       "#% increased Rarity of Items found",
     ]);
+  });
+
+  describe("the Mana of an armour", () => {
+    const MANA = "+# total maximum Mana";
+    const boots = RareManaBoots.rawText;
+    const hasMana = (text: string, valuableSelected = true) =>
+      defaultSearch(parsed(text), valuableSelected).ticked.includes(MANA);
+
+    it("is searched beside the Energy Shield and the resistances of boots", () => {
+      const { ticked } = defaultSearch(parsed(boots), true);
+
+      expect(ticked.toSorted()).toEqual([
+        "#% total Elemental Resistance",
+        MANA,
+        "Energy Shield: #",
+      ]);
+      expect(hasMana(boots, false)).toBe(false);
+    });
+
+    it.each([
+      ["Gloves", "Vaal Gloves", true],
+      ["Body Armours", "Vile Robe", true],
+      ["Helmets", "Kamasan Tiara", false],
+    ])("for %s, %s: %s", (itemClass, base, expected) => {
+      const item = boots
+        .replace("Item Class: Boots", `Item Class: ${itemClass}`)
+        .replace("Sekhema Sandals", base);
+
+      expect(hasMana(item)).toBe(expected);
+    });
+
+    it("is not searched for a lower tier, whatever the tier of the Intelligence", () => {
+      expect(
+        hasMana(boots.replace('"Chalybeous" (Tier: 1)', '"Teal" (Tier: 2)')),
+      ).toBe(false);
+    });
+
+    it("is not searched without Energy Shield", () => {
+      const item = boots.replace("Energy Shield: 183", "Armour: 183");
+
+      expect(hasMana(item)).toBe(false);
+    });
   });
 
   describe("an attribute of a ring", () => {

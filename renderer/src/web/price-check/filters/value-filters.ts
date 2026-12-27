@@ -27,6 +27,15 @@ const ATTRIBUTES = new Set([
   stat("# to Intelligence"),
 ]);
 
+const MANA = stat("# to maximum Mana");
+
+// A helmet asks for about the same with Mana as without it
+const MANA_SETS_PRICE = new Set([
+  ItemCategory.Boots,
+  ItemCategory.Gloves,
+  ItemCategory.BodyArmour,
+]);
+
 // The stats that set most of the price of a rare item or a magic crafting base, at any tier
 const VALUABLE_STATS = new Set([
   stat("# to Level of all Skills"),
@@ -128,6 +137,23 @@ function isBestRingAttribute(filter: StatFilter, item: ParsedItem): boolean {
   );
 }
 
+/** Returns true for the total Mana of a rare armour with Energy Shield that has a Mana modifier of the best tier. */
+function isBestArmourMana(filter: StatFilter, item: ParsedItem): boolean {
+  return (
+    item.rarity === ItemRarity.Rare &&
+    item.category !== undefined &&
+    MANA_SETS_PRICE.has(item.category) &&
+    Boolean(item.armourES) &&
+    filter.tag === FilterTag.Pseudo &&
+    !filter.hidden &&
+    // Intelligence adds to the total too, and its tier says nothing about the Mana
+    filter.sources.some(
+      ({ modifier, stat: source }) =>
+        modifier.info.tier === 1 && source.stat.ref === MANA,
+    )
+  );
+}
+
 /** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
 function isMagicJewel(item: ParsedItem): boolean {
   return (
@@ -190,7 +216,9 @@ export function magicRarityFilter(): StatFilter {
  * searches the magic base among magic items only. Of two kinds of damage on a rare item that builds do not use together,
  * only the better one turns on. Item rarity on a rare item turns on for its base too. Turns on every shown modifier of a
  * magic jewel and every bonus of a rare waystone. A rare item that then has no filter on would be searched among all of
- * its kind, so its modifiers of the best tier turn on. An attribute of the best tier turns on for a rare ring.
+ * its kind, so its modifiers of the best tier turn on.
+ * An attribute of the best tier turns on for a rare ring, and the total Mana for rare boots, gloves and body armours with
+ * Energy Shield.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
@@ -213,6 +241,7 @@ export function enableValuableFilters(
     if (
       (valuable.includes(filter) && !leftOut.includes(filter)) ||
       isAddedToRarity(filter, valuable, item) ||
+      isBestArmourMana(filter, item) ||
       isWaystoneBonus(filter)
     ) {
       filter.disabled = false;

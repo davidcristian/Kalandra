@@ -28,6 +28,7 @@ An attack weapon, such as a dagger or a bow, is searched by its DPS too.
 Spirit is searched from the exact roll up, not a little below it, since an item with one Spirit less can sell for much less.
 If the base of the item also has Rarity of Items found, as a Gold Amulet does, that turns on beside the modifier.
 On a ring, Strength, Dexterity or Intelligence turns on when one modifier of tier 1 gives all of it.
+On boots, gloves and body armours with Energy Shield, the total Mana turns on when they have a Mana modifier of tier 1.
 If no filter would be on, it turns on the modifiers of tier 1, so a rare item is not compared with all others of its kind.
 
 A magic item with a high item level or a modifier of tier 1 sells as a base to craft on. For one you can still modify, at item
