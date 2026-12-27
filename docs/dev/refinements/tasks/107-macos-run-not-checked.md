@@ -20,6 +20,8 @@ checks on Windows. These macOS behaviors come from reading the code and have nev
   and `startWhenReady()` in `main/src/startup.ts` do this.
 - **Game file paths.** `defaultLogFiles()` and `defaultConfigFiles()` return the paths of the native
   Mac client, which come from the source of Vaalcore, a Mac fork of Kalandra.
+- **A click with Ctrl held.** `clickWithCtrlOnMac()` in `renderer/src/web/ui/mac-ctrl-click.ts` clicks what
+  the user clicks while Ctrl keeps the price check open. The reason comes from Chromium's source.
 
 Done looks like: someone on a Mac with Path of Exile 2 and a published release checks each claim
 above, fixes each page the run proves wrong and files a task for each bug. A path the

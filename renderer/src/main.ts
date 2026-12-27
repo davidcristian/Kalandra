@@ -7,6 +7,7 @@ import { connectParserSettings } from "./web/parser-settings";
 import { Host } from "./web/background/IPC";
 import { connectTradeLists } from "./web/background/TradeData";
 import { startApp } from "./web/startup";
+import { clickWithCtrlOnMac } from "./web/ui/mac-ctrl-click";
 import { convertTextMarks } from "./web/map-check/saved-marks";
 import type { ItemCheckWidget } from "./web/item-check/widget";
 
@@ -36,6 +37,7 @@ async function start() {
     },
   );
 
+  clickWithCtrlOnMac(document, navigator.userAgent);
   const app = createApp(App);
   app.use(i18nPlugin);
   app.mount("#app");
