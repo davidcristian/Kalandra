@@ -143,9 +143,9 @@ jobs:
         python-version: '3.12'
     - run: pip install coverage
     - run: python -m coverage run -m unittest discover -s tests -v
-      working-directory: ./scripts
+      working-directory: ./tools/scripts
     - run: python -m coverage report
-      working-directory: ./scripts
+      working-directory: ./tools/scripts
   docs:
     name: Docs
     needs: changes
