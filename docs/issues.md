@@ -90,11 +90,13 @@ other desktops are in [an Awakened PoE Trade issue](https://github.com/SnosMe/aw
 
 ### The overlay does not show under Wayland
 
-Players report these fixes:
+Kalandra and the game must both run through XWayland, the part of Wayland that runs X11 programs. Kalandra does so by itself
+in versions newer than 0.28.0. In 0.28.0 and older the hotkeys do nothing under Wayland, and no log line says why: update, or
+add the Electron switch `--ozone-platform=x11`.
+
+When the overlay still does not show, players report these fixes:
 
 - Remove `PROTON_ENABLE_WAYLAND=1` from the game's launch options in Steam.
-- Start Kalandra through XWayland, the part of Wayland that runs X11 programs: add the Electron switch
-  `--ozone-platform=x11`, or set the environment variable `XDG_SESSION_TYPE=x11`.
 - Start Kalandra with `--no-overlay` and use it in a browser.
 
 [Command-line options](/cmd-flags) describes how to add a switch or an option.

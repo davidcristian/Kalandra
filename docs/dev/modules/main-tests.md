@@ -10,6 +10,8 @@ replaces it with `vi.mock("electron", ...)`.
   host address no computer has, and the `pageUrl()` of each kind of host.
 - `served-file.test.ts` covers the path check, and `request-origin.test.ts` the header check.
 - `startup.test.ts` covers the startup order on each platform, with a fake `app` that emits `ready` once.
+- `linux-start.test.mjs` packs a fake program on each platform, and on Linux starts it through a link in another folder,
+  with and without an X server.
 - `AppTray.test.ts` builds the tray through a fake Electron on each platform, clicks each menu entry, Open in Browser
   also before the server listens and with a desktop that fails to open each one, and sends `CLIENT->MAIN::user-action`
   messages.

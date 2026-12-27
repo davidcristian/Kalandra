@@ -238,7 +238,7 @@ inside its `VITE_DEV_SERVER_URL` check, which the production build defines as `n
 it. `build/script.mjs` bundles `dist/main.js` with esbuild; in development it sets `VITE_DEV_SERVER_URL` to
 `http://localhost:5173` and restarts Electron after each rebuild. `electron-builder.yml` packages `dist/main.js` and
 `../renderer/dist` as an NSIS installer and a portable build on Windows, an AppImage on Linux and an unsigned universal dmg on macOS, and publishes to GitHub
-releases. The `electron` package has no install script. `require("electron")` downloads the Electron binary the first
+releases. Its `afterPack` hook, `build/linux-start.mjs`, starts the Linux program through `linux-start.sh`, which adds `--ozone-platform=x11`: under Wayland `globalShortcut.register()` returns true for hotkeys that never fire, and Electron reads the switch before it runs `main.js`. The `electron` package has no install script. `require("electron")` downloads the Electron binary the first
 time it runs, which `npm run dev` does, and electron-builder downloads its own copy to package the app.
 
 **Tests.** `npm test` in `app/main/` runs Vitest over `app/main/specs/`, and the Tests job in `test.yml` runs it with

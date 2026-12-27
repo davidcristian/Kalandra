@@ -3,6 +3,7 @@ publish:
 appId: "io.github.davidcristian.kalandra"
 productName: "Kalandra"
 npmRebuild: false
+afterPack: "./build/linux-start.mjs"
 files:
   - "package.json"
   - from: "dist"
