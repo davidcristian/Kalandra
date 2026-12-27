@@ -23,6 +23,8 @@ RULES = (
     Rule("tools/scripts/", ALL),
     # test_bannedwords.py and test_commitlint.py read the banned words table and the scope list in AGENTS.md.
     Rule("AGENTS.md", frozenset({"scripts"})),
+    Rule("app/AGENTS.md", NONE),
+    Rule("services/AGENTS.md", NONE),
     Rule("app/ipc/", frozenset({"renderer", "main"})),
     Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
     Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),

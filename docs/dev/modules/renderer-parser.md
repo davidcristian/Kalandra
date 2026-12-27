@@ -106,7 +106,7 @@ The files, per language under `app/renderer/public/data/<lang>/`:
 | `items.ndjson` | one `BaseType` JSON object per line | `gamedata` |
 | `stats.ndjson` | one `Stat` or `StatGroup` per line. A group is `{"resolve", "stats"}`: stats that share a text, such as the local and global `# to Armour`, and the test that picks one for an item ([Stat groups](#stat-groups)). A `Stat` is its `ref`, its matchers (the stat texts with `#` for each number) and its trade ids by modifier type, or `null` for a stat without any | `gamedata` |
 | `*.index.bin` | sorted pairs of a 32-bit FNV-1a hash and the start of a line in the `.ndjson` file, as a JavaScript string index | `npm run make-index-files` |
-| `app_i18n.json` | the UI text, not game text; `en` is the source and a missing key falls back to English ([AGENTS.md](../../../AGENTS.md)). A translation has the placeholders, such as `{0}`, of the English text, which `specs/web/i18n-placeholders.test.ts` checks, with a test that the languages with a translation are those of the `language` setting other than `en`. `specs/web/i18n-keys.test.ts` checks that the English file defines each literal key that `src/` passes to `t()` and each key of a translation, apart from those [task 019](../refinements/tasks/019-ui-text-not-in-app-i18n.md) lists. It also checks that `src/` names each English key in a quoted string or builds it from a key prefix the test lists, apart from two keys kept for tasks 016 and 019. `specs/web/i18n-syntax.test.ts` checks that each file holds only texts and groups of texts, and that vue-i18n compiles each text, since `t()` throws on a syntax error such as an unclosed `{` | by hand |
+| `app_i18n.json` | the UI text, not game text; `en` is the source and a missing key falls back to English ([app/AGENTS.md](../../../app/AGENTS.md#architecture-rules)). A translation has the placeholders, such as `{0}`, of the English text, which `specs/web/i18n-placeholders.test.ts` checks, with a test that the languages with a translation are those of the `language` setting other than `en`. `specs/web/i18n-keys.test.ts` checks that the English file defines each literal key that `src/` passes to `t()` and each key of a translation, apart from those [task 019](../refinements/tasks/019-ui-text-not-in-app-i18n.md) lists. It also checks that `src/` names each English key in a quoted string or builds it from a key prefix the test lists, apart from two keys kept for tasks 016 and 019. `specs/web/i18n-syntax.test.ts` checks that each file holds only texts and groups of texts, and that vue-i18n compiles each text, since `t()` throws on a syntax error such as an unclosed `{` | by hand |
 
 `stats.ndjson` can contain zero-width spaces, as one Portuguese stat does. `make-index-files.mjs`, `loadStats` and
 `parseClipboard` all remove them, so the index offsets, the stat texts and the copied text agree.
@@ -147,7 +147,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
 
 ## Invariants
 
-- **Game text is matched through the game data**, never through an English literal (AGENTS.md, and the reasons
+- **Game text is matched through the game data**, never through an English literal (app/AGENTS.md, and the reasons
   in [ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)). A new stat comes from `stats.ndjson`. Matching a
   new item text line that is not a stat needs a new key in `TranslationDict` in `assets/data/interfaces.ts` and a
   new entry in `tools/gamedata/src/constants/client_string_data.py`, then a `gamedata` run that writes it into
@@ -207,4 +207,4 @@ with a mock config, connects the parser settings to it, connects the data loader
 `data/items` responses from `specs/data/stats.json` and `specs/data/items.json`, so no test reaches the trade site. A suite calls its `setupTests()`, which fills the mock config from `defaultConfigMock`
 and makes `fetch` read files from `app/renderer/public/`. `vitest.config.ts` adds the Vue plugin, so a test can import
 a `.vue` component, and keeps a template URL such as `/images/divine.png` a string. A parser fix adds the copied
-item text as a case (AGENTS.md, rule 5).
+item text as a case (app/AGENTS.md, Checks).

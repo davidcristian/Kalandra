@@ -24,7 +24,7 @@ This is a decision for the maintainer, with two outcomes:
   poeprices.info again.
 - Remove the checkbox, the `price-prediction/` folder, the import in `CheckedItem.vue` and the
   proxy host. Removing `requestPricePrediction` from the widget config type follows the hard rule
-  in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule), and
+  in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule), and
   [ADR-0005](../../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md) lists the hosts.
 
 Done looks like: the maintainer's choice is in this file's History, and the code, the user page

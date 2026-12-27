@@ -139,7 +139,7 @@ part alone:
   the files listed; remove a file once it passes. Both lists only shrink.
 - A renderer test reads a value it expects through `present()` from `app/renderer/specs/present.ts`,
   which fails the test when the value is `undefined` or `null`, rather than a non-null assertion.
-- ESLint checks rule 7 of AGENTS.md in both processes: `no-explicit-any`, `ban-ts-comment` for
+- ESLint checks the TypeScript rule of app/AGENTS.md and the `catch` rule of AGENTS.md in both processes: `no-explicit-any`, `ban-ts-comment` for
   `@ts-ignore` and an `@ts-expect-error` without a reason, `no-empty` for an empty `catch`, and
   `no-restricted-syntax` for a cast through `unknown` and an empty `.catch()` handler. No installed
   plugin checks the reason on an `eslint-disable` line, so reading the diff checks it.

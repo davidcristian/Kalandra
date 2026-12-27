@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-26
 **Area:** repo
-**Origin:** [AGENTS.md](../../../../AGENTS.md#architecture-rules)
+**Origin:** [app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules)
 **Verified:** 2026-10-26
 
 `crowdin.yml` at the repo root tells the Crowdin translation service to take
@@ -12,7 +12,7 @@ Trade, and its last change is from 2023-04-13. Exiled Exchange 2 used a differen
 history has `Translated using Weblate` commits and a merge of a Weblate branch into its `dev` on
 2026-09-05.
 
-[AGENTS.md](../../../../AGENTS.md#architecture-rules) says no translation service is connected to
+[app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules) says no translation service is connected to
 this project, and that other languages get a string only when someone who speaks them adds it. So
 either the file is a leftover or the rule is wrong. `%two_letters_code%` also does not produce the
 folder name `cmn-Hant` that the app uses.

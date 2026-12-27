@@ -25,7 +25,7 @@ This was a decision for the maintainer: keep each feature, replace it with a Pat
 equivalent, or remove it. The maintainer chose to remove all three.
 [Host task 010](../../host/tasks/010-ocr-and-delve-grid.md) checks in the game whether the grid
 matches anything Path of Exile 2 shows. Removing a widget or a default image changes the config and
-follows the hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule). Removing OCR also
+follows the hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule). Removing OCR also
 removed `docs/ocr-guide.md`, its sidebar entry in `docs/.vitepress/config.js` and the `ocr-text`
 action, and closed [010](010-ocr-errors-dropped.md) and [023](023-ocr-handler-no-close-match.md).
 Each removal is its own commit.

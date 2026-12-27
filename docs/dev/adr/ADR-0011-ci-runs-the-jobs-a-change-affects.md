@@ -53,8 +53,9 @@ before any setup.
 
 ## Consequences
 
-- A push that changes only `docs/dev/` or a markdown file at the repo root runs Changed paths and Lint & Format.
-  `AGENTS.md` is the exception: it also runs Scripts, whose tests read its banned words table and its scope list.
+- A push that changes only `docs/dev/` or a markdown file at the repo root, `app/AGENTS.md` or
+  `services/AGENTS.md` runs Changed paths and Lint & Format.
+  The root `AGENTS.md` is the exception: it also runs Scripts, whose tests read its banned words table and its scope list.
   So does `docs/dev/refinements/index.md`, whose task template a Scripts test reads.
 - A new folder runs every job until a rule names it. A change to `app/ipc/` runs both halves of Tests, and a change to
   `namespaceMap.json` or the price service's fixtures runs the renderer tests and the price service. A change to

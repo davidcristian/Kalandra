@@ -119,7 +119,7 @@ does not move. The item check has no title, since it opens beside the item.
    `initInstance()`. A multi widget sets its fields in `setup` when `wmFlags[0]` is `uninitialized`, as
    `WidgetTimer.vue` does, because `create()` adds a bare `Widget` with only that flag.
 3. Add one `registerWidget` line with the component to `widget-registry.ts`. It needs no cast.
-4. Follow [the one hard rule](../../../AGENTS.md#the-one-hard-rule) for the new config type. For a single widget,
+4. Follow [the one hard rule](../../../app/AGENTS.md#the-one-hard-rule) for the new config type. For a single widget,
    the new upgrade step inserts `defaultConfig()`'s entry with a new `wmId`, as the `< 29` step does for
    `experience-tracker`; without it an existing config has no entry for the type.
    Add the widget to `defaultConfigMock` in `app/renderer/specs/vitest.setup.ts` only when a test reads its config.

@@ -12,7 +12,7 @@ user drops there with one search each, so that they can be marked while the user
 The trade site counts searches per IP address and shares that count between Kalandra's price checks, the trade site
 in a browser and every other program on the same address. On 2026-10-28 a search response sent
 `x-rate-limit-ip: 8:10:60,15:60:120,60:300:1800,600:10800:3600`: 600 searches in 3 hours, and a restriction of an
-hour for a client above it. [AGENTS.md](../../../AGENTS.md) records that the site bans clients that keep exceeding
+hour for a client above it. [app/AGENTS.md](../../../app/AGENTS.md) records that the site bans clients that keep exceeding
 its limits. Searches sent in the background therefore take searches from the user's own price checks, and a client
 that sends them on a timer can reach the limit without the user noticing. On 2026-12-22 the site sent
 `5:10:60,15:60:300,30:300:1800,600:21600:3600`: the same 600 searches, now in 6 hours, and 30 in 5 minutes.

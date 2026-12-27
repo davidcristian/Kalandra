@@ -2,10 +2,10 @@
 
 **Status:** never attempted
 **Needs:** Path of Exile 2 on Windows
-**Origin:** [AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass)
+**Origin:** [app/AGENTS.md](../../../../app/AGENTS.md#checks)
 **Verified:** 2026-10-27
 
-Rule 5 of AGENTS.md says a parser case is the item text copied from the game. Neither
+The parser case rule in app/AGENTS.md says a parser case is the item text copied from the game. Neither
 `app/renderer/specs/` nor the git history holds a copy of the items below, so their cases in
 `app/renderer/specs/Parser/items.ts` are built by hand from other copied items, and each says so in a
 comment. No copied item text in the repo is in a language other than English, has a catalyst

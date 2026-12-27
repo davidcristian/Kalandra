@@ -12,7 +12,7 @@ is not exported. No spec calls `upgradeConfig()`, `defaultConfig()` or `getConfi
 file under `app/renderer/src/` has an in-source test.
 
 So a broken upgrade step, a wrong default or a wrong value in `getConfigForHost()` passes CI. The
-hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule) is checked only by review and by
+hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule) is checked only by review and by
 starting the app with an old config.
 
 Done looks like: `upgradeConfig()` exported for tests, and a spec that loads the real module with

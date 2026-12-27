@@ -200,7 +200,7 @@ files ([renderer-parser.md](renderer-parser.md#the-game-data)), and git ignores 
 
 - The two `.ndjson` files under `app/renderer/public/data/<lang>/` change only through this tool. A wrong line is fixed in the
   generator or its inputs, and when this copy cannot produce the fix, stop and ask the maintainer
-  ([AGENTS.md](../../../AGENTS.md)).
+  ([app/AGENTS.md](../../../app/AGENTS.md#architecture-rules)).
 - `--pull` and every image mode other than `noLookup` send requests to the official trade sites, so ask the maintainer
   first ([AGENTS.md](../../../AGENTS.md), Safety).
 - `--push` replaces the app's data with this copy's output, which can drop lines and fields the committed data has.

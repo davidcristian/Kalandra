@@ -155,7 +155,7 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
 
 ## Invariants
 
-- **Every search, fetch and exchange request waits on its limiter set** (AGENTS.md, and the reasons in
+- **Every search, fetch and exchange request waits on its limiter set** (app/AGENTS.md, and the reasons in
   [ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). The request calls
   `RateLimiter.waitMulti(RATE_LIMIT_RULES.<SET>)` before it is sent and `adjustRateLimits(set, response.headers)`
   after. Each set starts as one request per 5 seconds; the headers `x-rate-limit-rules`, `x-rate-limit-<rule>` and

@@ -14,7 +14,7 @@ stash tab where the search highlights Waystones, which may come from an earlier 
 Done looks like: the maintainer checks the search in the game
 ([host task 009](../../host/tasks/009-stash-search.md)) and, if it finds nothing, picks a default
 that the game data has, with a config step that changes only the saved default text, under
-[the one hard rule](../../../../AGENTS.md#the-one-hard-rule), and the page and its image updated.
+[the one hard rule](../../../../app/AGENTS.md#the-one-hard-rule), and the page and its image updated.
 
 ## History
 

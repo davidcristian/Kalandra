@@ -5,10 +5,10 @@
 **Origin:** [app/renderer/src/web/overlay/widget-registry.ts](../../../../app/renderer/src/web/overlay/widget-registry.ts)
 **Verified:** 2026-10-21
 
-The widget rule in [AGENTS.md](../../../../AGENTS.md#architecture-rules) says a widget is added by
+The widget rule in [app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules) says a widget is added by
 one `registry.widgets.push` line in `widget-registry.ts`. All 12 such lines there cast the component
-with `as unknown as WidgetComponent`. Rule 7 of
-[AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass) says new code adds no
+with `as unknown as WidgetComponent`. The TypeScript rule in
+[app/AGENTS.md](../../../../app/AGENTS.md#checks) says new code adds no
 `as unknown as` cast. So a new widget cannot follow both rules as written.
 
 A single `as WidgetComponent` does not compile. Under `tsc --noemit`, a `.vue` import has the type

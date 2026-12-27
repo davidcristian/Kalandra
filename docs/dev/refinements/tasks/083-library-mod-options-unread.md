@@ -15,7 +15,7 @@ checkbox for them.
 This is a decision for the maintainer. Either the CSV leaves out the fields a profile turns off,
 with a checkbox for each in `ProfileSettings.vue` and a test in
 `app/renderer/specs/web/library/libraryChaos.test.ts`, or the field goes. Removing it changes the
-config type and follows the hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule): an
+config type and follows the hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule): an
 upgrade step deletes it from saved configs, and no existing step changes.
 
 ## History

@@ -5,7 +5,7 @@
 **Origin:** [app/renderer/public/data/en/app_i18n.json](../../../../app/renderer/public/data/en/app_i18n.json)
 **Verified:** 2026-10-26
 
-[AGENTS.md](../../../../AGENTS.md#architecture-rules) says a new UI string goes into
+[app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules) says a new UI string goes into
 `app/renderer/public/data/en/app_i18n.json`, and translators work from that file.
 `app/renderer/src/web/settings/general.vue` passes `Hotcool` to `t()` as the label of the `pc-garena`
 realm option, which shows only when the language is `cmn-Hant`, and no language file defines it.

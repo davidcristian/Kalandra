@@ -5,7 +5,7 @@
 **Origin:** [app/main/src/host-files/ConfigStore.ts](../../../../app/main/src/host-files/ConfigStore.ts)
 **Verified:** 2026-10-26
 
-This can break the hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule): a user's saved
+This can break the hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule): a user's saved
 config must survive every update. `ConfigStore.load()` wraps `fs.readFile` in an empty `catch {}`
 and returns `null` for every error. A missing `config.json` and one that exists but cannot be read
 for a moment, for example while an antivirus scan or a sync tool locks it, both reach the renderer

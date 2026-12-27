@@ -25,7 +25,8 @@ contains nothing that is no longer true. The catalogue of every record, one line
   ([AGENTS.md](../../../AGENTS.md), Commits): it says what the decision does, such as "serve prices from
   Kalandra's own price service", so it reads correctly to someone who has no record open.
 - **A new record gets a row in [the developer index](../index.md).** A rule it adds for every change goes into
-  [AGENTS.md](../../../AGENTS.md) with a link to the record, which holds the reason.
+  [AGENTS.md](../../../AGENTS.md), and one for a single folder into the `AGENTS.md` there
+  ([ADR-0016](ADR-0016-repository-layout.md)), with a link to the record, which holds the reason.
 
 The prose rules in [AGENTS.md](../../../AGENTS.md) apply in full.
 

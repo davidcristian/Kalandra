@@ -33,6 +33,7 @@ the rules for writing, numbering and editing one, including the row each new rec
 | [ADR-0014: The Expedition prices read the reward names of one picture in main](adr/ADR-0014-expedition-capture.md) | Off by default, on Windows; the stash marks share the hotkey; only an image of the reward names leaves the page, main reads it in memory with the text recognition of Windows, and an unsure reading gives no price. |
 | [ADR-0013: Kalandra reads the game window once per key press, and keeps no picture](adr/ADR-0013-game-capture.md) | The rules of Grinding Gear Games allow one reading of the screen per manual key press: main grants the overlay page one capture of the game window for each press, on Windows, and denies every other; the page copies one frame and ends the capture; no timer, log line or click starts a reading; a click, the wheel, `Esc` or another area hides what it showed. |
 | [ADR-0015: The price service keeps a copy of every price file it builds](adr/ADR-0015-price-history.md) | A gzip copy per league and cycle in its own Docker volume, which nginx does not serve; an error or less than 1 GB free skips the copy with a warning and never stops the live files; nothing deletes a copy by itself. |
+| [ADR-0016: The repo root holds one folder per kind of work](adr/ADR-0016-repository-layout.md) | `app/`, `services/` and `tools/`, a name that does not repeat its folder, only files in the root that a tool or a new reader looks for there, the rules of one folder in its own `AGENTS.md`, and one `CLAUDE.md`. |
 
 ## Contracts
 

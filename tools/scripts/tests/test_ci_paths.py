@@ -22,6 +22,8 @@ class ClassifyTest(unittest.TestCase):
             "docs/dev/refinements/index.md": {"scripts"},
             "docs/dev/refinements/tasks/001-a-task.md": set(),
             "AGENTS.md": {"scripts"},
+            "app/AGENTS.md": set(),
+            "services/AGENTS.md": set(),
             "README.md": set(),
             ".github/ISSUE_TEMPLATE/bug-report.yml": set(),
         }

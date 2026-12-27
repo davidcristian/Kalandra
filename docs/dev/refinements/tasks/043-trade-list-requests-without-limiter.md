@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** trade
-**Origin:** [AGENTS.md](../../../../AGENTS.md#architecture-rules)
+**Origin:** [app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules)
 **Verified:** 2026-10-27
 
 The proxy rule in Architecture rules of AGENTS.md says every search, fetch and exchange request goes through the

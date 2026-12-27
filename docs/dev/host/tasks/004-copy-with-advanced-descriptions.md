@@ -34,8 +34,7 @@ line. Bind the key to a mouse button, restart Kalandra, which reads the file onl
 price check. Bind the key back and restart Kalandra again. Compare the key log with the list above.
 
 **Pass.** Each claim holds. Paste one copied item, with its brace lines, into this file's History:
-it is real item text for a parser case ([AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass),
-rule 5).
+it is real item text for a parser case ([app/AGENTS.md](../../../../app/AGENTS.md#checks)).
 
 **Record.** The label exactly as the game writes it, the line from the file, and any difference,
 fixed on the page that states it in the same commit.

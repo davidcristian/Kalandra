@@ -126,7 +126,7 @@ The Changed paths job of `.github/workflows/test.yml` passes the changed paths o
 `main=`, `price_service=`, `scripts=`, `docs=` and `gamedata=` with `true` or `false` for `GITHUB_OUTPUT`.
 `RULES` maps a file, or a folder ending in `/`, to the jobs it affects, and the first rule that matches applies.
 `AGENTS.md` affects the Scripts job, because `test_bannedwords.py` and `test_commitlint.py` read its banned words
-table and its scope list.
+table and its scope list. `app/AGENTS.md` and `services/AGENTS.md` affect no job.
 `docs/dev/refinements/index.md` affects it too, because `test_backlogcheck.py` reads its task template.
 `app/renderer/src/assets/data/interfaces.ts` and `app/renderer/src/web/trade-host.ts` affect the Data tool job as well as the
 renderer, because `test_client_string_data.py` and `test_urls.py` in `tools/gamedata/` read them.

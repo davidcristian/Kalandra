@@ -7,7 +7,7 @@
 The renderer is a page served by the main process ([ADR-0004](ADR-0004-process-boundary.md)), and it needs data from
 other hosts: the official trade sites and the price files at `kalandra.ashoal.com`
 ([ADR-0006](ADR-0006-own-price-service.md)). The official trade site limits how many requests a client sends in a
-time window and announces those limits in response headers. [AGENTS.md](../../../AGENTS.md) records that it bans
+time window and announces those limits in response headers. [app/AGENTS.md](../../../app/AGENTS.md) records that it bans
 clients that exceed them.
 
 ## Decision

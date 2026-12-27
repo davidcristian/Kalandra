@@ -16,7 +16,7 @@ why needs the developer tools
 ([runbooks/in-game-check.md](../../runbooks/in-game-check.md#where-the-logs-are)).
 
 Done looks like: a new member of the `IpcEvent` union that sends a renderer log line to main, its
-sender and its handler, as [AGENTS.md](../../../../AGENTS.md#architecture-rules) describes for a new
+sender and its handler, as [app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules) describes for a new
 message, and the price file error sent through it, so that the line shows in Settings, Debug. The
 runbook then names that line.
 

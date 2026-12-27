@@ -5,7 +5,7 @@
 **Origin:** [app/main/src/shortcuts/HostClipboard.ts](../../../../app/main/src/shortcuts/HostClipboard.ts)
 **Verified:** 2026-10-27
 
-The game text rule in [AGENTS.md](../../../../AGENTS.md#architecture-rules) says game text comes
+The game text rule in [app/AGENTS.md](../../../../app/AGENTS.md#architecture-rules) says game text comes
 from the game data, never from string literals. `isPoeItem()` in `HostClipboard.ts` checks whether
 the clipboard text starts with a line from `LANGUAGE_DETECTOR`, a list of literals. Each entry holds
 the first line of copied item text (`Item Class: ` and its translations) and the rarity line of an

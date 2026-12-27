@@ -19,7 +19,7 @@ and `item_editor.sceptre` (`Sceptres`) exists while the editor offers no Sceptre
 
 Done looks like: one save key, `martialWeapon`, in the editor and the reader; an upgrade step that
 moves a saved `maritalWeapon` entry to `martialWeapon`, since `savedAugments` is part of the saved
-config ([AGENTS.md](../../../../AGENTS.md#the-one-hard-rule)); the label `Martial Weapons`; a test
+config ([app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule)); the label `Martial Weapons`; a test
 that a saved set is applied to a martial weapon; and the page updated in the same commit. The
 unused `Sceptre` member and `item_editor.sceptre` key are removed, or given a Sceptre group, in a
 commit of their own.

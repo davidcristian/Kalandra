@@ -57,7 +57,7 @@ loads no game data either, and the renderer loads the client strings of English 
 - A game patch that changes item text needs a new `gamedata` run and then `npm run make-index-files`
   ([game data update runbook](../runbooks/game-data-update.md)).
 - A parser fix adds the real copied item text as a test case under `app/renderer/specs/Parser/`
-  ([AGENTS.md](../../../AGENTS.md), What every change must pass). Item text in tests and fixtures keeps its
+  ([app/AGENTS.md](../../../app/AGENTS.md), Checks). Item text in tests and fixtures keeps its
   characters exactly as the game writes them.
 - Text that the game writes the same in all nine languages can stay a literal, and is listed here. The em dash
   (`"\u2014"`) before the tags of a `{ ... }` modifier line is the same: the game string `AdvancedModDisplayTags`

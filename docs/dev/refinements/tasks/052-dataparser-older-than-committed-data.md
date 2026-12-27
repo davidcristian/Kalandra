@@ -26,7 +26,7 @@ changes `tools/gamedata/src/` after 8 May is the rename to Kalandra on 18 Oct 20
 not have.
 
 A `--push` from this copy would remove the `map` field and the stat and item lines that only the
-committed data has. The generated files rule in AGENTS.md and
+committed data has. The generated files rule in app/AGENTS.md and
 [ADR-0007](../../adr/ADR-0007-game-text-from-game-data.md) say to stop and ask in this case.
 
 Done looks like: a decision for the maintainer. Bring this copy up to the committed data, by

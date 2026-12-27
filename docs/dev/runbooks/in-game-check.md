@@ -1,7 +1,7 @@
 # Runbook: checking in-game behavior on Windows
 
 An agent cannot run Path of Exile 2, so the behaviors below need the maintainer on Windows with the game running
-([AGENTS.md](../../../AGENTS.md#what-every-change-must-pass), rule 9). Each entry says what to press, what you should
+([app/AGENTS.md](../../../app/AGENTS.md#the-game-is-out-of-reach)). Each entry says what to press, what you should
 see and where the logs are. The default keys come from `defaultConfig()` in `app/renderer/src/web/Config.ts` and from each
 widget's `initInstance()`, not from the user pages. A change that leaves an entry unchecked names it in its summary, and
 a check that waits for the maintainer is a task in [docs/dev/host/](../host/index.md).

@@ -19,7 +19,7 @@ returns `en` for both, whatever the app's language. With the app set to English,
 
 Done looks like: the lookup uses the item class line, which differs between those languages, or
 uses `Rarity: ` only as a last resort, with a parser test for each case. A parser case uses real
-copied item text ([AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass)), so the Thai and
+copied item text ([app/AGENTS.md](../../../../app/AGENTS.md#checks)), so the Thai and
 Simplified Chinese samples come from the game ([host task 015](../../host/tasks/015-other-game-languages.md)).
 
 ## History

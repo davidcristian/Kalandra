@@ -50,7 +50,7 @@ package and `namespaceMap.json`, and the CI job runs the tests with no install s
 ## Consequences
 
 - A change to the file format updates the service, the app and the shared fixture in one commit, and runs both test
-  suites ([AGENTS.md](../../../AGENTS.md), What every change must pass).
+  suites ([services/AGENTS.md](../../../services/AGENTS.md), Prices).
 - When the price file is missing or the request fails, `Prices.ts` writes a warning to the console and keeps the
   prices it had. After a change of league or core currency it has none, so the price check has no estimate to show.
 - `kalandra.ashoal.com` is a service the maintainer runs. Deploying and checking it is in
@@ -58,7 +58,7 @@ package and `namespaceMap.json`, and the CI job runs the tests with no install s
 - The price service is under the AGPL v3 like the rest of the repo ([ADR-0002](ADR-0002-agpl-with-mit-notice.md)).
 - A cycle sends up to 277 requests to poe.ninja
   ([price-service.md](../modules/price-service.md#how-it-treats-poeninja)). So the service never runs in a test or a
-  loop, and a live run needs the maintainer's go-ahead ([AGENTS.md](../../../AGENTS.md), Safety).
+  loop, and a live run needs the maintainer's go-ahead ([services/AGENTS.md](../../../services/AGENTS.md), Prices).
 
 ## Alternatives rejected
 

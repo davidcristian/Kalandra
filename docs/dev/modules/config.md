@@ -5,7 +5,7 @@ league, the language, and each widget's settings and position. `app/renderer/src
 defaults and upgrades a saved one, and `app/main/src/host-files/ConfigStore.ts` reads and writes it as
 `apt-data/config.json` (`%APPDATA%\kalandra\apt-data\config.json` on Windows). Users install a new version over the
 old one and keep that file, so a saved config must survive every update: this is
-[the one hard rule](../../../AGENTS.md#the-one-hard-rule), and
+[the one hard rule](../../../app/AGENTS.md#the-one-hard-rule), and
 [ADR-0003](../adr/ADR-0003-config-survives-updates.md) gives its reasons. The flow from file to settings is in
 [architecture.md](../architecture.md#the-config-from-file-to-settings).
 
@@ -153,7 +153,7 @@ old one and keep that file, so a saved config must survive every update: this is
 
 ## Invariants
 
-- A change to the config shape follows [the one hard rule](../../../AGENTS.md#the-one-hard-rule). A widget's
+- A change to the config shape follows [the one hard rule](../../../app/AGENTS.md#the-one-hard-rule). A widget's
   default goes in its `initInstance()` or `defaultInstances()`, which `defaultConfig()` calls.
 - `defaultConfig()` returns `configVersion` 51, so the next step is `if (config.configVersion < 52)`, ending with
   `config.configVersion = 52`, and `defaultConfig()` then returns 52. No `< 20` and no `< 34` step exists. The code between the `< 21` and `< 22` steps runs on every

@@ -10,7 +10,7 @@ missing tests and decisions, which an agent or a contributor can pick up. A host
 code by itself. When a check finds a bug, the bug becomes a refinement, and when it finds a page
 wrong, the page is fixed.
 
-Rule 9 of [AGENTS.md](../../../AGENTS.md#what-every-change-must-pass) says an agent names each
+[app/AGENTS.md](../../../app/AGENTS.md#the-game-is-out-of-reach) says an agent names each
 in-game behavior it could not check and marks it unverified. A behavior that waits for the
 maintainer gets a task here. [runbooks/in-game-check.md](../runbooks/in-game-check.md) is the
 procedure every task here follows: the setup, where the logs are, and what to press and see for each

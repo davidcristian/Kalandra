@@ -106,7 +106,7 @@ no lines gives an empty category.
 `tests/fixtures/price_file.json` is the output of `build_league` for the saved responses in `tests/fixtures/ninja/`.
 `tests/test_service.py` checks that `build_league` returns exactly that text, and `app/renderer/specs/web/prices.test.ts`
 checks that the app reads prices from it. A format change updates `transform.py`, `Prices.ts` and the fixture in one
-commit ([AGENTS.md](../../../AGENTS.md)).
+commit ([services/AGENTS.md](../../../services/AGENTS.md#prices)).
 
 ### namespaceMap.json
 

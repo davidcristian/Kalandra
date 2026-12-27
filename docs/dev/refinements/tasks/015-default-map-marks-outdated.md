@@ -16,7 +16,7 @@ check in profile I shows the `map_check.has_outdated` message
 every language's `stats.ndjson`.
 
 Done looks like: the maintainer picks default marks that exist in the Path of Exile 2 data, the
-change follows the hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule) with an upgrade
+change follows the hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule) with an upgrade
 step that removes only these three defaults from an existing config, and a test checks that every
 default ref is in `stats.ndjson`. [013 on the host list](../../host/tasks/013-map-check.md)
 checks the marks in the game.

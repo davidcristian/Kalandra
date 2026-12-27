@@ -9,7 +9,7 @@ reads and writes: [gamedata.md](../modules/gamedata.md). Decision:
 
 The data is generated, never edited by hand: when the output is wrong, fix the generator or its inputs and run it
 again, and when this copy of the tool cannot produce the fix, stop and ask the maintainer
-([AGENTS.md](../../../AGENTS.md)). Steps 2 and 3 send requests to the official trade sites, so an agent asks the
+([app/AGENTS.md](../../../app/AGENTS.md#architecture-rules)). Steps 2 and 3 send requests to the official trade sites, so an agent asks the
 maintainer before each of them.
 
 ## What the machine needs

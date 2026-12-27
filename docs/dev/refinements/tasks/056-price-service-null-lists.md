@@ -19,8 +19,8 @@ python -I -B -c "import sys; sys.path.insert(0, '.'); from price_service import 
 (`restart: unless-stopped`), and `main()` in `__main__.py` starts a cycle at once. Each start then
 requests the league list and every overview up to the malformed one again. While poe.ninja keeps
 sending that response, the service repeats those requests on every restart. That breaks the limit
-in [AGENTS.md](../../../../AGENTS.md#safety) of one request per category an hour. The Safety
-section also says external input is parsed without throwing.
+in [services/AGENTS.md](../../../../services/AGENTS.md#prices) of one request per category an hour. The Safety
+section of the root AGENTS.md also says external input is parsed without throwing.
 
 Done looks like: both functions treat a value that is not a list as empty and log it, with a unit
 test in `services/prices/tests/` for `null` in each key, and `python -m unittest discover -s tests`

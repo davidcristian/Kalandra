@@ -21,7 +21,7 @@ sentence in docs/map-check.md is removed. The renderer has no library that mount
 so the remove logic moves into a function in `common.ts` that the test calls. Saved configs can
 already hold five-character strings, so the commit also decides whether an upgrade step rewrites
 them as three characters, under the hard rule in
-[AGENTS.md](../../../../AGENTS.md#the-one-hard-rule).
+[app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule).
 
 ## History
 

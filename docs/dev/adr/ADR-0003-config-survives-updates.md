@@ -14,7 +14,7 @@ Users install a new version over the old one and keep the file, and a user can s
 the renderer reads the file from `GET /config`, and `initConfig()` passes it to `upgradeConfig()`, which brings it to
 the current shape. The mechanism comes from Awakened PoE Trade, and Exiled Exchange 2 added steps to it. A user can
 also install an older version over a newer one, which leaves a file whose `configVersion` is above the app's.
-[AGENTS.md](../../../AGENTS.md), section The one hard rule, states the rule this record gives the reasons for.
+[app/AGENTS.md](../../../app/AGENTS.md), section The one hard rule, states the rule this record gives the reasons for.
 
 ## Decision
 

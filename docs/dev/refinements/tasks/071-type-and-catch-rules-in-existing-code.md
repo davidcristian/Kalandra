@@ -5,8 +5,8 @@
 **Origin:** [app/main/eslint.config.mjs](../../../../app/main/eslint.config.mjs)
 **Verified:** 2026-10-27
 
-Rule 7 of [AGENTS.md](../../../../AGENTS.md#what-every-change-must-pass) bans `any`, a cast through
-`unknown` and an error dropped by an empty `catch`. ESLint checks these in both processes with
+The TypeScript rule in [app/AGENTS.md](../../../../app/AGENTS.md#checks) bans `any` and a cast through
+`unknown`, and rule 7 of the root AGENTS.md bans an error dropped by an empty `catch`. ESLint checks these in both processes with
 `@typescript-eslint/no-explicit-any`, `no-empty` and two `no-restricted-syntax` patterns, one for a
 cast through `unknown` and one for an empty `.catch()` handler. The code that broke them when they
 were turned on is exempt:

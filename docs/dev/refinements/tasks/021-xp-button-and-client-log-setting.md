@@ -20,7 +20,7 @@ to `false`. So the first Save with the setting off removes the button, whatever 
 
 Done looks like: the button state follows `readClientLog` from the start, either by giving the
 default XP widget the `menu::skip` flag or by computing the flag from the setting. A change to the
-default widget follows the hard rule in [AGENTS.md](../../../../AGENTS.md#the-one-hard-rule), and
+default widget follows the hard rule in [app/AGENTS.md](../../../../app/AGENTS.md#the-one-hard-rule), and
 its upgrade step sets the flag on a saved config that has the setting off. A test covers a new
 config and a config with the setting on, and docs/xp-tracker.md changes in the same commit.
 
