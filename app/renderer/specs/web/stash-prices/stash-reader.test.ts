@@ -519,6 +519,22 @@ describe("the stash tab reader", () => {
     expect(reader.state.error).toMatch(/status 503/);
   });
 
+  it.each([
+    [403, true],
+    [429, false],
+    [503, false],
+  ])(
+    "takes a search refused with status %i as a block of these searches: %s",
+    async (status, isBlock) => {
+      const { queueBlocks } = await import("@/web/stash-prices/queue-block");
+      site.failure = { status, body: "<html></html>" };
+      await checkNow();
+
+      expect(reader.state.status).toBe("error");
+      expect(queueBlocks.value).toBe(isBlock ? 1 : 0);
+    },
+  );
+
   it("ends the check with a fetch error and keeps the listings it read", async () => {
     site.afterFetch = () => {
       if (site.fetches.length === 2) {

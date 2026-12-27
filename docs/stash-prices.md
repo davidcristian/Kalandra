@@ -45,6 +45,10 @@ If nothing shows, a message says why:
 | No stash tab found. | Open the tab and press the hotkey again. If the tab is open, [adjust the position](#adjust-the-position). |
 | Could not read the screen: | `Permission denied` means that **PoE window title** on the General page is wrong, or that the game runs as administrator: then start Kalandra as administrator too. |
 
+**The trade site blocked the stash and Expedition price searches** can show at any time: the trade site refused such a search, for a
+reason other than its rate limit. A bot check or a league that your account cannot enter can cause it too. On Windows, try
+[pricing the items you click](#price-items-one-by-one), which the trade site sees as normal price checks.
+
 ## Price items one by one
 
 **Use alternative Stash / Expedition price checking**, on the [Price overlay](/settings#price-overlay) page, prices only the

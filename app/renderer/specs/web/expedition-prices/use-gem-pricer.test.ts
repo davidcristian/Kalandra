@@ -124,6 +124,24 @@ describe("useGemPricer", () => {
     expect(site.senders).toEqual(["main", "main"]);
   });
 
+  it.each([
+    ["an automatic search", false, true],
+    ["a clicked gem, which is sent as main", true, false],
+  ])(
+    "tells whether the site blocks the queue when it refuses %s",
+    async (_, onClick, isBlock) => {
+      AppConfig().alternativePricing = onClick;
+      const { queueBlocks } = await import("@/web/stash-prices/queue-block");
+      const pricer = await start();
+      site.failure = { status: 403, body: "<html></html>" };
+      pricer.ask(NOVA);
+      await vi.advanceTimersByTimeAsync(HELD_MS);
+
+      expect(pricer.priceOf(NOVA)?.status).toBe("failed");
+      expect(queueBlocks.value).toBe(isBlock ? 1 : 0);
+    },
+  );
+
   it.each([20, 12])(
     "compares a level %i gem only with that level when it is asked to",
     async (level) => {

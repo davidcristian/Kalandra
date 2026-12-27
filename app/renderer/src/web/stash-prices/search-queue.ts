@@ -34,6 +34,8 @@ export interface SearchSources<T> {
     league: string,
     isAgain: boolean,
   ) => Promise<ListingPrice | string>;
+  /** Called with the error of a search that failed. */
+  onError?: (error: unknown) => void;
   /** Writes a line to main's log. */
   log: (message: string) => void;
 }
@@ -132,6 +134,7 @@ export function createSearchQueue<T>(sources: SearchSources<T>) {
       }
       lastLogged = null;
     } catch (error) {
+      sources.onError?.(error);
       const message = error instanceof Error ? error.message : String(error);
       if (message !== lastLogged) {
         lastLogged = message;

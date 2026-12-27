@@ -8,6 +8,7 @@ import {
   priceWithoutSearch,
   searchPrice,
 } from "./price-item";
+import { noteQueueError } from "./queue-block";
 import { countPrices, type PricerState, searchPause } from "./pricer-state";
 import { clampInterval, type ReaderSettings } from "./reader-settings";
 import type { StashListing } from "./stash-listings";
@@ -110,6 +111,7 @@ export function createStashPricer(sources: PricerSources) {
   }
 
   function fail(error: unknown, listingId: string, settings: ReaderSettings) {
+    noteQueueError(error);
     const message = error instanceof Error ? error.message : String(error);
     setPrice(listingId, { status: "failed", message });
     state.status = "error";

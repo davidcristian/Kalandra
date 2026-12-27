@@ -897,3 +897,48 @@ describe("the prices that a controller asks for", () => {
     expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
   });
 });
+
+describe("the note about blocked searches", () => {
+  async function block() {
+    const { queueBlocks } = await import("@/web/stash-prices/queue-block");
+    queueBlocks.value += 1;
+    await nextTick();
+  }
+
+  it("suggests the alternative price checking, and goes after 10 seconds", async () => {
+    const { note } = await start();
+    expect(note.value).toBeNull();
+    await block();
+
+    expect(note.value?.text).toBe("screen_reading.blocked_try_alternative");
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(note.value).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(note.value).toBeNull();
+  });
+
+  it("stays 10 seconds from the last block, and does not come back", async () => {
+    const { note } = await start();
+    await block();
+    await vi.advanceTimersByTimeAsync(6000);
+    await block();
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(note.value).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(note.value).toBeNull();
+
+    await block();
+    expect(note.value).toBeNull();
+  });
+
+  it.each<[string, Setup]>([
+    ["is on already", { config: { alternativePricing: true } }],
+    ["needs the picture of the tab", { stash: { captureEnabled: false } }],
+    ["does not exist, as on Linux", { userAgent: "Linux Electron/44.9.3" }],
+  ])("suggests nothing when that %s", async (_, setup) => {
+    const { note } = await start(setup);
+    await block();
+
+    expect(note.value?.text).toBe("screen_reading.blocked");
+  });
+});

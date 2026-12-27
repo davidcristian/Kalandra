@@ -601,6 +601,8 @@
     "no_panel": "No Expedition rewards found. Open a Remnant and press {key}.",
     "nothing_found": "Nothing to price found.",
     "failed": "Could not read the screen: {error}",
+    "blocked": "The trade site blocked the stash and Expedition price searches.",
+    "blocked_try_alternative": "The trade site blocked the stash and Expedition price searches. Try \"Use alternative Stash / Expedition price checking\" on the Price overlay page.",
     "press_remnant": "Press {key} at a Remnant to show prices",
     "stash_reminder": "Remind me of the hotkey in my hideout",
     "remnant_reminder": "Remind me of the hotkey in logbooks"

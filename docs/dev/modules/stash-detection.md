@@ -43,7 +43,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
-  find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+  find or why it failed. For 10 seconds (`BLOCKED_MS`) after the last block, once per start, it says that the trade site refused a search of the
+  queue with status 403 (`queueBlocks` in `stash-prices/queue-block.ts`), and names the alternative price checking where
+  that can help. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
   (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
   of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.

@@ -24,6 +24,7 @@ import {
 import { requireWidget } from "@/web/settings/utils";
 import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
+import { queueBlocks } from "@/web/stash-prices/queue-block";
 import { usesPicture } from "@/web/stash-prices/picture-mode";
 import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
@@ -41,6 +42,9 @@ export const REMINDER_MS = 5000;
 /** How long the note about a key press that showed nothing stays. */
 export const RESULT_MS = 8000;
 
+/** How long the note about blocked searches stays after the last one. */
+export const BLOCKED_MS = 10_000;
+
 /** A short text at the right edge of the overlay. */
 export interface ScreenNote {
   /** The key of its text. */
@@ -50,7 +54,9 @@ export interface ScreenNote {
     | "screen_reading.no_tab"
     | "screen_reading.no_panel"
     | "screen_reading.nothing_found"
-    | "screen_reading.failed";
+    | "screen_reading.failed"
+    | "screen_reading.blocked"
+    | "screen_reading.blocked_try_alternative";
   error?: string;
 }
 
@@ -234,6 +240,24 @@ export const useScreenReader = createGlobalState(() => {
     pricingMode.copied(copy);
   });
 
+  watch(queueBlocks, (count) => {
+    // Once per start, and a block while the note shows only makes it stay longer
+    if (count > 1 && !note.value?.text.startsWith("screen_reading.blocked")) {
+      return;
+    }
+    const config = AppConfig();
+    const canSwitch =
+      !config.alternativePricing &&
+      usesPicture({ ...config, alternativePricing: true });
+    showNote(
+      {
+        text: canSwitch
+          ? "screen_reading.blocked_try_alternative"
+          : "screen_reading.blocked",
+      },
+      BLOCKED_MS,
+    );
+  });
   watch(shown, (payload) => {
     Host.sendEvent({ name: "OVERLAY->MAIN::reading-shown", payload });
   });

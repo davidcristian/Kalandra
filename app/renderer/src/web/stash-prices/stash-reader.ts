@@ -1,5 +1,6 @@
 import { shallowReactive } from "vue";
 import { logToMain } from "@/web/background/log-to-main";
+import { noteQueueError } from "./queue-block";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { readAccount } from "./account-read";
 import { createListingStore } from "./listing-store";
@@ -132,6 +133,7 @@ export function createStashReader(sources: ReaderSources) {
   }
 
   function fail(error: unknown) {
+    noteQueueError(error);
     const message = error instanceof Error ? error.message : String(error);
     state.status = "error";
     state.error = message;

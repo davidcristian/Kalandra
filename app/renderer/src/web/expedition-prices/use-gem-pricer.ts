@@ -14,6 +14,7 @@ import {
   searchHold,
   searchWait,
 } from "@/web/stash-prices/search-hold";
+import { noteQueueError } from "@/web/stash-prices/queue-block";
 import { longSearchCount } from "@/web/stash-prices/stash-requests";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
@@ -68,6 +69,9 @@ export const useGemPricer = createGlobalState(() => {
           exactGemLevel: exactLevel,
         },
       );
+    },
+    onError: (error) => {
+      if (!AppConfig().alternativePricing) noteQueueError(error);
     },
     log: (message) => {
       logToMain("warn", message);

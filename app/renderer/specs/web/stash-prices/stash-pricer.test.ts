@@ -533,6 +533,15 @@ describe("the stash pricer", () => {
     expect(pricer.state.error).toBeNull();
   });
 
+  it("takes a refused search as a block of these searches", async () => {
+    const { queueBlocks } = await import("@/web/stash-prices/queue-block");
+    site.failure = { status: 403, body: "<html></html>" };
+    await show([listing("a", HAMMER)], PACE);
+
+    expect(priceOf("a")?.status).toBe("failed");
+    expect(queueBlocks.value).toBe(1);
+  });
+
   it("puts a listing back when the price check holds its fetches too long, and fetches it later", async () => {
     site.offers = offers(Array.from({ length: 15 }, () => 10));
     await show([listing("a", HAMMER), listing("b", MAUL)]);
