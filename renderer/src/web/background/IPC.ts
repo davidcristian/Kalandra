@@ -5,6 +5,7 @@ import type {
   HostState,
 } from "@ipc/types";
 import type { ConfigProblem } from "@ipc/config-problem";
+import type { LogProblem } from "@ipc/screen-reading";
 import {
   IMPORT_ROUTE,
   type ImportedSettings,
@@ -39,8 +40,8 @@ class HostTransport {
   updateInfo = shallowRef<UpdateInfo>({ state: "initial" });
   /** The hotkeys of the saved config that main did not register, which the Settings window marks. */
   unregisteredHotkeys = shallowRef<UnregisteredHotkey[]>([]);
-  /** False while main cannot find the game's log, or finds more than one. */
-  isLogFound = shallowRef(true);
+  /** What is wrong with the game's log, as main sent it last. */
+  logProblem = shallowRef<LogProblem | null>(null);
   /** Why main sent no saved config at start although config.json exists, which the start message names. */
   configProblem = shallowRef<ConfigProblem | null>(null);
   /** The focus of the game window and the overlay that main sent last, also sent to each page that connects. */
@@ -62,8 +63,8 @@ class HostTransport {
     this.onEvent("MAIN->CLIENT::unregistered-hotkeys", (e) => {
       this.unregisteredHotkeys.value = e.hotkeys;
     });
-    this.onEvent("MAIN->CLIENT::log-found", ({ isFound }) => {
-      this.isLogFound.value = isFound;
+    this.onEvent("MAIN->CLIENT::log-problem", ({ problem }) => {
+      this.logProblem.value = problem;
     });
     this.onEvent("MAIN->OVERLAY::focus-change", (focus) => {
       this.focus.value = focus;

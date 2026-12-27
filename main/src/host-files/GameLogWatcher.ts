@@ -3,6 +3,7 @@ import path from "path";
 import { app } from "electron";
 import { steamLibraryFile, steamLogFiles } from "./steam-logs";
 import { guessFileLocation } from "./utils";
+import type { LogProblem } from "../../../ipc/screen-reading";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
 import { LineSplitter } from "./LineSplitter";
@@ -81,6 +82,8 @@ export class GameLogWatcher {
   // The logFile whose file is open or opening; null makes the next restart open it again
   private _wantedPath: string | null = null;
   private _state: WatchState | null = null;
+  /** Whether the open log was old, and the game wrote nothing to it since. */
+  private _isOutdated = false;
 
   constructor(
     private server: ServerEvents,
@@ -92,12 +95,18 @@ export class GameLogWatcher {
     private steamLibraries = steamLibraryFile(process.platform),
   ) {}
 
-  /** Follows the log at the path, or in a default folder, and tells the page whether it does. */
+  /** Follows the log at the path, or in a default folder, and tells the page what is wrong with it. */
   async restart(logFile: string, readLog: boolean) {
     await this.follow(logFile, readLog);
+    const isMissing = readLog && this._state === null;
+    this.sendProblem(isMissing ? "not-found" : null);
+  }
+
+  private sendProblem(problem: LogProblem | null) {
+    const isOutdated = this._state !== null && this._isOutdated;
     this.server.sendEventTo("broadcast", {
-      name: "MAIN->CLIENT::log-found",
-      payload: { isFound: !readLog || this._state !== null },
+      name: "MAIN->CLIENT::log-problem",
+      payload: { problem: isOutdated ? "outdated" : problem },
     });
   }
 
@@ -159,6 +168,7 @@ export class GameLogWatcher {
         readBuff: Buffer.allocUnsafe(64 * 1024),
         lines: new LineSplitter(this.logger),
       };
+      this._isOutdated = !isRecent;
     } catch (err) {
       this._wantedPath = null;
       this.logger.write(
@@ -245,6 +255,10 @@ export class GameLogWatcher {
         if (!bytesRead) break;
 
         state.offset += bytesRead;
+        if (this._isOutdated) {
+          this._isOutdated = false;
+          this.sendProblem(null);
+        }
         const lines = state.lines.push(readBuff.subarray(0, bytesRead));
         if (lines.length) {
           this.server.sendEventTo("broadcast", {

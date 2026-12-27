@@ -179,24 +179,55 @@ describe("the last area of the log", () => {
   });
 });
 
-describe("whether the page knows that the log is followed", () => {
-  const found = () =>
+describe("what the page knows of the log", () => {
+  const problems = () =>
     server.sent.flatMap((event) =>
-      event.name === "MAIN->CLIENT::log-found" ? [event.payload.isFound] : [],
+      event.name === "MAIN->CLIENT::log-problem" ? [event.payload.problem] : [],
     );
 
   it("is told at each restart, also at one that changes nothing", async () => {
     await fs.writeFile(file, "");
     await watcher.restart(file, true);
     await watcher.restart(file, true);
-    expect(found()).toEqual([true, true]);
+    expect(problems()).toEqual([null, null]);
   });
 
   it("is told that no log is there, and again once the user turns it off", async () => {
     await watcher.restart(file, true);
-    expect(found()).toEqual([false]);
+    expect(problems()).toEqual(["not-found"]);
     await watcher.restart(file, false);
-    expect(found()).toEqual([false, true]);
+    expect(problems()).toEqual(["not-found", null]);
+  });
+
+  it("is told of a log that the game left, until the game writes to it", async () => {
+    await fs.writeFile(file, "an old line\n");
+    const written = new Date(Date.now() - AREA_MAX_AGE_MS - 1000);
+    await fs.utimes(file, written, written);
+    await watcher.restart(file, true);
+    await watcher.restart(file, true);
+    await files.change(file);
+    expect(problems()).toEqual(["outdated", "outdated"]);
+
+    await fs.appendFile(file, "a new line\n");
+    await files.change(file);
+    await fs.appendFile(file, "another\n");
+    await files.change(file);
+    await watcher.restart(file, true);
+    expect(problems().slice(2)).toEqual([null, null]);
+  });
+
+  it("is told nothing of an old log once the user turns it off or sets the path of another", async () => {
+    await fs.writeFile(file, "an old line\n");
+    const written = new Date(Date.now() - AREA_MAX_AGE_MS - 1000);
+    await fs.utimes(file, written, written);
+    await watcher.restart(file, true);
+    await watcher.restart(file, false);
+
+    await watcher.restart(file, true);
+    const current = path.join(folder, "Current.txt");
+    await fs.writeFile(current, "");
+    await watcher.restart(current, true);
+    expect(problems()).toEqual(["outdated", null, "outdated", null]);
   });
 
   it("is told that none is followed when two are there", async () => {
@@ -205,7 +236,7 @@ describe("whether the page knows that the log is followed", () => {
     await fs.writeFile(second, "");
     createWatcher([file, second]);
     await watcher.restart("", true);
-    expect(found()).toEqual([false]);
+    expect(problems()).toEqual(["not-found"]);
   });
 });
 

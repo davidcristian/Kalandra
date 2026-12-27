@@ -131,7 +131,7 @@ describe("the game log that the price overlay needs", () => {
   }
 
   afterEach(() => {
-    Host.isLogFound.value = true;
+    Host.logProblem.value = null;
   });
 
   it("locks the switch until the button of the box allows it", async () => {
@@ -154,17 +154,23 @@ describe("the game log that the price overlay needs", () => {
     expect(isLocked).toBe(false);
   });
 
-  it("opens the General page when the log is not found, and keeps the switch", async () => {
-    Host.isLogFound.value = false;
-    const { html, box, opened, isLocked } = await page(true, false);
-    expect(html).toContain(NOT_FOUND);
-    expect(isLocked).toBe(false);
-    box.solve();
-    expect(opened).toEqual(["general"]);
-  });
+  it.each([
+    ["not-found", NOT_FOUND],
+    ["outdated", "The Client.txt that Kalandra reads is outdated"],
+  ] as const)(
+    "opens the General page for a log that is %s, and keeps the switch",
+    async (problem, text) => {
+      Host.logProblem.value = problem;
+      const { html, box, opened, isLocked } = await page(true, false);
+      expect(html).toContain(text);
+      expect(isLocked).toBe(false);
+      box.solve();
+      expect(opened).toEqual(["general"]);
+    },
+  );
 
   it("does not say that the log is not found before the user saves the setting", async () => {
-    Host.isLogFound.value = false;
+    Host.logProblem.value = "not-found";
     setupTests({ readClientLog: false, widgets: AppConfig().widgets });
     const draft = { ...AppConfig(), readClientLog: true };
     const app = createSSRApp(PriceOverlay, { config: draft }).use(plugin);

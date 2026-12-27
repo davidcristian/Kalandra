@@ -133,7 +133,8 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 
 The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
 league and enter your account name. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
-needs to know your area. When Kalandra finds no `Client.txt`, or more than one, the box says so.
+needs to know your area. When Kalandra finds no `Client.txt`, or more than one, or the game wrote nothing to it for an hour before Kalandra read it,
+as with one that an old install left, the box says so.
 
 | Label | Default | What it changes |
 | --- | --- | --- |

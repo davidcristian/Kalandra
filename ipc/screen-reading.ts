@@ -80,14 +80,17 @@ interface IpcLastArea {
   payload: { line: string };
 }
 
-/** Whether main follows the game's `Client.txt`, which is true too while the user does not let it. */
-interface IpcLogFound {
-  name: "MAIN->CLIENT::log-found";
-  payload: { isFound: boolean };
+/** Why main gets no area from the log: it finds none or more than one, or the game no longer writes to the one it follows. */
+export type LogProblem = "not-found" | "outdated";
+
+/** What is wrong with the game's `Client.txt`, or null, also while the user does not let main read it. */
+interface IpcLogProblem {
+  name: "MAIN->CLIENT::log-problem";
+  payload: { problem: LogProblem | null };
 }
 
 export type IpcScreenReading =
-  | IpcLogFound
+  | IpcLogProblem
   | IpcLastArea
   | IpcReadingShown
   | IpcCloseReading

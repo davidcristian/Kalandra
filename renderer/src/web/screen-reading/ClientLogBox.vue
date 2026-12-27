@@ -20,6 +20,7 @@ import { configModelValue, configProp } from "../settings/utils";
 const TEXT = {
   "not-allowed": { text: ":log_needed", button: ":log_allow" },
   "not-found": { text: ":log_not_found", button: ":log_open_general" },
+  "outdated": { text: ":log_outdated", button: ":log_open_general" },
 };
 
 /** The box that says what the price overlay needs to read the game's log, or nothing while it reads it. */
@@ -32,16 +33,15 @@ export default defineComponent({
     const problem = computed<keyof typeof TEXT | null>(() => {
       if (!isAllowed.value) return "not-allowed";
       // main looks for the file only once the setting is saved
-      const isLooked = AppConfig().readClientLog;
-      return isLooked && !Host.isLogFound.value ? "not-found" : null;
+      return AppConfig().readClientLog ? Host.logProblem.value : null;
     });
     return {
       t,
       TEXT,
       problem,
       solve() {
-        if (problem.value === "not-found") emit("open-general");
-        else isAllowed.value = true;
+        if (problem.value === "not-allowed") isAllowed.value = true;
+        else emit("open-general");
       },
     };
   },
