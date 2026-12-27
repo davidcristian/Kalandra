@@ -1,9 +1,9 @@
 # Runbook: deploying the price service
 
-How to run `priceService/` on a machine with Docker Compose so that `https://kalandra.ashoal.com/prices/` serves its
+How to run `services/prices/` on a machine with Docker Compose so that `https://kalandra.ashoal.com/prices/` serves its
 files, how to check it, and what to do when it fails. What the service writes and why:
 [price-service.md](../modules/price-service.md). Running it without Docker:
-[priceService/README.md](../../../priceService/README.md). Decision: [ADR-0006](../adr/ADR-0006-own-price-service.md).
+[services/prices/README.md](../../../services/prices/README.md). Decision: [ADR-0006](../adr/ADR-0006-own-price-service.md).
 
 Every installed copy of the app reads these files, so a deploy is an outward-facing change: an agent asks the
 maintainer before running any step here ([AGENTS.md](../../../AGENTS.md), Safety). A cycle is one pass in which the
@@ -13,12 +13,12 @@ service runs a cycle at once, which sends up to 277 requests to poe.ninja
 
 ## What runs
 
-`priceService/compose.yaml` (project `kalandra-prices`) runs three containers on one network:
+`services/prices/compose.yaml` (project `kalandra-prices`) runs three containers on one network:
 
 | Service | Image | Does |
 | --- | --- | --- |
-| `prices` | built from `priceService/Dockerfile` on the `python` 3.12 slim image, with the repo root as the build context | runs `python -m price_service` as the user `prices` writes to the `prices` volume at `/srv/prices` and keeps a copy of each file in the `history` volume at `/srv/history`; restarts unless stopped |
-| `web` | `nginx`, the stable line on Alpine | serves the `prices` volume read only under `/prices/` with `priceService/nginx.conf`, and publishes port 8080 on the host's loopback interface only |
+| `prices` | built from `services/prices/Dockerfile` on the `python` 3.12 slim image, with the repo root as the build context | runs `python -m price_service` as the user `prices` writes to the `prices` volume at `/srv/prices` and keeps a copy of each file in the `history` volume at `/srv/history`; restarts unless stopped |
+| `web` | `nginx`, the stable line on Alpine | serves the `prices` volume read only under `/prices/` with `services/prices/nginx.conf`, and publishes port 8080 on the host's loopback interface only |
 | `tunnel` (profile `tunnel`) | `cloudflare/cloudflared` | connects out to Cloudflare Tunnel with `TUNNEL_TOKEN`, so the machine opens no port to the internet |
 
 `nginx.conf` sends every file as `application/json`, compresses files of 1024 bytes or more with gzip, adds
@@ -38,8 +38,8 @@ sends the requests for the public hostname through that connection.
 
 1. In Cloudflare Zero Trust, create a tunnel. Give it the public hostname `kalandra.ashoal.com` with the service
    `http://web:80`, which is the `web` container on the compose network.
-2. Put the tunnel's token in `priceService/.env` as `TUNNEL_TOKEN=<token>`. Git ignores this file (the root
-   `.gitignore`). Make it readable by its owner only (`chmod 600 priceService/.env`) and never commit it. A
+2. Put the tunnel's token in `services/prices/.env` as `TUNNEL_TOKEN=<token>`. Git ignores this file (the root
+   `.gitignore`). Make it readable by its owner only (`chmod 600 services/prices/.env`) and never commit it. A
    `PRICE_CONTACT=<url>` line in the same file changes the contact the service sends to poe.ninja.
 3. In the Cloudflare zone that holds `kalandra.ashoal.com`, add a cache rule that makes `kalandra.ashoal.com/prices/*`
    eligible for cache and uses the origin's Cache-Control. Cloudflare does not cache JSON without such a rule, so
@@ -47,7 +47,7 @@ sends the requests for the public hostname through that connection.
 
 ## Deploy or update
 
-From `priceService/`, in a checkout of the commit to deploy:
+From `services/prices/`, in a checkout of the commit to deploy:
 
 ```sh
 docker compose --profile tunnel up -d --build
@@ -160,7 +160,7 @@ that fails with no earlier copy skips the whole league.
 | --- | --- | --- |
 | `<url>: HTTP <status>` or `<url>: <error>` | a request failed and the service has no earlier copy of that URL | nothing; the next cycle sends the request again. If the same category fails in every cycle, compare its `type` with the categories on poe.ninja's PoE 2 economy pages, change or remove it in `namespaceMap.json` and deploy with `--build`. The app reads the same file, so the change also goes into the next app release |
 | `no Currency category to take exchange rates from` | the image's `namespaceMap.json` has no entry with the type `Currency` and `cx: true` | restore the entry and deploy with `--build` |
-| `exchange core in <currency> has no divine rate`, `exchange response has no core` or `exchange core needs rates, primary and secondary` | the league's `Currency` overview has no rates the service can convert | if it repeats in every cycle, poe.ninja's format changed: save the new response under `priceService/tests/fixtures/ninja/`, change `transform.py` and its tests, and deploy |
+| `exchange core in <currency> has no divine rate`, `exchange response has no core` or `exchange core needs rates, primary and secondary` | the league's `Currency` overview has no rates the service can convert | if it repeats in every cycle, poe.ninja's format changed: save the new response under `services/prices/tests/fixtures/ninja/`, change `transform.py` and its tests, and deploy |
 | `<type>: core in <currency> has no divine rate to convert its lines` | that category's overview gives its values in a currency it has no divine rate for | the same as the row above |
 | `<type> overview is not an object` | poe.ninja returned JSON that is not an object | the same as the row above |
 | `Out of range float values are not JSON compliant: inf` or `int too large to convert to float` | a value in one of the league's overviews becomes too large for a float in the conversion to divines | the same as the row above |
@@ -171,7 +171,7 @@ an earlier cycle, so that category's prices are one cycle older. It needs action
 
 `WARNING exchange core rates [<names>] are not numbers and are left out` means a league's `Currency` overview has
 rates the app cannot read, and its file leaves them out. If it repeats in every cycle, poe.ninja's format changed:
-save the new response under `priceService/tests/fixtures/ninja/` and check `exchange_core` in `transform.py`.
+save the new response under `services/prices/tests/fixtures/ninja/` and check `exchange_core` in `transform.py`.
 
 ### The history has gaps
 

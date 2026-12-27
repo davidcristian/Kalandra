@@ -5,7 +5,7 @@ from pathlib import Path
 from price_service.ninja import Reply
 
 FIXTURES = Path(__file__).parent / "fixtures"
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 NAMESPACE_MAP = REPO / "app" / "renderer" / "public" / "data" / "namespaceMap.json"
 
 

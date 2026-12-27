@@ -33,4 +33,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 htmlcov/
-priceService/.env
+services/prices/.env

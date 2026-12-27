@@ -1,15 +1,15 @@
 {
   "include": [
-    "priceService",
+    "services/prices",
     "scripts"
   ],
   "typeCheckingMode": "strict",
   "pythonVersion": "3.12",
   "executionEnvironments": [
     {
-      "root": "priceService",
+      "root": "services/prices",
       "extraPaths": [
-        "priceService/tests"
+        "services/prices/tests"
       ]
     },
     {

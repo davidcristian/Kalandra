@@ -3,7 +3,7 @@
 **Purpose.** The price check widget shows a parsed item, turns it into search filters for the official trade site,
 sends the search and lists the cheapest offers, and shows an estimate from Kalandra's price file. The trade site is
 the Path of Exile trade website on one of the official hosts in `PROXY_HOSTS` (`app/main/src/proxy.ts`), with its API
-under `/api/trade2/`. The price file is the hourly JSON file that `priceService/` builds from poe.ninja for each
+under `/api/trade2/`. The price file is the hourly JSON file that `services/prices/` builds from poe.ninja for each
 league ([price-service.md](price-service.md)). This doc also covers the background modules the window reads:
 `web/background/Prices.ts`, `price-source.ts` and `Leagues.ts`. Every request below to another host goes through
 `Host.proxy("<host>/<path>")`, which fetches `/proxy/<host>/<path>` from main with the `x-kalandra-proxy` header
@@ -177,7 +177,7 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
 - **Prices come only from the price file** ([ADR-0006](../adr/ADR-0006-own-price-service.md)). No code here
   requests poe.ninja. `findPriceByQuery` links the item to its poe.ninja page in the selected league, which the
   price trend opens with `window.open` on a click, and finds no price while no league is selected.
-- **The price file's key order and file names are shared with `priceService/`**: see
+- **The price file's key order and file names are shared with `services/prices/`**: see
   [why the key order is a format](price-service.md#why-the-key-order-is-a-format) and
   [the files](price-service.md#the-files).
 - **Trade responses are untrusted.** `readTradeData()` in `trade/trade-response.ts` reads the search, fetch,

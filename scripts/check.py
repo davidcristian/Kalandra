@@ -33,10 +33,10 @@ STEPS = (
     Step("main build", "app/main", ("npm", "run", "build")),
     Step(
         "price service tests",
-        "priceService",
+        "services/prices",
         (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests"),
     ),
-    Step("price service coverage", "priceService", (PYTHON, "-m", "coverage", "report")),
+    Step("price service coverage", "services/prices", (PYTHON, "-m", "coverage", "report")),
     Step("script tests", "scripts", (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests")),
     Step("script coverage", "scripts", (PYTHON, "-m", "coverage", "report")),
     Step("docs build", "docs", ("npm", "run", "build")),

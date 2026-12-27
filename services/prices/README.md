@@ -8,9 +8,9 @@ to poe.ninja's API.
 Python 3.12 or newer, standard library only.
 
 - What it writes, the file format, why its key order matters and how it treats poe.ninja:
-  [docs/dev/modules/price-service.md](../docs/dev/modules/price-service.md).
+  [docs/dev/modules/price-service.md](../../docs/dev/modules/price-service.md).
 - Deploying it with Docker Compose, updating its images, checking it and fixing a failed deploy:
-  [docs/dev/runbooks/price-service-deploy.md](../docs/dev/runbooks/price-service-deploy.md).
+  [docs/dev/runbooks/price-service-deploy.md](../../docs/dev/runbooks/price-service-deploy.md).
 
 ## Test
 
@@ -37,12 +37,12 @@ PRICE_OUTPUT_DIR=/tmp/prices PRICE_NAMESPACE_MAP=../renderer/public/data/namespa
 A cycle requests poe.ninja's league list and every category of each league, then writes the files. `--once` runs one
 cycle and exits. Without it, the service runs a cycle every `PRICE_INTERVAL_MINUTES` until it is stopped. A cycle
 sends up to 277 requests to poe.ninja
-([how it treats poe.ninja](../docs/dev/modules/price-service.md#how-it-treats-poeninja)), so ask the maintainer
+([how it treats poe.ninja](../../docs/dev/modules/price-service.md#how-it-treats-poeninja)), so ask the maintainer
 before a live run, and never run it in a loop.
 
 ## Configure
 
 The service reads environment variables once, at start. The variables and their defaults are listed in
-[the module doc](../docs/dev/modules/price-service.md#environment). In Docker, the image sets `PRICE_OUTPUT_DIR`,
+[the module doc](../../docs/dev/modules/price-service.md#environment). In Docker, the image sets `PRICE_OUTPUT_DIR`,
 `PRICE_HISTORY_DIR` and `PRICE_NAMESPACE_MAP`, and `compose.yaml` takes `PRICE_CONTACT` and `TUNNEL_TOKEN` from the shell or from
-`priceService/.env`, which git ignores.
+`services/prices/.env`, which git ignores.

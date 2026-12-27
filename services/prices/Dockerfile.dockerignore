@@ -1,4 +1,4 @@
 *
-!priceService/price_service/
+!services/prices/price_service/
 !app/renderer/public/data/namespaceMap.json
 **/__pycache__

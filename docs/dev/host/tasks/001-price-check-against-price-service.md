@@ -7,7 +7,7 @@
 
 **Claims.** The app's price estimates come from Kalandra's own price service. `load()` in
 `app/renderer/src/web/background/Prices.ts` requests `kalandra.ashoal.com/prices/<file>` through main's
-`/proxy` route. Both test suites read `priceService/tests/fixtures/price_file.json`, so the tests
+`/proxy` route. Both test suites read `services/prices/tests/fixtures/price_file.json`, so the tests
 show that the service and the app read the same format. No price check in the game has used a live
 file yet.
 

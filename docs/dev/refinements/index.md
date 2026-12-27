@@ -49,7 +49,7 @@ layout and its reasons.
 # <What is wrong, as a statement>
 
 **Status:** open
-**Area:** <config, main, renderer, parser, trade, docs, data, dataparser, priceservice, ci, release, repo or rules>
+**Area:** <config, main, renderer, parser, trade, docs, data, dataparser, prices, ci, release, repo or rules>
 **Origin:** [<the file or doc it came from>](<relative link>)
 **Verified:** <date the claim was last checked against the code>
 

@@ -13,7 +13,7 @@ storing it.
 
 **1. After it writes a league's file, the service stores a gzip copy of the same bytes.** The path is
 `<league>/<UTC time>.json.gz` in `PRICE_HISTORY_DIR`, such as `runesofaldur/2026-12-23T14-05Z.json.gz`
-(`PriceHistory` in `priceService/price_service/history.py`). Reason: the copy is exact, so a later database can be
+(`PriceHistory` in `services/prices/price_service/history.py`). Reason: the copy is exact, so a later database can be
 built from it in any form, and it needs no further request to poe.ninja. The time has minutes because a cycle's length
 varies: two cycles can write the same league at 14:00 and 14:59, and a name with only the hour would keep one of them.
 

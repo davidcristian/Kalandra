@@ -13,7 +13,7 @@ visitor to the sign-in page. So nobody can open an issue.
 These send users to the issues page: the user pages `docs/index.md`, `docs/issues.md`,
 `docs/invalid-json.md` and `docs/settings.md`, the About page (`about.vue`) and
 `.github/ISSUE_TEMPLATE/bug-report.yml`. The price service also sends that page as its contact in
-its User-Agent (`DEFAULT_CONTACT` in `priceService/price_service/__main__.py`).
+its User-Agent (`DEFAULT_CONTACT` in `services/prices/price_service/__main__.py`).
 
 `.github/ISSUE_TEMPLATE/config.yml` lists three `contact_links` for the page where a user picks an
 issue type: Feature Request (`/discussions/categories/ideas`), Help/Q&A

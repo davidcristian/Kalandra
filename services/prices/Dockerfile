@@ -1,5 +1,5 @@
 # Build from the repo root, since the image needs the app's namespaceMap.json:
-# docker build -f priceService/Dockerfile .
+# docker build -f services/prices/Dockerfile .
 FROM python:3.12.15-slim-trixie
 
 RUN useradd --system --uid 10001 --no-create-home prices \
@@ -7,7 +7,7 @@ RUN useradd --system --uid 10001 --no-create-home prices \
     && chown prices /srv/prices /srv/history
 
 WORKDIR /app
-COPY priceService/price_service ./price_service
+COPY services/prices/price_service ./price_service
 COPY app/renderer/public/data/namespaceMap.json ./namespaceMap.json
 
 ENV PYTHONUNBUFFERED=1 \

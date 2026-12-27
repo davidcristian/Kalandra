@@ -8,7 +8,7 @@ describes the parts of the app and how they talk to each other.
 ## What you need
 
 - **Node 24 and npm.** Every CI job that runs Node sets up version 24.
-- **Python 3.12 or newer.** `priceService/` uses only the standard library, and CI tests it on
+- **Python 3.12 or newer.** `services/prices/` uses only the standard library, and CI tests it on
   3.12. `dataParser/` imports `typing.override`, which Python added in 3.12, and the packages in
   `dataParser/requirements.txt` ([dataparser.md](modules/dataparser.md#setup)).
 - **pre-commit and coverage**, for example `pip install pre-commit coverage`. Run
@@ -103,7 +103,7 @@ part alone:
 | Pre-commit hooks | `pre-commit run --all-files` in the repo root |
 | Renderer | `npm run make-index-files`, `npm run lint`, `npx vitest run --coverage` and `npm run build` in `app/renderer/` |
 | Main process | `npm test -- --coverage` and `npm run build` in `app/main/` |
-| Price service | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report`, in `priceService/` |
+| Price service | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report`, in `services/prices/` |
 | Scripts | the same two commands in `scripts/` |
 | Docs site | `npm run build` in `docs/` |
 | Data tool | `python -m pytest` in `dataParser/`, then `pre-commit run -c dataParser/.pre-commit-config.yaml --all-files` in the repo root |
@@ -122,7 +122,7 @@ part alone:
   `content-security-policy.ts` with `tsconfig.node.json`. `npm run build` there checks only `src/`
   and `specs/`.
 - `--coverage` and `coverage report` fail when a suite covers less than the floor in its config:
-  `vitest.config.ts` in `app/renderer/` and `app/main/`, and `.coveragerc` in `priceService/` and
+  `vitest.config.ts` in `app/renderer/` and `app/main/`, and `.coveragerc` in `services/prices/` and
   `scripts/`. Vitest counts every `.ts` file under `src/`, so a `.ts` file no test loads counts
   as uncovered. The renderer's `.vue` components are not counted.
 - `npm run lint` in `app/renderer/` or `app/main/` runs ESLint on `src/` and `specs/`, and in `app/main/`
@@ -227,5 +227,5 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
 
 The runbooks are listed in [docs/dev/index.md](index.md#runbooks).
 
-How to run and test the price service is in [priceService/README.md](../../priceService/README.md), and
+How to run and test the price service is in [services/prices/README.md](../../services/prices/README.md), and
 the data tool's options are in [dataParser/README.md](../../dataParser/README.md).

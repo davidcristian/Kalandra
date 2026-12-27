@@ -1,8 +1,8 @@
 # A null list in a poe.ninja response stops the price service
 
 **Status:** done 2026-10-18
-**Area:** priceservice
-**Origin:** [priceService/price_service/transform.py](../../../../priceService/price_service/transform.py)
+**Area:** prices
+**Origin:** [services/prices/price_service/transform.py](../../../../services/prices/price_service/transform.py)
 **Verified:** 2026-10-18
 
 `exchange_lines()` and `stash_lines()` in `transform.py` loop over `response.get("items", [])` and
@@ -10,7 +10,7 @@
 known core currency and `"lines": null` or `"items": null` raises `TypeError`:
 
 ```sh
-cd priceService
+cd services/prices
 python -I -B -c "import sys; sys.path.insert(0, '.'); from price_service import transform; transform.stash_lines({'core': {'primary': 'divine'}, 'lines': None})"
 ```
 
@@ -23,7 +23,7 @@ in [AGENTS.md](../../../../AGENTS.md#safety) of one request per category an hour
 section also says external input is parsed without throwing.
 
 Done looks like: both functions treat a value that is not a list as empty and log it, with a unit
-test in `priceService/tests/` for `null` in each key, and `python -m unittest discover -s tests`
+test in `services/prices/tests/` for `null` in each key, and `python -m unittest discover -s tests`
 passes. [modules/price-service.md](../../modules/price-service.md) states the behavior. The
 traceback case in
 [runbooks/price-service-deploy.md](../../runbooks/price-service-deploy.md#prices-is-unhealthy) no

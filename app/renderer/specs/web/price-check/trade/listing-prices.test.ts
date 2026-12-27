@@ -57,7 +57,7 @@ function readFixture(file: string): string {
 function priceFileWithGreaterChaosOrb(): string {
   const file: PriceFile = JSON.parse(
     readFixture(
-      "../../../../../../priceService/tests/fixtures/price_file.json",
+      "../../../../../../services/prices/tests/fixtures/price_file.json",
     ),
   );
   const currency = present(

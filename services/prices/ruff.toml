@@ -1,4 +1,4 @@
-# Lint and format settings for priceService/. Each ignored rule has its reason.
+# Lint and format settings for services/prices/. Each ignored rule has its reason.
 target-version = "py312"
 line-length = 120
 

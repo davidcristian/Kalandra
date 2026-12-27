@@ -1,5 +1,5 @@
-# The settings in priceService/ruff.toml, plus the exceptions these command line tools need.
-extend = "../priceService/ruff.toml"
+# The settings in services/prices/ruff.toml, plus the exceptions these command line tools need.
+extend = "../services/prices/ruff.toml"
 
 [lint.extend-per-file-ignores]
 "*.py" = [

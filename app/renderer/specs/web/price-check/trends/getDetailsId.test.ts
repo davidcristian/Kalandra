@@ -55,7 +55,7 @@ function findPrice(priceFile: string, item: ParsedItem) {
 
 const servicePriceFile = () =>
   readText(
-    path.join(RENDERER, "../../priceService/tests/fixtures/price_file.json"),
+    path.join(RENDERER, "../../services/prices/tests/fixtures/price_file.json"),
   );
 
 describe("getDetailsId", () => {
@@ -77,7 +77,7 @@ describe("getDetailsId", () => {
   });
 
   it("finds a unique flask by its base type, which the price service writes as its variant", () => {
-    // stash_lines in priceService/price_service/transform.py writes a line with a baseType this way.
+    // stash_lines in services/prices/price_service/transform.py writes a line with a baseType this way.
     const priceFile = JSON.stringify({
       itemOverviews: [
         {

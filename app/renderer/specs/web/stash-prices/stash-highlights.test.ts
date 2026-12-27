@@ -74,7 +74,7 @@ const GRID = { left: 17, top: 126.5, cell: 52.5 };
 // The Chaos Orb price in the price file fixture, in Divine Orbs
 const CHAOS_PRICE = 0.1173;
 
-/** The price file fixture of priceService/tests, with its Chaos Orb at `chaos` Divine Orbs, or without it for null. */
+/** The price file fixture of services/prices/tests, with its Chaos Orb at `chaos` Divine Orbs, or without it for null. */
 function priceFile(chaos: number | null = CHAOS_PRICE): string {
   const file: {
     itemOverviews: Array<{
@@ -84,7 +84,7 @@ function priceFile(chaos: number | null = CHAOS_PRICE): string {
     fs.readFileSync(
       path.resolve(
         __dirname,
-        "../../../../../priceService/tests/fixtures/price_file.json",
+        "../../../../../services/prices/tests/fixtures/price_file.json",
       ),
       "utf8",
     ),

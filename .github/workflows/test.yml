@@ -126,9 +126,9 @@ jobs:
         python-version: '3.12'
     - run: pip install coverage
     - run: python -m coverage run -m unittest discover -s tests -v
-      working-directory: ./priceService
+      working-directory: ./services/prices
     - run: python -m coverage report
-      working-directory: ./priceService
+      working-directory: ./services/prices
   scripts:
     name: Scripts
     needs: changes

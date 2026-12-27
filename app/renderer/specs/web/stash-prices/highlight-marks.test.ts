@@ -12,7 +12,7 @@ import { countPrices } from "@/web/stash-prices/pricer-state";
 import { stashGrid, tabSize } from "@/web/stash-prices/stash-grid";
 import { placed } from "./fake-capture";
 
-// Divine Orbs per unit in the price file fixture of priceService/tests
+// Divine Orbs per unit in the price file fixture of services/prices/tests
 const UNIT_PRICES: Record<string, number> = {
   "Chaos Orb": 0.1173,
   "Exalted Orb": 0.001846,

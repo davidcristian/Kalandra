@@ -172,7 +172,7 @@ breaks and exits with 1, or exits with 0.
 `python -m unittest discover -s tests` in `scripts/`, 124 tests on 26 Oct 2026. `tests/support.py` builds a temporary
 git repo for each test that runs a script's `main()`, and the `check.py` tests run steps that start the current
 Python with `-c`, so the tests need git but no Node and no network. The pre-commit hooks run Ruff and Pyright in
-strict mode on `scripts/`: `scripts/ruff.toml` extends `priceService/ruff.toml` and allows `print`, and
+strict mode on `scripts/`: `scripts/ruff.toml` extends `services/prices/ruff.toml` and allows `print`, and
 `pyrightconfig.json` at the repo root covers both folders. CI runs the tests under coverage.py and fails below the
 floor in `scripts/.coveragerc`, 97.8% of lines and branches on 26 Oct 2026.
 

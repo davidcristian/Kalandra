@@ -21,7 +21,7 @@ vi.mock("@/web/background/Leagues", async () => {
 const PRICE_FILE = fs.readFileSync(
   path.resolve(
     __dirname,
-    "../../../../priceService/tests/fixtures/price_file.json",
+    "../../../../services/prices/tests/fixtures/price_file.json",
   ),
   "utf-8",
 );

@@ -1,6 +1,6 @@
-# priceService/: the hourly price files
+# services/prices/: the hourly price files
 
-**Purpose.** `priceService/` is a Python service that builds one price file per league from poe.ninja's PoE 2
+**Purpose.** `services/prices/` is a Python service that builds one price file per league from poe.ninja's PoE 2
 economy API and serves the files at `https://kalandra.ashoal.com/prices/`. It runs one cycle an hour by default. A
 cycle requests poe.ninja's league list and every category of each league, then writes the files. The app reads these
 files through the proxy in `app/main/`, which forwards the app's requests to a fixed list of hosts. The app sends no
@@ -8,7 +8,7 @@ request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 ([its API page](https://poe.ninja/docs/api)). The decision is
 [ADR-0006](../adr/ADR-0006-own-price-service.md), and keeping a history of the files is
 [ADR-0015](../adr/ADR-0015-price-history.md). Running, testing and configuring the service:
-[priceService/README.md](../../../priceService/README.md). Deploying it and fixing a failed deploy:
+[services/prices/README.md](../../../services/prices/README.md). Deploying it and fixing a failed deploy:
 [price-service-deploy.md](../runbooks/price-service-deploy.md).
 
 | File | Does |
@@ -219,10 +219,10 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## Tests
 
-`python -m unittest discover -s tests -v` in `priceService/`, 77 tests on 23 Dec 2026. The `price-service` job in
+`python -m unittest discover -s tests -v` in `services/prices/`, 77 tests on 23 Dec 2026. The `price-service` job in
 `.github/workflows/test.yml` runs it under coverage.py ([architecture.md](../architecture.md#ci)) and fails below the
-floor in `priceService/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
-every rule but those `priceService/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in
+floor in `services/prices/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
+every rule but those `services/prices/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in
 `pyrightconfig.json` at the repo root. The app side is `app/renderer/specs/web/prices.test.ts`,
 `app/renderer/specs/data/namespace-map.test.ts` and `app/renderer/specs/web/price-check/trends/getDetailsId.test.ts`, run by
 `npx vitest run` in `app/renderer/`.

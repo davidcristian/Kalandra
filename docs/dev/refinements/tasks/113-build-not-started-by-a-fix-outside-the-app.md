@@ -9,7 +9,7 @@ The Build workflow in `.github/workflows/main.yml` runs only for a push to `mast
 `app/main/`, `app/renderer/`, `app/ipc/`, `main.yml` or `test.yml` (`paths`). Its `tests` job calls
 `test.yml` with `all_jobs: true`, so it also runs the Lint & Format, Price service, Scripts, Docs
 and Data tool jobs, which read files outside those paths. When one of them fails, the `package`
-job is skipped and nothing is uploaded. A fix under `priceService/`, `scripts/`, `docs/` or
+job is skipped and nothing is uploaded. A fix under `services/prices/`, `scripts/`, `docs/` or
 `dataParser/` does not start Build, and Re-run all jobs builds the commit of the failed run again.
 So the draft release gets no files until the next push that changes the app. A version bump also
 changes `README.md` and `docs/.vitepress/config.js`, which the hooks and the Docs job read, so a

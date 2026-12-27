@@ -3,8 +3,8 @@ name: kalandra-prices
 services:
   prices:
     build:
-      context: ..
-      dockerfile: priceService/Dockerfile
+      context: ../..
+      dockerfile: services/prices/Dockerfile
     restart: unless-stopped
     environment:
       PRICE_CONTACT: ${PRICE_CONTACT:-}

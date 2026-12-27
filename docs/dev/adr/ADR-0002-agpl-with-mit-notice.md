@@ -34,12 +34,12 @@ licenses. Reason: a reader who opens either file finds both terms.
 
 ## Consequences
 
-- One `LICENSE` at the repo root covers the whole tree, `priceService/` and `dataParser/` included. Apart from
+- One `LICENSE` at the repo root covers the whole tree, `services/prices/` and `dataParser/` included. Apart from
   `LICENSES/MIT.txt`, no folder has a license file of its own.
 - A change written for Kalandra is under the AGPL v3, so Exiled Exchange 2, which is under the MIT License, can take
   it only on the terms of the AGPL v3. Agent work never goes there either
   ([ADR-0001](ADR-0001-kalandra-continues-exiled-exchange-2.md)).
-- The price service at `kalandra.ashoal.com` runs the code in `priceService/`
+- The price service at `kalandra.ashoal.com` runs the code in `services/prices/`
   ([ADR-0006](ADR-0006-own-price-service.md)), so the network condition in decision 1 applies to a changed copy of
   it.
 - A contributor never deletes or rewrites `LICENSES/MIT.txt`, and never removes the License section from the README.

@@ -25,8 +25,8 @@ RULES = (
     Rule("AGENTS.md", frozenset({"scripts"})),
     Rule("app/ipc/", frozenset({"renderer", "main"})),
     Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
-    Rule("priceService/tests/fixtures/", frozenset({"renderer", "price_service"})),
-    Rule("priceService/", frozenset({"price_service"})),
+    Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),
+    Rule("services/prices/", frozenset({"price_service"})),
     # test_client_string_data.py and test_urls.py in dataParser/ read these two renderer files.
     Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "dataparser"})),
     Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "dataparser"})),

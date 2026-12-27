@@ -23,8 +23,8 @@ app in three parts, plus a data tool and a docs site:
 - `dataParser/`: a Python tool that builds the per-language game data in `app/renderer/public/data/<lang>/` from game
   and trade exports, and the only source of that data ([dataParser/README.md](dataParser/README.md)). Exiled
   Exchange 2 develops its own copy in a private repo; this one is maintained here and builds the app's item and stat data.
-- `priceService/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
-  and serves them ([README](priceService/README.md)). It keeps each one ([ADR-0015](docs/dev/adr/ADR-0015-price-history.md)).
+- `services/prices/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
+  and serves them ([README](services/prices/README.md)). It keeps each one ([ADR-0015](docs/dev/adr/ADR-0015-price-history.md)).
 - `docs/`: the VitePress user docs, published to GitHub Pages when `docs/` outside `docs/dev/` changes on `master`,
   or by hand from the Actions tab. `docs/dev/` holds the developer docs, read on GitHub.
 
@@ -65,10 +65,10 @@ default instead, so its result stays the same. A setting that `main` needs also 
   fetch and exchange request goes through the `RateLimiter` sets in `app/renderer/src/web/price-check/trade/common.ts`
   ([ADR-0005](docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). Only the stash prices search
   without a key press, within the user's budget ([ADR-0012](docs/dev/adr/ADR-0012-background-trade-searches.md)).
-- **Prices come from `priceService/`, never from poe.ninja directly.** poe.ninja asks apps to use their own backend,
+- **Prices come from `services/prices/`, never from poe.ninja directly.** poe.ninja asks apps to use their own backend,
   so `app/renderer/src/web/background/Prices.ts` reads `kalandra.ashoal.com/prices/<league>.json` and poe.ninja is not
   in `PROXY_HOSTS`. Both read the categories from `app/renderer/public/data/namespaceMap.json`. The app searches the
-  price file's raw text, so its key order is a format: `priceService/tests/fixtures/price_file.json` is read by both
+  price file's raw text, so its key order is a format: `services/prices/tests/fixtures/price_file.json` is read by both
   test suites, and a format change updates the service, the app and that file in one commit
   ([ADR-0006](docs/dev/adr/ADR-0006-own-price-service.md)).
 - **Widgets register in one place.** A widget is a Vue component with a static `widget: WidgetSpec`, added by one
@@ -98,7 +98,7 @@ gives each step's own command. CI runs the same steps on Node 24, each job only 
 except the renderer and main builds, which run only on a push to `master`.
 
 1. **The pre-commit hooks** (`pre-commit run --all-files`) check whitespace, YAML, workflows, file sizes, ESLint,
-   Prettier and `tsc` on `app/main/`, `app/renderer/` and `app/ipc/`, Ruff and strict Pyright on `priceService/` and `scripts/`,
+   Prettier and `tsc` on `app/main/`, `app/renderer/` and `app/ipc/`, Ruff and strict Pyright on `services/prices/` and `scripts/`,
    and the version, line limit, dash, prose, link, backlog index and allowScripts checks. The fixers rewrite files, so
    stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The renderer**: lint, Vitest and the build, after `npm run make-index-files` writes the index files they need.
@@ -111,7 +111,7 @@ except the renderer and main builds, which run only on a push to `master`.
 5. **Tests.** New behavior has tests, and a bug fix adds a test that fails without the fix. A parser fix adds the
    real copied item text as a case under `app/renderer/specs/Parser/`. Tests use saved responses, such as those in
    `app/renderer/specs/docs/`, and never call a live site. A test checks behavior, including the error and edge paths,
-   through fakes (working stand-ins such as `FakeGet` in `priceService/tests/support.py`) rather than mocks that
+   through fakes (working stand-ins such as `FakeGet` in `services/prices/tests/support.py`) rather than mocks that
    assert calls, and a test written only to run a line is a defect. CI fails when a suite's coverage drops below the
    floor in its `vitest.config.ts` or `.coveragerc`: raise a floor when tests cover more, and never lower one.
 6. **File size.** A source file that is not a test or game data is at most 300 lines, and a markdown file at most 250,
@@ -224,7 +224,7 @@ the dash and banned-word rules; read your own diff for the rest.
   come from a game patch the data does not know yet. Parse them without throwing and log what failed.
 - **Be polite to other services.** No loops or tests against the live trade site, poe.ninja or poeprices. A
   `dataParser` run that pulls trade data or downloads images is slow and network heavy, so ask first. Only
-  `priceService/` calls poe.ninja's API: one request at a time, at most once an hour per category, with its
+  `services/prices/` calls poe.ninja's API: one request at a time, at most once an hour per category, with its
   User-Agent. A live `python -m price_service --once` sends up to 277 requests (139 on 18 Oct 2026), so ask before
   running it.
 

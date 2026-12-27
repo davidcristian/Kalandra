@@ -34,7 +34,7 @@ vi.mock("@/web/stash-prices/use-stash-reader", () => ({
 const EXALTED = 0.001846;
 const PRICE_FILE = path.resolve(
   __dirname,
-  "../../../../../priceService/tests/fixtures/price_file.json",
+  "../../../../../services/prices/tests/fixtures/price_file.json",
 );
 const NOVA = { name: "Frostflame Nova", level: 20 };
 
