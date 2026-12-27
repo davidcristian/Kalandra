@@ -3,7 +3,7 @@ import path from "path";
 import ini from "ini";
 import { app } from "electron";
 import { hotkeyToString, CodeToKey } from "../../../ipc/KeyToCode";
-import { guessFileLocation } from "./utils";
+import { newestFile } from "./utils";
 import type { Logger } from "../RemoteLogger";
 
 /** Returns the default paths of the game's config file on a platform. The macOS one is that of the native client. */
@@ -62,21 +62,13 @@ export class GameConfig {
     this._actualPath = null;
 
     if (!filePath.length) {
-      const guessedPath = await guessFileLocation(
-        this.possiblePaths,
-        (message) => {
-          this.logger.write(
-            `warn [GameConfig] Cannot read a default game configuration file: ${message}`,
-          );
-        },
-      );
-      if (guessedPath != null) {
-        filePath = guessedPath;
-      } else if (guessedPath === null) {
+      const guessedPath = await newestFile(this.possiblePaths, (message) => {
         this.logger.write(
-          `error [GameConfig] Found more than one game configuration file, enter one in settings: ${this.possiblePaths.join(", ")}`,
+          `warn [GameConfig] Cannot read a default game configuration file: ${message}`,
         );
-        return;
+      });
+      if (guessedPath !== undefined) {
+        filePath = guessedPath;
       } else {
         this.logger.write(
           "error [GameConfig] Failed to find game configuration file in the default location.",

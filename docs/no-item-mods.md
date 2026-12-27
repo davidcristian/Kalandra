@@ -24,8 +24,7 @@ the last names the log line that shows it.
   `error [GameConfig] Failed to read modifier key: <value>.` Bind a keyboard key alone, or with `Shift`, `Ctrl` or
   `Alt`, then restart Kalandra.
 - **The key is not `Alt`, and Kalandra cannot read the game's config file**, so it presses `Alt`. The log shows
-  `error [GameConfig] Failed to find game configuration file in the default location.`,
-  `error [GameConfig] Found more than one game configuration file, enter one in settings: <paths>` or
+  `error [GameConfig] Failed to find game configuration file in the default location.` or
   `error [GameConfig] Failed to read game configuration file: <reason>`.
   `warn [GameConfig] Cannot read a default game configuration file: <reason>` names a default file that Kalandra
   cannot read. Set the path of `poe2_production_Config.ini` in **PoE config file** on the **General** settings page.

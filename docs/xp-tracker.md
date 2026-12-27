@@ -25,7 +25,7 @@ hides the widget. Checking it again and clicking `Save` if it shows adds the but
 ### Find the log file
 
 When `PoE log file` is empty, Kalandra looks for `Client.txt` in the default game folders, which
-[Settings](/settings#general) lists. When yours is somewhere else, enter its full path in `PoE log file` on the `General`
+[Settings](/settings#general) lists. It uses the one that the game wrote last. When yours is somewhere else, enter its full path in `PoE log file` on the `General`
 page and click `Save` if it shows.
 
 If the widget does not update, open the Settings window and go to `Debug`:
@@ -33,11 +33,10 @@ If the widget does not update, open the Settings window and go to `Debug`:
 - `No log file found` means that Kalandra can read `Client.txt` in none of these folders. A line before it,
   `Cannot read a default log file: <reason>`, names a file that exists but that Kalandra cannot read, such as one
   with the code `EACCES` when Kalandra has no permission to read it.
-- `Found 2 log files, please enter one into settings:` means that both the standalone and the Steam file exist.
 - `Failed to watch file: <reason>` means that Kalandra could not open the log file. The reason starts with an error
   code, such as `ENOENT` when the file does not exist or `EACCES` when Kalandra has no permission to read it.
 
-In each case, enter the full path of your `Client.txt` in `PoE log file` and click `Save` if it shows. Each click on `Save`
+In both cases, enter the full path of your `Client.txt` in `PoE log file` and click `Save` if it shows. Each click on `Save`
 looks for the file again, even when the field has not changed, for example after the game has created the file.
 
 ### What Kalandra reads

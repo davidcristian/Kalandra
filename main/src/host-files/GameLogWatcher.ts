@@ -2,7 +2,7 @@ import { promises as fs, watchFile, unwatchFile } from "fs";
 import path from "path";
 import { app } from "electron";
 import { steamLibraryFile, steamLogFiles } from "./steam-logs";
-import { guessFileLocation } from "./utils";
+import { newestFile } from "./utils";
 import type { LogProblem } from "../../../ipc/screen-reading";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
@@ -123,33 +123,22 @@ export class GameLogWatcher {
       return;
     }
 
-    if (this._wantedPath !== logFile) {
-      this._wantedPath = logFile;
-      await this.closeFile();
-    } else {
-      return;
-    }
+    // The game of another install can have started since, whose log is then the newest
+    const looksAgain = !logFile.length && this._isOutdated;
+    if (this._wantedPath === logFile && !looksAgain) return;
+    this._wantedPath = logFile;
+    await this.closeFile();
 
     if (!logFile.length) {
-      const { paths, found: guessedPath } = await this.findLogFile();
+      const guessedPath = await this.findLogFile();
       // Another restart changed the path while this one looked for the file
       if (this._wantedPath !== logFile) return;
-      if (guessedPath) {
-        logFile = guessedPath;
-      } else {
+      if (guessedPath === undefined) {
         this._wantedPath = null;
-        if (guessedPath === null) {
-          this.logger.write(
-            "error [GameLogWatcher] Found 2 log files, please enter one into settings:",
-          );
-          for (const path of paths) {
-            this.logger.write(`\n ${path}`);
-          }
-        } else {
-          this.logger.write("error [GameLogWatcher] No log file found");
-        }
+        this.logger.write("error [GameLogWatcher] No log file found");
         return;
       }
+      logFile = guessedPath;
     }
 
     try {
@@ -182,22 +171,17 @@ export class GameLogWatcher {
     }
   }
 
-  /** Looks in the default folders, and only without a file there in Steam's other library folders. */
+  /** Returns the log that the game wrote last, in the default folders and Steam's other library folders. */
   private async findLogFile() {
-    const logUnreadable = (message: string) => {
-      this.logger.write(
-        `warn [GameLogWatcher] Cannot read a default log file: ${message}`,
-      );
-    };
-    const found = await guessFileLocation(this.possiblePaths, logUnreadable);
-    if (found !== undefined) return { paths: this.possiblePaths, found };
-    const inSteam = (await steamLogFiles(this.steamLibraries)).filter(
-      (file) => !this.possiblePaths.includes(file),
+    const inSteam = await steamLogFiles(this.steamLibraries);
+    return await newestFile(
+      new Set([...this.possiblePaths, ...inSteam]),
+      (message) => {
+        this.logger.write(
+          `warn [GameLogWatcher] Cannot read a default log file: ${message}`,
+        );
+      },
     );
-    return {
-      paths: inSteam,
-      found: await guessFileLocation(inSteam, logUnreadable),
-    };
   }
 
   private async closeFile() {

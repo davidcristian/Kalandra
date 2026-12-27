@@ -19,8 +19,8 @@ Kalandra writes `client-log.ndjson` to the **Output Folder** of the Library widg
 Kalandra creates the folder when it does not exist.
 
 When **PoE log file** on the **General** settings page is empty, Kalandra looks for `Client.txt` in the default game
-folders, which [Settings](/settings#general) lists for each operating system. When it finds the file in none of these
-folders, or in more than one, it reads no log and shows the error on the **Debug** settings page. Enter the path of
+folders, which [Settings](/settings#general) lists for each operating system, and reads the one that the game wrote last.
+When it finds the file in none of these folders, it shows the error on the **Debug** settings page. Enter the path of
 the file in **PoE log file** to fix this.
 
 ## How Kalandra writes the file

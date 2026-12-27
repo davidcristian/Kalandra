@@ -230,13 +230,19 @@ describe("what the page knows of the log", () => {
     expect(problems()).toEqual(["outdated", null, "outdated", null]);
   });
 
-  it("is told that none is followed when two are there", async () => {
+  it("is told of an old log only until the game of another install wrote its own", async () => {
     const second = path.join(folder, "Second.txt");
+    const written = new Date(Date.now() - AREA_MAX_AGE_MS - 1000);
     await fs.writeFile(file, "");
-    await fs.writeFile(second, "");
+    await fs.utimes(file, written, written);
     createWatcher([file, second]);
     await watcher.restart("", true);
-    expect(problems()).toEqual(["not-found"]);
+
+    await fs.writeFile(second, "");
+    await watcher.restart("", true);
+
+    expect(problems()).toEqual(["outdated", null]);
+    expect(files.watched).toEqual([second]);
   });
 });
 
@@ -281,7 +287,7 @@ describe("GameLogWatcher.restart", () => {
     expect(files.watched).toEqual([steam]);
   });
 
-  it("follows the log in another Steam library folder only without one in the default folders", async () => {
+  it("follows the log in another Steam library folder until one in a default folder is newer", async () => {
     const standalone = path.join(folder, "standalone", "Client.txt");
     const library = path.join(folder, "Games", "Steam");
     const steam = path.join(
@@ -300,14 +306,17 @@ describe("GameLogWatcher.restart", () => {
     );
     await fs.mkdir(path.dirname(steam), { recursive: true });
     await fs.writeFile(steam, "");
+    await fs.utimes(steam, new Date(2000), new Date(2000));
+    await fs.mkdir(path.dirname(standalone));
+    await fs.writeFile(standalone, "");
+    await fs.utimes(standalone, new Date(1000), new Date(1000));
     createWatcher([standalone], libraries);
 
     await watcher.restart("", true);
     expect(files.watched).toEqual([steam]);
 
     await watcher.restart("", false);
-    await fs.mkdir(path.dirname(standalone));
-    await fs.writeFile(standalone, "");
+    await fs.appendFile(standalone, "a line\n");
     await watcher.restart("", true);
     expect(files.watched).toEqual([standalone]);
   });
@@ -351,24 +360,26 @@ describe("GameLogWatcher.restart", () => {
     expect(server.gameLogLines()).toEqual(["a new line"]);
   });
 
-  it("names both default log files and follows neither when both exist", async () => {
-    const standalone = path.join(folder, "standalone", "Client.txt");
-    const steam = path.join(folder, "steam", "Client.txt");
-    for (const log of [standalone, steam]) {
-      await fs.mkdir(path.dirname(log));
-      await fs.writeFile(log, "");
-    }
-    createWatcher([standalone, steam]);
+  it.each([
+    ["standalone", "steam"],
+    ["steam", "standalone"],
+  ])(
+    "follows the %s log when the game wrote to it after the %s one",
+    async (newer, older) => {
+      const logOf = (name: string) => path.join(folder, name, "Client.txt");
+      for (const name of [newer, older]) {
+        await fs.mkdir(path.dirname(logOf(name)));
+        await fs.writeFile(logOf(name), "");
+      }
+      await fs.utimes(logOf(older), new Date(0), new Date(0));
+      createWatcher([logOf("standalone"), logOf("steam")]);
 
-    await watcher.restart("", true);
+      await watcher.restart("", true);
 
-    expect(files.watched).toEqual([]);
-    expect(logger.history).toContain(
-      "error [GameLogWatcher] Found 2 log files, please enter one into settings:",
-    );
-    expect(logger.history).toContain(standalone);
-    expect(logger.history).toContain(steam);
-  });
+      expect(files.watched).toEqual([logOf(newer)]);
+      expect(logger.history).not.toContain("error");
+    },
+  );
 
   it("stops a read in progress without an error when reading is turned off", async () => {
     await fs.writeFile(file, "");

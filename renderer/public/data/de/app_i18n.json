@@ -584,7 +584,7 @@
     "log_needed": "Erlaube das Lesen der Client.txt, damit Kalandra weiß, wann du dein Versteck betrittst.",
     "log_needed_xp": "Erlaube das Lesen der Client.txt, damit Kalandra deine XP verfolgen kann.",
     "log_allow": "Erlauben",
-    "log_not_found": "Die Client.txt wurde nicht gefunden, oder es gibt mehr als eine. Lege ihren Pfad auf der Seite Allgemein fest.",
+    "log_not_found": "Die Client.txt wurde nicht gefunden. Lege ihren Pfad auf der Seite Allgemein fest.",
     "log_outdated": "Die Client.txt, die Kalandra liest, ist veraltet. Lege den Pfad der aktuellen auf der Seite Allgemein fest.",
     "log_open_general": "Allgemein öffnen"
   },

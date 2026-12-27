@@ -68,8 +68,8 @@ The entry, the server and the app services, in `main/src/`:
 - `RemoteLogger.ts`: `Logger.write(message)` prefixes the local time, adds the line to `history`, which keeps the last
   1000 entries (`HISTORY_ENTRIES`), and broadcasts `MAIN->CLIENT::log-entry`. `logRejection(logger, source, action)`
   returns a `.catch()` handler that writes `error [<source>] Cannot <action>: <message>`. Callers start a message with
-  its level (`info`, `warn`, `error` or `debug`), and most add a `[Component]` tag after it. Only the path lines that
-  `GameLogWatcher` writes after its `Found 2 log files` error have no level. The Debug settings page shows the log.
+  its level (`info`, `warn`, `error` or `debug`), and most add a `[Component]` tag after it.
+  The Debug settings page shows the log.
 - `host-config.ts`: `passHostConfig(server, services)` passes each `HostConfig` field to the service that uses it
   ([ipc.md](ipc.md#public-contract)), and logs a failed `GameLogWatcher` restart as `error [GameLogWatcher] Cannot ...`.
 - `renderer-log.ts`: `logRendererEntries(server, logger)`, which `main.ts` calls after it creates the `Logger`, writes
@@ -184,13 +184,13 @@ The entry, the server and the app services, in `main/src/`:
 - `GameConfig.ts`: `GameConfig.readConfig(filePath)` reads `show_advanced_item_descriptions` in `[ACTION_KEYS]` of
   `poe2_production_Config.ini`, from the path in settings or the locations `defaultConfigFiles(platform)` returns:
   `My Games/Path of Exile 2/` under Documents on Windows and Linux, the Steam Proton prefix of app 2694490 on
-  Linux, and `Path of Exile 2/Preferences/` under the application data folder on macOS. When the file exists in more
-  than one default location, it reads neither and logs an error that names them and asks for a path.
+  Linux, and `Path of Exile 2/Preferences/` under the application data folder on macOS. It reads the
+  newest one when the file exists in more than one of them.
   `showModsKey` is that key, or `Alt` when none was read. Each `CLIENT->MAIN::update-host-config` reads the file
   again until a read succeeds; after that, only a new path reads it again.
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
-  With no path it tries `defaultLogFiles(platform)`, then Steam's other libraries (`steam-logs.ts`), except on macOS;
-  when two exist it logs an error that asks for a path. Each restart sends `MAIN->CLIENT::log-problem`: `outdated` for a log an hour old, until the game writes to it. When it opens the file, it sends the line of the player's area
+  With no path it takes the newest log of `defaultLogFiles(platform)` and Steam's other libraries (`steam-logs.ts`),
+  and looks again at each restart while that log is outdated. Each restart sends `MAIN->CLIENT::log-problem`: `outdated` for a log an hour old, until the game writes to it. When it opens the file, it sends the line of the player's area
   as `MAIN->CLIENT::last-area`, from `lastAreaLine()` in `last-area.ts`, unless the log is an hour old (`AREA_MAX_AGE_MS`), as one that another install left. It polls the file every 100 ms (`fs.watchFile`), starts at the end
   of the file, and sends new non-empty lines as `MAIN->CLIENT::game-log`. `LineSplitter.ts` keeps a partial line until
   the game writes the rest, so a line or a character that the end of a 64 KiB read cuts is sent whole, and it skips a
@@ -213,8 +213,8 @@ The entry, the server and the app services, in `main/src/`:
   Each event and `restart` starts after the one before it ends, so an entry that comes while its file opens is written
   once the file is open, and lines keep the order of their events. A failed open or write is logged, and the next
   event still runs. `idle()` resolves once the events and restarts before it are handled.
-- `utils.ts`: `guessFileLocation(entries, onUnreadable)` returns the one readable path, `null` when more than one is
-  readable, or `undefined` when none is, and passes each error but `ENOENT` to `onUnreadable`, which logs a `warn`.
+- `utils.ts`: `newestFile(entries, onUnreadable)` returns the readable path whose file was written last, or
+  `undefined` when none is readable, and passes each error but `ENOENT` to `onUnreadable`, which logs a `warn`.
 
 ## Invariants
 

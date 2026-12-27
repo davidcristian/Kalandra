@@ -77,21 +77,25 @@ describe("GameConfig.readConfig", () => {
     expect(reader.showModsKey).toBe("Z");
   });
 
-  it("names both default files when both exist", async () => {
-    const documents = configPath("documents");
-    const proton = configPath("proton");
-    await writeConfig(documents);
-    await writeConfig(proton);
-    const reader = createReader([documents, proton]);
+  it.each([
+    ["first", 0],
+    ["second", 1],
+  ])(
+    "reads the %s of two default files when the game wrote it last",
+    async (_, newest) => {
+      const files = [configPath("documents"), configPath("proton")];
+      await writeConfig(files[newest]);
+      const other = files[1 - newest];
+      await writeConfig(other, boundTo("88"));
+      await fs.utimes(other, new Date(0), new Date(0));
+      const reader = createReader(files);
 
-    await reader.readConfig("");
+      await reader.readConfig("");
 
-    expect(reader.showModsKey).toBe("Alt");
-    expect(logger.history).toContain(
-      `error [GameConfig] Found more than one game configuration file, enter one in settings: ${documents}, ${proton}`,
-    );
-    expect(logger.history).not.toContain("Failed to find");
-  });
+      expect(reader.showModsKey).toBe("Z");
+      expect(logger.history).toBe("");
+    },
+  );
 
   it("logs why a default file cannot be read, and reads the one it can", async () => {
     const documents = configPath("documents");

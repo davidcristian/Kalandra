@@ -110,8 +110,8 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 
 When **PoE log file** or **PoE config file** is empty, Kalandra looks for the file in these folders:
 
-- **A Steam library on another drive.** On Windows and Linux, when `Client.txt` is in none of the folders below,
-  Kalandra looks in the library folders that Steam lists, such as `D:/SteamLibrary`.
+- **A Steam library on another drive.** On Windows and Linux, Kalandra also looks for `Client.txt` in the library
+  folders that Steam lists, such as `D:/SteamLibrary`.
 - **Windows.** `Client.txt` in `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\` or
   `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\`. The config file in
   `Documents\My Games\Path of Exile 2\`.
@@ -124,8 +124,8 @@ When **PoE log file** or **PoE config file** is empty, Kalandra looks for the fi
   `Cache/Logs/` and the config file in `Preferences/`. When you run the Windows version on a Mac, enter the paths of both
   files yourself. Without the config file, Kalandra uses `Alt` as the advanced item descriptions key.
 
-When a file exists in two of these folders, Kalandra uses neither and writes an error to the Debug log. Enter the
-path of the one you play.
+When a file exists in more than one of these folders, as with a second install of the game, Kalandra uses the one that the
+game wrote last. To use another one, enter its path.
 
 ## Price check
 
@@ -138,7 +138,7 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 
 The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
 league and enter your account name. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
-needs to know your area. When Kalandra finds no `Client.txt`, or more than one, or the game wrote nothing to it for an hour before Kalandra read it,
+needs to know your area. When Kalandra finds no `Client.txt`, or the game wrote nothing to it for an hour before Kalandra read it,
 as with one that an old install left, the box says so. When the [estimated value](/suggested-price) is off, another box has **Turn on**,
 since the price overlay needs it too.
 
