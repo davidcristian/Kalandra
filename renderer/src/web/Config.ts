@@ -181,7 +181,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 70,
+  configVersion: 71,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -895,6 +895,13 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 70) {
     addSearchDefaults(config.widgets);
     config.configVersion = 70;
+  }
+
+  if (config.configVersion < 71) {
+    for (const widget of config.widgets) {
+      if (widget.wmType === "item-check") widget.filterBladeKey ??= null;
+    }
+    config.configVersion = 71;
   }
 
   return config as Config;

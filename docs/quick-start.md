@@ -55,8 +55,8 @@ These actions have no hotkey until you set one:
 
 - **Item info** and **Map check** in Settings, Hotkeys. They share one hotkey, which opens Map check for a waystone
   and Item info for most other items.
-- **Open item on wiki**, **Open item on PoEDB**, **Open base item on Craft of Exile**, **Find in Stash** and
-  **Filter by** in Settings, Item info.
+- **Open item on wiki**, **Open item on PoEDB**, **Open base item on Craft of Exile**,
+  **Open item in FilterBlade**, **Find in Stash** and **Filter by** in Settings, Item info.
 - Four more chat commands in Settings, Chat, such as `/invite @last`.
 - The entries of a Stash search widget, the keys of a Stopwatch and the **Log item to csv** key of the Library
   widget. Set them with the widget's **edit** button.

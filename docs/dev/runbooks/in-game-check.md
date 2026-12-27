@@ -150,7 +150,7 @@ General, sets another path), and uses Alt when the file does not set it
   the game.
 - **Other item keys** have no default: Map check / Item info in Settings, Hotkeys (one row that sets
   the `hotkey` of the item check widget), and "Open item on wiki", "Open item on PoEDB", "Open base
-  item on Craft of Exile", "Find in Stash" and "Filter by" in Settings, Item info. Set one before
+  item on Craft of Exile", "Open item in FilterBlade", "Find in Stash" and "Filter by" in Settings, Item info. Set one before
   checking it. With a key set for "Open item on wiki", that key on an item opens
   `https://www.poe2wiki.net/wiki/<English item name>` in the default browser (`openWiki` in
   `renderer/src/web/item-check/hotkeyable-actions.ts`).

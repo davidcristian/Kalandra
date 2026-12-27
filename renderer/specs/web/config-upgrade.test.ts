@@ -990,6 +990,25 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, "Alt + F"])(
+    "adds the FilterBlade key to a version 70 config, and keeps the key %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      const itemCheck = present(
+        config.widgets.find((w) => w.wmType === "item-check"),
+      );
+      expect(itemCheck).toMatchObject({ filterBladeKey: null });
+      Object.assign(itemCheck, { filterBladeKey: saved });
+      config.configVersion = 70;
+
+      const upgraded = upgrade(asSaved(config)).widgets;
+
+      expect(upgraded.find((w) => w.wmType === "item-check")).toMatchObject({
+        filterBladeKey: saved ?? null,
+      });
+    },
+  );
+
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 61;

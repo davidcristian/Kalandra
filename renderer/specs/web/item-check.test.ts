@@ -12,6 +12,7 @@ import { AppConfig } from "@/web/Config";
 import {
   __testExports,
   canOpenCoE,
+  canOpenFilterBlade,
   findSamePricedItems,
   openPoedb,
 } from "@/web/item-check/hotkeyable-actions";
@@ -163,6 +164,17 @@ describe("the poe2db page of an item", () => {
     openPoedb(parseClipboard(RareJewel.rawText)._unsafeUnwrap());
 
     expect(opened).toEqual(["https://poe2db.tw/us/Ruby#ModifiersCalc"]);
+  });
+});
+
+describe("the FilterBlade button", () => {
+  it.each([
+    ["en", true],
+    ["de", false],
+  ] as const)("shows for the language %s: %s", (language, expected) => {
+    setupTests({ language });
+
+    expect(canOpenFilterBlade()).toBe(expected);
   });
 });
 

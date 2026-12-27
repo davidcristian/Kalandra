@@ -16,10 +16,16 @@
         <hotkey-input v-model="poedbKey" />
       </binding-input>
     </div>
-    <div v-if="showCraftOfExile" class="flex">
+    <div v-if="showItemImport" class="flex">
       <label class="flex-1">{{ t("item.open_on_craftofexile") }}</label>
       <binding-input v-model="buttons['open-craft-of-exile'].value">
         <hotkey-input v-model="craftOfExileKey" />
+      </binding-input>
+    </div>
+    <div v-if="showItemImport" class="flex">
+      <label class="flex-1">{{ t("item.open_in_filterblade") }}</label>
+      <binding-input v-model="buttons['open-filterblade'].value">
+        <hotkey-input v-model="filterBladeKey" />
       </binding-input>
     </div>
     <div class="flex">
@@ -56,7 +62,7 @@ import {
   requireWidget,
 } from "../settings/utils.js";
 import type { ItemCheckWidget } from "./widget.js";
-import { offersCraftOfExile } from "./craft-of-exile";
+import { offersItemImport } from "./item-import";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import BindingInput from "../controller/BindingInput.vue";
@@ -73,13 +79,12 @@ const buttons = {
   "open-wiki": buttonsOf("open-wiki"),
   "open-poedb": buttonsOf("open-poedb"),
   "open-craft-of-exile": buttonsOf("open-craft-of-exile"),
+  "open-filterblade": buttonsOf("open-filterblade"),
   "search-similar": buttonsOf("search-similar"),
   "search-same-priced": buttonsOf("search-same-priced"),
 };
 
-const showCraftOfExile = computed(() =>
-  offersCraftOfExile(props.config.language),
-);
+const showItemImport = computed(() => offersItemImport(props.config.language));
 const wikiKey = configModelValue(
   () => requireWidget<ItemCheckWidget>("item-check", props.config),
   "wikiKey",
@@ -91,6 +96,10 @@ const poedbKey = configModelValue(
 const craftOfExileKey = configModelValue(
   () => requireWidget<ItemCheckWidget>("item-check", props.config),
   "craftOfExileKey",
+);
+const filterBladeKey = configModelValue(
+  () => requireWidget<ItemCheckWidget>("item-check", props.config),
+  "filterBladeKey",
 );
 const stashSearchKey = configModelValue(
   () => requireWidget<ItemCheckWidget>("item-check", props.config),

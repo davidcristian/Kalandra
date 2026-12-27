@@ -11,6 +11,7 @@ export type BindingSlot =
   | "open-wiki"
   | "open-poedb"
   | "open-craft-of-exile"
+  | "open-filterblade"
   | "search-similar"
   | "search-same-priced"
   | "log-item"

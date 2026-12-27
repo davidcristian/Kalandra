@@ -38,6 +38,7 @@ describe("the hotkeys the renderer sends to main", () => {
     );
     itemCheck.wikiKey = "Alt + W";
     itemCheck.craftOfExileKey = "Alt + E";
+    itemCheck.filterBladeKey = "Alt + F";
     itemCheck.poedbKey = "Alt + Q";
     itemCheck.stashSearchKey = "Alt + S";
     itemCheck.samePricedKey = "Alt + P";
@@ -53,6 +54,10 @@ describe("the hotkeys the renderer sends to main", () => {
       {
         shortcut: "Alt + E",
         action: { type: "copy-item", target: "open-craft-of-exile" },
+      },
+      {
+        shortcut: "Alt + F",
+        action: { type: "copy-item", target: "open-filterblade" },
       },
       {
         shortcut: "Alt + Q",
@@ -78,11 +83,13 @@ describe("the hotkeys the renderer sends to main", () => {
     ]);
   });
 
-  it("leaves out the Craft of Exile key for a language other than English", () => {
+  it("leaves out the Craft of Exile and FilterBlade keys for a language other than English", () => {
     const config = hotkeyConfig();
     config.language = "de";
-    present(findWidget<ItemCheckWidget>("item-check", config)).craftOfExileKey =
-      "Alt + E";
+    Object.assign(present(findWidget<ItemCheckWidget>("item-check", config)), {
+      craftOfExileKey: "Alt + E",
+      filterBladeKey: "Alt + F",
+    });
 
     expect(shortcutActions(config).slice(3)).toEqual([]);
   });

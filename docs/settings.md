@@ -162,7 +162,7 @@ This page sets which map mods Map check marks with a warning, danger or good ico
 
 ## Item info
 
-This page sets the hotkeys that open the item on the wiki, PoEDB or Craft of Exile, find it in the stash, and search
+This page sets the hotkeys that open the item on the wiki, PoEDB, Craft of Exile or FilterBlade, find it in the stash, and search
 for items with the same price. [Item info](/item-info#settings) documents this page.
 
 ## Leveling

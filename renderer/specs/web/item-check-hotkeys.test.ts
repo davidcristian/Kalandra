@@ -52,15 +52,17 @@ describe("the item check hotkeys", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens the wiki, poe2db and Craft of Exile pages of the item", () => {
+  it("opens the wiki, poe2db, Craft of Exile and FilterBlade pages of the item", () => {
     pressHotkey("open-wiki");
     pressHotkey("open-poedb");
     pressHotkey("open-craft-of-exile");
+    pressHotkey("open-filterblade");
 
     expect(opened).toEqual([
       "https://www.poe2wiki.net/wiki/The Eternal Spark",
       "https://poe2db.tw/us/The_Eternal_Spark",
       `https://craftofexile.com/?game=poe2&eimport=${encodeURIComponent(UniqueItem.rawText)}`,
+      `https://www.filterblade.xyz/?game=Poe2&importItem=${encodeURIComponent(UniqueItem.rawText)}`,
     ]);
   });
 

@@ -9,7 +9,7 @@ import {
 } from "@/parser";
 import { ItemCheckWidget } from "./widget";
 import { ARMOUR, SHIELD, ItemCategory } from "@/parser/meta";
-import { offersCraftOfExile } from "./craft-of-exile";
+import { offersItemImport } from "./item-import";
 
 const POEDB_LANGS = {
   "en": "us",
@@ -95,6 +95,7 @@ export function registerActions() {
       ![
         "open-wiki",
         "open-craft-of-exile",
+        "open-filterblade",
         "open-poedb",
         "search-similar",
         "search-same-priced",
@@ -109,6 +110,8 @@ export function registerActions() {
       openWiki(parsed.value);
     } else if (e.target === "open-craft-of-exile") {
       openCoE(parsed.value);
+    } else if (e.target === "open-filterblade") {
+      openFilterBlade(parsed.value);
     } else if (e.target === "open-poedb") {
       openPoedb(parsed.value);
     } else if (e.target === "search-similar") {
@@ -132,10 +135,22 @@ export function openCoE(item: ParsedItem) {
   );
 }
 
+export function openFilterBlade(item: ParsedItem) {
+  const encodedClipboard = encodeURIComponent(item.rawText);
+  window.open(
+    `https://www.filterblade.xyz/?game=Poe2&importItem=${encodedClipboard}`,
+  );
+}
+
+/** Returns whether the app offers FilterBlade: for an item copied in English. */
+export function canOpenFilterBlade(): boolean {
+  return offersItemImport(AppConfig().language);
+}
+
 /** Returns whether Item info offers Craft of Exile for the item: a modifiable item, in English. */
 export function canOpenCoE(item: ParsedItem): boolean {
   return (
-    offersCraftOfExile(AppConfig().language) && Boolean(itemIsModifiable(item))
+    offersItemImport(AppConfig().language) && Boolean(itemIsModifiable(item))
   );
 }
 

@@ -47,8 +47,8 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
   from.
 - [Estimated value](/suggested-price): an experimental price, range and reliability worked out from the trade
   listings of a price check.
-- [Item info](/item-info): a summary of an item, such as weapon DPS, with buttons that open it on the wiki, PoEDB or
-  Craft of Exile.
+- [Item info](/item-info): a summary of an item, such as weapon DPS, with buttons that open it on the wiki, PoEDB,
+  Craft of Exile or FilterBlade.
 - [Map check](/map-check): marks the waystone mods you set as dangerous, warning or good.
 - [Private leagues](/private-leagues): price checking in a private league through the built-in browser.
 

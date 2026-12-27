@@ -23,6 +23,7 @@ const ALLOWED = new Set([
   "PoE-Leveling-Guide",
   "wiki",
   "poedb",
+  "filterblade",
   "CoE",
   // Each language of Settings, General in its own language
   "English",

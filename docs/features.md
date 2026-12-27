@@ -33,8 +33,8 @@ Details: [Price check](/price-check). For a private league, see [Private leagues
 
 ## Item info
 
-Shows a summary of the item under the cursor, such as weapon DPS, with buttons that open the item on the wiki, PoEDB or
-Craft of Exile, or search your stash for its base type. It has no default hotkey: set one in Settings, Hotkeys,
+Shows a summary of the item under the cursor, such as weapon DPS, with buttons that open the item on the wiki, PoEDB,
+Craft of Exile or FilterBlade, or search your stash for its base type. It has no default hotkey: set one in Settings, Hotkeys,
 **Map check / Item info**. Each button can also have its own hotkey in Settings, Item info.
 
 Details: [Item info](/item-info).

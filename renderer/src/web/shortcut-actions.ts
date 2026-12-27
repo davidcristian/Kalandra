@@ -9,7 +9,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { LibraryWidget } from "./library/widget";
 import { READ_SCREEN_TARGET } from "@ipc/screen-reading";
 import { overlayPrices } from "./screen-reading/price-overlay";
-import { offersCraftOfExile } from "./item-check/craft-of-exile";
+import { offersItemImport } from "./item-check/item-import";
 
 function widgetOfType<T extends widget.Widget | undefined>(
   config: Config,
@@ -74,10 +74,14 @@ export function hotkeyActions(config: Config): HotkeyActions {
     type: "copy-item",
     target: "open-wiki",
   });
-  if (offersCraftOfExile(config.language)) {
+  if (offersItemImport(config.language)) {
     add(itemCheck.craftOfExileKey, "open-craft-of-exile", {
       type: "copy-item",
       target: "open-craft-of-exile",
+    });
+    add(itemCheck.filterBladeKey, "open-filterblade", {
+      type: "copy-item",
+      target: "open-filterblade",
     });
   }
   add(itemCheck.poedbKey, "open-poedb", {
