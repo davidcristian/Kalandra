@@ -1,6 +1,6 @@
 # The game copies item text with its advanced descriptions
 
-**Status:** never attempted
+**Status:** attempted 2026-12-27, inconclusive: the key log was not compared
 **Needs:** Path of Exile 2 on Windows
 **Origin:** [docs/nothing-happens.md](../../../nothing-happens.md)
 **Verified:** 2026-12-27
@@ -33,3 +33,39 @@ it is real item text for a parser case ([app/AGENTS.md](../../../../app/AGENTS.m
   can only press keys for.
 - 2026-12-27: Kalandra no longer presses the advanced item descriptions key (`Alt`), so the claims now
   name Ctrl + C alone.
+- 2026-12-27: The maintainer pressed Ctrl + C on a rare helmet in the game, and each modifier but the rune's
+  has its line in braces. The key log is not compared yet.
+
+```
+Item Class: Helmets
+Rarity: Rare
+Oblivion Visor
+Ancestral Tiara
+--------
+Quality: +20% (augmented)
+Energy Shield: 484 (augmented)
+--------
+Requires: Level 80, 115 Int
+--------
+Sockets: S
+--------
+Item Level: 80
+--------
+25% increased Exposure Effect (rune)
+--------
+{ Fractured Prefix Modifier "Unassailable" (Tier: 1) — Energy Shield }
+93(92-100)% increased Energy Shield
+{ Prefix Modifier "Angel's" (Tier: 1) — Mana, Energy Shield }
+39(39-42)% increased Energy Shield
++36(33-39) to maximum Mana
+{ Desecrated Prefix Modifier "Dazzling" (Tier: 1) — Energy Shield }
++65(61-73) to maximum Energy Shield
+{ Suffix Modifier "of Exile" (Tier: 2) — Chaos, Resistance }
++20(20-23)% to Chaos Resistance
+{ Suffix Modifier "of the Virtuoso" (Tier: 2) — Attribute }
++31(31-33) to Intelligence
+{ Crafted Suffix Modifier "of Archaeology" (Tier: 1) }
+17(15-18)% increased Rarity of Items found
+--------
+Fractured Item
+```
