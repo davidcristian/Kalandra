@@ -10,12 +10,16 @@ import {
   isStickMoved,
   POLL_MS,
   pressDetector,
+  setPadsOfMain,
 } from "./buttons";
 import { pricesUse } from "./prices-use";
 
 /** Tells main of each press of the buttons in the config, which runs its action, and starts the use of the overlay. */
 export function startControllerActions(): void {
   startNavigation();
+  Host.onEvent("MAIN->OVERLAY::controller-state", ({ pads }) => {
+    setPadsOfMain(pads);
+  });
   // As text, so a change of another setting does not restart the reading
   const bindings = computed(() =>
     Host.isElectron && AppConfig().controller.enabled

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
+import type { PadState } from "@ipc/hotkeys";
 import type { IpcEvent } from "@ipc/types";
 import { setupTests } from "@specs/vitest.setup";
 import { hotkeyConfig } from "@specs/web/hotkey-config";
@@ -12,6 +13,7 @@ let events: string[];
 let page: FakePage;
 let config: Config;
 let hold: ReturnType<typeof connectControllers>;
+let sendState: (state: { pads: PadState[] }) => void;
 
 /** Starts the reading with these bindings, and lets it read a controller without a button down. */
 async function start(
@@ -34,6 +36,12 @@ async function start(
   };
   vi.mocked(Host.sendEvent).mockImplementation(note);
   Host.selfDispatch = vi.fn(note);
+  vi.mocked(Host.onEvent).mockImplementation((name, listener) => {
+    if (name === "MAIN->OVERLAY::controller-state") {
+      sendState = listener as typeof sendState;
+    }
+    return new AbortController();
+  });
   const { startControllerActions } = await import(
     "@/web/controller/controller-actions"
   );
@@ -73,6 +81,20 @@ describe("startControllerActions", () => {
     expect(await reading(10)).toEqual(["press 10"]);
     expect(await reading()).toEqual([]);
     expect(await reading(4, 5)).toEqual(["press 4+5"]);
+  });
+
+  it("tells main once of a press that main reads for the page and the page then reads too", async () => {
+    await start({ enabled: true, bindings: { overlay: [10, 11] } });
+    const readByMain = (...buttons: number[]) => {
+      sendState({ pads: [{ buttons, isStickMoved: false }] });
+    };
+
+    readByMain(10, 11);
+    expect(await reading()).toEqual(["press 10+11"]);
+    expect(await reading(10, 11)).toEqual([]);
+    readByMain();
+    expect(await reading(10, 11)).toEqual([]);
+    expect(await reading()).toEqual([]);
   });
 
   it("closes the prices with the button of the hotkey while the controller uses them", async () => {

@@ -5,6 +5,7 @@ import type { TextReader } from "./windowing/TextReader";
 import { type Logger, logRejection } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
 import type { Shortcuts } from "./shortcuts/Shortcuts";
+import type { XboxControllers } from "./shortcuts/XboxControllers";
 import type { OverlayWindow } from "./windowing/OverlayWindow";
 
 /** The services that use the `HostConfig` settings, as far as `passHostConfig()` calls them. */
@@ -15,6 +16,7 @@ export interface HostConfigServices {
   fileWriter: Pick<FileWriter, "restart">;
   gameCapture: Pick<GameCapture, "update">;
   textReader: Pick<TextReader, "update">;
+  xboxControllers: Pick<XboxControllers, "update">;
   logger: Pick<Logger, "write">;
 }
 
@@ -30,6 +32,7 @@ export function passHostConfig(
     fileWriter,
     gameCapture,
     textReader,
+    xboxControllers,
   } = services;
   server.onEventAnyClient("CLIENT->MAIN::update-host-config", (cfg) => {
     overlay.updateOpts(cfg);
@@ -44,5 +47,6 @@ export function passHostConfig(
       cfg.windowTitle,
     );
     textReader.update(cfg.expeditionPrices, cfg.language);
+    xboxControllers.update(cfg.controllerActions.length > 0);
   });
 }

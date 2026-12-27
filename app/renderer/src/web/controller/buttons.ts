@@ -1,26 +1,42 @@
-/** Reads the buttons of the connected controllers through the browser's Gamepad API, which works without the focus. */
+/**
+ * Reads the buttons of the connected controllers through the browser's Gamepad API. On Windows it gives those of Xbox
+ * controllers only while the page has the focus, so main sends them too.
+ */
+
+import { type PadState, STICK_MOVED } from "@ipc/hotkeys";
 
 /** How often the buttons are read. A quick press of a button lasts about 50 ms. */
 export const POLL_MS = 16;
-/** How far a stick is from its middle when the player moves it. A worn stick rests a little off the middle. */
-export const STICK_MOVED = 0.6;
 
-/** Returns the connected controllers. */
+let padsOfMain: PadState[] = [];
+
+/** Keeps the state of the Xbox controllers that main read last. */
+export function setPadsOfMain(pads: PadState[]): void {
+  padsOfMain = pads;
+}
+
+/** Returns the controllers that the browser reads. */
 export function connectedPads(): Gamepad[] {
   return navigator.getGamepads().filter((pad) => pad !== null);
 }
 
-/** Returns the numbers of the buttons that are down, for each connected controller. */
+/** Returns the numbers of the buttons that are down, for each controller. One that main reads too is in it twice. */
 export function heldButtons(): number[][] {
-  return connectedPads().map((pad) =>
-    pad.buttons.flatMap((button, at) => (button.pressed ? [at] : [])),
-  );
+  return [
+    ...connectedPads().map((pad) =>
+      pad.buttons.flatMap((button, at) => (button.pressed ? [at] : [])),
+    ),
+    ...padsOfMain.map(({ buttons }) => buttons),
+  ];
 }
 
 /** Returns whether a stick of a controller is moved. */
 export function isStickMoved(): boolean {
-  return connectedPads().some((pad) =>
-    pad.axes.some((axis) => Math.abs(axis) > STICK_MOVED),
+  return (
+    padsOfMain.some((pad) => pad.isStickMoved) ||
+    connectedPads().some((pad) =>
+      pad.axes.some((axis) => Math.abs(axis) > STICK_MOVED),
+    )
   );
 }
 

@@ -7,10 +7,12 @@ import {
   isStickMoved,
   pressDetector,
   recordPress,
+  setPadsOfMain,
 } from "@/web/controller/buttons";
 import { connectControllers, moveStick } from "./fake-controller";
 
 afterEach(() => {
+  setPadsOfMain([]);
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -28,6 +30,16 @@ describe("heldButtons", () => {
 
     expect(heldButtons()).toEqual([[10, 11], [3]]);
   });
+
+  it("adds the controllers that main reads, until it sends others", () => {
+    const hold = connectControllers(1);
+    hold([0]);
+    setPadsOfMain([{ buttons: [10, 11], isStickMoved: false }]);
+    expect(heldButtons()).toEqual([[0], [10, 11]]);
+
+    setPadsOfMain([]);
+    expect(heldButtons()).toEqual([[0]]);
+  });
 });
 
 describe("isStickMoved", () => {
@@ -36,6 +48,10 @@ describe("isStickMoved", () => {
     moveStick(0.2);
     expect(isStickMoved()).toBe(false);
     moveStick(-0.9);
+    expect(isStickMoved()).toBe(true);
+    moveStick(0);
+    expect(isStickMoved()).toBe(false);
+    setPadsOfMain([{ buttons: [], isStickMoved: true }]);
     expect(isStickMoved()).toBe(true);
   });
 });

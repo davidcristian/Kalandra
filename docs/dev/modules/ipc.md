@@ -48,6 +48,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->OVERLAY::text-read` | `id`, `result`: the `lines` of an image or an `error` | `TextReader` | `readText()` in `expedition-prices/read-text.ts` |
 | `OVERLAY->MAIN::read-text` | `id`, `image`: a PNG in base64 | `readText()` | `TextReader` ([expedition-prices.md](expedition-prices.md)) |
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
+| `MAIN->OVERLAY::controller-state` | `pads`, each Xbox controller's `buttons` and `isStickMoved` | `XboxControllers`, at each change ([renderer-controller.md](renderer-controller.md)) | `startControllerActions()` |
 | `OVERLAY->MAIN::controller-press` | `buttons`, of one of the `controllerActions` | `startControllerActions()` ([renderer-controller.md](renderer-controller.md)) | `Shortcuts` |
 | `MAIN->OVERLAY::close-reading` | none | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-overlay` | `byController` | `usePricingMode()`, `useControllerPrices()` | `OverlayWindow.assertOverlayActive()`, and `ItemCopier` for a controller |

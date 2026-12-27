@@ -80,6 +80,14 @@ class FakeTextReader {
   }
 }
 
+class FakeXboxControllers {
+  isOn = false;
+
+  update(isOn: boolean) {
+    this.isOn = isOn;
+  }
+}
+
 class FakeLogger {
   lines: string[] = [];
 
@@ -96,6 +104,7 @@ function createServices() {
     fileWriter: new FakeFileWriter(),
     gameCapture: new FakeGameCapture(),
     textReader: new FakeTextReader(),
+    xboxControllers: new FakeXboxControllers(),
     logger: new FakeLogger(),
   };
 }
@@ -186,6 +195,19 @@ describe("passHostConfig", () => {
       expect(switchesOn(sent)).toEqual([name]);
     },
   );
+
+  it("reads the Xbox controllers only while an action has buttons", async () => {
+    const services = await sendConfig({
+      ...CONFIG,
+      controllerActions: [
+        { buttons: [10, 11], action: { type: "toggle-overlay" } },
+      ],
+    });
+    expect(services.xboxControllers.isOn).toBe(true);
+
+    await sendConfig(CONFIG, services);
+    expect(services.xboxControllers.isOn).toBe(false);
+  });
 
   it("passes an empty path for the log file that the settings leave empty", async () => {
     const sent = await sendConfig({

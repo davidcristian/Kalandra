@@ -224,8 +224,8 @@ The entry, the server and the app services, in `app/main/src/`:
 - Code handles errors as rule 7 of [AGENTS.md](../../../AGENTS.md) says. ESLint fails on an empty `catch` or `.catch()`.
 
 **Dependencies.** `app/ipc/types.ts`, `app/ipc/KeyToCode.ts` and `app/renderer/content-security-policy.ts`, by relative path. At run
-time Electron 44, and the native modules `electron-overlay-window` 4.0.2 and `uiohook-napi` 1.5.x, which the bundle
-leaves out with `electron`. Both modules load prebuilt Node-API binaries, which load in a new Electron version without a
+time Electron 44, and the native modules `electron-overlay-window` 4.0.2, `uiohook-napi` 1.5.x and `koffi` 3.5.1, which the bundle
+leaves out with `electron`. They load prebuilt Node-API binaries, which load in a new Electron version without a
 rebuild. The bundle includes `electron-updater` and `ws`. `main.ts` imports `electron-devtools-installer`
 inside its `VITE_DEV_SERVER_URL` check, which the production build defines as `null`, so only a development bundle has
 it. `build/script.mjs` bundles `dist/main.js` with esbuild; in development it sets `VITE_DEV_SERVER_URL` to

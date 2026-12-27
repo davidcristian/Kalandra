@@ -25,6 +25,7 @@ import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
 import { SettingsWindow } from "./windowing/SettingsWindow";
 import { Shortcuts } from "./shortcuts/Shortcuts";
+import { XboxControllers } from "./shortcuts/XboxControllers";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
@@ -137,6 +138,7 @@ void startWhenReady(
         fileWriter,
         gameCapture,
         textReader: new TextReader(eventPipe, logger),
+        xboxControllers: new XboxControllers(eventPipe, logger),
         logger,
       });
       uIOhook.start();

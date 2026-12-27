@@ -26,4 +26,22 @@ interface IpcControllerPress {
   payload: { buttons: number[] };
 }
 
-export type IpcHotkeys = IpcUnregisteredHotkeys | IpcControllerPress;
+/** How far a stick is from its middle when the player moves it. A worn stick rests a little off the middle. */
+export const STICK_MOVED = 0.6;
+
+/** A controller that main reads: the buttons that are down, by their numbers in the Gamepad API, and its sticks. */
+export interface PadState {
+  buttons: number[];
+  isStickMoved: boolean;
+}
+
+/** The connected Xbox controllers, sent at each change. The page cannot read these while the game has the focus. */
+interface IpcControllerState {
+  name: "MAIN->OVERLAY::controller-state";
+  payload: { pads: PadState[] };
+}
+
+export type IpcHotkeys =
+  | IpcUnregisteredHotkeys
+  | IpcControllerPress
+  | IpcControllerState;

@@ -12,7 +12,8 @@ overlay with the controller. This document covers `app/renderer/src/web/controll
   layout, from low to high. `boundButtons()` returns none while `enabled` is false.
 - `hotkeyActions(config)` in `shortcut-actions.ts` returns `shortcuts`, the hotkeys main registers, and `controller`, a
   `ControllerAction` (`buttons`, `action`) for each binding. Both go to main in `HostConfig`.
-- `buttons.ts`: `heldButtons()` reads every connected controller. `pressDetector(bindings)` returns a function that takes the
+- `buttons.ts`: `heldButtons()` reads every connected controller, and adds the Xbox controllers that main read last
+  (`setPadsOfMain()`). One that both read is in it twice, which still counts as one press. `pressDetector(bindings)` returns a function that takes the
   held buttons and returns the bindings pressed: all buttons down on one controller, once until one is up. A binding
   whose buttons are part of a longer one counts at its release, unless the longer one was pressed. `recordPress(done)` gives
   the buttons of the next press to one field of the settings, and `isRecording()` is true until then.
@@ -38,7 +39,11 @@ overlay with the controller. This document covers `app/renderer/src/web/controll
   both, while `enabled` is true in the edited copy of the settings. `ControllerInput.vue` is the field.
 - `binding-text.ts`: `buttonsText()` names buttons, and `readKeyText()` the key and buttons that read the game window.
 
-In main, `Shortcuts` finds the `ControllerAction` with exactly those buttons and runs its action as for the hotkey. It runs none
+In main, `XboxControllers` (`app/main/src/shortcuts/XboxControllers.ts`) reads Xbox controllers on Windows while a binding exists,
+every 16 ms, and sends `MAIN->OVERLAY::controller-state` at each change. It looks at a place without a controller every
+2 seconds. `xinput.ts` calls XInput through `koffi` and turns its bits into the numbers of the Gamepad API.
+
+`Shortcuts` finds the `ControllerAction` with exactly those buttons and runs its action as for the hotkey. It runs none
 for buttons that two actions share, and none while the game is not active, except `toggle-overlay` over the overlay.
 
 ## Invariants
@@ -48,8 +53,11 @@ for buttons that two actions share, and none while the game is not active, excep
 - The navigation sends events only to Kalandra's own page. The one input to the game is the copy of an item in the pricing mode.
 
 **Dependencies.** The browser's Gamepad API, which needs a visible page and not the focus: a window without the focus kept its
-16 ms timer in Electron 44 on 2026-12-23. `settings/draft.ts` and `settings/hotkey-conflicts.ts` for the fields.
+16 ms timer in Electron 44 on 2026-12-23. On Windows, Chromium 152 reads PlayStation 5 controllers with Raw Input, which works
+without the focus, and Xbox controllers with `Windows.Gaming.Input`,
+[which does not](https://learn.microsoft.com/uwp/api/windows.gaming.input). `settings/draft.ts` and `settings/hotkey-conflicts.ts` for the fields.
 
 **Tests.** `app/renderer/specs/web/controller/` holds buttons on fake controllers for the detector, the recording, the messages and
 the fields, and `navigation.test.ts` moves the cursor over the fake elements of `fake-page.ts`. `shortcut-actions.test.ts` checks the actions of every kind of binding, `config-upgrade.test.ts` the `< 54` step, and
-`app/main/specs/shortcuts.test.ts` the presses that main runs.
+`app/main/specs/shortcuts.test.ts` the presses that main runs. `xbox-controllers.test.ts` there reads fake controllers, and
+`xinput.test.ts` the bytes that XInput gives.

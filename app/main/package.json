@@ -23,6 +23,7 @@
   "main": "dist/main.js",
   "dependencies": {
     "electron-overlay-window": "4.0.2",
+    "koffi": "3.5.1",
     "uiohook-napi": "1.5.x"
   },
   "devDependencies": {
@@ -47,6 +48,7 @@
     "electron-overlay-window@4.0.2": true,
     "electron-winstaller@5.4.0": true,
     "esbuild@0.28.2": true,
+    "koffi@3.5.1": false,
     "uiohook-napi@1.5.4": true
   }
 }

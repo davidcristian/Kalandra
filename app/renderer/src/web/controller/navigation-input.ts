@@ -1,6 +1,6 @@
 /** Turns the state of a controller into the steps, presses and scrolling of a player who uses the overlay with it. */
 
-import { STICK_MOVED } from "./buttons";
+import { STICK_MOVED } from "@ipc/hotkeys";
 import type { Direction } from "./nearest";
 
 /** The buttons that the overlay uses, by their numbers in the Gamepad API's standard layout. */

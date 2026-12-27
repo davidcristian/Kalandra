@@ -28,8 +28,9 @@ of the capture needs a new decision. Reason: the rule above, and a check in main
 **1a. A press of the controller buttons counts as a press of the key.** The overlay page reads the buttons of
 `Config.controller` with the Gamepad API, since the operating system has no hotkeys for them. The page tells main, which
 allows a capture only while the game is active and under the same limit as for the key. Main cannot check that the buttons
-were pressed, so there the page is trusted. Reason: a press of a button is a manual press too, and reading a controller in
-main needs native code for each kind of controller.
+were pressed, so there the page is trusted. Reason: a press of a button is a manual press too, and the Gamepad API reads
+every kind of controller. On Windows it reads Xbox controllers only while the page has the focus, so main reads those with
+XInput and sends their buttons to the page, which finds the presses for both.
 
 **2. The picture is copied once, and the capture ends.** `captureFrame()` in
 `app/renderer/src/web/screen-reading/game-frame.ts` copies one frame onto a canvas and stops every track before it returns.

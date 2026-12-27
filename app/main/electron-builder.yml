@@ -11,6 +11,7 @@ files:
     filter: ["main.js"]
   - from: "../renderer/dist"
     to: "."
+  - "!node_modules/koffi/{doc,vendor}"
 extraMetadata:
   main: "main.js"
 nsis:

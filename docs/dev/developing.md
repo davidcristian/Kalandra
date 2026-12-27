@@ -198,7 +198,8 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
   with the lock file.
 - `electron` has no install script: `require("electron")` downloads the binary on its first run.
   `electron-overlay-window` and `uiohook-napi` run `node-gyp-build`, which finds their prebuilt
-  Node-API binaries and compiles nothing.
+  Node-API binaries and compiles nothing. `koffi` has the value `false`, since it loads its prebuilt binary without its
+  script.
 - `npm install-scripts prune` removes the entries whose package is gone or has no install script.
 - The `allowscripts` pre-commit hook fails when an entry names a package that the lock file has at
   another version or without an install script
