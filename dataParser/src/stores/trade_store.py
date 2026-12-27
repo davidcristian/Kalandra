@@ -109,6 +109,7 @@ class TradeStore:
                             and "idol-of-estazunti" not in tag
                             and "gaze" not in tag
                             and "waystone" not in tag
+                            and "wombgift" not in tag
                         )
                         else None,
                         "text": entry.get("text"),

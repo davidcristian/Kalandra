@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -261,3 +262,16 @@ def test_static_method(mock_static_data_stats):
     store, expected_df = mock_static_data_stats
     result_df = store.static().reset_index(drop=True)
     pd.testing.assert_frame_equal(result_df, expected_df.reset_index(drop=True))
+
+
+def test_static_gives_no_trade_tag_to_items_that_the_exchange_does_not_price(
+    tmp_path: Path,
+) -> None:
+    ids = ["breachstone", "banded-wombgift", "waystone-15", "abyss-precursor-tablet"]
+    entries = [{"id": tag, "text": tag} for tag in ids]
+    data = {"result": [{"id": "Misc", "label": "Misc", "entries": entries}]}
+    _ = (tmp_path / "static.json").write_text(json.dumps(data), encoding="utf-8")
+    store = TradeStore("en")
+    store.data_dir = str(tmp_path)
+
+    assert store.static()["tradeTag"].dropna().tolist() == ["breachstone"]

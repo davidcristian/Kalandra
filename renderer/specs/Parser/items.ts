@@ -2326,3 +2326,20 @@ HighRollUnique.category = ItemCategory.Warstaff;
 HighRollUnique.rarity = ItemRarity.Unique;
 HighRollUnique.itemLevel = 84;
 // #endregion HighRollUnique
+
+// #region Wombgift
+// Copied by a user of Exiled Exchange 2 for a bug report
+export const Wombgift = new TestItem(`Item Class: Wombgifts
+Rarity: Currency
+Banded Wombgift
+--------
+Item Level: 65
+Requires 108 Hiveblood
+--------
+Can grow into a Belt on the Genesis Tree
+--------
+Place this item into the belt womb on the Genesis Tree. Right click to retrieve from the Genesis Tree.
+`);
+Wombgift.category = ItemCategory.Wombgift;
+Wombgift.itemLevel = 65;
+// #endregion Wombgift
