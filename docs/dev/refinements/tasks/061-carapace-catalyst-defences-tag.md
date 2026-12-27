@@ -12,7 +12,7 @@ defence modifiers `Defences` instead, such as the `Vaporous` prefix of `RareWith
 `applyCatalyst()` in `item-editor.ts` increases no modifier for a Carapace Catalyst, and
 `parseJewelleryQuality()` in `jewellery-quality.ts` sets no `qualityType` for Carapace quality
 unless its quality line names one of those three tags. `client_strings.js` has no tag string for
-`Defences`, and this copy of `dataParser` writes none of the `_TAG` strings, so the fix needs
+`Defences`, and this copy of `gamedata` writes none of the `_TAG` strings, so the fix needs
 [052](052-dataparser-older-than-committed-data.md) or a data tool change.
 
 Done looks like: a `Defences` tag string in every `client_strings.js` from the data tool,

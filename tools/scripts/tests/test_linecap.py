@@ -45,7 +45,7 @@ class LineCapTest(unittest.TestCase):
         with repo(files) as root:
             code, output = run(linecap.main, root)
             self.assertEqual(code, 1)
-            self.assertIn("main/gone.ts: is in scripts/long-files.txt but is not a source file", output)
+            self.assertIn("main/gone.ts: is in tools/scripts/long-files.txt but is not a source file", output)
             (root / linecap.LONG_FILES).write_text("four hundred main/a.ts\n", encoding="utf-8")
             code, output = run(linecap.main, root)
         self.assertEqual(code, 2)

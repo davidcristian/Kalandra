@@ -14,9 +14,9 @@ class ClassifyTest(unittest.TestCase):
             "app/renderer/public/data/namespaceMap.json": {"renderer", "price_service"},
             "services/prices/tests/fixtures/price_file.json": {"renderer", "price_service"},
             "services/prices/price_service/ninja.py": {"price_service"},
-            "dataParser/src/main.py": {"dataparser"},
-            "app/renderer/src/assets/data/interfaces.ts": {"renderer", "dataparser"},
-            "app/renderer/src/web/trade-host.ts": {"renderer", "dataparser"},
+            "tools/gamedata/src/main.py": {"gamedata"},
+            "app/renderer/src/assets/data/interfaces.ts": {"renderer", "gamedata"},
+            "app/renderer/src/web/trade-host.ts": {"renderer", "gamedata"},
             "docs/faq.md": {"docs"},
             "docs/dev/index.md": set(),
             "docs/dev/refinements/index.md": {"scripts"},
@@ -29,7 +29,7 @@ class ClassifyTest(unittest.TestCase):
             self.assertEqual(ci_paths.classify(path), jobs, path)
 
     def test_runs_every_job_for_workflows_scripts_and_unknown_paths(self) -> None:
-        for path in (".github/workflows/test.yml", "scripts/ci_paths.py", "newfolder/notes.md", "Makefile"):
+        for path in (".github/workflows/test.yml", "tools/scripts/ci_paths.py", "newfolder/notes.md", "Makefile"):
             self.assertEqual(ci_paths.classify(path), ci_paths.ALL, path)
 
     def test_no_rule_is_hidden_by_an_earlier_one(self) -> None:
@@ -51,6 +51,6 @@ class MainTest(unittest.TestCase):
                 "price_service=false",
                 "scripts=false",
                 "docs=true",
-                "dataparser=false",
+                "gamedata=false",
             ],
         )

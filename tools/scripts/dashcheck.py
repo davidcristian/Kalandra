@@ -21,7 +21,7 @@ DASHES = {
 _CODE_SPAN = re.compile(r"`[^`\n]*`")
 
 # Each exemption keeps game text as the game writes it, and must still cover a dash. GAME_DATA is skipped as in the
-# other file checks: dataParser writes or pulls it, and a data update can add or remove its dashes.
+# other file checks: tools/gamedata writes or pulls it, and a data update can add or remove its dashes.
 EXEMPTIONS = {
     "app/renderer/specs/Parser/items.ts": "item text copied from the game",
     "app/renderer/specs/Parser/mods.ts": "modifier text copied from the game",

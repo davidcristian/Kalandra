@@ -12,7 +12,7 @@ from repofiles import GAME_DATA, RepoError, repo_files, under
 SOURCE_LIMIT = 300
 MARKDOWN_LIMIT = 250
 SOURCE_SUFFIXES = frozenset({".ts", ".tsx", ".js", ".mjs", ".cjs", ".vue", ".py"})
-LONG_FILES = "scripts/long-files.txt"
+LONG_FILES = "tools/scripts/long-files.txt"
 _TEST = re.compile(r"(^|/)(specs|tests)/|(^|/)test_[^/]*\.py$|\.(test|spec)\.[jt]sx?$")
 
 

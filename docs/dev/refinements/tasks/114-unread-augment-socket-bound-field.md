@@ -1,8 +1,8 @@
 # The committed augment lines have a socketBound field that nothing reads
 
 **Status:** done 2026-12-22
-**Area:** dataparser
-**Origin:** [dataParser/src/services/augment_builder.py](../../../../dataParser/src/services/augment_builder.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/services/augment_builder.py](../../../../tools/gamedata/src/services/augment_builder.py)
 **Verified:** 2026-12-22
 
 Each augment line in the committed `items.ndjson` has `socketBound`: `true` on 20 lines in English,

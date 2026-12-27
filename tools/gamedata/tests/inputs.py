@@ -17,7 +17,7 @@ needs_game_export = pytest.mark.skipif(
         holds_files(DATA / "vendor" / "tables")
         or holds_files(DATA / "vendor" / "files")
     ),
-    reason="no game export in data/vendor/: export it as dataParser/README.md says",
+    reason="no game export in data/vendor/: export it as tools/gamedata/README.md says",
 )
 needs_trade_data = pytest.mark.skipif(
     not holds_files(DATA / "json"),

@@ -80,7 +80,7 @@ request's checks ([architecture.md](../architecture.md#ci) lists what each workf
 `srcExclude: ['dev/**']` in `docs/.vitepress/config.js` keeps `docs/dev/` out of the build. A
 developer doc is plain GitHub markdown: one H1, no frontmatter, relative links to other developer
 docs and to repo files. The build's dead link check does not read `docs/dev/`. The `linkcheck`
-pre-commit hook, `scripts/linkcheck.py`, checks those links instead: each relative link must name a
+pre-commit hook, `tools/scripts/linkcheck.py`, checks those links instead: each relative link must name a
 file in the repo, and a heading that file has. It does not open web addresses, so check those by
 hand. The developer index is [docs/dev/index.md](../index.md).
 

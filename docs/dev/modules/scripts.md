@@ -1,6 +1,6 @@
-# scripts/: the repo checks
+# tools/scripts/: the repo checks
 
-**Purpose.** `scripts/` holds the command line tools that check the repo itself against
+**Purpose.** `tools/scripts/` holds the command line tools that check the repo itself against
 [AGENTS.md](../../../AGENTS.md). `check.py` runs every check a machine can run, `linecap.py`, `dashcheck.py` and
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
 the developer docs, `versioncheck.py` checks that the five version places match, `allowscripts.py` checks the
@@ -14,7 +14,7 @@ The other scripts are Python, use only the standard library, and run from the re
 
 ### check.py
 
-`python scripts/check.py` runs each `Step` in `STEPS`, in this order: the pre-commit hooks, the renderer's index
+`python tools/scripts/check.py` runs each `Step` in `STEPS`, in this order: the pre-commit hooks, the renderer's index
 files, lint, tests with coverage and build, main's tests with coverage and build, the price service's and the
 scripts' tests and coverage reports, and the docs build. A `Step` is a name, a repo folder and a command run in that
 folder.
@@ -24,7 +24,7 @@ folder.
 - A step whose tool is not on `PATH`, an `npm` or `npx` step whose folder has no `node_modules`, or a
   `python -m <module>` step whose module the Python that runs `check.py` cannot find, such as coverage.py, fails
   without running, and the line `check: <name> cannot start: <reason>` says why.
-- `python scripts/check.py --list` prints each step's name, command and folder, and runs none.
+- `python tools/scripts/check.py --list` prints each step's name, command and folder, and runs none.
 - On Windows, `shutil.which()` returns `npm.cmd` for `npm`, and `check.py` runs that path, since `subprocess` does
   not find a `.cmd` file from the bare name.
 - The pre-commit hooks rewrite files (ESLint `--fix`, Prettier `--write`, Ruff `--fix`), so a run of `check.py`
@@ -36,7 +36,7 @@ Each one prints one line per problem, starting with the file's path, and exits w
 when it finds none, and 2 when it cannot read what it needs or reads nothing. All but `backlogcheck.py` read the
 files that `git ls-files --cached --others --exclude-standard` lists (`repofiles.py`), and skip the game data that
 `GAME_DATA` there names (`linecap.py` only for the source file limit): the `client_strings.js`, `items.ndjson` and
-`stats.ndjson` of each language in `app/renderer/public/data/`, and `dataParser/output/` and `dataParser/data/`. A `*`
+`stats.ndjson` of each language in `app/renderer/public/data/`, and `tools/gamedata/output/` and `tools/gamedata/data/`. A `*`
 in a `GAME_DATA` or `EXEMPTIONS` entry stands for one file or folder name. `--root <folder>` checks another copy of
 the repo.
 
@@ -86,7 +86,7 @@ the repo.
 
 ### versioncheck.py
 
-The pre-commit hook runs `python scripts/versioncheck.py` when a `.js`, `.md`, `.yml` or `.json` file or the script
+The pre-commit hook runs `python tools/scripts/versioncheck.py` when a `.js`, `.md`, `.yml` or `.json` file or the script
 itself changes. It passes the changed files, which the script does not read. The script reads the version from the
 five files that [the release runbook](../runbooks/release.md#the-five-version-places) lists, two of them from
 `app/main/package-lock.json`, and `--root <folder>` reads them from another copy of the repo.
@@ -99,13 +99,13 @@ five files that [the release runbook](../runbooks/release.md#the-five-version-pl
 
 ### releasedversions.py
 
-The Docs workflow runs `python3 scripts/releasedversions.py <file>` on GitHub's list of releases before it builds the site.
+The Docs workflow runs `python3 tools/scripts/releasedversions.py <file>` on GitHub's list of releases before it builds the site.
 It prints `DOWNLOAD_VERSION=<version>`, the newest published version with the Windows and Linux files, and `MAC_VERSION=<version>`,
 the newest with the dmg. A file it cannot read, or no such release, exits with 2, so the site keeps its last deployment.
 
 ### allowscripts.py
 
-The pre-commit hook runs `python scripts/allowscripts.py` when a `package.json`, a `package-lock.json` or the script
+The pre-commit hook runs `python tools/scripts/allowscripts.py` when a `package.json`, a `package-lock.json` or the script
 changes. It reads each `package.json` that git lists with a `package-lock.json` next to it, and checks every key of
 its `allowScripts` field against the lock's `packages` that have `"hasInstallScript": true`
 ([developing.md](../developing.md#dependencies)).
@@ -122,20 +122,20 @@ its `allowScripts` field against the lock's `packages` that have `"hasInstallScr
 ### ci_paths.py
 
 The Changed paths job of `.github/workflows/test.yml` passes the changed paths on stdin to
-`python3 scripts/ci_paths.py`, with both the old and the new path of a moved file. The script prints `renderer=`,
-`main=`, `price_service=`, `scripts=`, `docs=` and `dataparser=` with `true` or `false` for `GITHUB_OUTPUT`.
+`python3 tools/scripts/ci_paths.py`, with both the old and the new path of a moved file. The script prints `renderer=`,
+`main=`, `price_service=`, `scripts=`, `docs=` and `gamedata=` with `true` or `false` for `GITHUB_OUTPUT`.
 `RULES` maps a file, or a folder ending in `/`, to the jobs it affects, and the first rule that matches applies.
 `AGENTS.md` affects the Scripts job, because `test_bannedwords.py` and `test_commitlint.py` read its banned words
 table and its scope list.
 `docs/dev/refinements/index.md` affects it too, because `test_backlogcheck.py` reads its task template.
 `app/renderer/src/assets/data/interfaces.ts` and `app/renderer/src/web/trade-host.ts` affect the Data tool job as well as the
-renderer, because `test_client_string_data.py` and `test_urls.py` in `dataParser/` read them.
+renderer, because `test_client_string_data.py` and `test_urls.py` in `tools/gamedata/` read them.
 Any other markdown file at the repo root affects no job, and any other path that no rule matches affects every job
 ([ADR-0011](../adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)).
 
 ### commitlint.py
 
-The commit-msg hook runs `python scripts/commitlint.py <message file>`, after conventional-pre-commit has checked
+The commit-msg hook runs `python tools/scripts/commitlint.py <message file>`, after conventional-pre-commit has checked
 the type and form. When git opened an editor for the message, the script drops the lines that start with `#`, which
 git then removes. A message given with `-m` or `-F` keeps them under git's default cleanup, and git runs the hook with
 `GIT_EDITOR=:`, so the script checks them. To check a stored message by hand, such as the output of
@@ -160,7 +160,7 @@ breaks and exits with 1, or exits with 0.
 ## Invariants
 
 - `STEPS` holds every check AGENTS.md names except the data tool's, whose tests and Pyright hook need the packages
-  in `dataParser/.venv` ([dataparser.md](dataparser.md#setup)). A new check in AGENTS.md is a new `Step` or hook in
+  in `tools/gamedata/.venv` ([gamedata.md](gamedata.md#setup)). A new check in AGENTS.md is a new `Step` or hook in
   the same commit.
 - Every step's folder exists, and no two steps have the same name; `test_check.py` checks both.
 - The banned words exist only in the table in AGENTS.md, which `prosecheck.py` reads on every run.
@@ -169,12 +169,12 @@ breaks and exits with 1, or exits with 0.
 
 ## Tests
 
-`python -m unittest discover -s tests` in `scripts/`, 124 tests on 26 Oct 2026. `tests/support.py` builds a temporary
+`python -m unittest discover -s tests` in `tools/scripts/`, 124 tests on 26 Oct 2026. `tests/support.py` builds a temporary
 git repo for each test that runs a script's `main()`, and the `check.py` tests run steps that start the current
 Python with `-c`, so the tests need git but no Node and no network. The pre-commit hooks run Ruff and Pyright in
-strict mode on `scripts/`: `scripts/ruff.toml` extends `services/prices/ruff.toml` and allows `print`, and
+strict mode on `tools/scripts/`: `tools/scripts/ruff.toml` extends `services/prices/ruff.toml` and allows `print`, and
 `pyrightconfig.json` at the repo root covers both folders. CI runs the tests under coverage.py and fails below the
-floor in `scripts/.coveragerc`, 97.8% of lines and branches on 26 Oct 2026.
+floor in `tools/scripts/.coveragerc`, 97.8% of lines and branches on 26 Oct 2026.
 
 **Dependencies.** Python 3.12 or newer and git. `check.py` also starts `pre-commit`, `npm` and `npx`, and its Python
 steps need coverage.py (`pip install coverage`).

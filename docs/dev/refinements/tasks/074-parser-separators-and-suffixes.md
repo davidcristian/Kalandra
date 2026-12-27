@@ -17,7 +17,7 @@ of the nine languages has a key for any of them:
 | `", "` | `parseWeapon()` in `Parser.ts` | the damage ranges of the elemental, fire, cold and lightning damage lines |
 | `"S"` | `parseAugmentSockets()` in `Parser.ts` | the sockets after `SOCKETS`, one letter each |
 
-The game export of 2026-10-26 in `dataParser/data/vendor/tables/<Language>/ClientStrings.json` has
+The game export of 2026-10-26 in `tools/gamedata/data/vendor/tables/<Language>/ClientStrings.json` has
 three strings of a `{ ... }` modifier line, and two of them differ by language:
 
 | Game string | Text | Languages |
@@ -45,7 +45,7 @@ What remains:
 2. With the maintainer's go-ahead for a data update
    ([runbooks/game-data-update.md](../../runbooks/game-data-update.md)), the tag separator becomes
    a client string: an entry for `AdvancedModDisplayTagSeparator` in
-   `dataParser/src/constants/client_string_data.py`, a `TranslationDict` key in
+   `tools/gamedata/src/constants/client_string_data.py`, a `TranslationDict` key in
    `app/renderer/src/assets/data/interfaces.ts`, and one new line in each `client_strings.js`, such as
    `MODIFIER_TAG_SEPARATOR: ', ',` in eight languages and `MODIFIER_TAG_SEPARATOR: ',',` in
    `cmn-Hant`. `parseModInfoLine()` then splits the tags with it. The key and the line need the

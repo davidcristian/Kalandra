@@ -11,11 +11,11 @@ from typing import NamedTuple
 
 import bannedwords
 
-RULES = Path(__file__).resolve().parent.parent / "AGENTS.md"
+RULES = Path(__file__).resolve().parents[2] / "AGENTS.md"
 MAX_HEADER = 72
 MAX_WIDTH = 72
 MAX_WORDS = 50
-SCOPES = ("main", "renderer", "parser", "trade", "ipc", "data", "dataparser", "docs", "ci")
+SCOPES = ("main", "renderer", "parser", "trade", "ipc", "data", "gamedata", "docs", "ci")
 
 _HEADER = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]*)\))?(?P<breaking>!)?: (?P<subject>.+)$")
 _BREAKING = re.compile(r"^BREAKING[ -]CHANGE: \S")

@@ -1,4 +1,4 @@
-# Lint & Format runs on every push. scripts/ci_paths.py picks the other jobs from the changed paths. Every job runs
+# Lint & Format runs on every push. tools/scripts/ci_paths.py picks the other jobs from the changed paths. Every job runs
 # when there is no diff to read, when a path matches no rule there, or when the Changed paths job fails, since GitHub
 # counts a skipped job as passed.
 on:
@@ -31,7 +31,7 @@ jobs:
       price_service: ${{ steps.paths.outputs.price_service }}
       scripts: ${{ steps.paths.outputs.scripts }}
       docs: ${{ steps.paths.outputs.docs }}
-      dataparser: ${{ steps.paths.outputs.dataparser }}
+      gamedata: ${{ steps.paths.outputs.gamedata }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -56,10 +56,10 @@ jobs:
         # --no-renames lists a moved file under its old and its new path, so the jobs of its old folder run too.
         if [ "$ALL_JOBS" != "true" ] && [ -n "$range" ] && git diff --name-only --no-renames "$range" > changed.txt; then
           cat changed.txt
-          python3 scripts/ci_paths.py < changed.txt | tee -a "$GITHUB_OUTPUT"
+          python3 tools/scripts/ci_paths.py < changed.txt | tee -a "$GITHUB_OUTPUT"
         else
           echo "No diff range to read, or the caller asked for every job, so every job runs"
-          printf 'renderer=true\nmain=true\nprice_service=true\nscripts=true\ndocs=true\ndataparser=true\n' >> "$GITHUB_OUTPUT"
+          printf 'renderer=true\nmain=true\nprice_service=true\nscripts=true\ndocs=true\ngamedata=true\n' >> "$GITHUB_OUTPUT"
         fi
   lint-and-format:
     name: Lint & Format
@@ -162,10 +162,10 @@ jobs:
       working-directory: ./docs
     - run: npm run build
       working-directory: ./docs
-  dataparser:
+  gamedata:
     name: Data tool
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.dataparser == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.gamedata == 'true') }}
     runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -174,11 +174,11 @@ jobs:
     - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
       with:
         python-version: '3.12'
-    # The Pyright hook reads the packages from dataParser/.venv, which dataParser/pyproject.toml names.
+    # The Pyright hook reads the packages from tools/gamedata/.venv, which tools/gamedata/pyproject.toml names.
     - run: python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
-      working-directory: ./dataParser
+      working-directory: ./tools/gamedata
     # The tests that read the game export or the trade data skip, since a checkout has neither.
     - run: .venv/bin/python -m pytest -rs
-      working-directory: ./dataParser
+      working-directory: ./tools/gamedata
     - run: pip install pre-commit
-    - run: pre-commit run --config dataParser/.pre-commit-config.yaml --all-files --show-diff-on-failure
+    - run: pre-commit run --config tools/gamedata/.pre-commit-config.yaml --all-files --show-diff-on-failure

@@ -4,7 +4,7 @@ import sys
 from collections.abc import Iterable
 from typing import NamedTuple
 
-JOBS = ("renderer", "main", "price_service", "scripts", "docs", "dataparser")
+JOBS = ("renderer", "main", "price_service", "scripts", "docs", "gamedata")
 ALL = frozenset(JOBS)
 NONE: frozenset[str] = frozenset()
 
@@ -20,23 +20,23 @@ class Rule(NamedTuple):
 # Lint & Format runs every pre-commit hook on every push, so a path that only the hooks read affects no job here.
 RULES = (
     Rule(".github/workflows/", ALL),
-    Rule("scripts/", ALL),
+    Rule("tools/scripts/", ALL),
     # test_bannedwords.py and test_commitlint.py read the banned words table and the scope list in AGENTS.md.
     Rule("AGENTS.md", frozenset({"scripts"})),
     Rule("app/ipc/", frozenset({"renderer", "main"})),
     Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
     Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),
     Rule("services/prices/", frozenset({"price_service"})),
-    # test_client_string_data.py and test_urls.py in dataParser/ read these two renderer files.
-    Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "dataparser"})),
-    Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "dataparser"})),
+    # test_client_string_data.py and test_urls.py in tools/gamedata/ read these two renderer files.
+    Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "gamedata"})),
+    Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "gamedata"})),
     Rule("app/renderer/", frozenset({"renderer"})),
     Rule("app/main/", frozenset({"main"})),
     # test_backlogcheck.py reads the task template in the backlog index.
     Rule("docs/dev/refinements/index.md", frozenset({"scripts"})),
     Rule("docs/dev/", NONE),
     Rule("docs/", frozenset({"docs"})),
-    Rule("dataParser/", frozenset({"dataparser"})),
+    Rule("tools/gamedata/", frozenset({"gamedata"})),
     Rule(".github/", NONE),
     Rule("LICENSES/", NONE),
     Rule(".pre-commit-config.yaml", NONE),

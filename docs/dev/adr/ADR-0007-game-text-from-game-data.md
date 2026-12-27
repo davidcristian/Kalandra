@@ -22,12 +22,12 @@ matchers in `stats.ndjson` (`STAT_BY_MATCH_STR`). `app/renderer/src/assets/data/
 parser code then reads all nine languages.
 
 **2. `stats.ndjson`, `items.ndjson` and `client_strings.js` are generated and never edited by hand.** They live in
-`app/renderer/public/data/<lang>/` and are the output of `dataParser/`: `python ./src/main.py --push`, run in
-`dataParser/`, copies them into place ([dataParser/README.md](../../../dataParser/README.md)). A fix goes into the
+`app/renderer/public/data/<lang>/` and are the output of `tools/gamedata/`: `python ./src/main.py --push`, run in
+`tools/gamedata/`, copies them into place ([tools/gamedata/README.md](../../../tools/gamedata/README.md)). A fix goes into the
 generator or its inputs, followed by a new run. Reason: the next run overwrites a hand edit, and a hand edit in one
 language does not reach the other eight.
 
-**3. This copy of `dataParser/` is the only source of the data, and it can be older than the data.** On 22 Oct 2026
+**3. This copy of `tools/gamedata/` is the only source of the data, and it can be older than the data.** On 22 Oct 2026
 the last change to the tool by Kvan7, the author of Exiled Exchange 2, is dated 8 May 2026, and the last data update
 is dated 5 Sep 2026. `git log -1 -i --author=kvan7 --format="%ad %an %s" --date=short -- dataParser` shows the first,
 and `git log -1 --format="%ad %an %s" --date=short --follow -- app/renderer/public/data/en/stats.ndjson` the second. When the copy
@@ -54,7 +54,7 @@ loads no game data either, and the renderer loads the client strings of English 
 
 ## Consequences
 
-- A game patch that changes item text needs a new `dataParser` run and then `npm run make-index-files`
+- A game patch that changes item text needs a new `gamedata` run and then `npm run make-index-files`
   ([game data update runbook](../runbooks/game-data-update.md)).
 - A parser fix adds the real copied item text as a test case under `app/renderer/specs/Parser/`
   ([AGENTS.md](../../../AGENTS.md), What every change must pass). Item text in tests and fixtures keeps its
@@ -85,5 +85,5 @@ loads no game data either, and the renderer loads the client strings of English 
 
 - [Parser module](../modules/renderer-parser.md): how the parser reads the data.
 - [Main module](../modules/main.md): `isPoeItem()` and its `LANGUAGE_DETECTOR` in `HostClipboard.ts`.
-- [dataParser module](../modules/dataparser.md): the generator, its inputs and `--push`.
+- [gamedata module](../modules/gamedata.md): the generator, its inputs and `--push`.
 - [Game data update runbook](../runbooks/game-data-update.md).

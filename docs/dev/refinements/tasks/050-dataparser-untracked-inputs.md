@@ -1,8 +1,8 @@
-# dataParser's inputs and image cache are neither committed nor ignored
+# gamedata's inputs and image cache are neither committed nor ignored
 
 **Status:** done 2026-10-27
-**Area:** dataparser
-**Origin:** [dataParser/src/services/image_provider.py](../../../../dataParser/src/services/image_provider.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/services/image_provider.py](../../../../tools/gamedata/src/services/image_provider.py)
 **Verified:** 2026-10-27
 
 `ImageProvider` in `image_provider.py` reads the item image cache `src/services/itemImageCache.json`,
@@ -22,7 +22,7 @@ in any `.gitignore`: `git check-ignore` prints nothing for `data/vendor/tables/E
 
 Done looks like: the maintainer decides where the cache is kept. It is committed, or it is kept
 outside the repo at a place that [runbooks/game-data-update.md](../../runbooks/game-data-update.md)
-names. Then `dataParser/.gitignore` ignores the game export, the trade data, the backup and, when
+names. Then `tools/gamedata/.gitignore` ignores the game export, the trade data, the backup and, when
 the cache stays outside the repo, the cache. The `.gitkeep` files stay tracked.
 
 ## History
@@ -32,7 +32,7 @@ the cache stays outside the repo, the cache. The `.gitkeep` files stay tracked.
 - 2026-10-25: The backup moved from the `ImageProvider` constructor to `main()`. The other claims
   still hold: no `.gitignore` matches these paths, and the count is still 445.
 - 2026-10-27: The maintainer chose to keep the cache local to each machine. Left:
-  `dataParser/.gitignore` ignores the cache, its backup, the game export and the trade data and
+  `tools/gamedata/.gitignore` ignores the cache, its backup, the game export and the trade data and
   keeps the `.gitkeep` files, and the game data update runbook says the cache is local.
 - 2026-10-27: chore(dataparser): ignore the inputs and image cache a run writes. The
   game data update runbook says the cache is local to each machine.

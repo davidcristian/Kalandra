@@ -12,7 +12,7 @@ indexes of the game's `BlightCraftingItems` table, such as `"oils": "9,0,5"`. `d
 file under `app/renderer/public/data/`, so a game patch that adds or reorders a row maps the indexes to
 the wrong oils.
 
-What is done: `get_blight()` in `dataParser/src/services/value_converter_service.py` writes each
+What is done: `get_blight()` in `tools/gamedata/src/services/value_converter_service.py` writes each
 oil as the English name of its `BaseItemType`, such as
 `"oils": ["Concentrated Liquid Isolation", "Diluted Liquid Ire", "Liquid Disgust"]`. `decodeOils()`
 reads such a list as it is and still reads the indexes of the committed data. It names no oils when
@@ -39,7 +39,7 @@ What remains needs the maintainer's go-ahead for a data update
 
 - 2026-10-22: Found while checking whether `app/renderer/public/data/` has the oil names in table
   order. It has the names but not the order, so `EMOTIONS` stays until the data tool writes it.
-- 2026-10-26: dataParser writes the oil names, and `decodeOils()` reads them and names no unknown
+- 2026-10-26: gamedata writes the oil names, and `decodeOils()` reads them and names no unknown
   oil. The data update waits for the maintainer.
 - 2026-10-26: Done by fix(data): name the anointment oils in the game data. Each language's
   `Allocates #` line is the tool's output: its oils are the names of the oils that the indexes

@@ -1,8 +1,8 @@
 # Nothing reads the gem field of the item data
 
 **Status:** done 2026-10-27
-**Area:** dataparser
-**Origin:** [dataParser/src/services/specific_column_service.py](../../../../dataParser/src/services/specific_column_service.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/services/specific_column_service.py](../../../../tools/gamedata/src/services/specific_column_service.py)
 **Verified:** 2026-10-27
 
 `apply_gem_column` in `specific_column_service.py` writes `"gem": {"awakened": false,

@@ -210,7 +210,7 @@ class CommitLintTest(unittest.TestCase):
             self.check("fix(main,renderer): a subject\n"), [f"the scope 'main,renderer' is not one of {listed}"]
         )
         self.assertEqual(self.check("fix(Main): a subject\n"), [f"the scope 'Main' is not one of {listed}"])
-        self.assertEqual(self.check("fix(dataparser): a subject\n"), [])
+        self.assertEqual(self.check("fix(gamedata): a subject\n"), [])
 
     def test_reports_a_breaking_change_without_both_the_bang_and_the_footer(self) -> None:
         bang = "the first line marks a breaking change with !, and no BREAKING CHANGE: footer says what breaks"

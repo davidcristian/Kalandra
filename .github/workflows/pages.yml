@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
-          python3 scripts/releasedversions.py "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/versions"
+          python3 tools/scripts/releasedversions.py "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/versions"
           cat "$RUNNER_TEMP/versions"
           cat "$RUNNER_TEMP/versions" >> "$GITHUB_ENV"
       - run: npm ci

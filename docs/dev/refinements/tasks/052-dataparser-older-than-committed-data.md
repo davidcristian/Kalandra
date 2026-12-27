@@ -1,27 +1,27 @@
-# This copy of dataParser produces older data than the app ships
+# This copy of gamedata produces older data than the app ships
 
 **Status:** done 2026-12-23
-**Area:** dataparser
-**Origin:** [dataParser/src/services/nd_builder_service.py](../../../../dataParser/src/services/nd_builder_service.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/services/nd_builder_service.py](../../../../tools/gamedata/src/services/nd_builder_service.py)
 **Verified:** 2026-12-23
 
 Exiled Exchange 2 developed the data tool in a private repo, so the committed data can be newer
 than this copy ([AGENTS.md](../../../../AGENTS.md#what-this-is)). On 2026-10-18 the committed
 data is newer:
 
-- `dataParser/output/en/stats.ndjson` has 1936 lines and `app/renderer/public/data/en/stats.ndjson`
+- `tools/gamedata/output/en/stats.ndjson` has 1936 lines and `app/renderer/public/data/en/stats.ndjson`
   has 2526 (`wc -l`).
-- `dataParser/output/en/items.ndjson` has 2601 lines and `app/renderer/public/data/en/items.ndjson`
+- `tools/gamedata/output/en/items.ndjson` has 2601 lines and `app/renderer/public/data/en/items.ndjson`
   has 4063.
 - The 16 Waystone entries in `app/renderer/public/data/en/items.ndjson` have a `map` field
-  (`grep -c '"map"'` prints 16). `dataParser/output/en/items.ndjson` has none, and no file in
-  `dataParser/src/` writes such a field. `parseWaystone()` in `app/renderer/src/parser/Parser.ts`
+  (`grep -c '"map"'` prints 16). `tools/gamedata/output/en/items.ndjson` has none, and no file in
+  `tools/gamedata/src/` writes such a field. `parseWaystone()` in `app/renderer/src/parser/Parser.ts`
   reads `map.tier`.
 
-`git log` shows when the two split. `dataParser/output/` was last committed on 8 May 2026, and in
-that commit the English files under `dataParser/output/en/` and `app/renderer/public/data/en/` are
+`git log` shows when the two split. `tools/gamedata/output/` was last committed on 8 May 2026, and in
+that commit the English files under `tools/gamedata/output/en/` and `app/renderer/public/data/en/` are
 identical. The `map` field first appears in the app's data on 11 Jun 2026. The next commit that
-changes `dataParser/src/` after 8 May is the rename to Kalandra on 18 Oct 2026, and it adds no
+changes `tools/gamedata/src/` after 8 May is the rename to Kalandra on 18 Oct 2026, and it adds no
 `map` field. So the data commits after 8 May came from a version of the tool that this repo does
 not have.
 
@@ -33,7 +33,7 @@ Done looks like: a decision for the maintainer. Bring this copy up to the commit
 writing the missing builders or by getting the newer tool's code, until a run reproduces the
 committed files; or record that the data is maintained another way. Step 5 of
 [runbooks/game-data-update.md](../../runbooks/game-data-update.md) and the Outputs section of
-[modules/dataparser.md](../../modules/dataparser.md#outputs) then match the result.
+[modules/gamedata.md](../../modules/gamedata.md#outputs) then match the result.
 
 ## History
 

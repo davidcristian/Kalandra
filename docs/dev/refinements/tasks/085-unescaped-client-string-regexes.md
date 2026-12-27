@@ -6,7 +6,7 @@
 **Verified:** 2026-10-25
 
 The data tool now escapes every character of game text that a JavaScript regex reads as syntax
-(`CapturePlaceholderClientString` in `dataParser/src/models/capture_placeholder_client_string.py`).
+(`CapturePlaceholderClientString` in `tools/gamedata/src/models/capture_placeholder_client_string.py`).
 The committed `client_strings.js` files were written before that and still have the game text
 unescaped in four lines:
 

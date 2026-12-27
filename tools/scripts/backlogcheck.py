@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 DATE = r"\d{4}-\d{2}-\d{2}"
-AREAS = re.compile("config|main|renderer|parser|trade|docs|data|dataparser|prices|ci|release|repo|rules")
+AREAS = re.compile("config|main|renderer|parser|trade|docs|data|gamedata|prices|ci|release|repo|rules")
 STATUSES_HEADING = "## Statuses"
 TASKS_HEADING = "## Tasks"
 HISTORY_HEADING = "## History"

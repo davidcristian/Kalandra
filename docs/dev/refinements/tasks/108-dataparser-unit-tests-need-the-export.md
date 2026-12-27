@@ -1,11 +1,11 @@
-# dataParser unit tests that build a ValueConverterService need the game export
+# gamedata unit tests that build a ValueConverterService need the game export
 
 **Status:** done 2026-10-27
-**Area:** dataparser
-**Origin:** [dataParser/tests/inputs.py](../../../../dataParser/tests/inputs.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/tests/inputs.py](../../../../tools/gamedata/tests/inputs.py)
 **Verified:** 2026-10-27
 
-`ValueConverterService.__init__` in `dataParser/src/services/value_converter_service.py` calls
+`ValueConverterService.__init__` in `tools/gamedata/src/services/value_converter_service.py` calls
 `get_blight()`, which reads the `PassiveSkills`, `BlightCraftingRecipes` and `BlightCraftingResults`
 tables of the game export. `NdBuilderService` builds one, and `TaggedStats` builds an
 `NdBuilderService`. `historic_agg` also reads `advanced_mod_stat_descriptions.csd`. So every test in

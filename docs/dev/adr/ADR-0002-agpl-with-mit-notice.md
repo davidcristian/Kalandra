@@ -34,7 +34,7 @@ licenses. Reason: a reader who opens either file finds both terms.
 
 ## Consequences
 
-- One `LICENSE` at the repo root covers the whole tree, `services/prices/` and `dataParser/` included. Apart from
+- One `LICENSE` at the repo root covers the whole tree, `services/prices/` and `tools/gamedata/` included. Apart from
   `LICENSES/MIT.txt`, no folder has a license file of its own.
 - A change written for Kalandra is under the AGPL v3, so Exiled Exchange 2, which is under the MIT License, can take
   it only on the terms of the AGPL v3. Agent work never goes there either

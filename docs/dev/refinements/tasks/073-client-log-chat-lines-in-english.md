@@ -6,7 +6,7 @@
 **Verified:** 2026-10-26
 
 `parseClientLogText()` in `client-log-parser.ts` matches the level up line of `Client.txt` through
-the client string `LOG_LEVEL_UP`, which `dataParser` builds from the game string
+the client string `LOG_LEVEL_UP`, which `gamedata` builds from the game string
 `HUDContactCharacterLevelChanged` and which differs in each language. Every other chat line, the
 lines that start with `: ` and the NPC lines, matches an English literal, and no `client_strings.js`
 of the nine languages has a text for any of them:
@@ -20,7 +20,7 @@ of the nine languages has a text for any of them:
 | `player-death` | `SLAIN_REGEX` | `<name> has been slain.` |
 | `npc` | `KNOWN_NPC_NAMES` | the speakers `Renly`, `Ghostly Voice`, `The Rust King`, `Beira of the Rotten Pack`, `The Bloated Miller`, `Mortimer` and `Wounded Man` |
 
-The game export of 2026-10-26 in `dataParser/data/vendor/tables/<Language>/` has these texts in
+The game export of 2026-10-26 in `tools/gamedata/data/vendor/tables/<Language>/` has these texts in
 all nine languages, and each differs by language, so a client in another language writes these
 lines in its own language:
 
@@ -33,8 +33,8 @@ lines in its own language:
 No table of the export has the rest of the AFK lines, the `has received` and `has been slain`
 lines, or the `Passive` and `Weapon Set Passive` skill point lines. The `Incursion` rows write
 `Temple Atlas`, a type that the `switch` on `point_type` does not list, so such a line is written
-as a `passive` point; no real `Client.txt` line with it is in the repo for a test. `dataParser`
-reads no `NPCs.json` today: `GAME_API_TABLES_TYPE` in `dataParser/src/constants/filenames.py` does
+as a `passive` point; no real `Client.txt` line with it is in the repo for a test. `gamedata`
+reads no `NPCs.json` today: `GAME_API_TABLES_TYPE` in `tools/gamedata/src/constants/filenames.py` does
 not list it. The debug lines (`Game Start`, `Gained focus`, `Lost focus`,
 `User agent: PoE poe2_production/tags/`, the `LOG_ZONE_GEN` zone line,
 `Successfully allocated passive skill id` and `Set Source`) are assumed to be English in every
@@ -44,7 +44,7 @@ What remains:
 
 1. With the maintainer's go-ahead for a data update
    ([runbooks/game-data-update.md](../../runbooks/game-data-update.md)),
-   `dataParser/src/constants/client_string_data.py` gets an entry for each text in the table
+   `tools/gamedata/src/constants/client_string_data.py` gets an entry for each text in the table
    above, `TranslationDict` in `app/renderer/src/assets/data/interfaces.ts` declares each key, and the
    update adds one line per key to every language's `client_strings.js`: a regular expression for
    each of the nine Atlas point types that matches both its rows, the autoreply text, and an array

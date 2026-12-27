@@ -4,9 +4,9 @@ Builds the game data the app matches item text against: `stats.ndjson`, `items.n
 each language, from an export of the game's files and the trade site's data endpoints.
 
 - What it reads and writes, its flags and its tests:
-  [docs/dev/modules/dataparser.md](../docs/dev/modules/dataparser.md).
+  [docs/dev/modules/gamedata.md](../../docs/dev/modules/gamedata.md).
 - Updating the app's data for a game patch, step by step:
-  [docs/dev/runbooks/game-data-update.md](../docs/dev/runbooks/game-data-update.md).
+  [docs/dev/runbooks/game-data-update.md](../../docs/dev/runbooks/game-data-update.md).
 
 ## Setup
 
@@ -52,5 +52,5 @@ sends requests to the trade sites. Ask the maintainer before running either.
 ## Updating the app's data
 
 `--push` copies the generated `stats.ndjson`, `items.ndjson` and `client_strings.js` for each language into
-`app/renderer/public/data/`. `--main-repo-path` sets the repo root and defaults to `..`, the parent of this folder.
+`app/renderer/public/data/`. `--main-repo-path` sets the repo root and defaults to `../..`, two folders above this one.
 After a push, run `npm run make-index-files` in `app/renderer/` to rebuild the index files.

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 NODE_TOOLS = frozenset({"npm", "npx"})
 
 
@@ -37,8 +37,10 @@ STEPS = (
         (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests"),
     ),
     Step("price service coverage", "services/prices", (PYTHON, "-m", "coverage", "report")),
-    Step("script tests", "scripts", (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests")),
-    Step("script coverage", "scripts", (PYTHON, "-m", "coverage", "report")),
+    Step(
+        "script tests", "tools/scripts", (PYTHON, "-m", "coverage", "run", "-m", "unittest", "discover", "-s", "tests")
+    ),
+    Step("script coverage", "tools/scripts", (PYTHON, "-m", "coverage", "report")),
     Step("docs build", "docs", ("npm", "run", "build")),
 )
 

@@ -1,8 +1,8 @@
 # The data tool's client strings are behind the app's
 
 **Status:** open
-**Area:** dataparser
-**Origin:** [dataParser/src/constants/client_string_data.py](../../../../dataParser/src/constants/client_string_data.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/constants/client_string_data.py](../../../../tools/gamedata/src/constants/client_string_data.py)
 **Verified:** 2026-12-23
 
 `client_strings.js` in `app/renderer/public/data/<lang>/` has more than the data tool writes, so `--push` does not copy it:

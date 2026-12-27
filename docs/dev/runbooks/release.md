@@ -56,7 +56,7 @@ commit uploads last, and no run is cancelled in the middle of its uploads.
 
 ## The five version places
 
-`scripts/versioncheck.py` fails unless these have the same version. It prints `Version mismatch detected:` and the
+`tools/scripts/versioncheck.py` fails unless these have the same version. It prints `Version mismatch detected:` and the
 version it read from each place, and exits with 1, or prints `Version check passed. All versions are consistent.`
 It exits with 2 when it cannot read a file or a package file has no version string
 ([scripts.md](../modules/scripts.md#versioncheckpy)).
@@ -90,7 +90,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
    - in `bug-report.yml`, a new `- X.Y.Z` line at the top of the Version options;
    - in `docs/.vitepress/config.js`, `appVersion`.
 
-   From the repo root, `python scripts/versioncheck.py` prints
+   From the repo root, `python tools/scripts/versioncheck.py` prints
    `Version check passed. All versions are consistent.`
 4. **Run the checks** that [AGENTS.md](../../../AGENTS.md#what-every-change-must-pass) lists for
    the parts changed since the last release, and `pre-commit run --all-files` for the bump itself.
@@ -126,7 +126,7 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
 ## When it fails
 
 - **`Version mismatch detected:`** The lines after it name each file and the version read there.
-  Fix the file that differs and run `python scripts/versioncheck.py` again.
+  Fix the file that differs and run `python tools/scripts/versioncheck.py` again.
 - **`git ls-remote --tags origin vX.Y.Z` prints a tag in step 2.** The tag exists on `origin`, from
   Exiled Exchange 2 or from an earlier release, and a release made now would point at its commit.
   Set a version whose tag does not exist.

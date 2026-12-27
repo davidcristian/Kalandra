@@ -15,8 +15,8 @@ such as the Japanese Array Buckler and Arrayed Focus. The parser takes the first
 order for the other 66: 54 pairs of base types with the same defences, or none, and 12 gem names.
 
 The game itself gives each of the 66 pairs one name. In the game export of 2026-10-25 under
-`dataParser/data/vendor/`, each language's `BaseItemTypes.json` has the name of `items.ndjson` for
-both items of every pair, and a local `dataParser` run writes the same 76 shared names. A new data
+`tools/gamedata/data/vendor/`, each language's `BaseItemTypes.json` has the name of `items.ndjson` for
+both items of every pair, and a local `gamedata` run writes the same 76 shared names. A new data
 run cannot fix them. What tells the items apart:
 
 - 7 pairs differ in item class: the German Blacksmith Maul (a two hand mace) and Smithing Hammer
@@ -30,11 +30,11 @@ run cannot fix them. What tells the items apart:
   differs only in values that `items.ndjson` does not contain, such as the level requirement and
   the weapon damage.
 
-Done looks like: `dataParser` writes each language's item class names into `client_strings.js`, a
+Done looks like: `gamedata` writes each language's item class names into `client_strings.js`, a
 data commit adds them, and `recordsMatchingItem()` keeps the records whose category matches the
 item class line, with a parser case for the Blacksmith Maul and Smithing Hammer. The data commit
 waits for [052](052-dataparser-older-than-committed-data.md): on 2026-10-26 the `client_strings.js`
-that this copy of `dataParser` writes lacks 19 keys that the committed files have, such as
+that this copy of `gamedata` writes lacks 19 keys that the committed files have, such as
 `ARMOUR_TAG` and `WAYSTONE_MONSTER_RARITY`. The 59 pairs need data that `items.ndjson` does not
 have, such as each base type's level requirement.
 

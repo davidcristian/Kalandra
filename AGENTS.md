@@ -20,8 +20,8 @@ app in three parts, plus a data tool and a docs site:
 - `app/renderer/`: the Vue 3, Vite and Tailwind UI in the overlay. `src/parser/` turns copied item text into a
   `ParsedItem`, `src/web/` holds the widgets and the trade queries, and `src/assets/data/` loads the game data.
 - `app/ipc/`: types shared by both processes: `HostConfig`, `ShortcutAction` and the `IpcEvent` union.
-- `dataParser/`: a Python tool that builds the per-language game data in `app/renderer/public/data/<lang>/` from game
-  and trade exports, and the only source of that data ([dataParser/README.md](dataParser/README.md)). Exiled
+- `tools/gamedata/`: a Python tool that builds the per-language game data in `app/renderer/public/data/<lang>/` from game
+  and trade exports, and the only source of that data ([tools/gamedata/README.md](tools/gamedata/README.md)). Exiled
   Exchange 2 develops its own copy in a private repo; this one is maintained here and builds the app's item and stat data.
 - `services/prices/`: a Python service, standard library only, that builds the hourly price files from poe.ninja
   and serves them ([README](services/prices/README.md)). It keeps each one ([ADR-0015](docs/dev/adr/ADR-0015-price-history.md)).
@@ -80,25 +80,25 @@ default instead, so its result stays the same. A setting that `main` needs also 
   `client_strings.js` and the stat matchers in `stats.ndjson`, so new item text needs a client string, not an English
   regex. The exception is `LANGUAGE_DETECTOR` in main and the parser, which also lists languages without game data.
 - **Generated files are regenerated, not edited.** `stats.ndjson`, `items.ndjson` and `client_strings.js` under
-  `app/renderer/public/data/<lang>/` are `dataParser` output: fix the generator or its inputs and run it again. If the
+  `app/renderer/public/data/<lang>/` are `gamedata` output: fix the generator or its inputs and run it again. If the
   copy here cannot produce the fix, stop and ask. The `*.index.bin` files are written by `npm run make-index-files`
   and ignored by git. Both rules are [ADR-0007](docs/dev/adr/ADR-0007-game-text-from-game-data.md).
 - **English is the source of UI text.** A new UI string goes into `app/renderer/public/data/en/app_i18n.json`. Another
   language gets it from someone who speaks it, or in its own commit when the maintainer asks for a translation.
   Until then a missing key falls back to English. The product name is not translated.
-- **One version, five places.** `scripts/versioncheck.py` fails unless `README.md`, `docs/.vitepress/config.js`,
+- **One version, five places.** `tools/scripts/versioncheck.py` fails unless `README.md`, `docs/.vitepress/config.js`,
   `.github/ISSUE_TEMPLATE/bug-report.yml`, `app/main/package.json` and `app/main/package-lock.json` have the same version.
   Releasing follows [docs/dev/runbooks/release.md](docs/dev/runbooks/release.md) and is the maintainer's job.
 
 ## What every change must pass
 
-`python scripts/check.py` runs every step below but the data tool's and names each one that failed: run it, after
+`python tools/scripts/check.py` runs every step below but the data tool's and names each one that failed: run it, after
 `npm ci` in `app/renderer/`, `app/main/` and `docs/`, before calling a change done. [developing.md](docs/dev/developing.md#checks)
 gives each step's own command. CI runs the same steps on Node 24, each job only for a change that can affect it,
 except the renderer and main builds, which run only on a push to `master`.
 
 1. **The pre-commit hooks** (`pre-commit run --all-files`) check whitespace, YAML, workflows, file sizes, ESLint,
-   Prettier and `tsc` on `app/main/`, `app/renderer/` and `app/ipc/`, Ruff and strict Pyright on `services/prices/` and `scripts/`,
+   Prettier and `tsc` on `app/main/`, `app/renderer/` and `app/ipc/`, Ruff and strict Pyright on `services/prices/` and `tools/scripts/`,
    and the version, line limit, dash, prose, link, backlog index and allowScripts checks. The fixers rewrite files, so
    stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The renderer**: lint, Vitest and the build, after `npm run make-index-files` writes the index files they need.
@@ -106,8 +106,8 @@ except the renderer and main builds, which run only on a push to `master`.
 3. **The main process**: Vitest and the build. CI packages it on Windows, Linux and macOS, so platform-specific code
    needs a `process.platform` check.
 4. **The price service, the scripts and the docs site**: both unit test suites, and the site build, which fails on a
-   dead internal link or a missing image. **The data tool** is outside `check.py`: when `dataParser/` changes,
-   run `python -m pytest` and the hooks in `dataParser/.pre-commit-config.yaml` there.
+   dead internal link or a missing image. **The data tool** is outside `check.py`: when `tools/gamedata/` changes,
+   run `python -m pytest` and the hooks in `tools/gamedata/.pre-commit-config.yaml` there.
 5. **Tests.** New behavior has tests, and a bug fix adds a test that fails without the fix. A parser fix adds the
    real copied item text as a case under `app/renderer/specs/Parser/`. Tests use saved responses, such as those in
    `app/renderer/specs/docs/`, and never call a live site. A test checks behavior, including the error and edge paths,
@@ -115,7 +115,7 @@ except the renderer and main builds, which run only on a push to `master`.
    assert calls, and a test written only to run a line is a defect. CI fails when a suite's coverage drops below the
    floor in its `vitest.config.ts` or `.coveragerc`: raise a floor when tests cover more, and never lower one.
 6. **File size.** A source file that is not a test or game data is at most 300 lines, and a markdown file at most 250,
-   as `scripts/linecap.py` checks. The files already over 300 lines are in `scripts/long-files.txt` with their exact
+   as `tools/scripts/linecap.py` checks. The files already over 300 lines are in `tools/scripts/long-files.txt` with their exact
    counts: put new, separable code in a new module rather than growing one, and lower its count when it shrinks.
    Splitting an existing file is its own commit, never a side effect of another change.
 7. **Types and quality.** TypeScript is `strict` in both processes. New code adds no `any`, no `as unknown as` cast
@@ -136,7 +136,7 @@ except the renderer and main builds, which run only on a push to `master`.
 ## Prose
 
 Write comments, docstrings, docs, issue forms, commit messages and the text of log and error messages in plain
-English that a new reader understands on the first read. `scripts/prosecheck.py` and `scripts/dashcheck.py` check
+English that a new reader understands on the first read. `tools/scripts/prosecheck.py` and `tools/scripts/dashcheck.py` check
 the dash and banned-word rules; read your own diff for the rest.
 
 - **Comments.** None unless strictly necessary: why a workaround exists, a constraint that is not visible (an
@@ -182,11 +182,11 @@ the dash and banned-word rules; read your own diff for the rest.
 ## Commits
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), which conventional-pre-commit and
-`scripts/commitlint.py` check as commit-msg hooks. The history inherited from Exiled Exchange 2 does not follow it.
+`tools/scripts/commitlint.py` check as commit-msg hooks. The history inherited from Exiled Exchange 2 does not follow it.
 
 - **Format:** `type(scope)?: subject`, imperative mood, lowercase subject, no trailing period, at most 72 characters.
   Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Scopes are optional
-  and name one area: `main`, `renderer`, `parser`, `trade`, `ipc`, `data`, `dataparser`, `docs`, `ci`. Never repeat
+  and name one area: `main`, `renderer`, `parser`, `trade`, `ipc`, `data`, `gamedata`, `docs`, `ci`. Never repeat
   the type as the scope (`docs(docs)`). A breaking change adds `!` and a `BREAKING CHANGE:` footer.
 - **The subject says what changed; the body says why.** Start with a verb of change (`add`, `fix`, `remove`,
   `split`, `rename`) and write a subject that reads correctly to someone who has not seen the diff. The body is two
@@ -223,7 +223,7 @@ the dash and banned-word rules; read your own diff for the rest.
 - **External input is untrusted.** Clipboard item text, client log lines and trade responses can be malformed or
   come from a game patch the data does not know yet. Parse them without throwing and log what failed.
 - **Be polite to other services.** No loops or tests against the live trade site, poe.ninja or poeprices. A
-  `dataParser` run that pulls trade data or downloads images is slow and network heavy, so ask first. Only
+  `gamedata` run that pulls trade data or downloads images is slow and network heavy, so ask first. Only
   `services/prices/` calls poe.ninja's API: one request at a time, at most once an hour per category, with its
   User-Agent. A live `python -m price_service --once` sends up to 277 requests (139 on 18 Oct 2026), so ask before
   running it.

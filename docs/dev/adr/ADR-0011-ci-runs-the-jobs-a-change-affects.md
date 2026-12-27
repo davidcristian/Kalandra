@@ -12,7 +12,7 @@ the script does not know.
 
 ## Decision
 
-**1. `scripts/ci_paths.py` maps each changed path to the jobs it affects.** The Changed paths job of `test.yml`
+**1. `tools/scripts/ci_paths.py` maps each changed path to the jobs it affects.** The Changed paths job of `test.yml`
 lists the paths with `git diff --name-only --no-renames`, from the merge base for a pull request and from the push's
 `before` commit for a push, and passes them to the script. Each of the Tests, Price service, Scripts, Docs and Data
 tool jobs runs only when a path affects it. Reason: a change to the docs alone runs the docs build alone, and the
@@ -27,7 +27,7 @@ Each job's `if` starts with `!cancelled()` and runs the job when `needs.changes.
 path that nobody listed, such as a new top-level folder, must not skip the tests it can break, and a failed Changed
 paths job must not skip the jobs that a required check names.
 
-**3. A change to a workflow or to `scripts/` runs every job.** Reason: those files decide what CI runs, including
+**3. A change to a workflow or to `tools/scripts/` runs every job.** Reason: those files decide what CI runs, including
 this script.
 
 **4. Lint & Format runs on every push.** Reason: its pre-commit hooks include the checks that read every file of the

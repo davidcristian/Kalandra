@@ -9,8 +9,8 @@ describes the parts of the app and how they talk to each other.
 
 - **Node 24 and npm.** Every CI job that runs Node sets up version 24.
 - **Python 3.12 or newer.** `services/prices/` uses only the standard library, and CI tests it on
-  3.12. `dataParser/` imports `typing.override`, which Python added in 3.12, and the packages in
-  `dataParser/requirements.txt` ([dataparser.md](modules/dataparser.md#setup)).
+  3.12. `tools/gamedata/` imports `typing.override`, which Python added in 3.12, and the packages in
+  `tools/gamedata/requirements.txt` ([gamedata.md](modules/gamedata.md#setup)).
 - **pre-commit and coverage**, for example `pip install pre-commit coverage`. Run
   `pre-commit install` once in the repo, and again after `default_install_hook_types` in
   `.pre-commit-config.yaml` changes. It installs the pre-commit hooks and the commit-msg hooks,
@@ -92,9 +92,9 @@ options.
 
 ## Checks
 
-`python scripts/check.py` runs every check in
+`python tools/scripts/check.py` runs every check in
 [AGENTS.md, What every change must pass](../../AGENTS.md#what-every-change-must-pass) that it can, one
-after another, and ends with the names of the steps that failed. `python scripts/check.py --list`
+after another, and ends with the names of the steps that failed. `python tools/scripts/check.py --list`
 prints the steps and runs none. Run `npm ci` in `app/renderer/`, `app/main/` and `docs/` first. To run one
 part alone:
 
@@ -104,9 +104,9 @@ part alone:
 | Renderer | `npm run make-index-files`, `npm run lint`, `npx vitest run --coverage` and `npm run build` in `app/renderer/` |
 | Main process | `npm test -- --coverage` and `npm run build` in `app/main/` |
 | Price service | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report`, in `services/prices/` |
-| Scripts | the same two commands in `scripts/` |
+| Scripts | the same two commands in `tools/scripts/` |
 | Docs site | `npm run build` in `docs/` |
-| Data tool | `python -m pytest` in `dataParser/`, then `pre-commit run -c dataParser/.pre-commit-config.yaml --all-files` in the repo root |
+| Data tool | `python -m pytest` in `tools/gamedata/`, then `pre-commit run -c tools/gamedata/.pre-commit-config.yaml --all-files` in the repo root |
 
 - `npm test` in `app/renderer/` starts Vitest in watch mode in an interactive terminal, so use
   `npx vitest run` there.
@@ -123,7 +123,7 @@ part alone:
   and `specs/`.
 - `--coverage` and `coverage report` fail when a suite covers less than the floor in its config:
   `vitest.config.ts` in `app/renderer/` and `app/main/`, and `.coveragerc` in `services/prices/` and
-  `scripts/`. Vitest counts every `.ts` file under `src/`, so a `.ts` file no test loads counts
+  `tools/scripts/`. Vitest counts every `.ts` file under `src/`, so a `.ts` file no test loads counts
   as uncovered. The renderer's `.vue` components are not counted.
 - `npm run lint` in `app/renderer/` or `app/main/` runs ESLint on `src/` and `specs/`, and in `app/main/`
   on `build/script.mjs` too. The pre-commit hooks run the same files with `--fix`, and run main's
@@ -153,7 +153,7 @@ part alone:
   repo root, `docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12` runs the same
   check with shellcheck.
 - `check.py` leaves out the data tool, whose tests and Pyright hook need the packages in
-  `dataParser/.venv` ([dataparser.md](modules/dataparser.md#setup)).
+  `tools/gamedata/.venv` ([gamedata.md](modules/gamedata.md#setup)).
 
 [docs/dev/architecture.md](architecture.md#ci) lists what each CI workflow runs and on
 which pushes. No workflow runs `npm run build` in `app/renderer/` or `app/main/` on a pull request, and
@@ -170,11 +170,11 @@ nothing.
 
 ## Package locally
 
-`scripts/package.sh` builds installers for the platform it runs on. From any folder of the repo, by
+`tools/scripts/package.sh` builds installers for the platform it runs on. From any folder of the repo, by
 its path, in Git Bash on Windows:
 
 ```shell
-sh scripts/package.sh
+sh tools/scripts/package.sh
 ```
 
 It deletes `app/renderer/dist` and `app/main/dist`, then runs `npm ci`, `npm run make-index-files` and
@@ -228,4 +228,4 @@ and lists the skipped ones at the end of the install; `npm install-scripts ls` l
 The runbooks are listed in [docs/dev/index.md](index.md#runbooks).
 
 How to run and test the price service is in [services/prices/README.md](../../services/prices/README.md), and
-the data tool's options are in [dataParser/README.md](../../dataParser/README.md).
+the data tool's options are in [tools/gamedata/README.md](../../tools/gamedata/README.md).

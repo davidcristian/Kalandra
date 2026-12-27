@@ -17,7 +17,7 @@ tells the user to keep the site of the language.
 
 Done looks like: saved fetch results in Russian, French and Traditional Chinese, cases for them in
 `item-text.test.ts`, and a header that keeps the tier in each language whose copied text has one,
-with the client string fixed through dataParser when its pattern is the cause. A decision for the
+with the client string fixed through gamedata when its pattern is the cause. A decision for the
 maintainer: with `www` and another app language, stash prices either reads from the site of the app
 language, or the panel says why every item is unreadable.
 

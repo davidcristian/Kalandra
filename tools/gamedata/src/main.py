@@ -59,7 +59,7 @@ def main(
     pull: bool = False,
     image_mode: MODE = "noLookup",
     push: bool = False,
-    main_repo_path: str = "..",
+    main_repo_path: str = "../..",
     output_dir: str = "output",
     image_cache_dir: str | None = None,
     league: str = DEFAULT_LEAGUE,
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     )
     _ = parser.add_argument(
         "--main-repo-path",
-        default="..",
+        default="../..",
         help="Path to the repo root",
     )
 

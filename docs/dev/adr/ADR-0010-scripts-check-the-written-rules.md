@@ -12,32 +12,32 @@ written without these rules: 33 source files were over 300 lines on 18 Oct 2026.
 
 ## Decision
 
-**1. The checks are Python scripts in `scripts/`, using only the standard library.** Each one is a pre-commit hook,
+**1. The checks are Python scripts in `tools/scripts/`, using only the standard library.** Each one is a pre-commit hook,
 so the Lint & Format job of `.github/workflows/test.yml`, which runs every hook, runs them in CI too. Reason: every
 contributor already has Python for pre-commit, and a standard library script installs nothing.
 
-**2. `scripts/check.py` runs every check in one command.** It runs the pre-commit hooks, the builds and every test
+**2. `tools/scripts/check.py` runs every check in one command.** It runs the pre-commit hooks, the builds and every test
 suite but the data tool's, keeps going after a failure, and names each step that failed. A new check is a new step
 in the same commit. Reason: AGENTS.md lists checks for six parts of the repo, and one command leaves none out.
 
-**3. A source file is at most 300 lines and a markdown file at most 250.** `scripts/linecap.py` measures every file
+**3. A source file is at most 300 lines and a markdown file at most 250.** `tools/scripts/linecap.py` measures every file
 git tracks or would add, except tests and game data. The files that were over 300 lines when the check was added are
-in `scripts/long-files.txt`, and each must have exactly the count written there. Reason: an exact count makes every
+in `tools/scripts/long-files.txt`, and each must have exactly the count written there. Reason: an exact count makes every
 change to a long file visible in its diff. A file that grows fails, so new code goes into a new module, or the count
 goes up with its reason in the commit body.
 
-**4. No text file has an em dash or an en dash.** `scripts/dashcheck.py` reads every text file for both characters
+**4. No text file has an em dash or an en dash.** `tools/scripts/dashcheck.py` reads every text file for both characters
 and the HTML character references that render them, and in markdown it skips code spans and fenced code, which show
-game text. It skips the game data that dataParser writes or pulls, as the other file checks do, and `EXEMPTIONS` in
+game text. It skips the game data that gamedata writes or pulls, as the other file checks do, and `EXEMPTIONS` in
 the script names the other files that keep game text as the game writes it, each with its reason. An exemption that
 covers no dash fails. Any other dash that stays has `dashcheck: allow` and its reason on its line. Reason: the game's
 text uses both dashes, and the parser matches that text exactly.
 
-**5. Prose has no banned word, no spaced `--` and no spaced hyphen between words.** `scripts/prosecheck.py` reads the
+**5. Prose has no banned word, no spaced `--` and no spaced hyphen between words.** `tools/scripts/prosecheck.py` reads the
 banned words from the table in AGENTS.md, so the table is the only list. Prose is markdown outside code, the comments
 and docstrings of the code, the strings that the code passes to a log or error call, builds into a reported problem
 or gives as the help of a command line option, and the text that GitHub's issue forms show a reporter. `GAME_TERMS`
-in `scripts/bannedwords.py` names the game terms the check skips when they have the game's capitals, such as Spell
+in `tools/scripts/bannedwords.py` names the game terms the check skips when they have the game's capitals, such as Spell
 and Delve. The `--` that starts the reason of an `eslint-disable` or `eslint-enable` comment is skipped too, since
 ESLint needs it there. Reason: one list means the rule and the check cannot disagree, and the capitals tell a game
 term from the same word used as a metaphor.
@@ -47,7 +47,7 @@ table or the long-file list, exits with 2. Reason: a check that reads nothing ca
 defect.
 
 **7. Two commit-msg hooks check each commit message.** conventional-pre-commit checks the type and form against the
-ten types in AGENTS.md. `scripts/commitlint.py` checks the rest that a machine can read: the subject's length, case
+ten types in AGENTS.md. `tools/scripts/commitlint.py` checks the rest that a machine can read: the subject's length, case
 and last character, a scope outside the list in AGENTS.md or one that repeats the type, a `!` without a
 `BREAKING CHANGE:` footer or a footer without the `!`, the blank second line, the body's width and its 50 words,
 dashes, banned words, and pointers into documents that change, such as a decision record or issue number, or a hash
@@ -56,10 +56,10 @@ banned-word rules skip. Merge and fixup messages are not checked. Reason: a mess
 the check runs before the commit exists. CI does not check messages, because the history inherited from Exiled
 Exchange 2 does not follow these rules.
 
-**8. The backlog indexes and the links the docs build does not read are checked.** `scripts/backlogcheck.py`
+**8. The backlog indexes and the links the docs build does not read are checked.** `tools/scripts/backlogcheck.py`
 compares each index in `docs/dev/` with its task files: every file listed once, in number order, with its heading as
 the title, one status the index defines, and the other lines and the History section of the index's template.
-`scripts/linkcheck.py` checks that every relative link in the developer
+`tools/scripts/linkcheck.py` checks that every relative link in the developer
 docs and in the markdown outside `docs/` names a file in the repo, and a heading that file has. Reason: the indexes
 are kept by hand ([ADR-0008](ADR-0008-developer-docs-layout.md)), and VitePress checks only the user pages.
 

@@ -1,20 +1,20 @@
-# dataParser/: the game data generator
+# tools/gamedata/: the game data generator
 
-**Purpose.** `dataParser/` is a Python tool that builds the game data the app matches copied item text against, for
+**Purpose.** `tools/gamedata/` is a Python tool that builds the game data the app matches copied item text against, for
 each of the nine languages the app supports. It reads an export of the game's own data files and the trade site's
 data endpoints, writes `stats.ndjson`, `items.ndjson` and `client_strings.js` per language, and with `--push` copies
 the first two into `app/renderer/public/data/<lang>/`. It is the only source of those files
 ([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)), and it is maintained here: Exiled Exchange 2
 keeps its own newer copy private. The app's `client_strings.js` is ahead of the tool (see [Outputs](#outputs)). Updating the data for a game patch:
 [game-data-update.md](../runbooks/game-data-update.md). The commands:
-[dataParser/README.md](../../../dataParser/README.md). The parser that reads the data:
+[tools/gamedata/README.md](../../../tools/gamedata/README.md). The parser that reads the data:
 [renderer-parser.md](renderer-parser.md).
 
 ## Setup
 
 `requirements.txt` lists the packages that `src/` and `tests/` import, and `pandas-stubs`, which the Pyright hook
 needs, at the exact versions the tests pass with on Python 3.12. `numpy` must stay at 2 or newer, for
-`numpy.strings`. From `dataParser/`:
+`numpy.strings`. From `tools/gamedata/`:
 
 ```sh
 py -3.12 -m venv .venv
@@ -23,7 +23,7 @@ py -3.12 -m venv .venv
 
 ## Command line
 
-`python ./src/main.py`, run from `dataParser/`, since the output paths are relative to the working directory. The
+`python ./src/main.py`, run from `tools/gamedata/`, since the output paths are relative to the working directory. The
 flags (`src/main.py`):
 
 | Flag | Default | Does |
@@ -32,7 +32,7 @@ flags (`src/main.py`):
 | `--image-mode` | `noLookup` | how the English build finds item icons: `noLookup`, `missing`, `new` or `all` ([Image modes](#image-modes)) |
 | `--league` | `Standard` | the trade league the image lookups search, as the trade site names it |
 | `--push` | off | copies each language's `stats.ndjson` and `items.ndjson` to `<main-repo-path>/renderer/public/data/<lang>/` |
-| `--main-repo-path` | `..` | the repo root, which is the parent of `dataParser/` |
+| `--main-repo-path` | `..` | the repo root, which is the parent of `tools/gamedata/` |
 | `--log` | `info` | the log level: `debug`, `info`, `warn` or `error` |
 
 Each module logs through `logging.getLogger(__name__)`, so each line names its module. Only the `__main__` block of a
@@ -44,7 +44,7 @@ languages in no fixed order, and each language overwrites `output/<lang>/stats.n
 
 ## Inputs
 
-None of these is committed, and `dataParser/.gitignore` ignores them, so `git status` does not list them after a run.
+None of these is committed, and `tools/gamedata/.gitignore` ignores them, so `git status` does not list them after a run.
 Git has only `data/vendor/config.json` and the `.gitkeep` files that keep the empty folders.
 
 | Path | Contents | Written by |
@@ -187,7 +187,7 @@ English and for each language that needs more ([stat groups](renderer-parser.md#
 trade ids apart and writes each group as one line (`src/services/stat_groups.py`). It logs `The stat <id> has a text of
 a stat group ...` for a new one to add. The tests of a group are written by hand, since no game table has them.
 
-`dataParser/output/` is tracked by git, and `--push` copies `stats.ndjson` and `items.ndjson` from it, which for game
+`tools/gamedata/output/` is tracked by git, and `--push` copies `stats.ndjson` and `items.ndjson` from it, which for game
 version 1.0.1 are the app's own. `client_strings.js` is not copied, since the app's file has keys and word forms that the build
 lacks ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)).
 
@@ -211,7 +211,7 @@ files ([renderer-parser.md](renderer-parser.md#the-game-data)), and git ignores 
 
 ## Tests
 
-`python -m pytest` in `dataParser/`, where `pyproject.toml` adds `.` and `src` to the import path. `tests/unit/`
+`python -m pytest` in `tools/gamedata/`, where `pyproject.toml` adds `.` and `src` to the import path. `tests/unit/`
 tests the constants, models, providers, services and stores one module at a time. Its provider tests run a fake
 export command, the trade site and image lookup tests use the fake session and clock in `tests/fake_http.py`, and its
 description tests compare the blocks they load from the sample files in `tests/data/cases/` with
@@ -226,14 +226,14 @@ trade ids, and tests the `--pull` step with a fake export and the fake session. 
 `main()` takes the output folder and `ImageProvider` the cache folder, and `NdBuilderService` opens the image cache
 only when it applies the icons.
 
-The hooks in `dataParser/.pre-commit-config.yaml` run Ruff (lint with `--fix`, and format), Bandit outside `tests/`,
+The hooks in `tools/gamedata/.pre-commit-config.yaml` run Ruff (lint with `--fix`, and format), Bandit outside `tests/`,
 the pygrep checks (annotations instead of type comments, no `eval`, no blanket `noqa`, no misused mock assertions
 and no `log.warn`) and Pyright in strict mode on `src/`. Pyright reads its settings from `pyproject.toml` and the
-packages from `dataParser/.venv`, which needs `pandas-stubs` for the pandas types. `stubs/cloudscraper/` declares the
+packages from `tools/gamedata/.venv`, which needs `pandas-stubs` for the pandas types. `stubs/cloudscraper/` declares the
 calls the tool makes to `cloudscraper`, which has no types. Run the hooks with
-`pre-commit run -c dataParser/.pre-commit-config.yaml --all-files` in the repo root. pre-commit runs every hook from
-the repo root, so the config's top-level `files: ^dataParser/` keeps them to this folder. The Data tool job of
-`.github/workflows/test.yml` runs the tests and these hooks on Python 3.12 for a change under `dataParser/` or to
+`pre-commit run -c tools/gamedata/.pre-commit-config.yaml --all-files` in the repo root. pre-commit runs every hook from
+the repo root, so the config's top-level `files: ^tools/gamedata/` keeps them to this folder. The Data tool job of
+`.github/workflows/test.yml` runs the tests and these hooks on Python 3.12 for a change under `tools/gamedata/` or to
 the two renderer files its tests read ([architecture.md](../architecture.md#ci)). The root `.pre-commit-config.yaml`
 does not include these hooks, so Lint & Format does not run them.
 

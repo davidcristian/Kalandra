@@ -65,8 +65,8 @@ class DashCheckTest(unittest.TestCase):
 
     def test_skips_the_game_data_and_checks_the_other_data_files(self) -> None:
         files = {
-            "dataParser/data/json/en/stats.json": f'{{"text": "Life {EM} Mana"}}\n',
-            "dataParser/output/en/stats.ndjson": f'{{"text": "Life {EM} Mana"}}\n',
+            "tools/gamedata/data/json/en/stats.json": f'{{"text": "Life {EM} Mana"}}\n',
+            "tools/gamedata/output/en/stats.ndjson": f'{{"text": "Life {EM} Mana"}}\n',
             "app/renderer/public/data/en/client_strings.js": f'export default {{ "a": "x {EM} y" }};\n',
             "app/renderer/public/data/en/stats.ndjson": f'{{"text": "Life {EN} Mana"}}\n',
             "app/renderer/public/data/de/app_i18n.json": f'{{"output_folder": "{EM}Ausgabeordner"}}\n',

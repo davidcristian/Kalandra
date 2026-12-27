@@ -9,7 +9,7 @@
 `OVERLAY->MAIN::render-state` follows the open tab. No test renders it with widgets, so
 `isOverlayVisible` for shown, `invisible-on-blur` and `hide-on-blur` widgets, the layer hidden while
 Alt hides the overlay, and the config save when the window loses focus have no test. The file has
-404 lines and is in `scripts/long-files.txt`.
+404 lines and is in `tools/scripts/long-files.txt`.
 
 Done looks like: a spec for `OverlayWindow.vue` with a stub registry and a fake `Host` that checks
 each of these through the events the page sends, and a higher coverage floor if the share rises.

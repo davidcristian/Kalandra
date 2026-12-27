@@ -43,7 +43,7 @@ two places goes out of date in one of them, and one place leaves nothing to reco
 
 **7. Two parts of Cortex's layout are left out.** There is no readings directory: a figure in a doc states its date
 and the command that measures it again, in the sentence that uses it. The backlog indexes are kept by hand, not
-generated, and `scripts/backlogcheck.py` compares them with the task files
+generated, and `tools/scripts/backlogcheck.py` compares them with the task files
 ([ADR-0010](ADR-0010-scripts-check-the-written-rules.md)). Reason: Kalandra has one maintainer and few measured
 figures, so a directory of measurement records would hold few files, and a generator would replace little work.
 
@@ -51,7 +51,7 @@ figures, so a directory of measurement records would hold few files, and a gener
 
 - The Docs job of `.github/workflows/test.yml` fails on a dead internal link in a user page
   ([architecture.md](../architecture.md#ci) lists when it runs).
-- The build does not read `docs/dev/`, so `scripts/linkcheck.py` checks the links of the developer docs and of the
+- The build does not read `docs/dev/`, so `tools/scripts/linkcheck.py` checks the links of the developer docs and of the
   markdown files outside `docs/` ([ADR-0010](ADR-0010-scripts-check-the-written-rules.md)).
 - A change only under `docs/dev/` neither deploys the site nor runs the three-platform Build workflow
   ([architecture.md](../architecture.md#ci)).

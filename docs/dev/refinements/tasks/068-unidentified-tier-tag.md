@@ -9,7 +9,7 @@
 `Unidentified (Tier N)`, an English template literal, and one without a tier with the UI text key
 `item.unidentified`. `tooltipLineText()` in `trade/tooltip-text.ts` shows the literal unchanged, so
 the tier tag is English in every language. Both tags are game text: the game shows them, and the
-`UNIDENTIFIED` client string matches them. `dataParser` builds that client string from the game
+`UNIDENTIFIED` client string matches them. `gamedata` builds that client string from the game
 strings `ItemPopupUnidentified` and `Tier` (`client_string_data.py`), but writes them only inside
 the regular expression, so the app has no plain text of either to show.
 
@@ -19,14 +19,14 @@ in every language gets the two lines the tool writes, and `parseFetchResult()` b
 from them. A test in `app/renderer/specs/web/price-check/trade/tooltip-text.test.ts` reads both tags of
 a saved listing in English and in German. These four parts are one change: a key that the data
 lacks, or one that nothing reads, is not added on its own. This copy of the tool cannot regenerate
-the committed data as a whole ([dataparser.md](../../modules/dataparser.md#outputs)), so the two
+the committed data as a whole ([gamedata.md](../../modules/gamedata.md#outputs)), so the two
 lines go into each committed `client_strings.js` alone, which needs the maintainer's go-ahead.
 
 ## History
 
 - 2026-10-20: Found while the tooltip's unrevealed modifier lines were moved to the client strings.
   This clone has no game export to regenerate the data from.
-- 2026-10-26: Checked against the game export now in `dataParser/data/vendor/`, which git does
+- 2026-10-26: Checked against the game export now in `tools/gamedata/data/vendor/`, which git does
   not track. `ItemPopupUnidentified` and `Tier` exist in all nine languages, such as
   `Unidentified` and `Tier` in English and `Nicht identifiziert` and `Level` in German, and match
   the committed `UNIDENTIFIED` expressions. The `item.unidentified` UI text differs from the game

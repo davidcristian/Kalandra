@@ -35,7 +35,7 @@ behavior. [ADR-0008](../adr/ADR-0008-developer-docs-layout.md) gives the layout.
 5. **File what the run opened.** A bug the run found becomes a refinement with the log lines it
    produced, named in this task's History. A new check gets a file here with the next free number.
 6. **Add a new task to this list by hand**, with its number, title and link, in the same commit as
-   its file. `scripts/backlogcheck.py` checks that the list and the task files match: each file
+   its file. `tools/scripts/backlogcheck.py` checks that the list and the task files match: each file
    listed once, in number order, with its heading as the title and one status from the list below.
    It also checks each file against the template below: one of each `**Name:**` line, a Needs line
    that starts as the template's does, a link as the Origin, a date as Verified, and a History of

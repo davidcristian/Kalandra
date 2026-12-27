@@ -251,7 +251,7 @@ class BacklogCheckTest(unittest.TestCase):
         )
 
     def test_the_areas_are_the_list_in_the_real_index_template(self) -> None:
-        index = Path(__file__).resolve().parents[2] / "docs/dev/refinements/index.md"
+        index = Path(__file__).resolve().parents[3] / "docs/dev/refinements/index.md"
         found = re.search(r"^\*\*Area:\*\* <(.+)>$", index.read_text(encoding="utf-8"), re.MULTILINE)
         self.assertIsNotNone(found, "the template in the index has no **Area:** line")
         areas = re.split(r", | or ", found.group(1)) if found else []

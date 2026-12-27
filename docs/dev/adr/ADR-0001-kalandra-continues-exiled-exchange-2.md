@@ -32,7 +32,7 @@ cherry-pick, one commit at a time, with its original author kept. Reason: one me
 that Kalandra does not have, at once, and upstream messages do not follow Conventional Commits (one is
 `data update`). A merge also conflicts wherever an upstream change touches a line that Kalandra changed, and
 Kalandra's commits change files across the tree: the rename commit alone changed 46 files, in `app/main/`, `app/renderer/`,
-`dataParser/`, `docs/`, `.github/` and the repo root. A cherry-pick takes one change, which is reviewed on its own,
+`tools/gamedata/`, `docs/`, `.github/` and the repo root. A cherry-pick takes one change, which is reviewed on its own,
 and keeps its author.
 
 **4. A cherry-picked commit gets a Conventional Commits message and no hash.** It is made with

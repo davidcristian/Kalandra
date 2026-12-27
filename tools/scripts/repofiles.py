@@ -5,13 +5,13 @@ from collections.abc import Iterable
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-# The game data that dataParser writes or reads, which keeps the game's text as it is
+# The game data that tools/gamedata writes or reads, which keeps the game's text as it is
 GAME_DATA = (
     "app/renderer/public/data/*/client_strings.js",
     "app/renderer/public/data/*/items.ndjson",
     "app/renderer/public/data/*/stats.ndjson",
-    "dataParser/output/",
-    "dataParser/data/",
+    "tools/gamedata/output/",
+    "tools/gamedata/data/",
 )
 
 

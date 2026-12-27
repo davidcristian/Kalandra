@@ -12,7 +12,7 @@ regenerate the committed data without dropping other lines
 - `items.ndjson` has five unique records without `name` and `refName`: three on `Ring` (Safrin's
   Resolve, Eshtera's Path and Zaida's Longevity), one on `Shaman Mantle` and one on
   `Runemastered Shaman Mantle` (both Reverie). `make-index-files.mjs` indexes them under the key
-  `UNIQUE::undefined`. `name_uniques()` in `dataParser/src/services/unique_names.py` now names them
+  `UNIQUE::undefined`. `name_uniques()` in `tools/gamedata/src/services/unique_names.py` now names them
   from the game's `Words` table.
 - `items.ndjson` gives four unique records the game's internal name as `refName`, a name that the
   trade site's item list does not have: `Brynabas` for Byrnabas, `Splinter of Loratta` for

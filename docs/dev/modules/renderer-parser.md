@@ -102,9 +102,9 @@ The files, per language under `app/renderer/public/data/<lang>/`:
 
 | File | Content | Written by |
 | --- | --- | --- |
-| `client_strings.js` | the `TranslationDict` (type in `interfaces.ts`): every game string and regular expression the parser matches | `dataParser` |
-| `items.ndjson` | one `BaseType` JSON object per line | `dataParser` |
-| `stats.ndjson` | one `Stat` or `StatGroup` per line. A group is `{"resolve", "stats"}`: stats that share a text, such as the local and global `# to Armour`, and the test that picks one for an item ([Stat groups](#stat-groups)). A `Stat` is its `ref`, its matchers (the stat texts with `#` for each number) and its trade ids by modifier type, or `null` for a stat without any | `dataParser` |
+| `client_strings.js` | the `TranslationDict` (type in `interfaces.ts`): every game string and regular expression the parser matches | `gamedata` |
+| `items.ndjson` | one `BaseType` JSON object per line | `gamedata` |
+| `stats.ndjson` | one `Stat` or `StatGroup` per line. A group is `{"resolve", "stats"}`: stats that share a text, such as the local and global `# to Armour`, and the test that picks one for an item ([Stat groups](#stat-groups)). A `Stat` is its `ref`, its matchers (the stat texts with `#` for each number) and its trade ids by modifier type, or `null` for a stat without any | `gamedata` |
 | `*.index.bin` | sorted pairs of a 32-bit FNV-1a hash and the start of a line in the `.ndjson` file, as a JavaScript string index | `npm run make-index-files` |
 | `app_i18n.json` | the UI text, not game text; `en` is the source and a missing key falls back to English ([AGENTS.md](../../../AGENTS.md)). A translation has the placeholders, such as `{0}`, of the English text, which `specs/web/i18n-placeholders.test.ts` checks, with a test that the languages with a translation are those of the `language` setting other than `en`. `specs/web/i18n-keys.test.ts` checks that the English file defines each literal key that `src/` passes to `t()` and each key of a translation, apart from those [task 019](../refinements/tasks/019-ui-text-not-in-app-i18n.md) lists. It also checks that `src/` names each English key in a quoted string or builds it from a key prefix the test lists, apart from two keys kept for tasks 016 and 019. `specs/web/i18n-syntax.test.ts` checks that each file holds only texts and groups of texts, and that vue-i18n compiles each text, since `t()` throws on a syntax error such as an unclosed `{` | by hand |
 
@@ -150,8 +150,8 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
 - **Game text is matched through the game data**, never through an English literal (AGENTS.md, and the reasons
   in [ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)). A new stat comes from `stats.ndjson`. Matching a
   new item text line that is not a stat needs a new key in `TranslationDict` in `assets/data/interfaces.ts` and a
-  new entry in `dataParser/src/constants/client_string_data.py`, then a `dataParser` run that writes it into
-  every language's `client_strings.js` ([dataparser.md](dataparser.md),
+  new entry in `tools/gamedata/src/constants/client_string_data.py`, then a `gamedata` run that writes it into
+  every language's `client_strings.js` ([gamedata.md](gamedata.md),
   [runbooks/game-data-update.md](../runbooks/game-data-update.md)). The literals that match item text directly
   include the modifier suffix constants and separators in `advanced-mod-desc.ts`, the damage separator and the
   socket letter in `Parser.ts` ([refinement 074](../refinements/tasks/074-parser-separators-and-suffixes.md)), and
@@ -161,7 +161,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   from the table, the parse returns `item.wrong_language` with the display name of that prefix's language.
   Otherwise it passes the lines to `console.warn` and returns `item.parse_error`.
 - **The generated files are regenerated, never edited**: `client_strings.js`, `items.ndjson` and `stats.ndjson`
-  come from `dataParser`, and the `*.index.bin` files from `npm run make-index-files`. Git ignores `*.bin`, so the
+  come from `gamedata`, and the `*.index.bin` files from `npm run make-index-files`. Git ignores `*.bin`, so the
   index files must be written before the tests, `npm run dev` or a build, and again after any data change.
 - **Item text is untrusted.** `parseClipboard` runs inside a `try`, passes what it caught to `console.error` and
   returns `item.parse_error`, so an error thrown by a parser function never leaves it. A line that matches no stat,
@@ -181,7 +181,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   a new file under `app/renderer/src/parser/` and is called from it (AGENTS.md, rule 6).
 
 **Dependencies.** neverthrow for `Result`, `@sindresorhus/fnv1a` for the index hash, and the game data from
-[dataparser.md](dataparser.md). The parser imports no module under `src/web/`. It reads two settings of the config
+[gamedata.md](gamedata.md). The parser imports no module under `src/web/`. It reads two settings of the config
 ([config.md](config.md)) through `parserSettings()` in `settings.ts`: the language in `Parser.ts` and `magic-name.ts`,
 and the price check's `savedAugments` in `augment-builder.ts`. At start, `connectParserSettings()` in
 `web/parser-settings.ts` makes both read the current config at each use, and `parserSettings()` throws before that.

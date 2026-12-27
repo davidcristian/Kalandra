@@ -18,9 +18,9 @@ repos:
     hooks:
     -   id: check-version-consistency
         name: Check Version Consistency
-        entry: python scripts/versioncheck.py
+        entry: python tools/scripts/versioncheck.py
         language: python
-        files: ^scripts/versioncheck\.py$|\.(js|md|yml|json)$
+        files: ^tools/scripts/versioncheck\.py$|\.(js|md|yml|json)$
 
     -   id: lint-fix-main
         name: Lint Fix Main Project
@@ -85,56 +85,56 @@ repos:
     hooks:
     -   id: ruff-check
         args: [--fix]
-        files: ^(services/prices|scripts)/
+        files: ^(services/prices|tools/scripts)/
     -   id: ruff-format
-        files: ^(services/prices|scripts)/
+        files: ^(services/prices|tools/scripts)/
 -   repo: https://github.com/RobertCraigie/pyright-python
     rev: v1.1.414
     hooks:
     -   id: pyright
-        files: ^(services/prices/|scripts/|pyrightconfig\.json$)
+        files: ^(services/prices/|tools/scripts/|pyrightconfig\.json$)
         pass_filenames: false
 -   repo: local
     hooks:
     -   id: linecap
         name: Line limits
-        entry: python scripts/linecap.py
+        entry: python tools/scripts/linecap.py
         language: python
         pass_filenames: false
         always_run: true
     -   id: dashcheck
         name: No em dash or en dash
-        entry: python scripts/dashcheck.py
+        entry: python tools/scripts/dashcheck.py
         language: python
         pass_filenames: false
         always_run: true
     -   id: prosecheck
         name: Prose rules
-        entry: python scripts/prosecheck.py
+        entry: python tools/scripts/prosecheck.py
         language: python
         pass_filenames: false
         always_run: true
     -   id: linkcheck
         name: Links in the developer docs
-        entry: python scripts/linkcheck.py
+        entry: python tools/scripts/linkcheck.py
         language: python
         pass_filenames: false
         always_run: true
     -   id: backlogcheck
         name: Backlog indexes
-        entry: python scripts/backlogcheck.py
+        entry: python tools/scripts/backlogcheck.py
         language: python
         pass_filenames: false
         always_run: true
     -   id: allowscripts
         name: allowScripts entries
-        entry: python scripts/allowscripts.py
+        entry: python tools/scripts/allowscripts.py
         language: python
         pass_filenames: false
-        files: (^|/)package(-lock)?\.json$|^scripts/(allowscripts|repofiles)\.py$
+        files: (^|/)package(-lock)?\.json$|^tools/scripts/(allowscripts|repofiles)\.py$
     -   id: commitlint
         name: Commit message rules
-        entry: python scripts/commitlint.py
+        entry: python tools/scripts/commitlint.py
         language: python
         stages: [commit-msg]
 -   repo: https://github.com/compilerla/conventional-pre-commit

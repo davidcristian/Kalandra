@@ -1,11 +1,11 @@
-# dataParser uses a different Korean trade host from the app
+# gamedata uses a different Korean trade host from the app
 
 **Status:** done 2026-10-27
-**Area:** dataparser
-**Origin:** [dataParser/src/constants/urls.py](../../../../dataParser/src/constants/urls.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/constants/urls.py](../../../../tools/gamedata/src/constants/urls.py)
 **Verified:** 2026-10-27
 
-`LANG_URLS` in `dataParser/src/constants/urls.py` sends the Korean trade data requests to
+`LANG_URLS` in `tools/gamedata/src/constants/urls.py` sends the Korean trade data requests to
 `https://poe.game.daum.net`. The app uses `poe.kakaogames.com` for Korean: `tradeHost()` in
 `app/renderer/src/web/trade-host.ts` and `PROXY_HOSTS` in `app/main/src/proxy.ts`.
 
@@ -19,7 +19,7 @@ the app uses. The maintainer checks the Korean files the next time a `--pull` ru
 
 ## History
 
-- 2026-10-18: Found while the dataParser module doc was written, by comparing the hosts in the tool
+- 2026-10-18: Found while the gamedata module doc was written, by comparing the hosts in the tool
   and the app.
 - 2026-10-27: Done in `fix(dataparser): pull the Korean trade data from poe.kakaogames.com`. A
   unit test checks each language's host against `tradeHost()` in the app. No request was sent, so

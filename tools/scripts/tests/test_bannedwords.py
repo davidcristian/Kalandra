@@ -14,7 +14,7 @@ class TableTest(unittest.TestCase):
         self.assertEqual((table.first, table.last), (3, 8))
 
     def test_reads_the_table_in_the_real_rules(self) -> None:
-        table = bannedwords.read_table(Path(__file__).resolve().parents[2] / "AGENTS.md")
+        table = bannedwords.read_table(Path(__file__).resolve().parents[3] / "AGENTS.md")
         self.assertIn("load-bearing", table.words)
 
     def test_fails_without_the_table_or_without_words(self) -> None:

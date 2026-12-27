@@ -3,7 +3,7 @@
 How to rebuild `stats.ndjson` and `items.ndjson` for every language after a Path of Exile 2
 patch changes item text, stats or client strings, and how to check the result before it is committed. Client strings
 are the game's own text from its `ClientStrings` table, which the parser matches item text against. What the tool
-reads and writes: [dataparser.md](../modules/dataparser.md). Decision:
+reads and writes: [gamedata.md](../modules/gamedata.md). Decision:
 [ADR-0007](../adr/ADR-0007-game-text-from-game-data.md). The parser that reads the data:
 [renderer-parser.md](../modules/renderer-parser.md).
 
@@ -16,15 +16,15 @@ maintainer before each of them.
 
 This repo installs nothing below; each item names the file that expects it.
 
-- Path of Exile 2, installed in the folder that `steam` names in `dataParser/data/vendor/config.json`. The committed
+- Path of Exile 2, installed in the folder that `steam` names in `tools/gamedata/data/vendor/config.json`. The committed
   value is a Steam install folder on Windows.
 - The export tool, the npm package `pathofexile-dat` from
   [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Step 1 runs version 16.1.1, which exported the
   current game on 23 Dec 2026, through `npx`, which downloads it.
 - Node.js on the PATH, for `npx` in step 1 and for `cloudscraper` in `src/providers/trade_api.py`.
-- Python 3.12 and the packages in `dataParser/requirements.txt`, installed into `dataParser/.venv` as
-  [dataparser.md](../modules/dataparser.md#setup) says. The steps below write `python` for that Python.
-- The item image cache `dataParser/src/services/itemImageCache.json` from this machine's last run. The cache is local
+- Python 3.12 and the packages in `tools/gamedata/requirements.txt`, installed into `tools/gamedata/.venv` as
+  [gamedata.md](../modules/gamedata.md#setup) says. The steps below write `python` for that Python.
+- The item image cache `tools/gamedata/src/services/itemImageCache.json` from this machine's last run. The cache is local
   to each machine: the repo has no copy, and git ignores it and its backup `itemImageCache.old.json` next to it.
   Each run adds the icons of the app's `items.ndjson` that the cache lacks, so a run without the file keeps them.
 
@@ -42,11 +42,11 @@ On 23 Dec 2026 the last two print 975 and 16.
 
 ## Steps
 
-1. **Export the game files.** In `dataParser/data/vendor/config.json`, `steam` must be the game's install folder
+1. **Export the game files.** In `tools/gamedata/data/vendor/config.json`, `steam` must be the game's install folder
    on this machine. The committed value is the default Steam folder on drive C:, so for a Steam library on another
    drive, set `steam` to that folder for the run and put the committed value back before a commit. When the tool
    must read a table or a stat description file that the patch adds, add it to `tables` or `files` there and to
-   `src/constants/filenames.py`. Then, from `dataParser/data/vendor/`:
+   `src/constants/filenames.py`. Then, from `tools/gamedata/data/vendor/`:
 
    ```sh
    npx -y pathofexile-dat@16.1.1
@@ -55,7 +55,7 @@ On 23 Dec 2026 the last two print 975 and 16.
    It writes `tables/<Language>/<Table>.json` and `files/data@StatDescriptions@<name>.csd` there, which git
    ignores. It first deletes the `files/` folder, so `git checkout -- files/.gitkeep` puts that tracked file back.
 
-2. **Pull the trade data** (ask first). From `dataParser/`:
+2. **Pull the trade data** (ask first). From `tools/gamedata/`:
 
    ```sh
    python ./src/main.py --pull
@@ -82,11 +82,11 @@ On 23 Dec 2026 the last two print 975 and 16.
    python ./src/main.py --image-mode missing --league "<league>"
    ```
 
-   The modes are listed in [dataparser.md](../modules/dataparser.md#image-modes). Without a cache file, `missing` and
+   The modes are listed in [gamedata.md](../modules/gamedata.md#image-modes). Without a cache file, `missing` and
    `new` both look up every item. The run saves the cache, also when a failed lookup ends it, and the next run reads
    it.
 
-4. **Build and copy into the app.** From `dataParser/`:
+4. **Build and copy into the app.** From `tools/gamedata/`:
 
    ```sh
    python ./src/main.py --push
@@ -98,21 +98,21 @@ On 23 Dec 2026 the last two print 975 and 16.
 5. **Read the diff.** Run the commands from [Before the run](#before-the-run) again, then
    `git diff --stat app/renderer/public/data`. Expect changed lines in all nine languages for the stats and items the
    patch changed. The first push after 27 Oct 2026 also makes the changes that
-   [dataparser.md](../modules/dataparser.md#outputs) lists, such as removing the `gem` and `socketBound` fields that
+   [gamedata.md](../modules/gamedata.md#outputs) lists, such as removing the `gem` and `socketBound` fields that
    nothing reads. Stop and ask the maintainer, and do not commit, when:
 
    - a language has fewer lines in `stats.ndjson` or `items.ndjson` than before, and the patch removed nothing that
      explains it;
    - the `%NOT_FOUND%` count went up by more than the items that the patch adds;
    - the `"map"` count is not the number of Waystone tiers, 16 on 27 Oct 2026, since the parser reads a Waystone's
-     tier from that field ([dataparser.md](../modules/dataparser.md#outputs));
+     tier from that field ([gamedata.md](../modules/gamedata.md#outputs));
    - a text of `stats.ndjson` in another language is now English text.
 
    Add each stat that the log names with `has a text of a stat group` to `src/constants/stat_groups.json`, and build
    again. `--push` does not copy `client_strings.js`
    ([task 132](../refinements/tasks/132-client-strings-behind-the-app.md)), so compare it with `output/<lang>/` by hand.
 
-   `git restore app/renderer/public/data dataParser/output` puts the committed data back. It also discards every other
+   `git restore app/renderer/public/data tools/gamedata/output` puts the committed data back. It also discards every other
    uncommitted change under those two folders, such as an edit to an `app_i18n.json`.
 
 6. **Rebuild the index files.** In `app/renderer/`:
@@ -135,8 +135,8 @@ On 23 Dec 2026 the last two print 975 and 16.
 
 9. **Commit** the data update as its own commit with the `data` scope, apart from any code change
    ([AGENTS.md](../../../AGENTS.md), Commits). It contains the changed files under `app/renderer/public/data/` and under
-   `dataParser/output/`, which `--push` made identical. `dataParser/.gitignore` ignores the inputs in
-   `dataParser/data/` and the image cache, so they are not committed.
+   `tools/gamedata/output/`, which `--push` made identical. `tools/gamedata/.gitignore` ignores the inputs in
+   `tools/gamedata/data/` and the image cache, so they are not committed.
 
 ## When it fails
 

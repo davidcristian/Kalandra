@@ -1,8 +1,8 @@
 # Two data builds write different stats files when Python's hash seed differs
 
 **Status:** done 2026-10-27
-**Area:** dataparser
-**Origin:** [dataParser/src/services/nd_builder_service.py](../../../../dataParser/src/services/nd_builder_service.py)
+**Area:** gamedata
+**Origin:** [tools/gamedata/src/services/nd_builder_service.py](../../../../tools/gamedata/src/services/nd_builder_service.py)
 **Verified:** 2026-10-27
 
 Two full builds of the same code and the same export write different `stats.ndjson` files when

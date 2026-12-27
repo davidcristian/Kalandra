@@ -2,7 +2,7 @@
 
 **Status:** done 2026-10-27
 **Area:** release
-**Origin:** [testUpdate.sh](../../../../scripts/package.sh)
+**Origin:** [testUpdate.sh](../../../../tools/scripts/package.sh)
 **Verified:** 2026-10-27
 
 `testUpdate.sh` at the repo root removes `renderer/dist` and `main/dist`. It then runs
