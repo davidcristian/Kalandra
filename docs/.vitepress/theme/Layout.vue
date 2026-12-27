@@ -42,6 +42,9 @@ const route = useRoute()
         <Content />
       </article>
     </div>
+    <footer class="border-t py-4 text-sm text-center text-gray-500">
+      This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+    </footer>
   </div>
 </template>
 

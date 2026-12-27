@@ -10,6 +10,8 @@ A Path of Exile 2 overlay for price checking items, with widgets for maps, stash
 Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) by Kvan7, which is a fork of
 [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade) by SnosMe.
 
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
 The only official download sites are <https://davidcristian.github.io/Kalandra/download> and
 <https://github.com/davidcristian/Kalandra/releases>. Any other location is not official and may be malicious.
 

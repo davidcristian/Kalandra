@@ -193,7 +193,8 @@ not load from the trade site. Add the log when you
 
 The page shows the version of Kalandra and two links: **Release notes** opens the
 [releases page](https://github.com/davidcristian/Kalandra/releases), and **Report a bug on GitHub** opens the
-[issues page](https://github.com/davidcristian/Kalandra/issues). Below them is the update status:
+[issues page](https://github.com/davidcristian/Kalandra/issues). Below them are the notice that Grinding Gear Games
+asks each app to show, and the update status:
 
 - "Last checked: never" before the first check, or "You have the latest version" and the time of the last check,
   with **Check now**.

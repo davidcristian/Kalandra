@@ -18,6 +18,9 @@
           >{{ t("app.report_bug") }}</a
         >
       </div>
+      <p class="mt-4 max-w-md text-center text-gray-500">
+        {{ t("app.not_affiliated") }}
+      </p>
     </div>
     <div
       class="border border-gray-600 rounded p-2 whitespace-nowrap min-w-min w-72"

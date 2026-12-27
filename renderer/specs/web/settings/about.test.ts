@@ -18,6 +18,14 @@ afterAll(() => {
 });
 
 describe("the About page", () => {
+  it("says that Kalandra is not affiliated with Grinding Gear Games", async () => {
+    const html = await renderToString(createSSRApp(About).use(plugin));
+
+    expect(html.replaceAll("&#39;", "'")).toContain(
+      "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+    );
+  });
+
   it("names each subreddit by the path of the link that opens it", async () => {
     const html = await renderToString(createSSRApp(About).use(plugin));
     const links = [
