@@ -23,7 +23,7 @@ service runs a cycle at once, which sends up to 277 requests to poe.ninja
 
 `nginx.conf` sends every file as `application/json`, compresses files of 1024 bytes or more with gzip, adds
 `Cache-Control: public, max-age=300` and returns 404 for a name that starts with a dot and for any path outside
-`/prices/`.
+`/prices/`. It writes no access log, because a line in it has the address of a user of the app.
 
 The health check of `prices` fails when `/srv/prices/index.json` is missing or older than 7500 seconds (two hours
 and five minutes). It runs every 5 minutes, and failures in the first 10 minutes do not count. After three failed
