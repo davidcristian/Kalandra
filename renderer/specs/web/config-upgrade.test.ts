@@ -978,13 +978,17 @@ describe("upgradeConfig", () => {
     },
   );
 
-  it("shows the referral code to a version 52 config", () => {
-    const config = asSaved(actual.defaultConfig());
-    config.configVersion = 52;
-    Reflect.deleteProperty(config, "showReferral");
+  it.each([52, 65])(
+    "removes the setting of the referral code, which the app no longer shows, from a version %i config",
+    (version) => {
+      const expected = asSaved(actual.defaultConfig());
+      stashPricesOf(expected).folderTab = false;
+      const config = { ...asSaved(expected), showReferral: false };
+      config.configVersion = version;
 
-    expect(upgrade(config).showReferral).toBe(true);
-  });
+      expect(upgrade(config)).toStrictEqual(expected);
+    },
+  );
 
   it("keeps the stash prices widget of a version 44 config and adds no second one", () => {
     const expected = asSaved(actual.defaultConfig());

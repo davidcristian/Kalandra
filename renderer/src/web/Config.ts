@@ -163,7 +163,6 @@ export interface Config {
   readClientLog: boolean;
   screenReading: ScreenReadingConfig;
   controller: ControllerConfig;
-  showReferral: boolean;
   /** Whether the user starts each trade search of the stash and Expedition prices with a button. */
   alternativePricing: boolean;
   /** Whether the hotkey finds the items of a Ritual, which the user prices one by one. */
@@ -173,7 +172,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 65,
+  configVersion: 66,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -250,7 +249,6 @@ export const defaultConfig = (): Config => ({
   readClientLog: false,
   screenReading: screenReadingDefault(),
   controller: controllerDefault(),
-  showReferral: true,
   alternativePricing: false,
   ritualPrices: false,
   priceOverlay: false,
@@ -260,6 +258,7 @@ export function upgradeConfig(_config: Config): Config {
   /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion -- the old steps read fields that Config no longer has, and they never change */
   const config = _config as Omit<Config, "widgets"> & {
     widgets: Array<Record<string, any>>;
+    showReferral?: boolean;
   };
 
   if (config.configVersion < 3) {
@@ -863,6 +862,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 65) {
     resetUnusedFolder(config.widgets);
     config.configVersion = 65;
+  }
+
+  if (config.configVersion < 66) {
+    delete config.showReferral;
+    config.configVersion = 66;
   }
 
   return config as Config;

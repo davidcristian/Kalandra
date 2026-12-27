@@ -535,13 +535,6 @@
     "name": "Ritual prices",
     "enabled": "Enable Ritual prices (Windows)"
   },
-  "referral": {
-    "steps": "Support the author of Kalandra, if you have not used a referral code yet: enter {code} in the game under Esc, Refer a Friend, or open {link}",
-    "details": "Check that the address is pathofexile2.com before you log in. You get the Descry Helmet Attachment for free once a character made after December 11 reaches level 10.",
-    "copy": "Copy the code",
-    "hide": "Hide",
-    "show": "Show the author's referral code under the Settings window"
-  },
   "controller": {
     "keyboard": "Keyboard",
     "controller": "Controller",

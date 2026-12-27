@@ -21,25 +21,17 @@
       ref="below"
       :class="[$style.below, { invisible: podiumVisible }]"
       :style="panelStyle"
+      :onMouseenter="showPodium"
     >
-      <referral-box
-        v-if="configClone?.showReferral"
-        @hide="hideReferral(configClone)"
-      />
       <div
-        class="flex bg-gray-900 p-1 rounded gap-1"
-        :onMouseenter="showPodium"
+        class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
       >
-        <div
-          class="bg-gray-800 rounded p-1 justify-center text-center w-44 shrink-0 flex items-center"
-        >
-          {{ t("settings.apt_patrons") }}
-        </div>
-        <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
-          <span :class="$style.patronsLine">{{ patronsString[0] }}</span
-          ><br />
-          <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
-        </div>
+        {{ t("settings.apt_patrons") }}
+      </div>
+      <div class="overflow-x-hidden whitespace-nowrap p-1 text-base">
+        <span :class="$style.patronsLine">{{ patronsString[0] }}</span
+        ><br />
+        <span :class="$style.patronsLine">{{ patronsString[1] }}</span>
       </div>
     </div>
     <div
@@ -124,8 +116,6 @@ import { AppConfig } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
 import type { Widget, WidgetSpec } from "@/web/overlay/interfaces";
-import ReferralBox from "./ReferralBox.vue";
-import { hideReferral } from "./referral";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import SettingsHotkeys from "./hotkeys.vue";
 import SettingsChat from "./chat.vue";
@@ -207,7 +197,7 @@ export default defineComponent({
       };
     },
   } satisfies WidgetSpec,
-  components: { AppTitleBar, ReferralBox },
+  components: { AppTitleBar },
   props: {
     config: {
       type: Object as PropType<Widget>,
@@ -353,7 +343,6 @@ export default defineComponent({
         wm.hide(props.config.wmId);
       },
       quit,
-      hideReferral,
       /** Opens a page of the whole menu, since the menu of one widget may not list it. */
       openPage(page: SettingsPage) {
         selectedWmId.value = null;
@@ -450,7 +439,7 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
 }
 
 .below {
-  @apply gap-4;
+  @apply bg-gray-900 p-1 rounded gap-1;
   position: absolute;
   top: 42.5rem;
   left: 0;
@@ -458,7 +447,6 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   margin: 0 auto;
   max-width: 50rem;
   display: flex;
-  flex-direction: column;
 
   &:global {
     animation-name: slideInDown;
