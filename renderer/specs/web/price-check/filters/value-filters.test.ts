@@ -19,6 +19,7 @@ import {
   RareGoldRing,
   RareManaBoots,
   RareMap,
+  RareMinionAmulet,
   RareRageRuby,
   RareRubyRing,
   RareSpiritAmulet,
@@ -368,6 +369,36 @@ describe("enableValuableFilters", () => {
       "#% increased Cast Speed",
       "#% increased Rarity of Items found",
     ]);
+  });
+
+  describe("levels of Minion Skills beside the player's own hits", () => {
+    const MINIONS = "# to Level of all Minion Skills";
+    const amulet = RareMinionAmulet.rawText;
+    const ticked = (text: string) => tickedExplicits(parsed(text), true);
+
+    it("leaves out the Critical Damage Bonus of an amulet with a better tier of levels", () => {
+      expect(ticked(amulet)).toEqual(["# to Spirit", MINIONS]);
+    });
+
+    it("leaves it out at the same tier too", () => {
+      expect(ticked(amulet.replace("(Tier: 3)", "(Tier: 2)"))).toEqual([
+        "# to Spirit",
+        MINIONS,
+      ]);
+    });
+
+    it("leaves out the levels when the hits have the better tier", () => {
+      expect(ticked(amulet.replace("(Tier: 3)", "(Tier: 1)"))).toEqual([
+        "# to Spirit",
+        CRIT_BONUS,
+      ]);
+    });
+
+    it("keeps the hits beside levels of all skills", () => {
+      expect(ticked(amulet.replace("all Minion Skills", "all Skills"))).toEqual(
+        ["# to Spirit", CRIT_BONUS, "# to Level of all Skills"],
+      );
+    });
   });
 
   describe("the Mana of an armour", () => {

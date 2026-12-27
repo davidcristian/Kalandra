@@ -24,6 +24,7 @@ Speed, Spirit, the part of Armour that also applies to Elemental Damage, and Rar
 on you or mana per kill, stay off, so the search finds items that sell for the same reasons as yours.
 If the item has both damage added to attacks and damage that those attacks do not use, such as Chaos Damage beside Physical
 Damage to Attacks, only the one with the better tier turns on: few builds use both, and the few items with both ask far more.
+The same goes for levels of Minion Skills beside stats that only your own hits use, such as Critical Damage Bonus.
 An attack weapon, such as a dagger or a bow, is searched by its DPS too.
 Spirit is searched from the exact roll up, not a little below it, since an item with one Spirit less can sell for much less.
 If the base of the item also has Rarity of Items found, as a Gold Amulet does, that turns on beside the modifier.

@@ -2344,6 +2344,33 @@ Wombgift.category = ItemCategory.Wombgift;
 Wombgift.itemLevel = 65;
 // #endregion Wombgift
 
+// #region RareMinionAmulet
+export const RareMinionAmulet = new TestItem(`Item Class: Amulets
+Rarity: Rare
+Honour Choker
+Stellar Amulet
+--------
+Requires: Level 43
+--------
+Item Level: 81
+--------
+{ Implicit Modifier — Attribute }
++6(5-7) to all Attributes
+--------
+{ Prefix Modifier "Radiating" (Tier: 6) — Energy Shield }
++37(34-41) to maximum Energy Shield
+{ Prefix Modifier "Countess'" (Tier: 1) }
++50(47-50) to Spirit
+{ Suffix Modifier "of Fury" (Tier: 3) — Damage, Critical }
+27(25-29)% increased Critical Damage Bonus
+{ Suffix Modifier "of the Despot" (Tier: 2) — Minion, Gem }
++2 to Level of all Minion Skills
+`);
+RareMinionAmulet.category = ItemCategory.Amulet;
+RareMinionAmulet.rarity = ItemRarity.Rare;
+RareMinionAmulet.itemLevel = 81;
+// #endregion RareMinionAmulet
+
 // #region RareManaBoots
 export const RareManaBoots = new TestItem(`Item Class: Boots
 Rarity: Rare
