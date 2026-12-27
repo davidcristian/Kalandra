@@ -1,4 +1,3 @@
-import { present } from "@specs/present";
 import {
   afterAll,
   beforeAll,
@@ -63,23 +62,19 @@ describe("loadLang", () => {
   });
 
   it("shows the English text for a key that the language does not have", async () => {
-    const german = readMessages("de");
-    // t() fills a placeholder with nothing when it gets no values
-    const [key, english] = present(
-      [...readMessages("en")].find(
-        ([key, text]) => !german.has(key) && !text.includes("{"),
-      ),
-    );
+    const english = readMessages("en").get("settings.title");
 
     await loadLang("de");
+    // Emptied here, so the test does not depend on what the German file lacks
+    plugin.global.setLocaleMessage("de", {});
 
-    expect(plugin.global.t(key)).toBe(english);
+    expect(plugin.global.t("settings.title")).toBe(english);
   });
 
   it("shows a text that no language file has as the key, with its placeholders filled", async () => {
     await loadLang("de");
 
-    expect(plugin.global.t("Instant or Online")).toBe("Instant or Online");
+    expect(plugin.global.t("A text no file has")).toBe("A text no file has");
     expect(plugin.global.t("{0} items", [5])).toBe("5 items");
   });
 
