@@ -49,7 +49,7 @@ its commands.
 Text that starts or ends with `@last` uses other keys, which the next section describes.
 
 On macOS, Kalandra presses `Cmd` in place of `Ctrl`. After a command, the clipboard holds the command text, also with
-`Restore clipboard` on in Settings, `General`. Kalandra cannot see when the game pastes. A game that stalls, for
+`Restore clipboard` on in Settings, `Hotkeys`. Kalandra cannot see when the game pastes. A game that stalls, for
 example while it loads an area, would paste text put back before then in place of the command, and the `Enter` of
 step 4 would send it to chat.
 

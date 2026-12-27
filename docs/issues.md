@@ -57,7 +57,7 @@ When the [stash prices](/stash-prices) are not over the items and the price chec
 
 ### A price check sends an old whisper to chat again
 
-Turn off **Restore clipboard** on the **General** settings page. When it is on, as in a new install, Kalandra writes
+Turn off **Restore clipboard** on the **Hotkeys** settings page. When it is on, as in a new install, Kalandra writes
 the previous clipboard text back after each price check, unless that text was item text. If that text is a whisper
 copied from the trade site, a trade tool that watches the clipboard for whispers sends it again.
 

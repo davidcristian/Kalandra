@@ -38,7 +38,7 @@ after a click in Kalandra's page in a web browser, Kalandra skips the search and
 `Skipped a stash search because the game window does not have the focus` to its log, on the **Debug** settings page.
 
 The text goes through the clipboard, so after a search the clipboard holds the search text, also with
-`Restore clipboard` on in Settings, `General`. Kalandra cannot see when the game pastes. A game that stalls, for
+`Restore clipboard` on in Settings, `Hotkeys`. Kalandra cannot see when the game pastes. A game that stalls, for
 example while it loads an area, would paste text put back before then into the search box in place of the search.
 Kalandra skips a search that comes less than 120 ms after the previous search or [chat command](/chat-commands).
 

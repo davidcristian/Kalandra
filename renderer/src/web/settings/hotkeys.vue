@@ -11,7 +11,11 @@
         {{ t("settings.bind_controller_explain") }}
       </div>
       <div class="flex flex-col gap-4 mb-8">
-        <HotkeysGeneric :hotkeys="hotkeys" />
+        <HotkeysGeneric :hotkeys="hotkeys.slice(0, 1)" />
+        <ui-checkbox v-model="restoreClipboard">{{
+          t("settings.restore_clipboard")
+        }}</ui-checkbox>
+        <HotkeysGeneric :hotkeys="hotkeys.slice(1)" />
       </div>
       <div class="mb-8 flex max-w-md">
         <label class="flex-1">{{ t("settings.stash_scroll") }}</label>
@@ -103,6 +107,10 @@ const hotkeys = computed<HotkeySchema[]>(() => {
 const controllerEnabled = configModelValue(
   () => props.config.controller,
   "enabled",
+);
+const restoreClipboard = configModelValue(
+  () => props.config,
+  "restoreClipboard",
 );
 const stashScroll = configModelValue(() => props.config, "stashScroll");
 

@@ -45,7 +45,6 @@ it("has the settings of the game together, and changes whether the main button b
 
   expect(html).toContain("Keep active widget buttons visible");
   const labels = [
-    "Restore clipboard",
     "PoE window title",
     "Kalandra restart required",
     "PoE log file",

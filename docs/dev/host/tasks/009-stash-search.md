@@ -10,7 +10,7 @@ clipboard, and presses Ctrl + F, Ctrl + V and Enter. When the game window does n
 after that, `focusGameFor` in `main/src/windowing/OverlayWindow.ts` logs
 `warn [Overlay] Skipped a stash search because the game window does not have the focus` and nothing
 is pressed. The search text stays on the clipboard, also with Restore clipboard ticked in Settings,
-General (`throttle` in `main/src/shortcuts/HostClipboard.ts`). The game does the rest.
+Hotkeys (`throttle` in `main/src/shortcuts/HostClipboard.ts`). The game does the rest.
 [docs/stash-search.md](../../../stash-search.md) and [docs/item-info.md](../../../item-info.md)
 say:
 

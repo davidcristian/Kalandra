@@ -46,9 +46,6 @@
         <span>px</span>
       </div>
     </div>
-    <ui-checkbox class="mb-4" v-model="restoreClipboard">{{
-      t(":restore_clipboard")
-    }}</ui-checkbox>
     <div class="mb-4">
       <div class="flex-1 mb-1">
         {{ t(":window_title") }}
@@ -211,10 +208,6 @@ export default defineComponent({
       }),
 
       realm: configModelValue(() => props.config, "realm"),
-      restoreClipboard: configModelValue(
-        () => props.config,
-        "restoreClipboard",
-      ),
       showAttachNotification: configModelValue(
         () => props.config,
         "showAttachNotification",
