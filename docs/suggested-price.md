@@ -90,6 +90,13 @@ prices are. Turn on more filters to compare with items like yours.
 The numbers of sellers and the ranges were chosen with a simulated market, where the real value of an item is known. With 20 listings, the estimated
 value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly too high.
 
+## Report a wrong estimate
+
+The value is experimental and should not be fully trusted. When it looks wrong, or the wrong modifiers are selected, click
+**Open an issue** on the **Estimated value** or the **Price overlay** settings page. It opens a
+[form on GitHub](https://github.com/davidcristian/Kalandra/issues/new?template=wrong-estimate.yml) that asks for the item text, the
+estimate that Kalandra showed and the one you expected.
+
 ## Limits
 
 - The age of a listing is the time that the trade site gives for it, which the **Listed** column shows.

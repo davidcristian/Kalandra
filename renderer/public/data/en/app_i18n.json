@@ -451,6 +451,8 @@
     "suggested_price": "Show estimated value (experimental)",
     "suggested_price_note": "Also searches normal, magic and rare items automatically.",
     "suggested_price_stash": "Required for stash prices.",
+    "estimate_warning": "The estimated value is experimental and should not be fully trusted. If the wrong modifiers are selected or the value looks wrong, open a GitHub issue with the item text.",
+    "report_estimate": "Open an issue",
     "show_seller": "Show seller",
     "fill_rolls": "Fill stat values",
     "fill_roll_exact": "Exact value",

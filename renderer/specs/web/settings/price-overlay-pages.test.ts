@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import {
   afterAll,
   afterEach,
@@ -305,6 +307,30 @@ it.each([
       /(?<=^[^<]*(<[^>]*>\s*)+)[^<\s][^<]*/.exec(html.split(setting)[1]) ?? [];
     expect(note?.startsWith(start)).toBe(true);
     expect(note).toContain("Keep the mouse still for a moment");
+  },
+);
+
+it.each([
+  ["Estimated value", EstimatedValue, "suggestedPrice", "Required for stash"],
+  ["Price overlay", PriceOverlay, "alternativePricing", "Show / hide prices"],
+])(
+  "warns about the estimated value on the %s page, and links the issue form with the version",
+  async (_, page, field, above) => {
+    Host.version.value = "1.2.3";
+    const { html } = await render(page, field);
+
+    const [, below] = html.split(above);
+    expect(below.split("Show button above the XP bar")[0]).toContain(
+      "should not be fully trusted",
+    );
+    const link = /<a [^>]*href="([^"]*)"[^>]*>Open an issue/.exec(html)?.[1];
+    const url = new URL(present(link).replaceAll("&amp;", "&"));
+    expect(url.searchParams.get("version")).toBe("1.2.3");
+    const form = present(url.searchParams.get("template"));
+    const forms = path.resolve(__dirname, "../../../../.github/ISSUE_TEMPLATE");
+    expect(fs.readFileSync(path.join(forms, form), "utf8")).toMatch(
+      /id: version/,
+    );
   },
 );
 

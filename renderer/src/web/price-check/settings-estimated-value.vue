@@ -6,7 +6,10 @@
     <div class="italic text-gray-500">
       {{ t(":suggested_price_note") }}
     </div>
-    <div class="italic text-gray-500">{{ t(":suggested_price_stash") }}</div>
+    <div class="mb-4 italic text-gray-500">
+      {{ t(":suggested_price_stash") }}
+    </div>
+    <estimate-note />
   </div>
 </template>
 
@@ -16,10 +19,11 @@ import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp } from "../settings/utils";
 import { suggestedPriceModel } from "../stash-prices/widget";
+import EstimateNote from "./EstimateNote.vue";
 
 export default defineComponent({
   name: "price_check.estimated_value",
-  components: { UiCheckbox },
+  components: { EstimateNote, UiCheckbox },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("price_check");

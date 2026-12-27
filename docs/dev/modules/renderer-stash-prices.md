@@ -177,7 +177,7 @@ are the only code that sends trade requests without a key press, under the rules
 prices** calls `setStashPricesEnabled()` in `widget.ts`, which sets `enabled` and removes `menu::skip` with
 `enableWidget()`, or adds it and hides the widget with `disableWidget()`. While the estimated value is off, the checkbox is
 disabled and its setter keeps `enabled` false, since the pricer prices with it. `settings-estimated-value.vue` uses
-`suggestedPriceModel()` from `widget.ts`, which turns stash prices off when it turns off, so no runtime check is needed.
+`suggestedPriceModel()` from `widget.ts`, which turns stash prices off when it turns off, so no runtime check is needed. `price-check/EstimateNote.vue`, there and on the Price overlay page, links `wrong-estimate.yml` of the issue forms.
 
 **Stash tab name** is trimmed, **Quad tab** sets `quadTab`, and **Refresh at most every**
 goes through `clampInterval()` when the field loses focus. **Max trade searches per 6 hours**, through `clampBudget()`, is on the

@@ -28,6 +28,7 @@
         </binding-input>
       </div>
     </div>
+    <estimate-note />
     <div class="mb-4 flex h-6 items-center">
       <ui-checkbox class="flex-1" v-model="showButton">{{
         t("screen_reading.show_button")
@@ -76,6 +77,7 @@ import BindingInput from "../controller/BindingInput.vue";
 import BindingLabels from "../controller/BindingLabels.vue";
 import { bindingModel } from "../controller/bindings";
 import { useControllerFields } from "../controller/controller-fields";
+import EstimateNote from "../price-check/EstimateNote.vue";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import type { SettingsPage } from "../settings/menu";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
@@ -91,6 +93,7 @@ export default defineComponent({
     BindingInput,
     BindingLabels,
     ClientLogBox,
+    EstimateNote,
   },
   props: configProp(),
   emits: { "open-page": (page: SettingsPage) => typeof page === "string" },
