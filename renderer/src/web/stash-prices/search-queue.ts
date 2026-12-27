@@ -26,6 +26,8 @@ export interface SearchSources<T> {
   leagueId: () => string | undefined;
   /** Returns why no search may go out now, or null. */
   pause: () => string | null;
+  /** Returns the milliseconds until the trade site's limits let a search go out. */
+  waitMs?: () => number;
   /** Searches one item, `isAgain` without an answer from before; a text says why the search was held on its way. */
   search: (
     item: T,
@@ -47,6 +49,8 @@ export function createSearchQueue<T>(sources: SearchSources<T>) {
     queue: [] as readonly T[],
     /** Why the next search waits, or null. */
     paused: null as string | null,
+    /** When the next search goes out, or null while that is not known or one runs. */
+    nextSearchAt: null as number | null,
   });
   const expires = new Map<string, number>();
   const renewed = new Set<string>();
@@ -96,16 +100,21 @@ export function createSearchQueue<T>(sources: SearchSources<T>) {
     const item = state.queue.at(0);
     const league = sources.leagueId();
     if (!item || !league) return;
+    const waitMs = sources.waitMs?.() ?? 0;
     if (Date.now() < nextSearchAt) {
+      state.nextSearchAt = Math.max(nextSearchAt, Date.now() + waitMs);
       schedule(nextSearchAt - Date.now());
       return;
     }
     state.paused = sources.pause();
     if (state.paused !== null) {
-      schedule(HELD_MS);
+      const isLimited = state.paused === "rate-limited" && waitMs > 0;
+      state.nextSearchAt = isLimited ? Date.now() + waitMs : null;
+      schedule(isLimited ? Math.min(waitMs, HELD_MS) : HELD_MS);
       return;
     }
     running = true;
+    state.nextSearchAt = null;
     nextSearchAt = Date.now() + PACE_MS;
     const key = keyOf(item);
     setPrice(key, { status: "searching" });
@@ -162,6 +171,11 @@ export function createSearchQueue<T>(sources: SearchSources<T>) {
       state.queue = [];
     },
     isQueued,
+    /** Returns whether an item is the first that waits, or the one that is searched. */
+    isNext(item: T): boolean {
+      const next = state.queue.at(0);
+      return next !== undefined && keyOf(next) === keyOf(item);
+    },
     /** Returns the result of an item's last search, or undefined without one. */
     priceOf(item: T): SearchedPrice | undefined {
       const key = keyOf(item);

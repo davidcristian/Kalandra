@@ -408,6 +408,37 @@ describe("a gem in ExpeditionPrices.vue", () => {
     expect(html.match(/fa-spinner/g)).toHaveLength(1);
     expect(html).toContain("waiting");
   });
+
+  it("counts down to the next search on the first gem that waits, and on no other", async () => {
+    page.lines = [
+      "Skill Level 20: Frostflame Nova",
+      "Skill Level 19: Frostflame Nova",
+      "Skill: Repulsion",
+      ...GEM_LINES.slice(3),
+    ];
+    const { rows, show } = await start();
+    await show(openPanel());
+    trade.answer("priced");
+    await vi.advanceTimersByTimeAsync(1000);
+    const { init } = await import("@/web/i18n");
+    const { default: layer } = await import(
+      "@/web/expedition-prices/ExpeditionPrices.vue"
+    );
+
+    const html = await renderToString(
+      createSSRApp(layer).use(await init("en")),
+    );
+
+    expect(rows.value.map(({ searchAt }) => searchAt !== null)).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(html).toContain("next in 2s");
+    expect(html.match(/waiting/g)).toHaveLength(1);
+  });
 });
 
 describe("settings-expedition-prices.vue", () => {

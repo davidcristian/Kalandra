@@ -21,6 +21,27 @@ function hasSpare(limiters: Iterable<RateLimiter>): boolean {
   );
 }
 
+/** Returns the milliseconds until `hasSpare()` is true for a limiter, 0 when it is now. */
+function spareWait({ max, stack }: RateLimiter): number {
+  const tooMany = stack.length - (max - LEFT_FREE) + 1;
+  if (max <= 2 * LEFT_FREE || tooMany <= 0) return 0;
+  const released = stack
+    .map(({ releasedAt }) => releasedAt)
+    .sort((a, b) => a - b);
+  return Math.max(0, released[tooMany - 1] - Date.now());
+}
+
+/** Returns the milliseconds until the limiters let a search go out, 0 when they do now. */
+export function searchWait(): number {
+  const limits = [RATE_LIMIT_RULES.SEARCH, RATE_LIMIT_RULES.FETCH];
+  return Math.max(
+    ...limits.flatMap((limit) => [
+      waitTime(limit),
+      ...Array.from(limit, spareWait),
+    ]),
+  );
+}
+
 const priceCheckShown = () => priceCheckConfig().wmWants === "show";
 
 /** Returns why no search may go out now, or null. */

@@ -29,6 +29,7 @@ class FakeTrade {
   readonly logged: string[] = [];
   league: string | undefined = "Standard";
   paused: string | null = null;
+  waitMs = 0;
   result: ListingPrice | string | Error = priced(0.5);
   /** While set, a search waits until `answer()`. */
   hold = false;
@@ -37,6 +38,7 @@ class FakeTrade {
   pricer = createGemPricer({
     leagueId: () => this.league,
     pause: () => this.paused,
+    waitMs: () => this.waitMs,
     search: async ({ name, level }, league) => {
       this.searched.push(`${league} ${name} ${level ?? "any"}`);
       if (this.hold) {
@@ -145,6 +147,40 @@ describe("createGemPricer", () => {
     await vi.advanceTimersByTimeAsync(HELD_MS);
     expect(trade.searched).toHaveLength(1);
     expect(trade.pricer.isQueued(NOVA)).toBe(false);
+  });
+
+  it("says when the next search goes out, and keeps to the limits of the trade site", async () => {
+    const { state } = trade.pricer;
+    const secondsLeft = () =>
+      state.nextSearchAt && (state.nextSearchAt - Date.now()) / 1000;
+    await trade.ask([NOVA, MARCH]);
+    expect(secondsLeft()).toBe(PACE_MS / 1000);
+    expect([NOVA, MARCH].map(trade.pricer.isNext)).toEqual([false, true]);
+
+    trade.paused = "rate-limited";
+    trade.waitMs = 40_000;
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(secondsLeft()).toBe(40);
+
+    trade.waitMs = 500;
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+    trade.paused = null;
+    trade.waitMs = 0;
+    await vi.advanceTimersByTimeAsync(499);
+    expect(trade.searched).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(trade.searched).toHaveLength(2);
+    expect(secondsLeft()).toBeNull();
+  });
+
+  it("names the longer wait of the limits while it keeps its pace, and none for an unknown one", async () => {
+    trade.waitMs = 20_000;
+    await trade.ask([NOVA, MARCH]);
+    expect(trade.pricer.state.nextSearchAt).toBe(Date.now() + 20_000);
+
+    trade.paused = "price-check-open";
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(trade.pricer.state.nextSearchAt).toBeNull();
   });
 
   it("searches a gem again whose fetch the price check held", async () => {

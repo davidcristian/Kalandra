@@ -9,7 +9,11 @@ import { requireWidget } from "@/web/settings/utils";
 import { searchPrice } from "@/web/stash-prices/price-item";
 import { readerReserve } from "@/web/stash-prices/pricer-state";
 import { clampBudget } from "@/web/stash-prices/reader-settings";
-import { holdFetch, searchHold } from "@/web/stash-prices/search-hold";
+import {
+  holdFetch,
+  searchHold,
+  searchWait,
+} from "@/web/stash-prices/search-hold";
 import { longSearchCount } from "@/web/stash-prices/stash-requests";
 import { useStashReader } from "@/web/stash-prices/use-stash-reader";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
@@ -45,6 +49,7 @@ export const useGemPricer = createGlobalState(() => {
   return createGemPricer({
     leagueId: () => leagues.selectedId.value,
     pause,
+    waitMs: searchWait,
     search: async ({ name, level }, league) => {
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };

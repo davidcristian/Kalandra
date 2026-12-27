@@ -176,10 +176,27 @@ describe("useGemPricer", () => {
     minute.addHits(10);
     RATE_LIMIT_RULES.SEARCH.add(minute);
     pricer.ask(NOVA);
-    await vi.advanceTimersByTimeAsync(5 * HELD_MS);
+    expect(pricer.state.nextSearchAt).toBe(Date.now() + 60_000);
+    await vi.advanceTimersByTimeAsync(59_999);
     expect(site.searches).toEqual([]);
 
-    await vi.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(1);
     expect(site.searches).toHaveLength(1);
+  });
+
+  it("knows when enough of the older searches of a window are over", async () => {
+    const pricer = await start();
+    const { RATE_LIMIT_RULES } = await import("@/web/price-check/trade/common");
+    const { RateLimiter } = await import("@/web/price-check/trade/RateLimiter");
+    const minute = new RateLimiter(15, 60);
+    minute.addHits(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    minute.addHits(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    minute.addHits(9);
+    RATE_LIMIT_RULES.SEARCH.add(minute);
+    pricer.ask(NOVA);
+
+    expect(pricer.state.nextSearchAt).toBe(Date.now() + 50_000);
   });
 });

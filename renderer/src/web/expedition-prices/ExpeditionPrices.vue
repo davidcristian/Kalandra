@@ -20,7 +20,9 @@
             class="fas fa-spinner fa-spin mr-2 text-blue-300"
           />
           <span class="text-gray-400">{{
-            t(NO_PRICE[row.search ?? "none"])
+            row.searchAt === null
+              ? t(NO_PRICE[row.search ?? "none"])
+              : t(":next_search", { seconds: secondsTo(row.searchAt) })
           }}</span>
         </template>
         <template v-else>{{
@@ -32,6 +34,7 @@
 </template>
 
 <script lang="ts">
+import { useNow } from "@vueuse/core";
 import { computed, defineComponent } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import { buttonRect, pricePlace } from "./price-place";
@@ -53,11 +56,14 @@ export default defineComponent({
   setup() {
     const { t } = useI18nNs("expedition_prices");
     const { rows, searchRow } = useExpeditionPrices();
+    const now = useNow({ interval: 1000 });
 
     return {
       t,
       NO_PRICE,
       searchRow,
+      secondsTo: (time: number) =>
+        Math.max(0, Math.ceil((time - now.value.getTime()) / 1000)),
       placed: computed(() =>
         rows.value.map((row) => {
           const { left, top, height, fontSize } = pricePlace(row);

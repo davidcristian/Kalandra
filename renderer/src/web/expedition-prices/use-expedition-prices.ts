@@ -35,6 +35,8 @@ export interface PricedRow {
   price: string | null;
   /** The trade search of the row, or null for a row that has a price or cannot be searched. */
   search: SearchState | null;
+  /** When the trade search of the first row that waits goes out, or null for another row or an unknown time. */
+  searchAt: number | null;
   each: boolean;
   /** Whether no other row of the panel is worth more. */
   best: boolean;
@@ -125,6 +127,10 @@ export const useExpeditionPrices = createGlobalState(() => {
         ? { value: price.value, each: false }
         : rewardValue(gameDataIndex(), reward, priceOf);
     });
+    const searches = searched.map(searchState);
+    const next = searched.findIndex(
+      (gem, i) => gem && searches[i] === "queued" && gems.isNext(gem),
+    );
     const best = Math.max(...values.map((worth) => worth?.value ?? 0));
     return rewards.value.map(({ left, top, width, height }, i) => {
       const worth = values[i];
@@ -134,7 +140,8 @@ export const useExpeditionPrices = createGlobalState(() => {
         width,
         height,
         price: worth ? priceText(worth.value, priceOf) : null,
-        search: searchState(searched[i]),
+        search: searches[i],
+        searchAt: i === next ? gems.state.nextSearchAt : null,
         each: worth?.each ?? false,
         best: worth !== null && worth.value === best,
       };

@@ -527,6 +527,7 @@
     "each": "{0} each",
     "no_price": "no price",
     "queued": "waiting",
+    "next_search": "next in {seconds}s",
     "searching": "searching",
     "too_few": "few listings",
     "search": "Click to Search",

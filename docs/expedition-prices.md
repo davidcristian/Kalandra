@@ -54,7 +54,9 @@ nothing shows there.
 The price file has no price for most gems, so the key press that reads the panel also starts a trade search for each of
 them, from the top. The other rows have their prices at once and do not wait for the gems.
 
-- **A spinner with `searching`**: this gem's search runs now. **`waiting`**: it is searched after the ones above it.
+- **A spinner with `searching`**: this gem's search runs now. **`next in 12s`**: the first gem that waits, with
+  the time until its search, which the trade site's limits can make longer. **`waiting`**: it is searched after the ones above it, or your
+  price check goes first.
 - The price is the [estimated value](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
   gems of level 20 and up, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
