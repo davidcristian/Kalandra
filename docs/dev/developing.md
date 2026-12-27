@@ -42,7 +42,7 @@ You should see:
 - `npm run dev` in `app/renderer/` starts Vite on `http://localhost:5173`. Vite forwards `/config`,
   `/uploads`, `/proxy` and the `/events` WebSocket to `127.0.0.1:8584` (`app/renderer/vite.config.mts`).
   Vite updates the page when a renderer file changes.
-- `npm run dev` in `app/main/` runs `app/main/build/script.mjs`. It bundles `app/main/src/main.ts` with esbuild
+- `npm run dev` in `app/main/` runs `app/main/build/script.mjs`. It bundles `main.ts` and `text-process.ts` of `app/main/src/` with esbuild
   in watch mode and starts Electron, and starts it again after each rebuild. In this mode main
   listens on port 8584, loads the page from Vite and opens the developer tools in their own window.
 - Main always loads `http://localhost:5173` (`app/main/build/script.mjs`), so start the renderer

@@ -24,7 +24,7 @@ const desktop = {
   },
 };
 
-// It would start PowerShell for a window that is not real
+// It would call Windows for a window that is not real
 vi.mock("../src/windowing/taskbar-flag", () => ({
   showTaskbarBeside: async () => {},
 }));

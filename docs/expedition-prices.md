@@ -84,9 +84,8 @@ returns to the game and keeps the prices, and your button for the hotkey hides t
 The [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen
 per key press, so Kalandra never looks at the game by itself. For each press it takes one picture of the game window,
 ends the capture at once, looks for the rows of the panel, cuts out the names of the rewards and lets the text
-recognition built into Windows read them on your PC. That runs in a Windows PowerShell process, which uses about 100 MB
-of memory while the setting is on. On a PC where PowerShell is blocked or removed, the Expedition prices do not work, and a
-message says so. The [stash prices](/stash-prices) work without it, except for pricing items one by one with a controller.
+recognition built into Windows read them on your PC. That runs in a process of its own, which uses about 50 MB of memory
+while the setting is on.
 
 - It captures the game window alone, not your screen, other windows or its own overlay.
 - The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
@@ -106,6 +105,7 @@ A message at the right edge says when the hotkey found no rewards or could not r
   program, which the settings mark in red.
 - `Windows has no text recognition installed for` a language: add that language in Windows Settings, Time & language,
   Language & region, with its optional text recognition feature.
+- `the text recognition stopped`: press the hotkey again, which starts it anew. The Debug page has the reason.
 - `Permission denied`, with `Found no window named` on the Debug page: **PoE window title** on the General page is not the title of the game window,
   `Path of Exile 2` by default. When the game runs as administrator, start Kalandra as administrator too.
 - At 1280 x 720 the text is small, and many names are not read. From 1920 x 1080 up, Kalandra read all but a few of

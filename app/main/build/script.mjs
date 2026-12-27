@@ -21,12 +21,12 @@ const electronRunner = (() => {
 })();
 
 const mainContext = await esbuild.context({
-  entryPoints: ["src/main.ts"],
+  entryPoints: ["src/main.ts", "src/text-process.ts"],
   bundle: true,
   minify: !isDev,
   platform: "node",
   external: ["electron", "koffi", "uiohook-napi", "electron-overlay-window"],
-  outfile: "dist/main.js",
+  outdir: "dist",
   define: {
     "process.env.STATIC": isDev ? '"../build/icons"' : '"."',
     "process.env.VITE_DEV_SERVER_URL": isDev

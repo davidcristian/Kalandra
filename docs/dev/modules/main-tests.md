@@ -98,8 +98,11 @@ replaces it with `vi.mock("electron", ...)`.
   reads the calls that `openUser32()` makes.
 - `overlay-focus.test.ts` lets a fake game keep the focus for some tries of `OverlayFocus`.
 - `cursor-mover.test.ts` checks the real pixels that `CursorMover` gives a fake Windows, and its log lines.
-- `text-reader.test.ts` sends images to `TextReader` with a fake PowerShell that writes, fails or times out
-  ([expedition-prices.md](expedition-prices.md)).
+- `text-reader.test.ts` sends images to `TextReader` with a fake process that answers, fails or times out
+  ([expedition-prices.md](expedition-prices.md)). `text-process-client.test.ts` ends, stops and delays a fake
+  `utilityProcess`, and `text-process.test.ts` sends images to the process itself with a fake recognizer.
+- `text-recognizer.test.ts` reads text from the fake Windows in `fake-winrt.ts`, which counts the objects that are not
+  released. `text-recognizer-windows.test.ts` reads a capture of the game with the real one, on Windows alone.
 - `widget-area.test.ts` sends `OVERLAY->MAIN::track-area` through the fake server and mouse events through the fake
   global hook at the edges of the area and the close threshold, and on Windows and Linux through a fake `screen` at
   150% scale.

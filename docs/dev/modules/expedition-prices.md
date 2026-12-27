@@ -57,11 +57,17 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 
 ## Main (`app/main/src/windowing/`)
 
-- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts
-  PowerShell with the setting and stops it with the setting, and starts another after a failure.
-- `line-program.ts`: `startLineProgram()` runs a program that writes one line for each line it is given.
-- `text-script.ts` is the PowerShell script. `textScript(language)` asks Windows for the recognizer of
-  `HostConfig.language`, or for the Latin alphabet else for another one with it, and writes a line of JSON for each image. It has no double quote, which the Windows command line would need escaped.
+- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts the process that
+  reads text with the setting and stops it with the setting, and starts another after a failure.
+- `text-process-client.ts`: `startTextProcess(language)` runs `dist/text-process.js` in Electron's `utilityProcess`. A
+  process that is stopped before it has started ends on its `spawn` event, since `kill()` does nothing until then.
+- `app/main/src/text-process.ts` is that process. It answers each image with a `TextReading`. An access violation ends it
+  and not Kalandra.
+- `text-recognizer.ts`: `openRecognizer(language)` asks Windows for the recognizer of `HostConfig.language`, or for the
+  Latin alphabet else for another one with it, and returns the function that reads an image with `Windows.Media.Ocr`.
+- `winrt.ts` calls the objects of the Windows Runtime through `koffi`. `method()` describes a method by its slot in the
+  object's table, as the headers of the Windows SDK list them after the six of every WinRT object. A `Scope` releases
+  everything that its calls gave. A wrong slot or type is an access violation, so only `text-process.ts` loads this file.
 
 ## Invariants
 
@@ -71,12 +77,12 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   ([ADR-0012](../adr/ADR-0012-background-trade-searches.md), decision 7).
 
 **Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),
-`usePoeninja()`, and Windows PowerShell 5.1.
+`usePoeninja()`, `koffi` and the text recognition of Windows.
 
 **Tests.** `app/renderer/specs/web/expedition-prices/`: `captures.ts` reads six gray captures of the panel from the game,
 at 998, 1124 and 1440 (both with a controller), 1124 (in German), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
-main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. `app/main/specs/text-reader.test.ts` uses a fake PowerShell, so no test runs the script: check a change of it on
-Windows with a capture from the specs.
+main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. The tests of main are in [main-tests.md](main-tests.md). CI runs them on Linux with a fake Windows, so run them on
+Windows after a change of `winrt.ts` or `text-recognizer.ts`: one test there reads a capture with the real recognition.

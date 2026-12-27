@@ -1,6 +1,6 @@
 # ADR-0014: The Expedition prices read the reward names of one picture in main
 
-**Status:** Accepted (2026-12-23)
+**Status:** Accepted (2026-12-27)
 
 ## Context
 
@@ -23,9 +23,10 @@ picture scaled to 720 lines. It cuts out the names, turns everything else
 white, and sends that image to main once. Reason: the rest of the frame can show other players' names, and reading text
 costs far more than finding the rows.
 
-**4. Main reads the text with the recognition built into Windows, in memory.** `TextReader` runs Windows PowerShell
-with a fixed script and passes each image through its input. It runs as long as the setting is on, and uses about
-100 MB, since on 2026-12-22 its start took 500 ms and a reading in the running one 5 to 17 ms. No image is written to a file, logged or sent to another
+**4. Main reads the text with the recognition built into Windows, in memory.** `TextReader` runs a `utilityProcess` of
+Electron that calls `Windows.Media.Ocr` through `koffi`, and sends it each image as a message. It is a process of its own,
+since a mistake in a call through `koffi` ends the process it is in. It runs as long as the setting is on, so that a
+reading does not wait for its start. No image is written to a file, logged or sent to another
 host, one image is read at a time, and main refuses an image while the setting is off. Reason: a web page cannot reach
 that recognition ([ADR-0004](ADR-0004-process-boundary.md)), and a file would outlive a crash.
 
@@ -50,9 +51,17 @@ the lineage ones, and a panel can list a dozen, so the user chose to search them
   were read. Finding the rows took about 7 ms.
 - On 2026-12-23 the maintainer used it in the game, one press per panel
   ([host task 022](../host/tasks/022-expedition-prices.md)).
+- On 2026-12-27 the packaged process and the PowerShell script it replaced read the six captures of the specs and the six
+  images that the page makes of them, and gave the same text and boxes for all 61 lines. Its start with the first reading
+  took 125 ms, against 470 ms, and a reading of an image from the page 9 ms, against 12 ms. It used 35 MB of private memory
+  after one reading and 49 MB after 1,000, with no growth after the first 750. PowerShell used 74 MB and, after 400,
+  150 MB. To measure again, time `TextReader` over those images and read `app.getAppMetrics()`.
 
 ## Alternatives rejected
 
+- **Windows PowerShell with a script,** as until 2026-12-27. It uses more memory, starts slower, and does not run on
+  a PC that blocks it.
+- **The same calls in main itself.** An access violation would end Kalandra.
 - **A capture that runs all the time in maps.** It is against the rule in ADR-0013.
 - **A recognizer shipped with the app.** It adds several megabytes and a trained file, and Windows has one.
 - **A file for the image,** as the fork writes. It is not needed, and a crash would leave it behind.

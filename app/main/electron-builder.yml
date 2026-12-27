@@ -8,7 +8,7 @@ files:
   - "package.json"
   - from: "dist"
     to: "."
-    filter: ["main.js"]
+    filter: ["main.js", "text-process.js"]
   - from: "../renderer/dist"
     to: "."
   - "!node_modules/koffi/{doc,vendor}"
