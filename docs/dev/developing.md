@@ -117,8 +117,8 @@ part alone:
   `npx vitest run --project client` runs only those.
 - `npm run build` in `app/main/` runs `tsc --noEmit`, then the esbuild bundle. Only `npm run dev`
   imports `electron`, so the build works without the Electron binary.
-- `npm run check-types` in `app/renderer/`, which a pre-commit hook runs, checks `src/` and `specs/`
-  with `tsconfig.json`, then `vite.config.mts`, `vitest.config.ts` and
+- `npm run check-types` in `app/renderer/`, which a pre-commit hook runs, checks `src/` and `specs/`,
+  Vue components included, with `tsconfig.json`, then `vite.config.mts`, `vitest.config.ts` and
   `content-security-policy.ts` with `tsconfig.node.json`. `npm run build` there checks only `src/`
   and `specs/`.
 - `--coverage` and `coverage report` fail when a suite covers less than the floor in its config:
