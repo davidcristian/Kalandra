@@ -206,7 +206,6 @@ Every job runs on `ubuntu-latest` unless the table names other runners or, for `
 
 - No job in `test.yml` runs `npm run build` in `app/renderer/` or `app/main/`. Only Build does, on a push to `master`, so
   run both builds yourself before opening a pull request.
-- Only a push that changes `app/main/`, `app/renderer/`, `app/ipc/`, `extension/`, `main.yml` or `test.yml` packages the app.
 - A checkout has no game export and no trade data, so the Data tool job skips the `tools/gamedata/` tests that read them
   ([gamedata.md](modules/gamedata.md#tests)).
 - Each workflow gives its `GITHUB_TOKEN` only `contents: read`. The Build `package` and `extension` jobs have `contents: write`,
