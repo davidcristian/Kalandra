@@ -622,10 +622,9 @@ function parseInfluence(section: string[], item: ParsedItem) {
 
 // #region Small Sections
 function parseCorrupted(section: string[], item: ParsedItem) {
-  if (
-    section[0].trim() === _$.CORRUPTED ||
-    section[0].trim() === _$.DOUBLE_CORRUPTED
-  ) {
+  const corrupted = [_$.CORRUPTED, _$.DOUBLE_CORRUPTED];
+  // The Russian client string ends with a space
+  if (corrupted.some((text) => text.trim() === section[0].trim())) {
     item.isCorrupted = true;
     return "SECTION_PARSED";
   } else if (section[0] === _$.UNMODIFIABLE) {
