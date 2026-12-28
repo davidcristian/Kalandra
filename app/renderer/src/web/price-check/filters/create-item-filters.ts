@@ -233,12 +233,7 @@ export function createFilters(
     filters.rarity = {
       value: "normal",
     };
-  } else if (
-    item.rarity === ItemRarity.Magic &&
-    opts.exact &&
-    // A magic tablet is searched with rare tablets too
-    item.category !== ItemCategory.Tablet
-  ) {
+  } else if (item.rarity === ItemRarity.Magic && opts.exact) {
     filters.rarity = {
       value: "magic",
     };

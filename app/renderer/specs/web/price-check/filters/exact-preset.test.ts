@@ -7,6 +7,22 @@ import { ItemRarity, parseClipboard } from "@/parser";
 import { createPresets } from "@/web/price-check/filters/create-presets";
 import { FilterTag } from "@/web/price-check/filters/interfaces";
 
+const MAGIC_TABLET = `Item Class: Tablet
+Rarity: Magic
+Challenger's Ritual Tablet
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+{ Prefix Modifier "Challenger's" (Tier: 1) }
+Monsters have 14(10-15)% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+`;
+
 describe("the filters of an item that sells by its base", () => {
   beforeEach(async () => {
     setupTests();
@@ -27,6 +43,15 @@ describe("the filters of an item that sells by its base", () => {
     expect(presets[0].stats.map((filter) => filter.tag)).toContain(
       FilterTag.Explicit,
     );
+  });
+
+  it("searches a magic tablet without the rare ones", () => {
+    const item = parseClipboard(MAGIC_TABLET)._unsafeUnwrap();
+    const { presets } = createPresets(item, createTestCreateOptions());
+
+    expect(presets.map(({ filters }) => filters.rarity)).toEqual([
+      { value: "magic" },
+    ]);
   });
 
   it("searches a charm by its base in every preset", () => {

@@ -36,7 +36,7 @@ A magic item with a high item level or a modifier of tier 1 sells as a base to c
 level 79 or more (78 for a wand or a staff) or with a tier 1 modifier that it searches for, it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
 rare items. Turn that filter off to search every rarity. If an item of a high level has none of these stats, it turns on the item level
 filter instead, so the search leaves out cheap bases of a lower level. A tablet or
-a Waystone does not get the filter, since its item level does not matter.
+a Waystone does not get the filter, since its item level does not matter. A magic tablet is always searched among magic tablets.
 
 A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
 For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows, and so do
