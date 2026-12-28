@@ -30,7 +30,7 @@
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
-import { tradeLimits } from "./trade-route";
+import { isRateLimited, tradeLimits } from "./trade-route";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { useI18nNs } from "@/web/i18n";
 
@@ -44,19 +44,19 @@ export default defineComponent({
       const LIMITS = [
         {
           policy: "trade-search-request-limit",
-          rules: tradeLimits("SEARCH"),
+          kind: "SEARCH",
         },
         {
           policy: "trade-exchange-request-limit",
-          rules: tradeLimits("EXCHANGE"),
+          kind: "EXCHANGE",
         },
-        { policy: "trade-fetch-request-limit", rules: tradeLimits("FETCH") },
-      ];
+        { policy: "trade-fetch-request-limit", kind: "FETCH" },
+      ] as const;
 
       return LIMITS.map((limit) => ({
         policy: limit.policy,
-        hasQueue: Array.from(limit.rules).some((rl) => rl.queue.value),
-        rules: Array.from(limit.rules).map((rl) => ({
+        hasQueue: isRateLimited(limit.kind),
+        rules: Array.from(tradeLimits(limit.kind)).map((rl) => ({
           max: rl.max,
           window: rl.window,
           active: rl.stack.length,

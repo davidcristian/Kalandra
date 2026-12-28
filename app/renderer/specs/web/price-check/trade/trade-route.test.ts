@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { watch } from "vue";
 import { NO_LINK } from "@ipc/browser-link";
 import type { RequestSender } from "@ipc/request-sender";
 import { Host } from "@/web/background/IPC";
@@ -212,6 +213,31 @@ describe("the limits", () => {
     expect([hold.searchHold(), hold.searchWait()]).toEqual([null, 0]);
     expect(hold.searchHold("queue")).toBe("rate-limited");
     expect(hold.searchWait("queue")).toBeGreaterThan(0);
+  });
+
+  it("show no wait for the first answer of each sign-in, but a wait for a free slot", async () => {
+    const shown: string[] = [];
+    let step = "";
+    const stop = watch(
+      () => route.isRateLimited("FETCH"),
+      (isShown) => isShown && shown.push(step),
+      { flush: "sync" },
+    );
+    const load = async (count: number) => {
+      const parts = Array.from({ length: count }, async () => {
+        await route.sendTradeRequest("FETCH", "fetch/a?query=b");
+      });
+      await vi.advanceTimersByTimeAsync(20_000);
+      await Promise.all(parts);
+    };
+    for (step of ["the app", "the browser", "the browser again"]) await load(2);
+    expect(shown).toEqual([]);
+    expect(senders()).toEqual(["main", "main", ...Array(4).fill("browser")]);
+    step = "more than the site allows";
+    await load(9);
+    expect(new Set(shown)).toEqual(new Set([step]));
+    expect(route.isRateLimited("FETCH")).toBe(false);
+    stop();
   });
 
   it("stay as they start until the trade site sent its own", async () => {

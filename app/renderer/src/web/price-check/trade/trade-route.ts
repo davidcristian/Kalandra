@@ -53,6 +53,16 @@ export function tradeLimits(
     : RATE_LIMIT_RULES[kind];
 }
 
+/**
+ * Returns whether a request of a kind waits because the site allows no more now. Until the first answer brings the limits,
+ * the second of two requests waits for it, which is no limit of the site.
+ */
+export function isRateLimited(kind: TradeRequestKind): boolean {
+  const limits = tradeLimits(kind);
+  const isWaiting = Array.from(limits).some(({ queue }) => queue.value > 0);
+  return isWaiting && knownLimits.has(limits);
+}
+
 /** Counts a request against the limits of the other sign-in, since the trade site also counts by address. */
 function countAlso(limits: Set<RateLimiter>): void {
   if (!knownLimits.has(limits)) return;
