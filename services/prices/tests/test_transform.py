@@ -61,12 +61,10 @@ class LeagueFileNameTest(unittest.TestCase):
         with self.assertRaises(SnapshotError):
             league_file_name("../ /")
 
-    def test_rejects_an_id_that_gives_the_name_of_the_index(self) -> None:
-        for league_id in ("Index", "IN-DEX", "index"):
-            with (
-                self.subTest(league_id=league_id),
-                self.assertRaisesRegex(SnapshotError, f"^league id '{league_id}' gives the file name of the index$"),
-            ):
+    def test_rejects_an_id_that_gives_the_name_of_another_file(self) -> None:
+        for league_id, name in (("Index", "index.json"), ("IN-DEX", "index.json"), ("Icons", "icons.json")):
+            reason = re.escape(f"league id '{league_id}' gives {name}, which is not a league's file")
+            with self.subTest(league_id=league_id), self.assertRaisesRegex(SnapshotError, f"^{reason}$"):
                 league_file_name(league_id)
 
 

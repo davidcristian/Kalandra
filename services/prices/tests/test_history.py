@@ -45,9 +45,8 @@ class PriceHistoryTest(unittest.TestCase):
 
     def assert_live_files_written(self, index: Json) -> None:
         self.assertEqual(index["failed"], [])
-        self.assertEqual(
-            sorted(path.name for path in self.output.iterdir()), ["index.json", "runesofaldur.json", "standard.json"]
-        )
+        names = ["icons.json", "index.json", "runesofaldur.json", "standard.json"]
+        self.assertEqual(sorted(path.name for path in self.output.iterdir()), names)
 
     def test_keeps_a_compressed_copy_of_each_league_file_and_sends_no_extra_request(self) -> None:
         index, urls = self.cycle(PriceHistory(self.folder, free=lambda _: MIN_FREE_BYTES))

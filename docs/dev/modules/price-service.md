@@ -16,8 +16,9 @@ request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 | `price_service/__main__.py` | `read_settings` reads the environment, then `main` calls `run_schedule` with `--once` or without it |
 | `price_service/files.py` | `write_atomic`: writes a file so that a reader or a power loss never leaves half of it |
 | `price_service/history.py` | `PriceHistory`: a compressed copy of each price file, while the disk has space |
+| `price_service/icons.py` | `overview_icons`: the image URL of each item of an overview |
 | `price_service/ninja.py` | `NinjaClient`: the requests to poe.ninja, one at a time, with ETags, a fallback copy and a stop on a 429 |
-| `price_service/service.py` | `run_schedule`: one cycle per interval, or one cycle with `--once`; `run_cycle` and `build_league`: one file per league and `index.json` |
+| `price_service/service.py` | `run_schedule`: one cycle per interval, or one cycle with `--once`; `run_cycle` and `build_league`: one file per league, `index.json` and `icons.json` |
 | `price_service/transform.py` | turns poe.ninja's responses into the price file, in the key order the app searches |
 
 ## Public contract
@@ -31,12 +32,16 @@ Each cycle writes into `PRICE_OUTPUT_DIR`:
   `HC Runes of Aldur` is `hcrunesofaldur.json`. `league_file_name` in `transform.py` and `leagueFileName` in
   `app/renderer/src/web/background/price-source.ts` compute it, and both test suites check them against
   `tests/fixtures/league_files.json`. A league id with no letter or digit is skipped, and so is one whose name
-  would be `index.json`. When two league ids give the same name, such as `Runes of Aldur` and `Runes-of-Aldur`, the
-  first in poe.ninja's list keeps the file and the other is skipped before any request for it (`claim_file_name` in
+  would be `index.json` or `icons.json`. When two league ids give the same name, such as `Runes of Aldur` and
+  `Runes-of-Aldur`, the first in poe.ninja's list keeps the file and the other is skipped before any request for it (`claim_file_name` in
   `service.py`). A skipped league is logged and listed in `failed`.
 - `index.json`: `generatedAt` (UTC, ISO 8601 to the second), `leagues` (an `{"id", "file"}` pair for each file
   written in this cycle) and `failed` (the league ids skipped in this cycle). The app does not read it. The health
   check in `compose.yaml` and the deploy runbook do.
+- `icons.json`: an object with the image URL of each item in the files of this cycle, by its `detailsId`. poe.ninja sends
+  the URLs with the prices, so the file costs no further request. An image that is not a PNG under
+  `https://web.poecdn.com/gen/image/` is left out (`overview_icons` in `icons.py`). The file is written last, and a cycle
+  that wrote no league keeps the old one. The app does not read it. Kalandra's website does, for its price list.
 
 `write_atomic` in `files.py` writes each file as `.<name>.tmp` next to its target and then renames it, so a reader
 never gets half a file, and `nginx.conf` returns 404 for any name that starts with a dot. It syncs the temporary
@@ -219,7 +224,7 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## Tests
 
-`python -m unittest discover -s tests -v` in `services/prices/`, 77 tests on 23 Dec 2026. The `price-service` job in
+`python -m unittest discover -s tests -v` in `services/prices/`, 82 tests on 28 Dec 2026. The `price-service` job in
 `.github/workflows/test.yml` runs it under coverage.py ([architecture.md](../architecture.md#ci)) and fails below the
 floor in `services/prices/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
 every rule but those `services/prices/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in

@@ -6,11 +6,14 @@ import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import NamedTuple
 
 from .files import write_atomic
 from .history import PriceHistory
+from .icons import overview_icons
 from .ninja import NinjaClient, NinjaError, StopCycleError
 from .transform import (
+    ICONS_FILE,
     INDEX_FILE,
     Category,
     Json,
@@ -31,6 +34,13 @@ class FileNameTakenError(ValueError):
     """Two league ids in one cycle give the same file name."""
 
 
+class LeagueFile(NamedTuple):
+    """One league's price file, and the image URL of each of its items by details id."""
+
+    text: str
+    icons: dict[str, str]
+
+
 def claim_file_name(league: str, claimed: dict[str, str]) -> str:
     """Returns a league's file name and records it in claimed; raises FileNameTakenError if another league has it."""
     name = league_file_name(league)
@@ -41,9 +51,10 @@ def claim_file_name(league: str, claimed: dict[str, str]) -> str:
     return name
 
 
-def build_league(client: NinjaClient, categories: list[Category], league: str) -> str:
-    """Returns one league's price file, with the exchange rates from its Currency overview."""
+def build_league(client: NinjaClient, categories: list[Category], league: str) -> LeagueFile:
+    """Returns one league's price file, with the exchange rates from its Currency overview, and its icons."""
     core: Json | None = None
+    icons: dict[str, str] = {}
     overviews: list[tuple[str, list[Json]]] = []
     for category in categories:
         response = client.overview(league, category)
@@ -55,10 +66,11 @@ def build_league(client: NinjaClient, categories: list[Category], league: str) -
             msg = f"{category.type}: {error}"
             raise SnapshotError(msg) from error
         overviews.append((category.type, lines))
+        icons.update(overview_icons(response))
     if core is None:
         msg = f"no {CORE_CATEGORY} category to take exchange rates from"
         raise SnapshotError(msg)
-    return price_file(core, overviews)
+    return LeagueFile(price_file(core, overviews), icons)
 
 
 def run_cycle(
@@ -68,17 +80,19 @@ def run_cycle(
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     history: PriceHistory | None = None,
 ) -> Json:
-    """Writes a price file per league, its history copy and an index.json; a failed league keeps its old file.
+    """Writes a price file per league, its history copy, index.json and icons.json; a failed league keeps its old file.
 
     When two leagues give the same file name, the first in poe.ninja's list keeps it and the other is skipped.
     """
     written: list[Json] = []
     failed: list[str] = []
     claimed: dict[str, str] = {}
+    icons: dict[str, str] = {}
     for league in client.leagues():
         try:
             name = claim_file_name(league, claimed)
-            data = build_league(client, categories, league).encode()
+            built = build_league(client, categories, league)
+            data = built.text.encode()
             write_atomic(output, name, data)
         # ValueError includes SnapshotError and FileNameTakenError. A value that the conversion to divines makes too
         # large for a float raises OverflowError, an ArithmeticError, or makes price_file raise ValueError
@@ -87,10 +101,14 @@ def run_cycle(
             failed.append(league)
             continue
         written.append({"id": league, "file": name})
+        icons.update(built.icons)
         if history is not None:
             history.keep(name, data, now())
     index: Json = {"generatedAt": now().isoformat(timespec="seconds"), "leagues": written, "failed": failed}
     write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2).encode())
+    # Written last, since the app and the health check do not need it. A cycle that wrote no league has no icons
+    if icons:
+        write_atomic(output, ICONS_FILE, json.dumps(icons, indent=0, sort_keys=True).encode())
     log.info("wrote %d leagues, %d failed", len(written), len(failed))
     return index
 

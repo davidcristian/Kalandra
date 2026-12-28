@@ -22,6 +22,7 @@ LEAGUE_FILES = [
     "hardcore.json",
     "hcforbiddenrites.json",
     "hcrunesofaldur.json",
+    "icons.json",
     "index.json",
     "runesofaldur.json",
     "standard.json",
@@ -140,7 +141,8 @@ class MainTest(unittest.TestCase):
         copies = {
             f"{path.parent.name}.json": gzip.decompress(path.read_bytes()) for path in history.glob("*/*.json.gz")
         }
-        live = {path.name: path.read_bytes() for path in self.output.iterdir() if path.name != "index.json"}
+        live = {path.name: path.read_bytes() for path in self.output.iterdir()}
+        del live["index.json"], live["icons.json"]
         self.assertEqual(copies, live)
         self.assertEqual(len(copies), 6)
 
