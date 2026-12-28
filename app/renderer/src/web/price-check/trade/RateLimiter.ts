@@ -39,8 +39,8 @@ export class RateLimiter {
     }
   }
 
-  private push() {
-    const handle = new ResourceHandle(this.window * 1000, () => {
+  private push(millis = this.window * 1000) {
+    const handle = new ResourceHandle(millis, () => {
       const idx = this.stack.indexOf(handle);
       if (idx !== -1) {
         this.stack.splice(idx, 1);
@@ -54,6 +54,14 @@ export class RateLimiter {
     const hits = Math.min(count, this.available);
     for (let i = 0; i < hits; ++i) {
       this.push();
+    }
+  }
+
+  /** Counts requests that were sent before a restart, each until the time when it leaves the window. */
+  restore(releases: readonly number[]) {
+    const now = Date.now();
+    for (const releasedAt of releases) {
+      if (releasedAt > now) this.push(releasedAt - now);
     }
   }
 

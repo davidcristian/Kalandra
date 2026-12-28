@@ -102,6 +102,18 @@ describe("RateLimiter", () => {
     expect(limiter.queue.value).toBe(0);
   });
 
+  it("counts the requests from before a restart until each of them leaves the window", async () => {
+    const limiter = new RateLimiter(2, 60);
+    limiter.restore([Date.now() - 1, Date.now() + 5000, Date.now() + 9000]);
+    expect(limiter.available).toBe(0);
+    expect(RateLimiter.estimateTime(1, [limiter])).toBe(5000);
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(limiter.available).toBe(1);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(limiter.available).toBe(2);
+  });
+
   it("moves a request held by a restriction to the limiter that replaces it", async () => {
     const old = new RateLimiter(10, 5);
     const replacement = new RateLimiter(10, 5);
