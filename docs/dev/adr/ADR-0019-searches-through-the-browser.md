@@ -44,8 +44,8 @@ It has no effect without the extension.
 ## Consequences
 
 - The trade site gets the browser's User-Agent for these requests. The header `X-Kalandra: extension` names what sends them.
-- The extension needs the permission `alarms`: it looks for the app every 30 seconds, the shortest time that the browser allows. It asks
-  with a plain request first, because a browser lists a failed WebSocket as an error on the extension's card.
+- The extension looks for the app every 5 seconds. It needs the permission `alarms` for that, since the browser stops it after 30 seconds
+  and starts it again for an alarm, every 30 seconds at most. It asks with a plain request first, because a browser lists a failed WebSocket as an error on the extension's card.
 - A message every 20 seconds keeps the extension running while it is connected, since the browser stops it after 30 without one.
 - Another program on this computer can send the extension's origin. It then reads the searches of the app, and nothing of the account.
 - Only `pathofexile.com` and its language sites share the sign-in. The sites of Taiwan and Korea get the app's own requests.

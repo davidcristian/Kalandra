@@ -49,6 +49,7 @@ class FakeSocket extends EventTarget {
 
 let browser: FakeBrowser;
 let connectToApp: () => Promise<void>;
+let lookForApp: () => void;
 /** Whether the app runs on this computer. */
 let isRunning: boolean;
 let looks: number;
@@ -88,7 +89,7 @@ beforeEach(async () => {
     return new Response(null, { status: 204 });
   });
   vi.resetModules();
-  ({ connectToApp } = await import("../src/app-link.ts"));
+  ({ connectToApp, lookForApp } = await import("../src/app-link.ts"));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -108,6 +109,19 @@ describe("the connection", () => {
       "ws://127.0.0.1:28413/browser-link",
     ]);
     expect(looks).toBe(2);
+  });
+
+  it("opens within 5 seconds after the app starts, and starts again", async () => {
+    isRunning = false;
+    lookForApp();
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect([looks, FakeSocket.opened.length]).toEqual([3, 0]);
+    for (const count of [1, 2]) {
+      isRunning = true;
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(FakeSocket.opened).toHaveLength(count);
+      FakeSocket.opened.at(-1)?.close();
+    }
   });
 
   it("opens again after the app closed it", async () => {

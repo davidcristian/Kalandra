@@ -8,8 +8,8 @@ sends the app's searches with the browser's sign-in. The decisions are
 | --- | --- |
 | `manifest.json` | the permissions and the pages it runs on; `build.ts` adds the version of `app/main/package.json` |
 | `src/page.ts` | runs on the stash page, and passes messages between it and the service worker |
-| `src/background.ts` | the service worker's entry: one `serve()` for each open page, and a look for the app every 30 seconds |
-| `src/app-link.ts` | `connectToApp()`: the connection to the app, and the requests that come through it |
+| `src/background.ts` | the service worker's entry: one `serve()` for each open page, and an alarm every 30 seconds, which keeps `lookForApp()` running |
+| `src/app-link.ts` | `connectToApp()`: the connection to the app, and the requests that come through it. `lookForApp()` calls it every 5 seconds |
 | `src/trade-site.ts` | `askTradeSite()`: sends a request to one of three paths of the trade site, with the browser's cookies |
 | `src/session.ts` | `serve()`: answers the messages of all pages one after another, and names each failure |
 | `src/messages.ts` | the types of the messages, and `readAsk()`, which checks each field that the page sends |

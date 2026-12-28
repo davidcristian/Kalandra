@@ -40,7 +40,7 @@ The website keeps your tabs for the days that you set on the account page. You c
 ## Use it with the overlay
 
 Keep the browser open while you play, and sign in to [pathofexile.com](https://www.pathofexile.com/login) in it. A sign-in on
-`pathofexile2.com` alone may not count. Kalandra finds the extension by itself within half a minute, and then sends your price
+`pathofexile2.com` alone may not count. Kalandra finds the extension by itself within a few seconds, and then sends your price
 checks and the items that you click through it. The trade site then allows them more searches, longer ones, and your private leagues.
 
 - The settings page **Price check** shows whether the browser is connected and signed in, under **Use my browser's sign-in to the

@@ -15,6 +15,8 @@ import { askTradeSite, tradeKind } from "./trade-site.ts";
 const APP = `127.0.0.1:${LINK_PORT}${LINK_PATH}`;
 /** The browser stops a service worker that sends and gets no message for 30 seconds. */
 const ALIVE_MS = 20_000;
+/** The time between two looks for the app. */
+const LOOK_MS = 5000;
 
 let socket: WebSocket | null = null;
 let isLooking = false;
@@ -103,4 +105,12 @@ export async function connectToApp(): Promise<void> {
   );
   isLooking = false;
   if (isRunning) open();
+}
+
+/** Looks for the app now, and again and again while the browser runs the extension. */
+export function lookForApp(): void {
+  void connectToApp(); // It never rejects
+  setInterval(() => {
+    void connectToApp();
+  }, LOOK_MS);
 }
