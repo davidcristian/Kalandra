@@ -3,7 +3,7 @@
 **Purpose.** `tools/scripts/` holds the command line tools that check the repo itself against
 [AGENTS.md](../../../AGENTS.md). `check.py` runs every check a machine can run, `linecap.py`, `dashcheck.py` and
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
-the developer docs, `versioncheck.py` checks that the five version places match, `allowscripts.py` checks the
+the developer docs, `versioncheck.py` checks that the four version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
 CI jobs a change affects. `package.sh` builds the installers on the local machine
 ([developing.md](../developing.md#package-locally)).
@@ -88,10 +88,10 @@ the repo.
 
 The pre-commit hook runs `python tools/scripts/versioncheck.py` when a `.js`, `.md`, `.yml` or `.json` file or the script
 itself changes. It passes the changed files, which the script does not read. The script reads the version from the
-five files that [the release runbook](../runbooks/release.md#the-five-version-places) lists, two of them from
+four files that [the release runbook](../runbooks/release.md#the-four-version-places) lists, two of them from
 `app/main/package-lock.json`, and `--root <folder>` reads them from another copy of the repo.
 
-- When all six match, it prints `Version check passed. All versions are consistent.` and exits with 0.
+- When all five match, it prints `Version check passed. All versions are consistent.` and exits with 0.
 - Otherwise it prints `Version mismatch detected:` and one line per version, with `None` for a text file in which it
   finds no version, and exits with 1.
 - A file that is missing or is not UTF-8, a JSON file that does not parse, or a package file with no version string

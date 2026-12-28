@@ -36,9 +36,9 @@ its test default in the same commit, and no existing upgrade step ever changes. 
 
 ## Versions
 
-**One version, five places.** `tools/scripts/versioncheck.py` fails unless `README.md`, `docs/.vitepress/config.js`,
+**One version, four places.** `tools/scripts/versioncheck.py` fails unless `docs/.vitepress/config.js`,
 `.github/ISSUE_TEMPLATE/bug-report.yml`, `app/main/package.json` and `app/main/package-lock.json` have the same
-version. Releasing follows [docs/dev/runbooks/release.md](docs/dev/runbooks/release.md) and is the maintainer's job.
+version. `README.md` has the version of the latest full release instead. Releasing follows [docs/dev/runbooks/release.md](docs/dev/runbooks/release.md) and is the maintainer's job.
 
 ## What every change must pass
 

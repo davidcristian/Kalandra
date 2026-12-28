@@ -77,7 +77,7 @@ read stat groups are not needed either, since Kalandra reads them in its own loo
    merged, one at a time.
 3. **Resolve conflicts.** Git stops with `CONFLICT` lines naming each file. A file conflicts when
    Kalandra and upstream changed the same lines, as the rename to Kalandra did across the tree: the
-   names, the repo links, the app ID, the five version places ([release.md](release.md)) and the
+   names, the repo links, the app ID, the four version places ([release.md](release.md)) and the
    price source. Keep Kalandra's side for those and upstream's side for the fix. Then:
 
    ```shell

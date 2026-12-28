@@ -54,7 +54,7 @@ Build runs one at a time. The `concurrency` group in `main.yml` makes a new run 
 running one ends, and a newer push replaces a run that still waits. So the run for the newest
 commit uploads last, and no run is cancelled in the middle of its uploads.
 
-## The five version places
+## The four version places
 
 `tools/scripts/versioncheck.py` fails unless these have the same version. It prints `Version mismatch detected:` and the
 version it read from each place, and exits with 1, or prints `Version check passed. All versions are consistent.`
@@ -63,11 +63,13 @@ It exits with 2 when it cannot read a file or a package file has no version stri
 
 | File | What `versioncheck.py` reads |
 | --- | --- |
-| `README.md` | The first `Kalandra-Setup-X.Y.Z`, in the downloads badge |
 | `.github/ISSUE_TEMPLATE/bug-report.yml` | The first list line that is a version: the top option of the Version dropdown |
 | `docs/.vitepress/config.js` | `appVersion: 'X.Y.Z'`, which the download links of a local build of the site use |
 | `app/main/package.json` | `version`, which `app.getVersion()` returns and electron-builder names files and the tag with |
 | `app/main/package-lock.json` | The top `version` and `packages[""].version` |
+
+`README.md` has the version of the latest full release in its downloads badge. GitHub leaves pre-releases out of the latest
+release, so the badge shows 0 with the version of one.
 
 `app/renderer/package.json` stays at `0.0.0`. Nothing reads it: the About page shows the version that
 main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.js`, `.md`, `.yml` or
@@ -86,7 +88,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
 3. **Set the version** in a working tree based on `master`:
    - in `app/main/`, `npm version X.Y.Z --no-git-tag-version`, which writes `package.json` and both
      versions in `package-lock.json` and makes no commit or tag;
-   - in `README.md`, the version in the downloads badge;
+   - in `README.md`, the version in the downloads badge, only for a full release;
    - in `bug-report.yml`, a new `- X.Y.Z` line at the top of the Version options;
    - in `docs/.vitepress/config.js`, `appVersion`.
 
@@ -116,7 +118,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
      it, which links to that file.
    To give a fix to a few people without an update for everyone, publish it as a pre-release. Installed copies then
    find no update, since the updater reads GitHub's latest release, which is never a pre-release. The download page
-   links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later.
+   links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later. Then set its version in `README.md` too.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 

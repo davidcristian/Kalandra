@@ -1,4 +1,4 @@
-"""Fails unless the five files that hold the app's version all name the same one."""
+"""Fails unless the four files that hold the app's version all name the same one."""
 
 import argparse
 import json
@@ -8,13 +8,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
-README = "README.md"
 BUG_REPORT = ".github/ISSUE_TEMPLATE/bug-report.yml"
 DOCS_CONFIG = "docs/.vitepress/config.js"
 PACKAGE_JSON = "app/main/package.json"
 PACKAGE_LOCK = "app/main/package-lock.json"
 
-_README_VERSION = re.compile(r"Kalandra-Setup-(\d+\.\d+\.\d+)")
 _BUG_REPORT_VERSION = re.compile(r"^\s*-\s*(\d+\.\d+\.\d+)")
 _CONFIG_VERSION = re.compile(r"appVersion: '(\d+\.\d+\.\d+)'")
 
@@ -72,11 +70,10 @@ def string_at(data: object, name: str, *keys: str) -> str:
 
 
 def read_versions(root: Path) -> dict[str, str | None]:
-    """Returns each version the five files hold, named as the mismatch report prints it."""
+    """Returns each version the four files hold, named as the mismatch report prints it."""
     package = read_json(root, PACKAGE_JSON)
     lock = read_json(root, PACKAGE_LOCK)
     return {
-        "README.md version": first_match(_README_VERSION, read_text(root, README)),
         "Bug report version": bug_report_version(read_text(root, BUG_REPORT)),
         "Config.js version": first_match(_CONFIG_VERSION, read_text(root, DOCS_CONFIG)),
         "package.json version": string_at(package, PACKAGE_JSON, "version"),

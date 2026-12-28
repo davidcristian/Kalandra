@@ -13,18 +13,12 @@ VERSION = "0.16.3"
 OTHER = "0.17.0"
 SCRIPT = Path(versioncheck.__file__).resolve()
 LABELS = (
-    "README.md version",
     "Bug report version",
     "Config.js version",
     "package.json version",
     "package-lock.json top-level version",
     "package-lock.json packages[] version",
 )
-
-
-def readme(version: str) -> str:
-    badge = f"https://img.shields.io/github/downloads/davidcristian/Kalandra/latest/Kalandra-Setup-{version}.exe"
-    return f"# Kalandra\n\n[![GitHub Downloads]({badge}?style=plastic)](https://example.com)\n"
 
 
 def bug_report(version: str) -> str:
@@ -54,7 +48,6 @@ def package_lock(top: str, packages: str) -> str:
 
 def version_files(version: str = VERSION) -> dict[str, str | bytes]:
     return {
-        versioncheck.README: readme(version),
         versioncheck.BUG_REPORT: bug_report(version),
         versioncheck.DOCS_CONFIG: docs_config(version),
         versioncheck.PACKAGE_JSON: json.dumps({"name": "kalandra", "version": version}, indent=2),
@@ -73,7 +66,7 @@ def check(files: dict[str, str | bytes], extra: Sequence[str] = ()) -> tuple[int
 
 
 class VersionCheckTest(unittest.TestCase):
-    def test_passes_when_the_five_files_name_the_same_version(self) -> None:
+    def test_passes_when_the_four_files_name_the_same_version(self) -> None:
         code, output = check(version_files())
         self.assertEqual(code, 0, output)
         self.assertEqual(output, "Version check passed. All versions are consistent.\n")
@@ -84,12 +77,11 @@ class VersionCheckTest(unittest.TestCase):
 
     def test_reports_each_version_when_one_place_differs(self) -> None:
         changes: dict[str, dict[str, str | bytes]] = {
-            LABELS[0]: {versioncheck.README: readme(OTHER)},
-            LABELS[1]: {versioncheck.BUG_REPORT: bug_report(OTHER)},
-            LABELS[2]: {versioncheck.DOCS_CONFIG: docs_config(OTHER)},
-            LABELS[3]: {versioncheck.PACKAGE_JSON: json.dumps({"version": OTHER})},
-            LABELS[4]: {versioncheck.PACKAGE_LOCK: package_lock(OTHER, VERSION)},
-            LABELS[5]: {versioncheck.PACKAGE_LOCK: package_lock(VERSION, OTHER)},
+            LABELS[0]: {versioncheck.BUG_REPORT: bug_report(OTHER)},
+            LABELS[1]: {versioncheck.DOCS_CONFIG: docs_config(OTHER)},
+            LABELS[2]: {versioncheck.PACKAGE_JSON: json.dumps({"version": OTHER})},
+            LABELS[3]: {versioncheck.PACKAGE_LOCK: package_lock(OTHER, VERSION)},
+            LABELS[4]: {versioncheck.PACKAGE_LOCK: package_lock(VERSION, OTHER)},
         }
         for label, change in changes.items():
             with self.subTest(label):
@@ -98,8 +90,8 @@ class VersionCheckTest(unittest.TestCase):
                 self.assertEqual(output.splitlines(), mismatch(label, OTHER))
 
     def test_a_text_file_without_a_version_is_a_mismatch(self) -> None:
-        names = (versioncheck.README, versioncheck.BUG_REPORT, versioncheck.DOCS_CONFIG)
-        for label, name in zip(LABELS[:3], names, strict=True):
+        names = (versioncheck.BUG_REPORT, versioncheck.DOCS_CONFIG)
+        for label, name in zip(LABELS[:2], names, strict=True):
             with self.subTest(name):
                 code, output = check(version_files() | {name: "options:\n  - Other\n"})
                 self.assertEqual(code, 1, output)
@@ -116,11 +108,11 @@ class VersionCheckTest(unittest.TestCase):
 
     def test_a_folder_in_place_of_a_file_fails_with_its_name(self) -> None:
         with repo(version_files()) as root:
-            (root / versioncheck.README).unlink()
-            (root / versioncheck.README).mkdir()
+            (root / versioncheck.DOCS_CONFIG).unlink()
+            (root / versioncheck.DOCS_CONFIG).mkdir()
             code, output = run(versioncheck.main, root)
         self.assertEqual(code, 2, output)
-        self.assertIn("versioncheck: cannot read README.md: ", output)
+        self.assertIn("versioncheck: cannot read docs/.vitepress/config.js: ", output)
 
     def test_an_unreadable_or_malformed_file_fails_with_the_reason(self) -> None:
         cases: dict[str, tuple[str, str | bytes]] = {
@@ -144,7 +136,7 @@ class VersionCheckTest(unittest.TestCase):
     def test_runs_from_the_repo_root_as_the_hook_calls_it(self) -> None:
         for change, code, text in (
             ({}, 0, "Version check passed."),
-            ({versioncheck.README: readme(OTHER)}, 1, f"README.md version: {OTHER}"),
+            ({versioncheck.DOCS_CONFIG: docs_config(OTHER)}, 1, f"Config.js version: {OTHER}"),
         ):
             with self.subTest(code=code), repo(version_files() | change) as root:
                 result = subprocess.run(  # noqa: S603 the current Python running this repo's script
