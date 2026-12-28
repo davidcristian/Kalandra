@@ -1,44 +1,74 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AddressError, Host } from "../src/app/host.ts";
+import { Host } from "../src/app/host.ts";
+import { AddressError } from "../src/trade-site.ts";
+import { EXTENSION_ID } from "@ipc/browser-link";
+import { createHash } from "node:crypto";
 
 const manifest = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "../manifest.json"), "utf8"),
-) as { host_permissions: string[]; permissions: string[] };
+) as { key: string; host_permissions: string[]; permissions: string[] };
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe("the manifest", () => {
-  it("asks for storage and for the two addresses, and for nothing else", () => {
-    expect(manifest.permissions).toEqual(["storage"]);
+  it("asks for storage, alarms and the two addresses, and for nothing else", () => {
+    expect(manifest.permissions).toEqual(["storage", "alarms"]);
     expect(manifest.host_permissions).toEqual([
-      "https://www.pathofexile.com/api/trade2/*",
+      "https://*.pathofexile.com/api/trade2/*",
       "https://kalandra.ashoal.com/prices/*",
     ]);
+  });
+
+  it("gives the extension the ID that the app expects", () => {
+    // Chromium writes the first 128 bits of the key's hash with the letters a to p
+    const hash = createHash("sha256")
+      .update(Buffer.from(manifest.key, "base64"))
+      .digest("hex");
+    const id = [...hash.slice(0, 32)].map((digit) =>
+      String.fromCharCode(97 + parseInt(digit, 16)),
+    );
+    expect(id.join("")).toBe(EXTENSION_ID);
   });
 });
 
 describe("a request", () => {
   it.each([
-    "www.pathofexile.com/api/trade2/search/Standard",
-    "www.pathofexile.com/api/trade2/fetch/ab12,cd34?query=ef",
-    "kalandra.ashoal.com/prices/standard.json",
-  ])("goes to %s without cookies", async (address) => {
-    const fetch = vi.fn(async () => new Response("{}"));
-    vi.stubGlobal("fetch", fetch);
-    await Host.proxy(address);
-    expect(fetch).toHaveBeenCalledWith(
-      new URL(`https://${address}`),
-      expect.objectContaining({ credentials: "omit" }),
-    );
-  });
+    ["www.pathofexile.com/api/trade2/search/Standard", "include", "extension"],
+    ["de.pathofexile.com/api/trade2/exchange/Standard", "include", "extension"],
+    [
+      "www.pathofexile.com/api/trade2/fetch/ab12,cd34?query=ef",
+      "include",
+      "extension",
+    ],
+    ["kalandra.ashoal.com/prices/standard.json", "omit", null],
+  ])(
+    "goes to %s with the cookies: %s, and names Kalandra: %s",
+    async (address, credentials, name) => {
+      const sent: Array<[string, RequestInit | undefined]> = [];
+      vi.stubGlobal("fetch", async (url: URL, init?: RequestInit) => {
+        sent.push([url.href, init]);
+        return new Response("{}");
+      });
+      await Host.proxy(address, { headers: { Accept: "application/json" } });
+      const [[url, init]] = sent;
+      expect(url).toBe(`https://${address}`);
+      expect(init).toMatchObject({ credentials, redirect: "error" });
+      const headers = new Headers(init?.headers);
+      expect(headers.get("Accept")).toBe("application/json");
+      expect(headers.get("X-Kalandra")).toBe(name);
+    },
+  );
 
   it.each([
     "www.pathofexile.com/api/trade2/search/../../account",
     "www.pathofexile.com/api/trade2/data/leagues",
+    "www.pathofexile.com/api/trade2/whisper",
+    "pathofexile.tw/api/trade2/search/Standard",
+    "pathofexile.com.other.example/api/trade2/search/Standard",
     "www.pathofexile.com/my-account",
     "www.pathofexile.com@other.example/api/trade2/search/Standard",
     "kalandra.ashoal.com/en/account",

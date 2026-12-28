@@ -43,8 +43,8 @@ default instead, so its result stays the same. A setting that `main` needs also 
 - **Other hosts are reached only through the proxy, except the item icons on `web.poecdn.com`.** The renderer requests
   `/proxy/<host>/...`, and `app/main/src/proxy.ts` forwards only to the hosts in `PROXY_HOSTS`. Adding a host is a
   deliberate change to that list. The official trade site bans clients that exceed its rate limits, so every search,
-  fetch and exchange request goes through the `RateLimiter` sets in
-  `app/renderer/src/web/price-check/trade/common.ts`
+  fetch and exchange request goes through `sendTradeRequest()` in
+  `app/renderer/src/web/price-check/trade/trade-route.ts`, which waits on its `RateLimiter` sets
   ([ADR-0005](../docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). No search
   starts without a key press or a click of the user ([ADR-0012](../docs/dev/adr/ADR-0012-background-trade-searches.md)),
   except in `appraiser/`, which nothing else may depend on

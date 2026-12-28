@@ -60,6 +60,8 @@ export interface PriceCheckWidget extends Widget {
   activateStockFilter: boolean;
   showCursor: boolean;
   builtinBrowser: boolean;
+  /** Whether the user's searches go through the browser extension, with the browser's sign-in to the trade site. */
+  browserLink: boolean;
   defaultAllSelected: boolean;
   itemHoverTooltip: "off" | "keybind" | "always";
   alwaysShowTier: boolean;

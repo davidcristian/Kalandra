@@ -16,6 +16,7 @@ export function priceCheckDefault(): PriceCheckWidget {
     lockedInitialSearch: true,
     activateStockFilter: false,
     builtinBrowser: false,
+    browserLink: true,
     hotkey: "D",
     hotkeyHold: "Ctrl",
     hotkeyLocked: "Ctrl + Alt + D",

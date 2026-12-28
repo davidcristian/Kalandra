@@ -9,19 +9,10 @@ import {
 } from "../filters/interfaces";
 import { propSet } from "./prop-set";
 import { DateTime } from "luxon";
-import { Host } from "@/web/background/IPC";
-import type { RequestSender } from "@ipc/request-sender";
-import {
-  Account,
-  getTradeEndpoint,
-  adjustRateLimits,
-  RATE_LIMIT_RULES,
-  preventQueueCreation,
-  searchListingType,
-} from "./common";
+import { Account, preventQueueCreation, searchListingType } from "./common";
 import { STAT_BY_REF, CLIENT_STRINGS as _$, type Stat } from "@/assets/data";
-import { RateLimiter } from "./RateLimiter";
 import { readTradeData } from "./trade-response";
+import { sendTradeRequest, tradeLimits, type TradeSender } from "./trade-route";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
 import { parseAffixStrings } from "@/parser/Parser";
@@ -1094,20 +1085,19 @@ export function forgetTradeResults(body: TradeRequest, leagueId: string): void {
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
-  sender?: RequestSender,
+  sender?: TradeSender,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
     preventQueueCreation([
-      { count: 1, limiters: RATE_LIMIT_RULES.SEARCH },
-      { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
+      { count: 1, limiters: tradeLimits("SEARCH", sender) },
+      { count: 1, limiters: tradeLimits("FETCH", sender) },
     ]);
 
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
-
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
+    const response = await sendTradeRequest(
+      "SEARCH",
+      `search/${leagueId}`,
       {
         method: "POST",
         headers: {
@@ -1118,7 +1108,6 @@ export async function requestTradeResultList(
       },
       sender,
     );
-    adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
 
     data = await readTradeData<SearchResult>(response);
 
@@ -1131,7 +1120,7 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string; sender?: RequestSender },
+  opts: { accountName: string; sender?: TradeSender },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency, findPriceByQuery } =
     usePoeninja();
@@ -1141,14 +1130,12 @@ export async function requestResults(
   let data = cache.get<FetchResult[]>(resultIds);
 
   if (!data) {
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
-
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
+    const response = await sendTradeRequest(
+      "FETCH",
+      `fetch/${resultIds.join(",")}?query=${queryId}`,
       undefined,
       opts.sender,
     );
-    adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
 
     const _data = await readTradeData<{
       result: Array<FetchResult | null>;

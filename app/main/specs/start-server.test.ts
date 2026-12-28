@@ -4,6 +4,7 @@ import type { AddressInfo } from "net";
 import * as path from "path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type WebSocket from "ws";
+import { NO_LINK } from "../../ipc/browser-link";
 import type { HostState, IpcEvent, UpdateInfo } from "../../ipc/types";
 import type { ListenAddress } from "../src/listen-option";
 import { Logger } from "../src/RemoteLogger";
@@ -34,9 +35,12 @@ let listened: ListenAddress | undefined;
 let port = 0;
 
 beforeAll(async () => {
-  listened = await startServer(updater, logger, {
-    focus: { game: false, overlay: false },
-  });
+  listened = await startServer(
+    updater,
+    logger,
+    { focus: { game: false, overlay: false } },
+    { state: NO_LINK },
+  );
   port = listened.port;
   onEventAnyClient("OVERLAY->MAIN::focus-game", () => {
     handled.push("OVERLAY->MAIN::focus-game");

@@ -1,3 +1,6 @@
+import { isLinkedSite } from "../../ipc/browser-link";
+import type { BrowserLink } from "./browser-link";
+import { answerFromBrowser } from "./browser-route";
 import type { HttpRoutes } from "./server";
 import { app, net, session } from "electron";
 import { Readable, Writable } from "stream";
@@ -32,7 +35,11 @@ export function isTradeSiteUrl(url: string): boolean {
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- the class only adds the proxy route in its constructor
 export class HttpProxy {
-  constructor(routes: HttpRoutes, logger: Logger) {
+  constructor(
+    routes: HttpRoutes,
+    logger: Logger,
+    link: Pick<BrowserLink, "send">,
+  ) {
     routes.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
       // A page on another site cannot send this header: a fetch that sets it needs a
@@ -49,6 +56,12 @@ export class HttpProxy {
         (entry) => entry.host === host,
       )?.official;
       if (official === undefined) return req.destroy();
+      const url = "https://" + req.url.slice("/proxy/".length);
+      if (sender === "browser") {
+        if (!isLinkedSite(host)) return req.destroy();
+        void answerFromBrowser(link, logger, url, req, res); // logs its own failure
+        return;
+      }
 
       for (const key in req.headers) {
         if (
@@ -66,7 +79,7 @@ export class HttpProxy {
       }
 
       const proxyReq = net.request({
-        url: "https://" + req.url.slice("/proxy/".length),
+        url,
         method: req.method,
         headers: {
           ...req.headers,

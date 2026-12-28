@@ -185,11 +185,10 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 
 ## Built-in browser
 
-With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the
-arrow button next to it opens your default browser. With it off, **Trade** opens your default browser. Press the
-overlay key to switch between the built-in browser and the game.
-Your default browser opens the trade site on `pathofexile2.com`, and the built-in browser the older one on
-`pathofexile.com`, whose sign-in Kalandra's searches use. It [says why](/failed-load-leagues) if a page does not load.
+With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the arrow button
+next to it opens your default browser. With it off, **Trade** opens your default browser. Press the overlay key to switch between
+the built-in browser and the game. Your default browser opens the trade site on `pathofexile2.com`, and the built-in browser the
+older one on `pathofexile.com`, whose sign-in Kalandra's searches use. It [says why](/failed-load-leagues) if a page does not load.
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
@@ -241,6 +240,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Show buttons that open the item on other sites** | off | Adds the **wiki**, **poedb**, **filterblade** and **CoE** buttons of [Item info](/item-info#buttons) at the bottom of the window. |
 | **Default all filters to enabled** | off | Turns on every stat filter at the start. |
 | **Always show tier** | off | Shows the tier of every modifier, not only tiers 1 and 2. |
+| **Use my browser's sign-in to the trade site** | on | Sends your searches through Kalandra's extension in your own browser when you are signed in to `pathofexile.com` there, which allows more searches. The browser keeps the sign-in to itself. Below it, the page shows whether a browser is connected. |
 | **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). |
 | **Show indication on collapsed listings** | off | Off, the trade site shows one listing per seller. On, Kalandra gets every listing, groups each seller's listings itself and shows `× N`, which can send more requests. |
 | **Perform an auto search, when pressing** | both on | One toggle for each price check hotkey. See [Search](#search). |

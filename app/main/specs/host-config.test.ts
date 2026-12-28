@@ -88,6 +88,14 @@ class FakeXboxControllers {
   }
 }
 
+class FakeBrowserLink {
+  isOn = false;
+
+  update(isOn: boolean) {
+    this.isOn = isOn;
+  }
+}
+
 class FakeLogger {
   lines: string[] = [];
 
@@ -105,6 +113,7 @@ function createServices() {
     gameCapture: new FakeGameCapture(),
     textReader: new FakeTextReader(),
     xboxControllers: new FakeXboxControllers(),
+    browserLink: new FakeBrowserLink(),
     logger: new FakeLogger(),
   };
 }
@@ -130,6 +139,7 @@ const CONFIG: HostConfig = {
   stashCapture: false,
   expeditionPrices: false,
   language: "ko",
+  browserLink: false,
 };
 
 type Switch = {
@@ -149,6 +159,7 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
     services.gameCapture.enabled && !services.textReader.enabled,
   expeditionPrices: (services) =>
     services.gameCapture.enabled && services.textReader.enabled,
+  browserLink: (services) => services.browserLink.isOn,
 };
 
 function switchesOn(services: Services): string[] {

@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { LinkReply, LinkRequest } from "../../ipc/browser-link";
 import { HttpProxy } from "../src/proxy";
 import { Logger } from "../src/RemoteLogger";
 import { httpRoutes, server } from "../src/server";
@@ -92,10 +93,20 @@ const logger = new Logger({
   sendEventTo: () => undefined,
 });
 let port = 0;
+/** Stands in for the browser link: keeps what the proxy passes on, and gives one reply. */
+const browser = {
+  requests: [] as Array<Omit<LinkRequest, "id">>,
+  reply: null as LinkReply | null,
+};
 
 beforeAll(async () => {
   // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
-  new HttpProxy(httpRoutes, logger);
+  new HttpProxy(httpRoutes, logger, {
+    send: async (request) => {
+      browser.requests.push(request);
+      return await Promise.resolve(browser.reply);
+    },
+  });
   await new Promise<void>((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
@@ -104,6 +115,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   electron.forwarded.length = 0;
+  browser.requests.length = 0;
+  browser.reply = null;
 });
 
 afterAll(() => {
@@ -274,6 +287,78 @@ describe("the /proxy route", () => {
     );
   });
 });
+
+describe("a request with the sender browser", () => {
+  const HEADERS = { [PROXY_HEADER]: "browser" };
+  const answer = (headers: Record<string, string>): LinkReply => ({
+    id: 1,
+    status: 429,
+    headers,
+    body: '{"error":1}',
+  });
+
+  it("goes through the browser and not to the trade site itself", async () => {
+    browser.reply = answer({ "x-rate-limit-rules": "Account,Ip" });
+    const path = "/proxy/de.pathofexile.com/api/trade2/search/Standard";
+    const reply = await post(port, path, '{"query":"\u00fc"}', HEADERS);
+    expect(reply).toEqual({ status: 429, body: '{"error":1}' });
+    expect(browser.requests).toEqual([
+      {
+        url: "https://de.pathofexile.com/api/trade2/search/Standard",
+        method: "POST",
+        body: '{"query":"\u00fc"}',
+      },
+    ]);
+    const { headers } = await getHeaders(port, fetchPath, HEADERS);
+    expect(headers["x-rate-limit-rules"]).toBe("Account,Ip");
+    expect(browser.requests[1]).toEqual({
+      url: "https://www.pathofexile.com/api/trade2/fetch/abc",
+      method: "GET",
+    });
+    expect(electron.forwarded).toEqual([]);
+  });
+
+  it("says that it was not sent when no browser is connected", async () => {
+    const { status, headers } = await getHeaders(port, fetchPath, HEADERS);
+    expect(status).toBe(503);
+    expect(headers["x-kalandra-not-sent"]).toBe("1");
+    expect(electron.forwarded).toEqual([]);
+  });
+
+  it("closes the response and logs why when the browser got no answer", async () => {
+    browser.reply = { id: 1, error: "the browser closed the connection" };
+    await expect(get(port, fetchPath, HEADERS)).rejects.toThrow();
+    expect(logger.history).toContain(
+      "error [proxy] the browser closed the connection (through the browser)",
+    );
+    expect(electron.forwarded).toEqual([]);
+  });
+
+  it.each(["pathofexile.tw", "poe.kakaogames.com", "kalandra.ashoal.com"])(
+    "never goes to %s, which has no part in the sign-in",
+    async (host) => {
+      const path = `/proxy/${host}/api/trade2/search/Standard`;
+      await expect(get(port, path, HEADERS)).rejects.toThrow();
+      expect([...browser.requests, ...electron.forwarded]).toEqual([]);
+    },
+  );
+
+  it("ends when its body is far longer than a search", async () => {
+    const body = "x".repeat(1024 * 1024 + 1);
+    await expect(post(port, fetchPath, body, HEADERS)).rejects.toThrow();
+    expect(browser.requests).toEqual([]);
+  });
+});
+
+it.each(["main", "queue"])(
+  "sends no request of the sender %s through the browser",
+  async (sender) => {
+    browser.reply = { id: 1, status: 200, headers: {}, body: "" };
+    await get(port, fetchPath, { [PROXY_HEADER]: sender });
+    expect(browser.requests).toEqual([]);
+    expect(electron.forwarded).toHaveLength(1);
+  },
+);
 
 describe("the request check in front of /proxy", () => {
   it("returns 403 and forwards nothing for a host name, which DNS rebinding sends", async () => {

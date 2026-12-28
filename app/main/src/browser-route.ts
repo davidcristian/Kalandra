@@ -1,0 +1,49 @@
+import type { IncomingMessage, ServerResponse } from "http";
+import { NOT_SENT_HEADER } from "../../ipc/request-sender";
+import type { BrowserLink } from "./browser-link";
+import type { Logger } from "./RemoteLogger";
+
+/** A trade search has a few thousand characters at most. */
+const LONGEST_BODY_BYTES = 1024 * 1024;
+
+async function readBody(req: IncomingMessage): Promise<string> {
+  const parts: Buffer[] = [];
+  let bytes = 0;
+  for await (const part of req as AsyncIterable<Buffer>) {
+    bytes += part.length;
+    if (bytes > LONGEST_BODY_BYTES) throw new Error("the request is too long");
+    parts.push(part);
+  }
+  return Buffer.concat(parts).toString("utf-8");
+}
+
+/** Answers a request of the page with what the trade site answers the browser. */
+export async function answerFromBrowser(
+  link: Pick<BrowserLink, "send">,
+  logger: Pick<Logger, "write">,
+  url: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  try {
+    const body = await readBody(req);
+    const reply = await link.send({
+      url,
+      method: req.method ?? "GET",
+      ...(body !== "" && { body }),
+    });
+    if (reply === null) {
+      res.writeHead(503, { [NOT_SENT_HEADER]: "1" });
+      res.end();
+      return;
+    }
+    if ("error" in reply) throw new Error(reply.error);
+    res.writeHead(reply.status, reply.headers);
+    res.end(reply.body);
+  } catch (error) {
+    logger.write(
+      `error [proxy] ${(error as Error).message} (through the browser)`,
+    );
+    res.destroy();
+  }
+}

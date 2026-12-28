@@ -1,13 +1,16 @@
 # extension/: the browser extension for the website's stash page
 
-**Purpose.** Sends the trade requests that a page of Kalandra's website cannot send, and prices the items as the app does. The
-decision is [ADR-0017](../adr/ADR-0017-browser-extension-for-the-website.md).
+**Purpose.** Sends the trade requests that a page of Kalandra's website cannot send, and prices the items as the app does. It also
+sends the app's searches with the browser's sign-in. The decisions are
+[ADR-0017](../adr/ADR-0017-browser-extension-for-the-website.md) and [ADR-0019](../adr/ADR-0019-searches-through-the-browser.md).
 
 | File | Does |
 | --- | --- |
 | `manifest.json` | the permissions and the pages it runs on; `build.ts` adds the version of `app/main/package.json` |
 | `src/page.ts` | runs on the stash page, and passes messages between it and the service worker |
-| `src/background.ts` | the service worker's entry: one `serve()` for each open page |
+| `src/background.ts` | the service worker's entry: one `serve()` for each open page, and a look for the app every 30 seconds |
+| `src/app-link.ts` | `connectToApp()`: the connection to the app, and the requests that come through it |
+| `src/trade-site.ts` | `askTradeSite()`: sends a request to one of three paths of the trade site, with the browser's cookies |
 | `src/session.ts` | `serve()`: answers the messages of all pages one after another, and names each failure |
 | `src/messages.ts` | the types of the messages, and `readAsk()`, which checks each field that the page sends |
 | `src/load.ts` | one search for listings of an account, and one request for the details of up to 10 |
@@ -70,6 +73,16 @@ What the real trade site did on 2026-12-28, for an account with 625 listings:
 - In a special tab, such as the one for gems, `stash.x` is a slot number such as 85. The website shows those items one after
   another.
 
+### The app
+
+`app/ipc/browser-link.ts` has the types and the port. The app sends a `LinkRequest` with an `id`, a `url`, a `method` and a `body`, and
+gets a `LinkReply` with the same `id`: the `status`, the headers that `isPassedHeader()` allows and the `body`, or an `error`. Every other
+message, such as the `{}` every 20 seconds, only keeps the extension running. The extension does not wait for the limits here, since
+the app does, but it counts the request for the stash page.
+
+The extension's ID comes from the `key` in the manifest, and `EXTENSION_ID` is the same in the app. Without the key, the ID would
+follow the folder that the extension is loaded from.
+
 ### The build
 
 `npm run build` writes `dist/`, the folder that a browser loads: two scripts, the manifest, the English game data, the icons and
@@ -81,8 +94,9 @@ After a new build, click the round arrow on its card and reload the page.
 
 ## Invariants
 
-- No request without a click on the page. A click is one search, one request for details, or one item to price.
-- `src/app/host.ts` rejects every address but the trade site's search and fetch and the price files, and sends no cookies.
+- No request without a click on the page or a request of the app. A click is one search, one request for details, or one item to price.
+- `src/trade-site.ts` rejects every address but the trade site's search, exchange and fetch, and `src/app/host.ts` adds only the price
+  files, which get no cookies.
 - Two pages share one queue, so two searches never run at once.
 - The browser stops the service worker 30 seconds after the last message. `page.ts` sends `alive` every 20 seconds while an answer is
   open, and `limits.ts` stores the limits after each answer in `chrome.storage.session`, which is empty after the browser closes.
@@ -94,4 +108,4 @@ After a new build, click the round arrow on its card and reload the page.
 site, on top of the app's `fake-trade-site.ts`, with real saved listings and the price service's price file. Not covered by a test:
 a real browser, and the real trade site.
 
-**Dependencies.** `app/renderer/src/` and its packages, and the browser's `runtime`, `action` and `storage` APIs.
+**Dependencies.** `app/renderer/src/` and its packages, `app/ipc/browser-link.ts`, and the browser's `runtime`, `action`, `alarms` and `storage` APIs.

@@ -64,11 +64,15 @@ export function exchangeListingType(
   return type === "securable" || type === "available" ? "online" : type;
 }
 
-export const RATE_LIMIT_RULES = {
+/** Returns the limits before the trade site's first answer, which replaces them. */
+export const startLimits = () => ({
   SEARCH: shallowReactive(new Set([new RateLimiter(1, 5)])),
   EXCHANGE: shallowReactive(new Set([new RateLimiter(1, 5)])),
   FETCH: shallowReactive(new Set([new RateLimiter(1, 5)])),
-};
+});
+
+/** The limits of the app's own requests. `trade-route.ts` has those of the requests through the browser. */
+export const RATE_LIMIT_RULES = startLimits();
 
 interface ServerLimit {
   max: number;

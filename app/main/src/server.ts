@@ -24,6 +24,7 @@ import { isAllowedRequest } from "./request-origin";
 import { clientLogWriter } from "./client-log-writer";
 import { CONTENT_SECURITY_POLICY } from "../../renderer/content-security-policy";
 import type { AppUpdater } from "./AppUpdater";
+import type { BrowserLink } from "./browser-link";
 import type { Logger } from "./RemoteLogger";
 import type { OverlayWindow } from "./windowing/OverlayWindow";
 
@@ -182,6 +183,7 @@ export async function startServer(
   appUpdater: Pick<AppUpdater, "info">,
   logger: Logger,
   overlay: Pick<OverlayWindow, "focus">,
+  browserLink: Pick<BrowserLink, "state">,
 ): Promise<ListenAddress> {
   const configStore = new ConfigStore(eventPipe, logger);
   addSettingsImportRoutes(httpRoutes, logger, async () => {
@@ -262,6 +264,11 @@ export async function startServer(
     send({
       name: "MAIN->CLIENT::updater-state",
       payload: appUpdater.info,
+    });
+    // It is sent to all pages only when it changes
+    send({
+      name: "MAIN->CLIENT::browser-link",
+      payload: browserLink.state,
     });
     // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
     send({

@@ -1,6 +1,6 @@
 # ADR-0005: Other hosts only through the proxy list, trade searches through the rate limiters
 
-**Status:** Accepted (2026-10-27)
+**Status:** Accepted (2026-12-29)
 
 ## Context
 
@@ -42,6 +42,8 @@ the set with the rules the server sends in its `x-rate-limit-rules`, `x-rate-lim
 Reason: the client then stays inside the limits the server enforces, including requests the server counted that the
 client did not.
 
+A request through the [browser](ADR-0019-searches-through-the-browser.md) waits on a second group of sets.
+
 **5. A search or exchange that would wait in a queue fails instead.** `preventQueueCreation` throws
 `Retry after N seconds` when the wait would be 1.5 seconds or more. Reason: the user sees how long to wait, and price
 checks do not wait in a queue for the limiter.
@@ -65,7 +67,7 @@ minutes, far fewer than the one request per 5 seconds that each limiter set allo
 rules. A click starts one load and no second one while it runs, so the rest of the rate is the speed of the user's
 own clicks.
 
-**7. The User-Agent names what sends a request.** It is Electron's own, with `kalandra-queue` in place of the app's name for the searches and fetches of the
+**7. The User-Agent names what sends a request**, but for one through the browser extension, which names itself in a header. It is Electron's own, with `kalandra-queue` in place of the app's name for the searches and fetches of the
 [appraiser](../modules/appraiser.md), and `kalandra-main` for every other request and the built-in browser (`user-agent.ts` in
 `app/main/src/`). The page names the sender in the `x-kalandra-proxy` header, by the third argument of `Host.proxy`. Reason: Grinding Gear Games can
 block the searches that no click started and leave the others. A new feature that searches without a key press or a click for each item sends as the queue.

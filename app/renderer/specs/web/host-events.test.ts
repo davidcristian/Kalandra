@@ -1,5 +1,6 @@
 import { present } from "@specs/present";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { NO_LINK } from "@ipc/browser-link";
 import type { ConfigProblem } from "@ipc/config-problem";
 import type { HostState, IpcEvent } from "@ipc/types";
 import type * as IPC from "@/web/background/IPC";
@@ -96,6 +97,13 @@ describe("Host.sendEvent", () => {
       "CLIENT->MAIN::used-recently",
     ]);
   });
+});
+
+it("keeps the state of the browser link that main sent last", () => {
+  expect(Host.browserLink.value).toEqual(NO_LINK);
+  const state = { isConnected: true, isSignedIn: true };
+  Host.selfDispatch({ name: "MAIN->CLIENT::browser-link", payload: state });
+  expect(Host.browserLink.value).toEqual(state);
 });
 
 // main sends its history in one message when the page connects, then one message per entry

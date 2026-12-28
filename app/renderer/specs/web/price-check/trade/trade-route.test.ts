@@ -1,0 +1,223 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NO_LINK } from "@ipc/browser-link";
+import type { RequestSender } from "@ipc/request-sender";
+import { Host } from "@/web/background/IPC";
+import type * as Common from "@/web/price-check/trade/common";
+import type { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import type * as Route from "@/web/price-check/trade/trade-route";
+
+const SEARCH = "www.pathofexile.com/api/trade2/search/Standard";
+const CONNECTED = { isConnected: true, isSignedIn: null };
+
+let site = "www.pathofexile.com";
+vi.mock("@/web/Config", () => ({
+  AppConfig: () => ({
+    widgets: [{ wmType: "price-check", apiLatencySeconds: 0 }],
+  }),
+  poeWebApi: () => site,
+}));
+
+let route: typeof Route;
+let common: typeof Common;
+let sent: Array<[string, RequestSender | undefined]>;
+/** The senders whose requests are signed in, and those that main cannot send. */
+let signedIn: RequestSender[];
+let unsent: RequestSender[];
+/** When the trade site got each request from this address. */
+let counted: number[];
+
+/** Answers as the trade site does, with the limits that it sent on 2026-12-25 and, signed in, on 2026-10-28. */
+async function proxy(
+  url: string,
+  _init?: RequestInit,
+  sender: RequestSender = "main",
+): Promise<Response> {
+  sent.push([url, sender]);
+  if (unsent.includes(sender)) {
+    return new Response(null, {
+      status: 503,
+      headers: { "x-kalandra-not-sent": "1" },
+    });
+  }
+  counted.push(Date.now());
+  const state = [10, 60, 300]
+    .map((window) => {
+      const from = Date.now() - window * 1000;
+      return `${counted.filter((at) => at > from).length}:${window}:0`;
+    })
+    .join();
+  return Response.json(
+    {},
+    {
+      headers: signedIn.includes(sender)
+        ? {
+            "x-rate-limit-rules": "Account,Ip",
+            "x-rate-limit-account": "3:5:60",
+            "x-rate-limit-account-state": "1:5:0",
+            "x-rate-limit-ip": "8:10:60,15:60:120,60:300:1800",
+            "x-rate-limit-ip-state": state,
+          }
+        : {
+            "x-rate-limit-rules": "Ip",
+            "x-rate-limit-ip": "5:10:60,15:60:300,30:300:1800",
+            "x-rate-limit-ip-state": state,
+          },
+    },
+  );
+}
+
+const senders = () => sent.map(([, sender]) => sender);
+/** Returns how many requests a limit of 5 minutes counts, and how many it allows. */
+function inFiveMinutes(limits: Iterable<RateLimiter>): number[] {
+  const longest = [...limits].at(-1);
+  return [longest?.stack.length ?? 0, longest?.max ?? 0];
+}
+const search = async (sender?: Route.TradeSender) => {
+  await route.sendTradeRequest("SEARCH", "search/Standard", {}, sender);
+  await vi.advanceTimersByTimeAsync(20_000);
+};
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  [sent, signedIn, unsent, counted] = [[], ["browser"], [], []];
+  site = "www.pathofexile.com";
+  Host.browserLink.value = CONNECTED;
+  vi.mocked(Host.proxy).mockImplementation(proxy);
+  vi.resetModules();
+  common = await import("@/web/price-check/trade/common");
+  route = await import("@/web/price-check/trade/trade-route");
+});
+
+afterEach(() => {
+  Host.browserLink.value = NO_LINK;
+  vi.useRealTimers();
+});
+
+describe("the user's searches", () => {
+  it("go through the browser once the app's own first one showed that it is not signed in", async () => {
+    for (let count = 0; count < 3; count++) await search();
+    expect(sent).toEqual([
+      [SEARCH, "main"],
+      [SEARCH, "browser"],
+      [SEARCH, "browser"],
+    ]);
+  });
+
+  it("stay in the app when it is signed in itself, in the built-in browser", async () => {
+    signedIn = ["main", "browser"];
+    for (let count = 0; count < 3; count++) await search();
+    expect(senders()).toEqual(["main", "main", "main"]);
+  });
+
+  it("stay in the app without a connected browser, and return there when it closes", async () => {
+    Host.browserLink.value = NO_LINK;
+    for (let count = 0; count < 2; count++) await search();
+    Host.browserLink.value = CONNECTED;
+    await search();
+    Host.browserLink.value = NO_LINK;
+    await search();
+    expect(senders()).toEqual(["main", "main", "browser", "main"]);
+  });
+
+  it("stay in the app for a trade site that has another sign-in", async () => {
+    site = "pathofexile.tw";
+    for (let count = 0; count < 2; count++) await search();
+    expect(senders()).toEqual(["main", "main"]);
+    site = "de.pathofexile.com";
+    await search();
+    expect(sent.at(-1)).toEqual([
+      "de.pathofexile.com/api/trade2/search/Standard",
+      "browser",
+    ]);
+  });
+
+  it("try a browser that is not signed in again after a minute", async () => {
+    signedIn = [];
+    await search();
+    await search();
+    Host.browserLink.value = { isConnected: true, isSignedIn: false };
+    await search();
+    await search();
+    await search();
+    expect(senders()).toEqual(["main", "browser", "main", "main", "browser"]);
+  });
+
+  it("go out once through the app when the browser closed just before", async () => {
+    await search();
+    unsent = ["browser"];
+    await search();
+    expect(senders()).toEqual(["main", "browser", "main"]);
+    expect(counted).toHaveLength(2);
+    expect(Host.browserLink.value).toEqual(NO_LINK);
+  });
+
+  it("know the sign-in of each kind of request by its own answer", async () => {
+    await search();
+    await route.sendTradeRequest("FETCH", "fetch/a?query=b");
+    await route.sendTradeRequest("EXCHANGE", "exchange/Standard");
+    expect(senders()).toEqual(["main", "main", "main"]);
+  });
+});
+
+it("never sends a search that no click started through the browser", async () => {
+  for (let count = 0; count < 3; count++) await search("queue");
+  await search();
+  await search("queue");
+  expect(senders()).toEqual(["queue", "queue", "queue", "browser", "queue"]);
+});
+
+describe("the limits", () => {
+  it("are those of the sign-in that the next search uses", async () => {
+    await search();
+    await search();
+    expect(inFiveMinutes(route.tradeLimits("SEARCH"))).toEqual([2, 60]);
+    expect(inFiveMinutes(route.tradeLimits("SEARCH", "queue"))).toEqual([
+      2, 30,
+    ]);
+    Host.browserLink.value = NO_LINK;
+    expect(route.tradeLimits("SEARCH")).toBe(common.RATE_LIMIT_RULES.SEARCH);
+  });
+
+  it("count the searches of both, so the app never sends more than its own limit allows", async () => {
+    for (let count = 0; count < 12; count++) await search();
+    await search("queue");
+    await search();
+    const [clicks, queue] = [
+      route.tradeLimits("SEARCH"),
+      route.tradeLimits("SEARCH", "queue"),
+    ];
+    expect(inFiveMinutes(clicks)).toEqual([14, 60]);
+    expect(inFiveMinutes(queue)).toEqual([14, 30]);
+  });
+
+  it("make a search wait that the app has to send after 30 through the browser", async () => {
+    for (let count = 0; count < 30; count++) {
+      await route.sendTradeRequest("SEARCH", "search/Standard");
+      await vi.advanceTimersByTimeAsync(5000);
+    }
+    unsent = ["browser"];
+    await expect(
+      route.sendTradeRequest("SEARCH", "search/Standard"),
+    ).rejects.toThrow(/^Retry after \d+ seconds$/);
+    expect(senders().at(-1)).toBe("browser");
+  });
+
+  it("let a clicked item go out while the searches that no click started wait", async () => {
+    const hold = await import("@/web/stash-prices/search-hold");
+    await route.sendTradeRequest("FETCH", "fetch/a?query=b");
+    for (let count = 0; count < 25; count++) {
+      await route.sendTradeRequest("SEARCH", "search/Standard");
+      await vi.advanceTimersByTimeAsync(8000);
+    }
+    expect([hold.searchHold(), hold.searchWait()]).toEqual([null, 0]);
+    expect(hold.searchHold("queue")).toBe("rate-limited");
+    expect(hold.searchWait("queue")).toBeGreaterThan(0);
+  });
+
+  it("stay as they start until the trade site sent its own", async () => {
+    await route.sendTradeRequest("SEARCH", "search/Standard", {}, "queue");
+    const limits = [...route.tradeLimits("SEARCH")];
+    expect(limits.map(({ max, window }) => [max, window])).toEqual([[1, 5]]);
+    expect(limits[0].stack).toHaveLength(0);
+  });
+});

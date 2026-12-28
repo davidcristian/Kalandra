@@ -5,6 +5,7 @@ import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { searchWait } from "@/web/stash-prices/search-hold";
 import { PACE_MS } from "@/web/stash-prices/search-queue";
 import { isCount, isRecord, list } from "./json.ts";
+import type { TradeKind } from "./trade-site.ts";
 
 const KEY = "limits";
 const LIMITS = {
@@ -12,6 +13,15 @@ const LIMITS = {
   fetch: RATE_LIMIT_RULES.FETCH,
 } as const;
 type Kind = keyof typeof LIMITS;
+
+/** Returns the limits that the extension's own requests of a kind wait for, or null when it sends none. */
+export function countedLimits(
+  kind: TradeKind | null,
+): (typeof LIMITS)[Kind] | null {
+  if (kind === "SEARCH") return LIMITS.search;
+  return kind === "FETCH" ? LIMITS.fetch : null;
+}
+
 /** The longest wait. The page says that the trade site blocks searches when one takes longer. */
 const LONGEST_WAIT_MS = 10 * 60_000;
 /** The shortest wait that the page hears about, since it counts down whole seconds. */
@@ -120,8 +130,17 @@ export async function saveLimits(): Promise<void> {
   await chrome.storage.session.set({ [KEY]: Object.fromEntries(saved) });
 }
 
-/** Counts the requests from before the browser stopped the extension. */
-export async function restoreLimits(): Promise<void> {
+let restored: Promise<void> | null = null;
+
+/** Counts the requests from before the browser stopped the extension, once. */
+export async function limitsRestored(): Promise<void> {
+  restored ??= restoreLimits().catch((error: unknown) => {
+    console.error("Cannot read the trade site's limits:", error);
+  });
+  await restored;
+}
+
+async function restoreLimits(): Promise<void> {
   const { [KEY]: stored } = await chrome.storage.session.get(KEY);
   if (!isRecord(stored)) return;
   for (const [kind, limiters] of Object.entries(LIMITS)) {

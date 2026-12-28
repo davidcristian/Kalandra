@@ -1,10 +1,5 @@
-import { Host } from "@/web/background/IPC";
-import {
-  adjustRateLimits,
-  getTradeEndpoint,
-  RATE_LIMIT_RULES,
-} from "@/web/price-check/trade/common";
-import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import type { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import {
   hasQueue,
   type PauseReason,
@@ -12,6 +7,7 @@ import {
   waitTime,
 } from "@/web/stash-prices/search-hold";
 import { readTradeData } from "@/web/price-check/trade/trade-response";
+import { sendTradeRequest } from "@/web/price-check/trade/trade-route";
 import {
   type AccountSearch,
   readListing,
@@ -85,9 +81,9 @@ export async function sendSearch(
   leagueId: string,
   options?: AccountSearch,
 ): Promise<StashSearch> {
-  await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
-  const response = await Host.proxy(
-    `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
+  const response = await sendTradeRequest(
+    "SEARCH",
+    `search/${leagueId}`,
     {
       method: "POST",
       headers: {
@@ -98,7 +94,6 @@ export async function sendSearch(
     },
     "queue",
   );
-  adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
   return readSearch(await readTradeData<unknown>(response), response.status);
 }
 
@@ -107,13 +102,12 @@ export async function sendFetch(
   queryId: string,
   ids: string[],
 ): Promise<Map<string, StashListing>> {
-  await RateLimiter.waitMulti(RATE_LIMIT_RULES.FETCH);
-  const response = await Host.proxy(
-    `${getTradeEndpoint()}/api/trade2/fetch/${ids.join(",")}?query=${queryId}`,
+  const response = await sendTradeRequest(
+    "FETCH",
+    `fetch/${ids.join(",")}?query=${queryId}`,
     undefined,
     "queue",
   );
-  adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
   const data = await readTradeData<{ result?: unknown }>(response);
 
   const listings = new Map<string, StashListing>();

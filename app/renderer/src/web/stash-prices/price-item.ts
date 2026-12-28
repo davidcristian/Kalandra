@@ -1,6 +1,5 @@
 /** Prices one item of the stash tab as the price check does: from the price file, or from the cheapest listings. */
 
-import type { RequestSender } from "@ipc/request-sender";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
@@ -17,6 +16,7 @@ import {
   type Reliability,
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
+import type { TradeSender } from "@/web/price-check/trade/trade-route";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import { enableHighRolls } from "./high-rolls";
 
@@ -112,7 +112,7 @@ export interface SearchRequest<Hold extends string> {
   accountName: string;
   holdFetch: () => Promise<Hold | null>;
   /** What the User-Agent names as the sender: `main` by default. */
-  sender?: RequestSender;
+  sender?: TradeSender;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
   /** Whether a gem is compared only with gems of its own level. */

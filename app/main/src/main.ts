@@ -28,6 +28,7 @@ import { Shortcuts } from "./shortcuts/Shortcuts";
 import { XboxControllers } from "./shortcuts/XboxControllers";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
+import { BrowserLink } from "./browser-link";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
@@ -86,8 +87,9 @@ void startWhenReady(
     logRendererEntries(eventPipe, logger);
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe, logger);
+    const browserLink = new BrowserLink(eventPipe, logger);
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
-    new HttpProxy(httpRoutes, logger);
+    new HttpProxy(httpRoutes, logger, browserLink);
     addFileUploadRoutes(httpRoutes, logger);
     const fileWriter = new FileWriter(eventPipe, logger);
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
@@ -139,12 +141,13 @@ void startWhenReady(
         gameCapture,
         textReader: new TextReader(eventPipe, logger),
         xboxControllers: new XboxControllers(eventPipe, logger),
+        browserLink,
         logger,
       });
       uIOhook.start();
       let address: ListenAddress;
       try {
-        address = await startServer(appUpdater, logger, overlay);
+        address = await startServer(appUpdater, logger, overlay, browserLink);
       } catch (error) {
         dialog.showErrorBox(
           "Kalandra cannot start",

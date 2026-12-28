@@ -93,7 +93,7 @@ describe("a clicked item", () => {
     expect(searches()).toBe(3);
   });
 
-  it("sends no cookies, and only to the trade site and the price files", async () => {
+  it("sends the sign-in to the trade site, and nothing to the price files", async () => {
     const page = open();
     await page.answer(page.price(RareItem.rawText), "price");
     expect(browser.requests.map(({ url }) => new URL(url).pathname)).toEqual([
@@ -101,8 +101,9 @@ describe("a clicked item", () => {
       `/api/trade2/search/${LEAGUE}`,
       "/api/trade2/fetch/offer-0,offer-1,offer-2",
     ]);
-    for (const { init } of browser.requests) {
-      expect(init).toMatchObject({ credentials: "omit", redirect: "error" });
+    for (const { url, init } of browser.requests) {
+      const credentials = url.includes("/prices/") ? "omit" : "include";
+      expect(init).toMatchObject({ credentials, redirect: "error" });
     }
   });
 });

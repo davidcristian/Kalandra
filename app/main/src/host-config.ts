@@ -1,3 +1,4 @@
+import type { BrowserLink } from "./browser-link";
 import type { FileWriter } from "./host-files/FileWriter";
 import type { GameLogWatcher } from "./host-files/GameLogWatcher";
 import type { GameCapture } from "./windowing/GameCapture";
@@ -17,6 +18,7 @@ export interface HostConfigServices {
   gameCapture: Pick<GameCapture, "update">;
   textReader: Pick<TextReader, "update">;
   xboxControllers: Pick<XboxControllers, "update">;
+  browserLink: Pick<BrowserLink, "update">;
   logger: Pick<Logger, "write">;
 }
 
@@ -33,6 +35,7 @@ export function passHostConfig(
     gameCapture,
     textReader,
     xboxControllers,
+    browserLink,
   } = services;
   server.onEventAnyClient("CLIENT->MAIN::update-host-config", (cfg) => {
     overlay.updateOpts(cfg);
@@ -48,5 +51,6 @@ export function passHostConfig(
     );
     textReader.update(cfg.expeditionPrices, cfg.language);
     xboxControllers.update(cfg.controllerActions.length > 0);
+    browserLink.update(cfg.browserLink);
   });
 }

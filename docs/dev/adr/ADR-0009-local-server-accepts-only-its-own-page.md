@@ -56,6 +56,9 @@ without `Origin`, because the page loads its files and images through tags that 
   host name, to the HTTP routes and to `/events`. `app/main/specs/proxy.test.ts` sends `/proxy` requests with and
   without the header.
 
+- The port for the browser extension is a server of its own in `browser-link.ts`, which accepts only the extension's origin and has
+  none of these routes ([ADR-0019](ADR-0019-searches-through-the-browser.md)).
+
 ## Alternatives rejected
 
 - **A secret token in the page URL.** Every client, including a browser on another device, would need it, and

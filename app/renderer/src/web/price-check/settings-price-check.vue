@@ -153,6 +153,7 @@
       t(":always_show_tier")
     }}</ui-checkbox>
 
+    <browser-link-setting :config="config" />
     <div class="mb-4" :class="{ 'p-2 bg-orange-600 rounded': builtinBrowser }">
       <ui-checkbox v-model="builtinBrowser">{{
         t(":enable_browser")
@@ -234,6 +235,7 @@ import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
 import SearchDefaults from "./SearchDefaults.vue";
+import BrowserLinkSetting from "./BrowserLinkSetting.vue";
 
 export default defineComponent({
   name: "price_check.name",
@@ -244,6 +246,7 @@ export default defineComponent({
     UiErrorBox,
     UiItemImg,
     SearchDefaults,
+    BrowserLinkSetting,
   },
   props: configProp(),
   setup(props) {

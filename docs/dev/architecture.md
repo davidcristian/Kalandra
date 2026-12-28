@@ -125,12 +125,12 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    [modules/renderer-price-check.md](modules/renderer-price-check.md#price-estimates-backgroundpricests-backgroundprice-sourcets).
 7. The price check builds filters from the `ParsedItem` and sends the trade search through
    `/proxy/<trade site>/api/trade2/search/<league>` and `/api/trade2/fetch/...`, or `/api/trade2/exchange/<league>`
-   for bulk items. Each request first waits on its `RateLimiter` set in
-   `app/renderer/src/web/price-check/trade/common.ts`, and `adjustRateLimits()` reads the site's `x-rate-limit-*`
-   headers back into the sets ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
+   for bulk items. `sendTradeRequest()` in `app/renderer/src/web/price-check/trade/trade-route.ts` first waits on the request's
+   `RateLimiter` set, and `adjustRateLimits()` reads the site's `x-rate-limit-*` headers back into it
+   ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
 8. `HttpProxy` in `app/main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
    for a trade site and a User-Agent that names `kalandra-main`, or `kalandra-queue` for the appraiser, and returns the response with its
-   `content-encoding` and `set-cookie` headers removed.
+   `content-encoding` and `set-cookie` headers removed. A request of the user can use [the browser's sign-in](adr/ADR-0019-searches-through-the-browser.md).
 
 ## Stash prices
 

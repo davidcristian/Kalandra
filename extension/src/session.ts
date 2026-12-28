@@ -6,7 +6,7 @@ import {
   blockedUntil,
   BlockedError,
   type Job,
-  restoreLimits,
+  limitsRestored,
   saveLimits,
 } from "./limits.ts";
 import { findListings, loadDetails } from "./load.ts";
@@ -23,9 +23,7 @@ export interface Port {
 }
 
 /** The end of the last job. All open pages share the trade site's limits, so they share the queue too. */
-let queue: Promise<void> = restoreLimits().catch((error: unknown) => {
-  console.error("Cannot read the trade site's limits:", error);
-});
+let queue: Promise<void> = limitsRestored();
 
 const failed = (
   reason: Extract<Answer, { answer: "failed" }>["reason"],

@@ -16,6 +16,7 @@ export interface HostConfig {
   stashCapture: boolean;
   expeditionPrices: boolean;
   language: string;
+  browserLink: boolean;
 }
 
 export interface ShortcutAction {
@@ -97,6 +98,7 @@ export type IpcEvent =
   | import("./text-reading").IpcReadText
   | import("./text-reading").IpcTextRead
   | import("./screen-reading").IpcScreenReading
+  | import("./browser-link").IpcBrowserLink
   | import("./renderer-log").IpcRendererLogEntry;
 
 export type IpcEventPayload<

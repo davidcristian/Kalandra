@@ -3,7 +3,8 @@ title: Stash prices in a browser
 ---
 
 Kalandra's website shows your public stash tabs in a browser and prices the items that you click. It needs no overlay, so
-it also works when you play on a console.
+it also works when you play on a console. If you do use the overlay, the same extension gives its price checks
+[a higher limit](#use-it-with-the-overlay).
 
 The website is at [kalandra.ashoal.com](https://kalandra.ashoal.com). Sign in with Discord there, and enter your Path of Exile account
 name with its number, such as `Name#1234`, on the account page.
@@ -30,10 +31,23 @@ Download it only from this page, from the website or from the
    before the trade site allows a request.
 3. Click an item to price it. Currency, gems and most uniques have a price at once.
 
-The trade site allows about 30 searches in 5 minutes, and Kalandra's overlay on the same connection counts too. Items that you
-clicked wait for their turn.
+The trade site allows about 30 searches in 5 minutes, and more when the browser is signed in to
+[pathofexile.com](https://www.pathofexile.com/login). Kalandra's overlay on the same connection counts too. Items that you clicked wait
+for their turn.
 
 The website keeps your tabs for the days that you set on the account page. You can open them in any browser, also on a phone or a console.
+
+## Use it with the overlay
+
+Keep the browser open while you play, and sign in to [pathofexile.com](https://www.pathofexile.com/login) in it. A sign-in on
+`pathofexile2.com` alone may not count. Kalandra finds the extension by itself within half a minute, and then sends your price
+checks and the items that you click through it. The trade site then allows them more searches, longer ones, and your private leagues.
+
+- The settings page **Price check** shows whether the browser is connected and signed in, under **Use my browser's sign-in to the
+  trade site**. Untick it to turn this off.
+- The trade site counts these searches for your account.
+- Kalandra never gets your sign-in. The browser adds it to the request, and gives back only the answer.
+- Prices that need no click, such as those of a whole stash tab, never use your sign-in.
 
 ## Update it
 
@@ -43,5 +57,6 @@ replace the files, and click the round arrow on its card on the extensions page.
 ## What it can do
 
 It runs only on the stash page of Kalandra's website. It asks the trade site for your public listings and for the price of the
-items that you click, and it reads Kalandra's price files. It does not use your Path of Exile sign-in. Its
+items that you click, and it reads Kalandra's price files. It also sends the searches of Kalandra's overlay on the same computer. The
+trade site gets the browser's sign-in with these requests, and the extension cannot read it. Its
 [code](https://github.com/davidcristian/Kalandra/tree/master/extension) is on GitHub.

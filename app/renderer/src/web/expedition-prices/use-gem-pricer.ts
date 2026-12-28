@@ -18,10 +18,11 @@ import { createGemPricer } from "./gem-pricer";
 /** Returns the app's one pricer of the Expedition gems, which lets the user's price checks go first. */
 export const useGemPricer = createGlobalState(() => {
   const leagues = useLeagues();
+  const sender = () => (areGemsRunning() ? "queue" : "main");
   return createGemPricer({
     leagueId: () => leagues.selectedId.value,
-    pause: () => gemPause() ?? searchHold(),
-    waitMs: searchWait,
+    pause: () => gemPause() ?? searchHold(sender()),
+    waitMs: () => searchWait(sender()),
     search: async ({ name, level, exactLevel }, league) => {
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };
@@ -34,8 +35,8 @@ export const useGemPricer = createGlobalState(() => {
         {
           league,
           accountName: AppConfig().accountName,
-          holdFetch,
-          sender: areGemsRunning() ? "queue" : "main",
+          holdFetch: async () => await holdFetch(sender()),
+          sender: sender(),
           exactGemLevel: exactLevel,
         },
       );

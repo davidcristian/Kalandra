@@ -1,28 +1,20 @@
 /** Stands in for the app's main process: it sends the requests, and writes the log to the browser's console. */
 
+import { type BrowserLinkState, NO_LINK } from "@ipc/browser-link";
 import type { IpcEvent } from "@ipc/types";
+import { askTradeSite } from "../trade-site.ts";
 
-/** The only addresses that the extension requests. The manifest names their folders too. */
-const ALLOWED = [
-  /^https:\/\/www\.pathofexile\.com\/api\/trade2\/search\/[^/]+$/,
-  /^https:\/\/www\.pathofexile\.com\/api\/trade2\/fetch\/[\w,-]+$/,
-  /^https:\/\/kalandra\.ashoal\.com\/prices\/[a-z0-9]+\.json$/,
-];
-
-/** The pricing code asked for an address that is not in the list. */
-export class AddressError extends Error {
-  override name = "AddressError";
-}
+/** Kalandra's price files. The manifest names their folder, and the trade site's, too. */
+const PRICE_FILE = /^https:\/\/kalandra\.ashoal\.com\/prices\/[a-z0-9]+\.json$/;
 
 async function proxy(
   hostAndPath: string,
   init?: RequestInit,
 ): Promise<Response> {
   const url = new URL(`https://${hostAndPath}`);
-  if (!ALLOWED.some((allowed) => allowed.test(url.origin + url.pathname))) {
-    throw new AddressError(`The extension does not request ${url.href}`);
+  if (!PRICE_FILE.test(url.origin + url.pathname)) {
+    return await askTradeSite(url, init);
   }
-  // Without cookies the trade site does not get the player's sign-in
   return await fetch(url, { ...init, credentials: "omit", redirect: "error" });
 }
 
@@ -32,4 +24,7 @@ function sendEvent(event: IpcEvent): void {
   }
 }
 
-export const Host = { proxy, sendEvent };
+/** The extension is the link itself, so its own requests need none. */
+const browserLink: { value: BrowserLinkState } = { value: NO_LINK };
+
+export const Host = { proxy, sendEvent, browserLink };

@@ -80,7 +80,8 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
 | `prop-set.ts` | `propSet(object, path, value)` sets the value at a dot path, such as `misc_filters.filters.corrupted.option`. Its types accept only a path of the object's type and a value of that path's type, so `createTradeRequest` sets only the filters that its `TradeRequest` type declares |
 | `trade-api.ts` | `useTradeApi()`: one search, then the listings 10 ids per request, the first two requests at once and the rest one by one until the grouped list has 10 rows (`MIN_GROUPED`) with 7 of them listed at most twice (`MIN_NOT_GROUPED`), or until 100 results or all of them are read |
 | `pathofexile-bulk.ts`, `bulk-api.ts` | `execBulkSearch` posts one exchange request to `/api/trade2/exchange/<league>` and keeps at most 8 offers per currency; `useBulkApi()` searches once with Divine, Exalted and Chaos Orbs as the payment currencies (without the item's own currency). A tab's `load()` searches again for its currency when the first response did not include it. Its total is then subtracted from the estimated total of the Divine Orb tab (of the Exalted Orb tab when the Divine Orb tab loads), if that tab has a result. `useShownRows(result, selected, ready)` returns the 8 rows of the selected tab once the results show, and calls its `load()` after the window updates |
-| `common.ts` | `RATE_LIMIT_RULES`, `adjustRateLimits`, `preventQueueCreation`, `apiToSatisfySearch`, `searchListingType` and `exchangeListingType`, which return the status each request sends for a listing type the other offers, and `getTradeEndpoint`, which is `poeWebApi()` in `Config.ts`: the trade host for the language and realm settings, or `www.pathofexile.com` when the trade site setting is `www` |
+| `trade-route.ts` | `sendTradeRequest(kind, path, init, sender)` sends every search, fetch and exchange: it waits on the limiter set, and sends a request of the user through the browser extension when only the browser is signed in ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)). `tradeLimits(kind, sender)` returns the set that the next one waits on |
+| `common.ts` | `RATE_LIMIT_RULES`, the sets of the app's own requests, `adjustRateLimits`, `preventQueueCreation`, `apiToSatisfySearch`, `searchListingType` and `exchangeListingType`, which return the status each request sends for a listing type the other offers, and `getTradeEndpoint`, which is `poeWebApi()` in `Config.ts`: the trade host for the language and realm settings, or `www.pathofexile.com` when the trade site setting is `www` |
 | `RateLimiter.ts` | `RateLimiter(max, window)`: at most `max` requests in `window` seconds; `wait`, `waitMulti(limiters)`, `estimateTime`, `restrict(seconds)`, which holds every request for that time, `addHits(count)`, which counts requests the server reports without waiting, and `restore(releases)`, which counts those from before a restart of the [browser extension](extension.md). `waitMulti` logs a warning for a limiter destroyed after its wait, which does not count the request |
 | `Cache.ts` | keeps a search, fetch or exchange result for 300 seconds (`CACHE_TTL`) from its last write, keyed by a SHA-1 of the request (`object-hash`); `requestResults` clears its cache and the pending deletions when the core currency changes |
 | `TradeListing.vue`, `TradeBulk.vue` | the result lists; an error from the trade site is shown with its message and a "Browser" button, which always opens the search in the built-in browser, since the trade requests use that browser's cookies |
@@ -156,9 +157,8 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
 ## Invariants
 
 - **Every search, fetch and exchange request waits on its limiter set** (app/AGENTS.md, and the reasons in
-  [ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). The request calls
-  `RateLimiter.waitMulti(RATE_LIMIT_RULES.<SET>)` before it is sent and `adjustRateLimits(set, response.headers)`
-  after. Each set starts as one request per 5 seconds; the headers `x-rate-limit-rules`, `x-rate-limit-<rule>` and
+  [ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). `sendTradeRequest()` calls `RateLimiter.waitMulti(set)` before
+  and `adjustRateLimits(set, response.headers)` after, and counts the request in the set of the other sign-in. Each set starts as one request per 5 seconds; the headers `x-rate-limit-rules`, `x-rate-limit-<rule>` and
   `x-rate-limit-<rule>-state` replace it with the server's rules, each window longer by `apiLatencySeconds` ("Extra
   time to prevent spurious Rate limiting", default 2). A rule whose two headers are missing, or that does not give a
   limit above 0, a window and a hit count for each entry, is skipped with a `console.warn`. The set then keeps its
@@ -239,8 +239,7 @@ schema version and an overview type that the map does not list. `specs/web/price
 `specs/web/trade-data.test.ts` loads the trade site's item and stat lists from a fake site with fake timers.
 `specs/web/host-proxy.test.ts` checks the URL and header `Host.proxy` sends, and that it takes only a string path.
 `specs/web/price-check/trade/rate-limits.test.ts` reads hand-written rate limit headers into limiter sets with
-`adjustRateLimits`, and `RateLimiter.test.ts` beside it checks the limiter's timing, restrictions and destroy with
-fake timers. `listing-markers.test.ts` there checks which column shows a listing's markers, and `trade-response.test.ts`
+`adjustRateLimits`, `trade-route.test.ts` checks which sign-in a request uses, and `RateLimiter.test.ts` the limiter's timing with fake timers. `listing-markers.test.ts` there checks which column shows a listing's markers, and `trade-response.test.ts`
 reads hand-written responses with `readTradeData` and answers each trade site request with a web page.
 `listing-properties.test.ts` there reads a listing's item level, quality and gem level by property type, and
 `prop-set.test.ts` checks the paths `propSet` accepts with `expectTypeOf`, which `tsc` checks.

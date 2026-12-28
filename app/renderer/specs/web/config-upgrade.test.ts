@@ -945,6 +945,20 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, false])(
+    "turns on the browser link in a version 77 config, and keeps it at %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(priceCheckOf(config).browserLink).toBe(true);
+      Object.assign(priceCheckOf(config), { browserLink: saved });
+      config.configVersion = 77;
+
+      const upgraded = upgrade(asSaved(config));
+
+      expect(priceCheckOf(upgraded).browserLink).toBe(saved ?? true);
+    },
+  );
+
   const withoutAppraiser = ({ widgets }: Config) =>
     widgets.filter((widget) => widget.wmType !== "appraiser");
 

@@ -1,8 +1,11 @@
 /** The waits of the searches that the user starts with a click, which let their price checks go first. */
 
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import {
+  tradeLimits,
+  type TradeSender,
+} from "@/web/price-check/trade/trade-route";
 
 /** Why a search waits: the price check is open, a request waits in the limiters, or the limiters are full or restricted. */
 export type PauseReason = "price-check-open" | "busy" | "rate-limited";
@@ -43,9 +46,14 @@ function spareWait({ max, stack }: RateLimiter): number {
   return Math.max(0, released[tooMany - 1] - Date.now());
 }
 
+const searchLimits = (sender?: TradeSender) => [
+  tradeLimits("SEARCH", sender),
+  tradeLimits("FETCH", sender),
+];
+
 /** Returns the milliseconds until the limiters let a search go out, 0 when they do now. */
-export function searchWait(): number {
-  const limits = [RATE_LIMIT_RULES.SEARCH, RATE_LIMIT_RULES.FETCH];
+export function searchWait(sender?: TradeSender): number {
+  const limits = searchLimits(sender);
   return Math.max(
     ...limits.flatMap((limit) => [
       waitTime(limit),
@@ -57,9 +65,9 @@ export function searchWait(): number {
 const priceCheckShown = () => priceCheckConfig().wmWants === "show";
 
 /** Returns why no search may go out now, or null. */
-export function searchHold(): PauseReason | null {
+export function searchHold(sender?: TradeSender): PauseReason | null {
   if (priceCheckShown()) return "price-check-open";
-  const limits = [RATE_LIMIT_RULES.SEARCH, RATE_LIMIT_RULES.FETCH];
+  const limits = searchLimits(sender);
   if (limits.some(hasQueue)) return "busy";
   return limits.every((limit) => waitTime(limit) === 0 && hasSpare(limit))
     ? null
@@ -67,23 +75,25 @@ export function searchHold(): PauseReason | null {
 }
 
 /** Returns why no fetch may go out now, or null. */
-function fetchHold(): PauseReason | null {
+function fetchHold(limits: Set<RateLimiter>): PauseReason | null {
   if (priceCheckShown()) return "price-check-open";
-  if (hasQueue(RATE_LIMIT_RULES.FETCH)) return "busy";
-  return waitTime(RATE_LIMIT_RULES.FETCH) > 0 ? "rate-limited" : null;
+  if (hasQueue(limits)) return "busy";
+  return waitTime(limits) > 0 ? "rate-limited" : null;
 }
 
 /**
  * Waits at most a minute until a fetch of such a search can go without a wait in its limiters. Returns null when it
  * can, or the reason when the wait would take longer.
  */
-export async function holdFetch(): Promise<PauseReason | null> {
+export async function holdFetch(
+  sender?: TradeSender,
+): Promise<PauseReason | null> {
   const deadline = Date.now() + 2 * RETRY_MS;
   for (;;) {
-    const reason = fetchHold();
+    const limits = tradeLimits("FETCH", sender);
+    const reason = fetchHold(limits);
     if (reason === null) return null;
-    const wait =
-      reason === "rate-limited" ? waitTime(RATE_LIMIT_RULES.FETCH) : RETRY_MS;
+    const wait = reason === "rate-limited" ? waitTime(limits) : RETRY_MS;
     if (Date.now() + wait > deadline) return reason;
     await new Promise((resolve) => setTimeout(resolve, wait));
   }

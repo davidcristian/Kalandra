@@ -1,6 +1,6 @@
 # ADR-0017: A browser extension sends the trade requests of the website's stash page
 
-**Status:** Accepted (2026-12-28)
+**Status:** Accepted (2026-12-29)
 
 ## Context
 
@@ -29,10 +29,13 @@ checks and waits 3 seconds between two searches. It keeps the limits while the b
 counts by address, and the app and the extension often share one.
 
 **5. It can do little.** Its script runs only on the stash page of the website and of its test site. It requests only the trade
-site's search and Kalandra's price files, without cookies, so it never uses the player's sign-in. The page names a league, an
-account and an item's text, and never an address.
+site's search and Kalandra's price files. The page names a league, an account and an item's text, and never an address. The
+[app](ADR-0019-searches-through-the-browser.md) names an address, which the extension checks.
 
-**6. It requests no lists.** The app also loads the trade site's lists of leagues, items and stats. The page names the league,
+**6. A request to the trade site uses the browser's sign-in there.** The site allows a signed-in account more searches, and the
+browser adds the cookies, which the extension cannot read.
+
+**7. It requests no lists.** The app also loads the trade site's lists of leagues, items and stats. The page names the league,
 and an item that the game data lacks has no price until the next release.
 
 ## Consequences
@@ -42,7 +45,7 @@ and an item that the game data lacks has no price until the next release.
   has to download it again, because an unpacked extension does not update itself.
 - The messages are described in [extension.md](../modules/extension.md#the-messages) and in the website's repo. A change that an
   older extension cannot follow raises `PROTOCOL` in both.
-- A browser sends its own User-Agent, so the trade site does not see Kalandra's name as it does for the app.
+- A browser sends its own User-Agent, so the header `X-Kalandra` names what sends the request.
 - The trade search is not in the documented API of Grinding Gear Games, as for the app. They can block it.
 
 ## Alternatives rejected

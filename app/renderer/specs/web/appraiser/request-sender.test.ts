@@ -24,5 +24,5 @@ it("sends no request of the price check as the queue", async () => {
   await trade.requestTradeResultList(body, "Standard");
   await trade.requestResults("query", ["a"], { accountName: "" });
 
-  expect(site.senders).toEqual([undefined, undefined]);
+  expect(site.senders).toEqual(["main", "main"]);
 });

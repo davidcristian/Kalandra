@@ -68,6 +68,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
     config.logItems = true;
     widgetOf<PriceCheckWidget>(config, "price-check").initialDelay = 120;
     widgetOf<PriceCheckWidget>(config, "price-check").expeditionPrices = true;
+    widgetOf<PriceCheckWidget>(config, "price-check").browserLink = false;
     widgetOf<LibraryWidget>(config, "library").libraryOutputPath =
       "D:\\Library";
 
@@ -91,6 +92,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       stashCapture: false,
       expeditionPrices: true,
       language: "de",
+      browserLink: false,
     } satisfies HostConfig);
   });
 
