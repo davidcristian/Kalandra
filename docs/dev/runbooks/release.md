@@ -8,11 +8,9 @@ maintainer's job. Every push, tag and release below needs the maintainer's go-ah
 [developing.md](../developing.md).
 
 Kalandra started from Exiled Exchange 2 version `0.16.3`, and its first release is `0.17.0`.
-`origin` holds 90 tags inherited from Exiled Exchange 2, the newest `v0.16.3`, and each one points
-at an Exiled Exchange 2 commit: `git ls-remote --tags --refs origin` lists them. A version whose tag
-already exists on `origin` cannot be released with these steps, because GitHub attaches a new
-release to the existing tag and its commit. So each release sets a version above `0.16.3`, whose
-tag does not exist.
+A version whose tag already exists on `origin` cannot be released with these steps, because GitHub attaches a new
+release to the existing tag and its commit. The 90 tags of Exiled Exchange 2 were removed from `origin` on 2026-12-28,
+and each release sets a version above the last one.
 
 ## How the Build workflow publishes
 
@@ -130,7 +128,7 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
 - **`Version mismatch detected:`** The lines after it name each file and the version read there.
   Fix the file that differs and run `python tools/scripts/versioncheck.py` again.
 - **`git ls-remote --tags origin vX.Y.Z` prints a tag in step 2.** The tag exists on `origin`, from
-  Exiled Exchange 2 or from an earlier release, and a release made now would point at its commit.
+  an earlier release, and a release made now would point at its commit.
   Set a version whose tag does not exist.
 - **The `package` jobs are skipped.** A job under `tests` failed on that commit, so nothing was
   uploaded. Its log names the failed step. Fix the cause on `master` and push. Build starts again
