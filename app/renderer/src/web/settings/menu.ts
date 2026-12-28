@@ -51,8 +51,6 @@ export function menuPages(type?: string): SettingsPage[][] {
       return [["library"]];
     case "experience-tracker":
       return [["leveling"]];
-    case "stash-prices":
-      return [["stash-prices", "price-overlay"]];
     default:
       return [
         ["hotkeys", "chat"],

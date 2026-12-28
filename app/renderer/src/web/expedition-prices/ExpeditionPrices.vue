@@ -48,7 +48,6 @@ const NO_PRICE = {
   "queued": ":queued",
   "searching": ":searching",
   "too-few": ":too_few",
-  "budget-reached": ":budget_reached",
 };
 
 /** The prices beside the rows of the Runeshape Combinations panel, and the buttons that search a gem. */

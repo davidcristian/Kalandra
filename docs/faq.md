@@ -56,16 +56,10 @@ If your account is banned, contact [Path of Exile support](https://www.pathofexi
 
 ### Does Kalandra search the trade site when I press no key?
 
-Only while [Stash prices](/stash-prices) or [Expedition prices](/expedition-prices) is on, and both are off by default.
-The Expedition prices search only the gems of an open panel that have no price estimate, one search each. For stash
-prices, each check of your tab, every 10 minutes by
-default and at least 5 minutes apart, sends one trade search for your listings without a price, and reads only the
-listings it has not read before, 10 per request. Each item without a price estimate then gets one search and two
-requests for its 20 cheapest listings, at most one item every 15 seconds. The checks stop while the searches from your
-IP address in the last 6 hours reach **Max trade searches per 6 hours**, 400 by default of the 600 the trade site allows, and the
-pricing a few searches earlier. Both wait while the price check window is open or your own searches wait for the rate
+No. Each trade search follows a hotkey or a click: a price check, or an item or gem that you click in the
+[stash](/stash-prices), a [Ritual](/ritual-prices) or an [Expedition](/expedition-prices). These items are searched one
+after another, at most one every 3 seconds. All of them wait while the price check window is open or your own searches wait for the rate
 limit.
-[Stash prices](/stash-prices#how-the-items-are-priced) has the details.
 
 ### Which websites are official?
 

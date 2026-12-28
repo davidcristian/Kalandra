@@ -258,8 +258,9 @@ describe("allowOnce", () => {
       expect(await send(capture)).toEqual(GAME);
       expect(await send(capture)).toBeNull();
     }
-    // Too soon for another picture: only the pricing mode works with the last one
+    // Too soon for another picture: the buttons of the marks work with the last one
     expect(capture.takeClick("pricing-mode")).toEqual(no);
+    expect(capture.takeClick("load-next")).toEqual(no);
     expect(capture.takeClick("open-prices").isAllowed).toBe(false);
     expect(await send(capture)).toBeNull();
   });

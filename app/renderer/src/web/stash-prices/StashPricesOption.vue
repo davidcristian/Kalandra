@@ -13,7 +13,7 @@ import { useI18nNs } from "@/web/i18n";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import PriceSwitch from "@/web/screen-reading/PriceSwitch.vue";
 import { configProp, requireWidget } from "../settings/utils";
-import { setStashPricesEnabled, type StashPricesWidget } from "./widget";
+import type { StashPricesWidget } from "./widget";
 
 /** The switch of stash prices, which need the estimated value. */
 export default defineComponent({
@@ -36,7 +36,7 @@ export default defineComponent({
       enabled: computed({
         get: () => widget.value.enabled,
         set: (value: boolean) => {
-          setStashPricesEnabled(widget.value, value && suggestedPrice.value);
+          widget.value.enabled = value && suggestedPrice.value;
         },
       }),
     };

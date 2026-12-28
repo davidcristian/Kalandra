@@ -1,50 +1,18 @@
-import { describe, expect, it } from "vitest";
-import { emptyTabText } from "@/web/stash-prices/pricing-text";
-import { placed } from "./fake-capture";
-import type { ReaderState } from "@/web/stash-prices/stash-reader";
+import { expect, it } from "vitest";
+import type { PauseReason } from "@/web/stash-prices/search-hold";
+import { barText } from "@/web/stash-prices/pricing-text";
 
-const translate = (key: string, values: Record<string, unknown>) =>
-  `${key} ${JSON.stringify(values)}`;
-
-function textFor(
-  state: Partial<ReaderState>,
-  account = "Name#1234",
-  isPriced = false,
-) {
-  return emptyTabText(
-    { status: "waiting", listings: [], tabs: [], ...state },
-    { tab: "kalandra", league: "Standard", account, isPriced },
-    translate,
+it.each<[string, PauseReason | null, string]>([
+  ["nothing more", null, ""],
+  ["a held search", "busy", " · pricing_busy {}"],
+  ["an open price check", "price-check-open", " · pricing_price_check_open {}"],
+])("the bar says how many items are priced, and %s", (_, paused, more) => {
+  const text = barText({ done: 3, total: 20 }, paused, (key, values) =>
+    [key.replace("stash_prices.", ""), JSON.stringify(values)].join(" "),
   );
-}
+  expect(text).toBe(`priced {"done":3,"total":20}${more}`);
+});
 
-describe("the line about a tab without items", () => {
-  it("names at most 5 tabs", () => {
-    const tabs = ["1", "2", "3", "4", "5"];
-    expect(textFor({ tabs })).toContain('"5\\""}');
-    const more = textFor({ tabs: [...tabs, "6"] });
-    expect(more).toContain('"5\\", ..."}');
-    expect(more).not.toContain("6");
-  });
-
-  it("asks for the number of the account name only when no item was found", () => {
-    expect(textFor({}, "Name")).toContain("no_account_number");
-    expect(textFor({})).toContain("stash_prices.no_items {");
-    expect(textFor({ tabs: ["7"] }, "Name")).toContain("no_items_in_tab");
-  });
-
-  it("says first that the items of the tab have a price, unless the tab has others", () => {
-    const priced = (state: Partial<ReaderState>) =>
-      textFor(state, "Name#1234", true);
-    expect(priced({ tabs: ["7"] })).toBe(
-      'stash_prices.priced_tab {"tab":"kalandra"}',
-    );
-    expect(priced({ listings: [placed({ x: 0, y: 0, w: 1, h: 1 })] })).toBe(
-      null,
-    );
-  });
-
-  it("is not there before a check ended", () => {
-    expect(textFor({ status: "checking" })).toBeNull();
-  });
+it("the bar counts nothing before the first item", () => {
+  expect(barText({ done: 0, total: 0 }, null, (key) => key)).toBe("");
 });

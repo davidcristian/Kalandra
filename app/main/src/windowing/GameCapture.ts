@@ -83,9 +83,8 @@ export class GameCapture {
 
   /** Allows one capture for a click on a button that reads the window, which counts as a press of the hotkey. */
   readonly takeClick = (id: string): ClickResult => {
-    const canRead =
-      (id === OPEN_BUTTON || id === MODE_BUTTON) && this.allowOnce();
-    // The pricing mode right after the hotkey uses the picture of the hotkey
+    const canRead = [OPEN_BUTTON, MODE_BUTTON].includes(id) && this.allowOnce();
+    // The buttons of the marks right after the hotkey use the picture of the hotkey
     return { isAllowed: id !== OPEN_BUTTON || canRead, canRead };
   };
 

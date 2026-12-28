@@ -8,9 +8,8 @@ import {
 } from "@/web/stash-prices/highlight-marks";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import { RITUAL_SIZE } from "@/web/stash-prices/ritual-grid";
-import { countPrices } from "@/web/stash-prices/pricer-state";
+import { countDone } from "@/web/stash-prices/price-counts";
 import { stashGrid, tabSize } from "@/web/stash-prices/stash-grid";
-import { placed } from "./fake-capture";
 
 // Divine Orbs per unit in the price file fixture of services/prices/tests
 const UNIT_PRICES: Record<string, number> = {
@@ -37,7 +36,6 @@ function input(
   items: Array<[x: number, y: number, w: number, h: number, ListingPrice?]>,
   more: Partial<HighlightInput> = {},
 ): HighlightInput {
-  const listings = items.map(([x, y, w, h]) => placed({ x, y, w, h }));
   const prices = new Map(
     items.flatMap(([x, y, , , price]) =>
       price ? [[`item-${x}-${y}`, price] as const] : [],
@@ -50,9 +48,9 @@ function input(
     folder: true,
     controller: false,
     grid: GRID,
-    listings,
+    items: items.map(([x, y, w, h]) => ({ id: `item-${x}-${y}`, x, y, w, h })),
     prices,
-    counts: countPrices(prices),
+    counts: { done: countDone(prices), total: items.length },
     threshold: 0.1173,
     toggles: BOTH,
     alignmentView: false,
@@ -97,7 +95,7 @@ describe("the trash threshold", () => {
   });
 });
 
-describe("the mark of a listing", () => {
+describe("the mark of an item", () => {
   it.each([
     [priced(0.5), "valuable"],
     [priced(0.1173), "valuable"],
@@ -255,7 +253,7 @@ describe("the view over the stash", () => {
     expect(view).toEqual({ marks: [], bar: null, cells: null });
   });
 
-  it("draws no mark for a listing the pricer has not queued yet, and an empty bar for no listings", () => {
+  it("draws no mark for an item without a click, and an empty bar for no items", () => {
     expect(highlightView(input([[0, 0, 1, 1]])).marks).toEqual([]);
     expect(highlightView(input([])).bar).toMatchObject({
       done: 0,

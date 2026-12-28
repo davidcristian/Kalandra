@@ -50,7 +50,8 @@ export interface PricingInput {
   threshold: number | null;
 }
 
-function boxState(
+/** Returns what the box of an item shows. */
+export function boxState(
   price: ListingPrice | undefined,
   threshold: number | null,
 ): BoxState {
@@ -95,16 +96,13 @@ export function pricingBoxes(input: PricingInput): PricingBox[] {
 /** The progress bar and the buttons right of it. */
 export interface BarParts<T extends Rect> {
   bar: T;
-  /** The button of the pricing mode, or null without that mode. */
-  mode: Rect | null;
+  /** The button of the pricing mode. */
+  mode: Rect;
   close: Rect;
 }
 
 /** Returns the progress bar without its right end, and the buttons there. */
-export function splitBar<T extends Rect>(
-  bar: T,
-  hasMode: boolean,
-): BarParts<T> {
+export function splitBar<T extends Rect>(bar: T): BarParts<T> {
   let end = bar.left + bar.width;
   const take = (widthInHeights: number): Rect => {
     const width = widthInHeights * bar.height;
@@ -113,18 +111,8 @@ export function splitBar<T extends Rect>(
     return { left, top: bar.top, width, height: bar.height };
   };
   const close = take(CLOSE_WIDTH);
-  const mode = hasMode ? take(MODE_WIDTH) : null;
+  const mode = take(MODE_WIDTH);
   return { bar: { ...bar, width: end - bar.left }, mode, close };
-}
-
-/** Returns the place of a note under the progress bar and its buttons. */
-export function noteRect({ bar, close }: BarParts<Rect>): Rect {
-  return {
-    left: bar.left,
-    top: bar.top + (1 + 2 * GAP) * bar.height,
-    width: close.left + close.width - bar.left,
-    height: bar.height,
-  };
 }
 
 /** Returns a button for main, which takes its click while the game is active. */

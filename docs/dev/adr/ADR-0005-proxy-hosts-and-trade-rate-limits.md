@@ -65,16 +65,14 @@ minutes, far fewer than the one request per 5 seconds that each limiter set allo
 rules. A click starts one load and no second one while it runs, so the rest of the rate is the speed of the user's
 own clicks.
 
-**7. The User-Agent names the feature that sends a request.** It is Electron's own, with `kalandra-queue` in place of the
-app's name for the automatic searches and fetches of the stash tab and the Expedition gems, and `kalandra-main` for the
-price check window, the stash items, Ritual items and gems that the user clicks, and every other request
-(`user-agent.ts` in `app/main/src/`). The page names the sender in the `x-kalandra-proxy` header, by the third argument of
-`Host.proxy`. Reason: Grinding Gear Games can then block one of the two and leave the other. A new feature that searches without a click for each item sends as the queue.
+**7. The User-Agent names the app `kalandra-main`.** It is Electron's own with that name (`user-agent.ts` in `app/main/src/`), for every
+request and for the built-in browser. Until 2026-12-28 the searches that no click started had `kalandra-queue`, so that Grinding Gear Games
+could block them alone. A new feature that searches without a key press or a click for each item gets its own name again.
 
 ## Consequences
 
-- Cloudflare accepts a passed bot check only with the User-Agent that passed it. The built-in browser sends the one of
-  `kalandra-main`, so a check passed there counts for the price check, and may not count for the queue.
+- Cloudflare accepts a passed bot check only with the User-Agent that passed it. The built-in browser sends the same
+  one, so a check passed there counts for the price check.
 - Search, exchange and fetch results are cached for 300 seconds (`CACHE_TTL` in
   `app/renderer/src/web/price-check/trade/Cache.ts`), so the same query repeated within that time sends no new request.
 - A change that sends the league, stat or item list requests more often than decision 6 lists updates that decision
@@ -102,4 +100,4 @@ price check window, the stash items, Ritual items and gems that the user clicks,
 - [Main process module](../modules/main.md): `HttpProxy` and the server it listens on.
 - [ADR-0004](ADR-0004-process-boundary.md): the `/proxy` route as part of the process boundary.
 - [ADR-0006](ADR-0006-own-price-service.md): the price service host on the list.
-- [ADR-0012](ADR-0012-background-trade-searches.md): the one feature that sends trade searches without a key press.
+- [ADR-0012](ADR-0012-background-trade-searches.md): which searches start, and what they wait for.

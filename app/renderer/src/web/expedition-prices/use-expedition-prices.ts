@@ -22,7 +22,6 @@ export type SearchState =
   | "failed"
   | "queued"
   | "searching"
-  | "budget-reached"
   | "too-few";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
@@ -82,13 +81,7 @@ export const useExpeditionPrices = createGlobalState(() => {
     const status = gems.priceOf(gem)?.status;
     if (status === "priced") return null;
     if (status === "searching" || status === "too-few") return status;
-    if (gems.isQueued(gem)) {
-      return gems.state.paused === "budget-reached"
-        ? "budget-reached"
-        : "queued";
-    }
-    if (AppConfig().alternativePricing) return status ?? "offer";
-    return status === "failed" ? null : "queued";
+    return gems.isQueued(gem) ? "queued" : (status ?? "offer");
   }
 
   function hide() {
@@ -159,26 +152,11 @@ export const useExpeditionPrices = createGlobalState(() => {
     if (gem) gems.ask(gem);
   }
 
-  /** Searches every gem of the panel that has no price, from the top. */
-  function searchAll() {
-    rewards.value.forEach((_, row) => {
-      searchRow(row);
-    });
-  }
-
   watch(
-    () =>
-      [
-        rewards.value,
-        poeninja.loadedAt.value,
-        AppConfig().alternativePricing,
-        AppConfig().exactGemLevels,
-      ] as const,
-    ([, loaded, onClick, exact], [, , , wasExact]) => {
+    () => AppConfig().exactGemLevels,
+    () => {
       // The gems that wait were asked for with the other levels
-      if (exact !== wasExact) gems.dropQueue();
-      // Only the price file tells which gems need a search
-      if (loaded && !onClick) searchAll();
+      gems.dropQueue();
     },
   );
 

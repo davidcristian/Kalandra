@@ -59,3 +59,40 @@ export function addMaxItems(widgets: Array<Record<string, unknown>>): void {
     widget.maxItems ??= widget.quadTab ? 576 : 144;
   }
 }
+
+/** The settings of the searches that started by themselves, and of the picture, which is always taken now. */
+const LISTING_SETTINGS = [
+  "intervalMinutes",
+  "searchBudget",
+  "maxItems",
+  "captureEnabled",
+];
+
+/**
+ * Removes the settings of the searches that started by themselves from a config of version 74, and hides the panel
+ * that showed them.
+ */
+export function removeListingSettings(config: {
+  widgets: Array<Record<string, unknown>>;
+}): void {
+  Reflect.deleteProperty(config, "alternativePricing");
+  for (const widget of config.widgets) {
+    if (widget.wmType !== "stash-prices") continue;
+    for (const key of LISTING_SETTINGS) Reflect.deleteProperty(widget, key);
+    widget.wmWants = "hide";
+    widget.wmFlags = ["invisible-on-blur", "menu::skip"];
+  }
+}
+
+/** The settings that named and placed the tab without a picture of it. */
+const TAB_SETTINGS = ["tabName", "quadTab", "folderTab", "controllerLayout"];
+
+/** Removes the settings of the tab from a config of version 75. */
+export function removeTabSettings(
+  widgets: Array<Record<string, unknown>>,
+): void {
+  for (const widget of widgets) {
+    if (widget.wmType !== "stash-prices") continue;
+    for (const key of TAB_SETTINGS) Reflect.deleteProperty(widget, key);
+  }
+}

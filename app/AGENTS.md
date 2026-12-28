@@ -45,8 +45,8 @@ default instead, so its result stays the same. A setting that `main` needs also 
   deliberate change to that list. The official trade site bans clients that exceed its rate limits, so every search,
   fetch and exchange request goes through the `RateLimiter` sets in
   `app/renderer/src/web/price-check/trade/common.ts`
-  ([ADR-0005](../docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). Only the stash prices search
-  without a key press, within the user's budget ([ADR-0012](../docs/dev/adr/ADR-0012-background-trade-searches.md)).
+  ([ADR-0005](../docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). No search
+  starts without a key press or a click of the user ([ADR-0012](../docs/dev/adr/ADR-0012-background-trade-searches.md)).
 - **Prices come from Kalandra's price service.** `app/renderer/src/web/background/Prices.ts` reads its files and
   searches their raw text, so follow [services/AGENTS.md](../services/AGENTS.md#prices) before changing how.
 - **Widgets register in one place.** A widget is a Vue component with a static `widget: WidgetSpec`, added by one

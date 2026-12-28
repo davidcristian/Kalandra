@@ -2,23 +2,25 @@ import { createGlobalState } from "@vueuse/core";
 import { computed } from "vue";
 import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
+import { canCapture } from "@/web/screen-reading/can-capture";
 import { overlayPrices } from "@/web/screen-reading/price-overlay";
+import { useViewport } from "@/web/screen-reading/viewport";
 import { requireWidget } from "@/web/settings/utils";
 import { highlightView, itemRect, thresholdInDivine } from "./highlight-marks";
 import {
+  boxState,
   CLOSE_BUTTON,
   itemId,
   MODE_BUTTON,
-  noteRect,
   pricingBoxes,
   readingButton,
   splitBar,
 } from "./pricing-mode";
+import { countDone } from "./price-counts";
+import { useSpotPrices } from "./use-spot-prices";
 import { usePicturePricer } from "./use-picture-pricer";
 import { usePricingMode } from "./use-pricing-mode";
-import { picksItems, useStashDetector } from "./use-stash-detector";
-import { useStashPricer } from "./use-stash-pricer";
-import { useStashReader } from "./use-stash-reader";
+import { useStashDetector } from "./use-stash-detector";
 import type { StashPricesWidget } from "./widget";
 
 /**
@@ -26,11 +28,11 @@ import type { StashPricesWidget } from "./widget";
  * which `OverlayWindow.vue` counts as something to show while the game is active.
  */
 export const useStashHighlights = createGlobalState(() => {
-  const reader = useStashReader();
-  const pricer = useStashPricer();
   const detector = useStashDetector();
   const pricingMode = usePricingMode();
-  const picturePricer = usePicturePricer();
+  const { prices } = usePicturePricer();
+  const { spots } = useSpotPrices();
+  const viewport = useViewport();
   const poeninja = usePoeninja();
   const widget = () =>
     requireWidget<StashPricesWidget>("stash-prices", AppConfig());
@@ -51,49 +53,47 @@ export const useStashHighlights = createGlobalState(() => {
   });
 
   const showsGrid = computed(
-    () => overlayPrices(AppConfig()).stash && widget().alignmentView,
+    () =>
+      overlayPrices(AppConfig()).stash &&
+      canCapture() &&
+      widget().alignmentView,
   );
-  const common = computed(() => ({
-    open: detector.state.open,
-    size: detector.state.size,
-    ritual: detector.state.ritual,
-    folder: detector.state.folder,
-    controller: detector.state.controller,
-    grid: detector.state.grid,
-    threshold: threshold.value,
-    toggles: {
-      valuable: widget().highlightValuable,
-      trash: widget().highlightTrash,
-    },
-    alignmentView: showsGrid.value,
-  }));
-
-  /** The marks of the listings, or with the pricing mode those of the items in the picture. */
-  const marked = computed(() => {
-    if (!picksItems()) {
-      return highlightView({
-        ...common.value,
-        listings: reader.state.listings,
-        prices: pricer.state.prices,
-        counts: pricer.state.counts,
-      });
-    }
-    return highlightView({
-      ...common.value,
-      listings: detector.state.items.map((item) => ({
+  /** The marks of the priced items, whether or not the pricing mode shows its boxes over them. */
+  const marked = computed(() =>
+    highlightView({
+      open: detector.state.open,
+      size: detector.state.size,
+      ritual: detector.state.ritual,
+      folder: detector.state.folder,
+      controller: detector.state.controller,
+      grid: detector.state.grid,
+      threshold: threshold.value,
+      toggles: {
+        valuable: widget().highlightValuable,
+        trash: widget().highlightTrash,
+      },
+      alignmentView: showsGrid.value,
+      items: detector.state.items.map((item) => ({
         ...item,
         id: itemId(item),
       })),
-      prices: picturePricer.prices.value,
-      counts: picturePricer.counts.value,
-    });
-  });
+      prices: prices.value,
+      counts: {
+        done: countDone(prices.value),
+        total: canCapture() ? detector.state.items.length : spots.value.length,
+      },
+    }),
+  );
 
   const view = computed(() => {
     const { marks, bar, cells } = marked.value;
-    const parts = bar && splitBar(bar, picksItems());
-    const { items, grid, size } = detector.state;
-    const { mismatch } = detector.state;
+    const parts = bar && splitBar(bar);
+    const { grid, size } = detector.state;
+    // The whole tab, whose clicks do nothing beside the items
+    const tab = itemRect({ x: 0, y: 0, w: size.columns, h: size.rows }, grid);
+    // Without a picture nothing tells where the items are, so a click counts everywhere
+    const { width, height } = viewport.value;
+    const area = canCapture() ? tab : { left: 0, top: 0, width, height };
     const isPricing = parts !== null && pricingMode.isOn.value;
     return {
       marks: isPricing ? [] : marks,
@@ -102,19 +102,22 @@ export const useStashHighlights = createGlobalState(() => {
       boxes: isPricing
         ? pricingBoxes({
             grid,
-            items,
-            prices: picturePricer.prices.value,
+            items: detector.state.items,
+            prices: prices.value,
             threshold: threshold.value,
           })
         : [],
+      spots: parts
+        ? spots.value.map(({ price, ...spot }) => ({
+            ...spot,
+            state: boxState(price, threshold.value),
+            price: price.status === "priced" ? price : null,
+          }))
+        : [],
       modeButton: parts?.mode ?? null,
       closeButton: parts?.close ?? null,
-      mismatch:
-        parts && mismatch ? { reason: mismatch, ...noteRect(parts) } : null,
-      // The whole tab, whose clicks do nothing beside the items
-      shield: isPricing
-        ? itemRect({ x: 0, y: 0, w: size.columns, h: size.rows }, grid)
-        : null,
+      shield: isPricing ? area : null,
+      reading: parts !== null && detector.state.reading ? tab : null,
     };
   });
 

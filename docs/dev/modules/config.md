@@ -16,10 +16,10 @@ old one and keep that file, so a saved config must survive every update: this is
 - `Config` is the type of the whole config. Its fields: `configVersion`, `leagueId?`, `overlayKey`,
   `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `alwaysShowOverlay`, `disableSettingsAnimation`, `autoSaveSettings`, `hideOverlayOnBlur`, `restoreClipboard`,
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`,
-  `windowTitle`, `logKeys`, `alternativePricing`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
+  `windowTitle`, `logKeys`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
   `widgets`, `logItems` (whether the Library widget can write items to a CSV file), `exactGemLevels`,
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
-- `defaultConfig()` returns a new default config with `configVersion` 73. Among its defaults: `overlayKey` is
+- `defaultConfig()` returns a new default config with `configVersion` 75. Among its defaults: `overlayKey` is
   `Shift + Space`, `windowTitle` is `Path of Exile 2`, `language` is `en`, `realm` is `pc-ggg`, `fontSize` is 16,
   `stashScroll`, `restoreClipboard` and `autoSaveSettings` are true, and `alwaysShowOverlay`, `hideOverlayOnBlur`, `readClientLog` and `logItems` are false.
   `commands` has six entries: `/hideout` on `F5`, `/exit` on `F9`, and `@last ty`, `/invite @last`,
@@ -81,7 +81,7 @@ old one and keep that file, so a saved config must survive every update: this is
   runs `addWaystoneMarks()` in `map-check/saved-marks.ts`: Gold found and Abyss marks get a copy under their Waystone ref.
   The `< 49` step sets `expeditionPrices` of a price check widget to false ([expedition-prices.md](expedition-prices.md)),
   `addQuadTab()` in `< 50` sets a stash prices widget's `quadTab` to false, `addTabPlace()` in `< 64` its `folderTab` to true and `controllerLayout` to false, and `addScreenReading()` in `< 51` moves its `toggleKey` to `screenReading`.
-  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, `< 60` `alwaysShowOverlay` to false, `< 61` `disableSettingsAnimation` to false, `< 62` `screenReading.buttonOnRight` to false, and `addPriceOverlay()` in `< 63` `priceOverlay` to whether any prices over the game are on. `resetUnusedFolder()` in `< 65` sets `folderTab` to false while stash prices are off and the grid correction is 0, since a config in use keeps its place. `< 66` removes `showReferral`, `< 67` sets `autoSaveSettings` to false, `< 68` replaces `enableAlphas` and `alphas` by `logItems`, `< 69` sets `exactGemLevels` to false, and `addSearchDefaults()` in `< 70` replaces the price check's `rememberCurrency` and `rememberListingType` by `defaultCurrency` and `listingType`. `< 71` sets the item check `filterBladeKey` to null, `< 72` the price check `showItemCheck` to false, and `addMaxItems()` in `< 73` the stash prices `maxItems` to the slots of a regular or a quad tab.
+  `< 53` sets `showReferral` to true, and `addControllerConfig()` in `< 54` adds `controller` with the buttons of `< 52`, and `addOverlayButtons()` in `< 55` gives the overlay key L3 and R3 when both are free. `< 56` sets `alternativePricing` to false, and `< 57` `screenReading.showButton` to true. `< 58` removes `screenReading.searchKey` and its controller buttons, `< 59` sets `ritualPrices` to false, `< 60` `alwaysShowOverlay` to false, `< 61` `disableSettingsAnimation` to false, `< 62` `screenReading.buttonOnRight` to false, and `addPriceOverlay()` in `< 63` `priceOverlay` to whether any prices over the game are on. `resetUnusedFolder()` in `< 65` sets `folderTab` to false while stash prices are off and the grid correction is 0, since a config in use keeps its place. `< 66` removes `showReferral`, `< 67` sets `autoSaveSettings` to false, `< 68` replaces `enableAlphas` and `alphas` by `logItems`, `< 69` sets `exactGemLevels` to false, and `addSearchDefaults()` in `< 70` replaces the price check's `rememberCurrency` and `rememberListingType` by `defaultCurrency` and `listingType`. `< 71` sets the item check `filterBladeKey` to null, `< 72` the price check `showItemCheck` to false, and `addMaxItems()` in `< 73` the stash prices `maxItems` to the slots of a regular or a quad tab. `< 74` removes `gameConfig`. `removeListingSettings()` in `< 75` removes `alternativePricing` and the stash prices `intervalMinutes`, `searchBudget`, `maxItems` and `captureEnabled`, and hides the panel they had. `removeTabSettings()` in `< 76` removes the stash prices `tabName`, `quadTab`, `folderTab` and `controllerLayout`.
 - `initConfig()` loads the config at start and listens for `MAIN->CLIENT::config-changed`. With no contents from
   main it uses `defaultConfig()`, and otherwise `upgradeConfig()` of the parsed file. `Host.configProblem` keeps
   the `ConfigProblem` main sent, and `LoadingAnimation.vue` names it, with the file's path, in the banner it shows
@@ -155,8 +155,8 @@ old one and keep that file, so a saved config must survive every update: this is
 
 - A change to the config shape follows [the one hard rule](../../../app/AGENTS.md#the-one-hard-rule). A widget's
   default goes in its `initInstance()` or `defaultInstances()`, which `defaultConfig()` calls.
-- `defaultConfig()` returns `configVersion` 51, so the next step is `if (config.configVersion < 52)`, ending with
-  `config.configVersion = 52`, and `defaultConfig()` then returns 52. No `< 20` and no `< 34` step exists. The code between the `< 21` and `< 22` steps runs on every
+- `defaultConfig()` returns `configVersion` 75, so the next step is `if (config.configVersion < 76)`, ending with
+  `config.configVersion = 76`, and `defaultConfig()` then returns 76. No `< 20` and no `< 34` step exists. The code between the `< 21` and `< 22` steps runs on every
   load and sets two fields when they are missing: `enableHotkeys`
   on each stash search widget, and `logKeys`.
 - The `< 29` step sets `tipsFrequency` to Never on every config older than version 29, which Exiled Exchange 2
@@ -224,7 +224,7 @@ profiles stays the same, and that a version 28 or 32 config still gets `generati
 43` step removes `modOpts`. For the `< 44` step it checks that a version 43 config gets `suggestedPrice` on every price
 check widget. For the `< 45` step it checks that a version 44 config gets the stash prices widget with the `wmId` after
 a widget the user added, and that a stash prices widget it has stays without a second one. For the `< 46` and `< 47`
-steps it checks that a version 45 config gets the three settings of stash detection and a version 46 config the four of
+steps it checks that a version 45 config gets the grid correction and a version 46 config the four of
 the marks, and keeps the ones it has. It runs the real `initConfig()` with a fake `Host.getConfig()` and checks that a
 saved config loads as `upgradeConfig()` returns it, that a config without the price check or another single instance
 widget gets the default one with a new `wmId` and a log line, that a version 32 config without a library widget gets the

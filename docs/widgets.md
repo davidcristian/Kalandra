@@ -29,9 +29,8 @@ The main button bar is the widget in the top left corner of the overlay.
 
 - **A button for each hidden widget.** Click it to show that widget. The button shows the widget title or an icon:
   the cog opens the [Settings window](/settings), the magnifier shows Item search, `XP` shows the
-  [XP tracker](/xp-tracker) while `Allow reading of Client.txt file` is checked in Settings, the book shows the
-  Library widget while `Enable the Library widget` is checked, and the tags icon shows
-  [Stash prices](/stash-prices) while it and `Enable price overlay` are checked. A widget with no title
+  [XP tracker](/xp-tracker) while `Allow reading of Client.txt file` is checked in Settings, and the book shows the
+  Library widget while `Enable the Library widget` is checked. A widget with no title
   shows `#` and a number.
 - **The three dots.** Hover over them to show the `add widget…` menu, then click a name to add a new widget of that
   type: `Stopwatch`, `Stash search`, `Image strip` or `Notepad`. You can add any number of each. The other widgets
@@ -51,7 +50,7 @@ Hover over a widget to show its buttons. Not every widget has all three:
 | --- | --- |
 | Stash search, Image strip, Notepad | `hide`, `edit`, `delete` |
 | Stopwatch | `edit`, `delete` |
-| XP tracker, Library, Stash prices, Item info, Map check | `hide`, `edit` |
+| XP tracker, Library, Item info, Map check | `hide`, `edit` |
 | Item search | `hide` |
 | Main button bar, Price check, Settings window | none |
 
@@ -111,7 +110,7 @@ register because it presses them itself to copy items and to type into the game.
 - [Price check](/price-check), [Item info](/item-info) and [Map check](/map-check) open when you press their
   hotkeys over an item.
 - [Stash search](/stash-search) types saved searches into the stash search box.
-- [Stash prices](/stash-prices) prices the items in a public stash tab of yours.
+- [Stash prices](/stash-prices) prices the items of a stash tab.
 - [XP tracker](/xp-tracker) shows your experience multiplier while you level.
 - [Extra widgets](/extra-widgets) covers the image strip, stopwatch, notepad and item search.
 - [Item data](/item-data) covers the Library widget.

@@ -1,9 +1,9 @@
 # Stash prices reads trade text in another language only in part
 
-**Status:** open
+**Status:** declined 2026-12-28
 **Area:** trade
-**Origin:** [app/renderer/src/web/stash-prices/mod-text.ts](../../../../app/renderer/src/web/stash-prices/mod-text.ts)
-**Verified:** 2026-10-28
+**Origin:** [app/renderer/src/web/stash-prices/price-item.ts](../../../../app/renderer/src/web/stash-prices/price-item.ts)
+**Verified:** 2026-12-28
 
 `listingItemText()` writes the header of each explicit modifier with its tier and name only when the
 app language's `MODIFIER_LINE` client string reads them back (`header()` in `mod-text.ts`). In
@@ -25,3 +25,4 @@ language, or the panel says why every item is unreadable.
 
 - 2026-10-28: Left for later by the stash prices pricer, which wrote the converter and tested it in
   English.
+- 2026-12-28: Declined. The app no longer reads the listings of the user, so nothing converts one to item text.

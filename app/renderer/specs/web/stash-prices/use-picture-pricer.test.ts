@@ -45,7 +45,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("searches an item that the user clicked as main, not as the queue", async () => {
+it("searches a copied item once and prices it from the listings", async () => {
   const site = new FakeTradeSite();
   site.offers = [10, 12, 14].map((amount, at) => {
     const offer = copyOf(SAVED[0], `offer-${at}`, "Shop");
@@ -55,10 +55,10 @@ it("searches an item that the user clicked as main, not as the queue", async () 
   });
   const { Host } = await import("@/web/background/IPC");
   const { PRICE_HOST } = await import("@/web/background/price-source");
-  vi.mocked(Host.proxy).mockImplementation(async (url, init, sender) =>
+  vi.mocked(Host.proxy).mockImplementation(async (url, init) =>
     String(url).startsWith(PRICE_HOST)
       ? new Response(fs.readFileSync(PRICE_FILE))
-      : await site.proxy(url, init, sender),
+      : await site.proxy(url, init),
   );
   const { usePoeninja } = await import("@/web/background/Prices");
   const poeninja = usePoeninja();
@@ -83,5 +83,5 @@ it("searches an item that the user clicked as main, not as the queue", async () 
   await vi.advanceTimersByTimeAsync(10_000);
 
   expect(pricer.prices.value.get("a")?.status).toBe("priced");
-  expect(site.senders).toEqual(["main", "main"]);
+  expect([site.searches.length, site.fetches.length]).toEqual([1, 1]);
 });

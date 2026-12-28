@@ -1,11 +1,11 @@
 # ADR-0013: Kalandra reads the game window once per key press, and keeps no picture
 
-**Status:** Accepted (2026-12-23)
+**Status:** Accepted (2026-12-28)
 
 ## Context
 
-The stash prices ([ADR-0012](ADR-0012-background-trade-searches.md)) mark the items of one public stash tab while the user
-has that tab open in the game, and the Expedition prices ([ADR-0014](ADR-0014-expedition-capture.md)) price the rewards
+The stash prices ([ADR-0012](ADR-0012-background-trade-searches.md)) price the items of the stash tab that the user
+has open in the game, and the Expedition prices ([ADR-0014](ADR-0014-expedition-capture.md)) price the rewards
 of a panel. The game tells no other program which panel or tab it shows: `Client.txt` has no line for either. What remains
 is the pixels of the game window.
 
@@ -38,12 +38,11 @@ The page reads all it needs from that copy. Reason: a stream that stays open is 
 
 **3. The game window alone, for the overlay page, on Windows, while the user turned it on.** Main grants the window that
 `desktopCapturer.getSources()` lists under the window title setting, the title `electron-overlay-window` attaches to. It
-grants it only to the main frame of the overlay window's page, and only while stash prices with its
-**Detect tab automatically** setting, the Ritual prices or the Expedition prices are on (`stashCapture` and `expeditionPrices` of
+grants it only to the main frame of the overlay window's page, and only while the stash prices, the Ritual prices or the Expedition prices are on (`stashCapture` and `expeditionPrices` of
 `HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
 
-**4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, whether the
-tab matches, and the rewards. No picture is stored or logged, and main gets only the image of the reward names
+**4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, the places of the
+items, and the rewards. No picture is stored or logged, and main gets only the image of the reward names
 ([ADR-0014](ADR-0014-expedition-capture.md)). Reason: the pixels can show other players' names.
 
 **5. It reads, and never acts.** Kalandra presses no key and clicks nothing to open the stash, to change tabs or to check
@@ -55,16 +54,16 @@ click and each turn of the wheel for the rewards, and a turn with `Ctrl`, which 
 Entering another area closes both. Reason: a price beside another row is wrong, and one that goes early costs one key
 press.
 
-**7. A press shows the stash marks only on the user's tab.** The page compares the cells of the grid with the places of the
-listings, as [stash detection](../modules/stash-detection.md) says, and a note says why nothing shows. Reason: marks over
-another tab name wrong prices.
+**7. A press that finds no stash grid shows nothing.** A note then says so. Reason: boxes beside the items would price others.
 
 **8. A note names the key.** With `Client.txt` read, the page shows it for 5 seconds when the player enters a hideout
 or an Expedition logbook. Each has a setting that leaves it out. Reason: the log is the one source that
 the rules let Kalandra read without a key press, and it names those areas.
 
-**9. Without a capture, the key shows the marks where the settings place them.** That is on Linux and macOS, and with the
-setting off. Under Wayland a window capture goes through the desktop portal, which shows its own picker, and macOS asks
+**9. Without a capture, the key shows only the buttons.** That is on Linux and macOS, where a click prices the item under the mouse
+([ADR-0012](ADR-0012-background-trade-searches.md), decision 5). They are under the place of a normal tab, and in a map above that of the window of a Ritual with
+mouse and keyboard, since both follow the window's height. Under Wayland a window capture goes through the
+desktop portal, which shows its own picker, and macOS asks
 for the screen recording permission, and no one has checked either with the game.
 
 **10. A click on the button above the experience bar counts as the key press.** `ReadingInput` in main sees the mouse button go
@@ -72,9 +71,9 @@ down and up on it, and only then `allowOnce()` allows one picture, with the same
 manual key press and not a click, so this reads them as one deliberate input of the user for one reading. `showButton`
 turns it off. Reason: a player with one hand on the mouse can then use the prices.
 
-**10a. A click that enters the pricing mode counts as the key press too.** (2026-12-28) It allows one picture under the same limit,
-and within 1.1 seconds of the hotkey the mode uses the picture of the hotkey. Reason: the player can change the tab after the
-hotkey, and the mode then had the items of the tab before.
+**10a. A click that enters the pricing mode counts as the key press too.** It allows one picture under the same limit,
+and within 1.1 seconds of the hotkey it uses the picture of the hotkey. Reason: the player can change the tab after the
+hotkey, and the mode would then have the items of the tab before.
 
 **11. With a controller, a press on an item puts the mouse on it and copies it.** The user moves the overlay's own cursor to the
 item, and one press gives one move of the mouse and one copy. Reason: the game copies what is under the mouse, and finding the
@@ -85,8 +84,7 @@ selection of the game would need more pictures. `SetCursorPos` of Windows moves 
 - The user pages say what is captured, when, and that nothing is kept.
 - Prices do not follow a list that scrolls or a stash that closes with a controller, of which Kalandra uses only the set
   buttons.
-- Items that moved after the last check of the trade site count against the match, so the user can have to wait for the
-  next check and press again.
+- After the user moves items, the boxes are at the old places until the next press.
 - Windows can draw a yellow border around the game for the moment of the capture.
 - On 2026-10-28, on Windows 11 with Electron 44.9.3, a fake game window was captured this way: `getDisplayMedia()`
   resolved without a user gesture, and a translucent window over the stash was not in the frames. On 2026-12-23 the

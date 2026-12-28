@@ -7,7 +7,7 @@ import {
   recognize,
   shortRows,
 } from "@specs/web/expedition-prices/captures";
-import { fakeFrame, placed } from "@specs/web/stash-prices/fake-capture";
+import { fakeFrame } from "@specs/web/stash-prices/fake-capture";
 import {
   NORMAL_TAB,
   SyntheticFrame,
@@ -31,13 +31,14 @@ const game = vi.hoisted(() => ({
   image: null as unknown,
   readings: 0,
   failure: null as Error | null,
+  wait: null as Promise<void> | null,
 }));
-const mode = { onClick: false };
 const trade = vi.hoisted(() => ({ searched: [] as string[] }));
 
 vi.mock("@/web/screen-reading/game-frame", () => ({
   readGameWindow: async () => {
     game.readings += 1;
+    await game.wait;
     if (game.failure) throw game.failure;
     return fakeFrame(game.image as PixelImage);
   },
@@ -74,23 +75,6 @@ vi.mock("@/web/expedition-prices/use-gem-pricer", async () => {
       }),
   };
 });
-
-const reader = vi.hoisted(() => ({
-  state: {
-    listings: [] as unknown[],
-    status: "waiting",
-    total: 1,
-    read: 1,
-  },
-  calls: [] as string[],
-}));
-vi.mock("@/web/stash-prices/use-stash-reader", () => ({
-  useStashReader: () => ({
-    state: reader.state,
-    enterHideout: () => reader.calls.push("hideout"),
-    tabOpened: (checks = 3) => reader.calls.push(`opened ${checks}`),
-  }),
-}));
 
 const LINES = [
   "1x Warding Rune of Hollowing",
@@ -129,7 +113,6 @@ async function start({ stash, rewards = true, config, userAgent }: Setup = {}) {
   vi.stubGlobal("navigator", { userAgent: userAgent ?? WINDOWS });
   setupTests({
     readClientLog: true,
-    alternativePricing: mode.onClick,
     widgets: [
       reactive(priceCheckWidgetMock({ expeditionPrices: rewards })),
       reactive({ ...stashPricesDefault(), wmId: 3, enabled: true, ...stash }),
@@ -211,10 +194,8 @@ beforeEach(() => {
   events = new EventTarget();
   game.readings = 0;
   game.failure = null;
+  game.wait = null;
   trade.searched = [];
-  mode.onClick = false;
-  reader.calls = [];
-  reader.state.listings = [placed({ x: 0, y: 0, w: 2, h: 3 })];
   vi.stubGlobal("window", {
     innerWidth: VIEW.width,
     innerHeight: VIEW.height,
@@ -256,7 +237,6 @@ describe("the hotkey that reads the game window", () => {
 
     await press(STASH);
     expect(marks.open).toBe(true);
-    expect(reader.calls).toEqual(["hideout", "opened 3"]);
 
     await press(STASH);
     expect(marks.open).toBe(false);
@@ -278,17 +258,16 @@ describe("the hotkey that reads the game window", () => {
     },
   );
 
-  it("finds a stash where the log names a map, but only in the picture", async () => {
+  it("finds a stash where the log names a map, only while stash prices are on", async () => {
     const { marks, note } = await start();
     await enter("MapWharf");
     await press(STASH);
     expect(marks.open).toBe(true);
-    expect(reader.calls).toEqual(["opened 3"]);
     expect(game.readings).toBe(1);
 
     await press(STASH);
     const { AppConfig } = await import("@/web/Config");
-    Object.assign(AppConfig().widgets[1], { captureEnabled: false });
+    Object.assign(AppConfig().widgets[1], { enabled: false });
     await press(STASH);
     expect(marks.open).toBe(false);
     expect(note.value?.text).toBe("screen_reading.no_panel");
@@ -310,7 +289,6 @@ describe("the hotkey that reads the game window", () => {
     await press(RITUAL);
     expect(marks.open).toBe(true);
     expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
-    expect(reader.calls).toEqual([]);
   });
 
   it.each([
@@ -325,34 +303,26 @@ describe("the hotkey that reads the game window", () => {
     expect(note.value?.text).toBe(text);
   });
 
-  it.each([
-    ["another tab is open", [placed({ x: 5, y: 5, w: 2, h: 3 })]],
-    ["no item was read yet", []],
-  ])(
-    "offers the pricing mode when %s, and checks the trade site once",
-    async (_, listings) => {
-      reader.state.listings = listings;
-      const { marks, note } = await start();
-      await enter("HideoutShrine");
-      await press(STASH);
+  it("offers the pricing mode for the tab", async () => {
+    const { marks, note } = await start();
+    await enter("HideoutShrine");
+    await press(STASH);
 
-      expect(marks.open).toBe(true);
-      expect(note.value).toBeNull();
-      expect(reader.calls).toEqual(["hideout", "opened 1"]);
-      expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
-        "pricing-mode",
-        "hide-marks",
-      ]);
-      await receive("MAIN->OVERLAY::reading-button", {
-        id: "pricing-mode",
-        canRead: true,
-      });
-      expect(sent).toContainEqual({
-        name: "OVERLAY->MAIN::focus-overlay",
-        payload: undefined,
-      });
-    },
-  );
+    expect(marks.open).toBe(true);
+    expect(note.value).toBeNull();
+    expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
+      "pricing-mode",
+      "hide-marks",
+    ]);
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "pricing-mode",
+      canRead: true,
+    });
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::focus-overlay",
+      payload: undefined,
+    });
+  });
 
   it("hides the prices without a note when the panel is gone", async () => {
     const { rows, note } = await start();
@@ -407,25 +377,56 @@ describe("the hotkey that reads the game window", () => {
       { userAgent: "(X11; Linux) Electron" },
       "MapWharf",
     ],
-  ])("reads nothing when %s", async (_, setup, area) => {
-    await start(setup);
+  ])("reads and shows nothing when %s", async (_, setup, area) => {
+    const { marks } = await start(setup);
     await enter(area);
     await press(PANEL);
 
-    expect(game.readings).toBe(0);
+    expect([game.readings, marks.open]).toEqual([0, false]);
   });
 
-  it.each<[string, Setup]>([
-    ["with the setting off", { stash: { captureEnabled: false } }],
-    ["outside Windows", { userAgent: "(X11; Linux) Electron" }],
-  ])("shows the marks without a reading %s", async (_, setup) => {
-    const { marks } = await start(setup);
+  it("shows the buttons under the tab without a reading outside Windows", async () => {
+    const { marks } = await start({ userAgent: "(X11; Linux) Electron" });
     await enter("HideoutShrine");
-    await press(NOTHING);
+    await press(STASH);
 
-    expect(marks.open).toBe(true);
-    expect(game.readings).toBe(0);
+    expect([marks.open, game.readings]).toEqual([true, 0]);
+    expect(lastShown()?.buttons.map(({ id }) => id)).toEqual([
+      "pricing-mode",
+      "hide-marks",
+    ]);
   });
+
+  it.each([
+    ["MapWharf", { ritual: true, stash: true }, "ritual"],
+    ["HideoutShrine", { ritual: true, stash: true }, "stash"],
+    ["MapWharf", { ritual: false, stash: true }, null],
+    ["HideoutShrine", { ritual: true, stash: false }, null],
+  ])(
+    "shows the buttons in %s outside Windows with %o on at the place of: %s",
+    async (area, { ritual, stash }, place) => {
+      const { marks } = await start({
+        userAgent: "(X11; Linux) Electron",
+        stash: { enabled: stash },
+        config: { ritualPrices: ritual },
+      });
+      await enter(area);
+      await press(NOTHING);
+
+      expect([marks.open, marks.ritual, game.readings]).toEqual([
+        place !== null,
+        place === "ritual",
+        0,
+      ]);
+      const { useStashHighlights } = await import(
+        "@/web/stash-prices/use-stash-highlights"
+      );
+      const bar = useStashHighlights().view.value.bar;
+      const grid = ritualGrid(VIEW, RITUAL_PLACES[0]);
+      // Above the first row of the window, and under the last one of the tab
+      if (place) expect((bar?.top ?? 0) < grid.top).toBe(place === "ritual");
+    },
+  );
 
   it("reads the panel in another language", async () => {
     const { rows } = await start({ config: { language: "de" } });
@@ -449,21 +450,16 @@ describe("the hotkey that reads the game window", () => {
 });
 
 describe("what main knows of the reading", () => {
-  it("gets no button while the key press itself starts the searches", async () => {
+  it("searches nothing until a gem's button is clicked", async () => {
     await start();
     await enter("MapWharf");
     await press(PANEL);
+    await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(trade.searched).toEqual(["Frostflame Nova"]);
-    expect(lastShown()).toEqual({
-      buttons: [],
-      closeOnClick: true,
-      closeOnWheel: "any",
-    });
+    expect(trade.searched).toEqual([]);
   });
 
   it("gets the buttons on the screen, and a click searches its gem", async () => {
-    mode.onClick = true;
     const { rows } = await start();
     await enter("MapWharf");
     await press(PANEL);
@@ -500,7 +496,7 @@ describe("what main knows of the reading", () => {
     await enter("HideoutShrine");
     await press(STASH);
     expect(lastShown()).toMatchObject({
-      buttons: [{ id: "hide-marks" }],
+      buttons: [{ id: "pricing-mode" }, { id: "hide-marks" }],
       closeOnClick: false,
       closeOnWheel: "ctrl",
     });
@@ -509,8 +505,6 @@ describe("what main knows of the reading", () => {
   });
 
   it("copies the clicked item of any tab in the pricing mode, and offers it again when the cursor left it", async () => {
-    mode.onClick = true;
-    reader.state.listings = [];
     await start();
     await enter("HideoutShrine");
     await press(STASH);
@@ -518,7 +512,6 @@ describe("what main knows of the reading", () => {
       "pricing-mode",
       "hide-marks",
     ]);
-    expect(reader.calls).not.toContain("opened 3");
 
     const { useStashHighlights } = await import(
       "@/web/stash-prices/use-stash-highlights"
@@ -568,10 +561,7 @@ describe("the pricing mode after the player changed the tab", () => {
     });
   };
 
-  /** Shows the marks over a tab that is not the listed one, or with the alternative price checking over any tab. */
-  async function open(onClick = false) {
-    mode.onClick = onClick;
-    reader.state.listings = [placed({ x: 4, y: 6, w: 1, h: 1 })];
+  async function open() {
     const started = await start();
     const { usePricingMode } = await import(
       "@/web/stash-prices/use-pricing-mode"
@@ -582,37 +572,29 @@ describe("the pricing mode after the player changed the tab", () => {
     return { ...started, isOn: usePricingMode().isOn };
   }
 
-  it.each([[true], [false]])(
-    "has the items of the open tab, with one more reading (alternative price checking: %s)",
-    async (onClick) => {
-      const { marks, isOn } = await open(onClick);
-      reader.state.listings = [];
-      game.image = otherTab;
-      await click();
-
-      expect(isOn.value).toBe(true);
-      expect(marks.items).toEqual([
-        { x: 8, y: 2, w: 2, h: 2 },
-        { x: 4, y: 6, w: 1, h: 1 },
-      ]);
-      expect(game.readings).toBe(2);
-    },
-  );
-
-  it("shows the prices of the listed tab, which need no click", async () => {
+  it("has the items of the open tab, with one more reading", async () => {
     const { marks, isOn } = await open();
-    reader.state.listings = [
-      placed({ x: 4, y: 6, w: 1, h: 1 }),
-      placed({ x: 8, y: 2, w: 2, h: 2 }),
-    ];
     game.image = otherTab;
     await click();
 
-    expect([marks.open, marks.mismatch, isOn.value]).toEqual([
-      true,
-      null,
-      false,
+    expect(isOn.value).toBe(true);
+    expect(marks.items).toEqual([
+      { x: 8, y: 2, w: 2, h: 2 },
+      { x: 4, y: 6, w: 1, h: 1 },
     ]);
+    expect(game.readings).toBe(2);
+  });
+
+  it("shows that it reads the tab from the click until the picture is read", async () => {
+    const { marks, isOn } = await open();
+    let send = () => {};
+    game.wait = new Promise((resolve) => (send = resolve));
+    await click();
+    expect([marks.reading, isOn.value]).toEqual([true, false]);
+
+    send();
+    await vi.advanceTimersByTimeAsync(0);
+    expect([marks.reading, isOn.value]).toEqual([false, true]);
   });
 
   it("gives the game the focus when the marks go, as when the player enters another area", async () => {
@@ -640,7 +622,7 @@ describe("the pricing mode after the player changed the tab", () => {
     ["the stash is closed", null, "screen_reading.no_tab", false],
     ["the picture fails", new Error("denied"), "screen_reading.failed", true],
   ])("stays off when %s", async (_, failure, text, isOpen) => {
-    const { marks, isOn, note } = await open(true);
+    const { marks, isOn, note } = await open();
     game.image = NOTHING;
     game.failure = failure;
     await click();
@@ -809,6 +791,11 @@ describe("entering an area", () => {
     },
   });
 
+  const onLinux = {
+    ...reading({}),
+    userAgent: "(X11; Linux) Electron",
+  };
+
   it.each<[string, Setup, string | undefined]>([
     ["HideoutShrine", {}, "press_stash"],
     ["ExpeditionLogBook_Reef", {}, "press_remnant"],
@@ -816,6 +803,7 @@ describe("entering an area", () => {
     ["MapHideoutShrine_Claimable", {}, undefined],
     ["G_Endgame_Town", {}, undefined],
     ["HideoutShrine", { stash: { enabled: false } }, undefined],
+    ["HideoutShrine", onLinux, "press_stash"],
     ["ExpeditionLogBook_Reef", { rewards: false }, undefined],
     [
       "HideoutShrine",
@@ -900,8 +888,6 @@ describe("the prices that a controller asks for", () => {
   }
 
   async function showStash(byController = true) {
-    mode.onClick = true;
-    reader.state.listings = [];
     const started = await start();
     await enter("HideoutShrine");
     await press(STASH, byController);
@@ -983,18 +969,8 @@ describe("the prices that a controller asks for", () => {
     });
   });
 
-  it.each<[string, () => Promise<unknown>]>([
-    ["with a key", async () => await showStash(false)],
-    [
-      "in the usual price checks",
-      async () => {
-        await start();
-        await enter("HideoutShrine");
-        await press(STASH, true);
-      },
-    ],
-  ])("leave the focus with the game %s", async (_, show) => {
-    await show();
+  it("leave the focus with the game with a key", async () => {
+    await showStash(false);
     expect(focusEvents()).toEqual([]);
     expect((await use()).pricesUse.value).toBeNull();
   });
@@ -1007,7 +983,6 @@ describe("the prices that a controller asks for", () => {
   });
 
   it("let the controller search the gems of an Expedition, and keep the prices when it goes back", async () => {
-    mode.onClick = true;
     const { rows } = await start();
     await enter("MapWharf");
     await press(PANEL, true);
@@ -1023,50 +998,5 @@ describe("the prices that a controller asks for", () => {
     pricesUse.value?.close();
     await nextTick();
     expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
-  });
-});
-
-describe("the note about blocked searches", () => {
-  async function block() {
-    const { queueBlocks } = await import("@/web/stash-prices/queue-block");
-    queueBlocks.value += 1;
-    await nextTick();
-  }
-
-  it("suggests the alternative price checking, and goes after 10 seconds", async () => {
-    const { note } = await start();
-    expect(note.value).toBeNull();
-    await block();
-
-    expect(note.value?.text).toBe("screen_reading.blocked_try_alternative");
-    await vi.advanceTimersByTimeAsync(9999);
-    expect(note.value).not.toBeNull();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(note.value).toBeNull();
-  });
-
-  it("stays 10 seconds from the last block, and does not come back", async () => {
-    const { note } = await start();
-    await block();
-    await vi.advanceTimersByTimeAsync(6000);
-    await block();
-    await vi.advanceTimersByTimeAsync(9999);
-    expect(note.value).not.toBeNull();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(note.value).toBeNull();
-
-    await block();
-    expect(note.value).toBeNull();
-  });
-
-  it.each<[string, Setup]>([
-    ["is on already", { config: { alternativePricing: true } }],
-    ["needs the picture of the tab", { stash: { captureEnabled: false } }],
-    ["does not exist, as on Linux", { userAgent: "Linux Electron/44.9.3" }],
-  ])("suggests nothing when that %s", async (_, setup) => {
-    const { note } = await start(setup);
-    await block();
-
-    expect(note.value?.text).toBe("screen_reading.blocked");
   });
 });

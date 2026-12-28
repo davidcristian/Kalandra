@@ -36,8 +36,8 @@ reward by the price, so a wrong one costs more than a missing one.
 
 **6. Prices come from the price file, and for a gem that it does not price from a trade search.** Nothing acts on the game.
 Reason: [ADR-0006](ADR-0006-own-price-service.md), and decision 5 of ADR-0013. The file has no skill or support gems but
-the lineage ones, and a panel can list a dozen, so the user chose to search them from the same key press
-([ADR-0012](ADR-0012-background-trade-searches.md), decision 7).
+the lineage ones, and a panel can list a dozen, so the user clicks the ones to search
+([ADR-0012](ADR-0012-background-trade-searches.md)).
 
 ## Consequences
 

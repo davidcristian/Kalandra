@@ -32,7 +32,6 @@ type Shared = ComponentPublicInstance & {
   key: string | null;
   showButton: boolean;
   buttonOnRight: boolean;
-  alternativePricing: boolean;
 };
 type Estimate = ComponentPublicInstance & { suggestedPrice: boolean };
 
@@ -72,7 +71,7 @@ async function render<T>(
 
 describe("the Price overlay page", () => {
   it("asks for the league and the account name above its settings", async () => {
-    const { html } = await render<Shared>(PriceOverlay, "alternativePricing");
+    const { html } = await render<Shared>(PriceOverlay, "showButton");
 
     expect(html).toMatch(
       /Select your league and enter your account name[\s\S]*Open Price check[\s\S]*Show \/ hide prices/,
@@ -80,17 +79,25 @@ describe("the Price overlay page", () => {
   });
 
   it("changes the settings that both features share", async () => {
-    const { model } = await render<Shared>(PriceOverlay, "alternativePricing");
+    const { model } = await render<Shared>(PriceOverlay, "showButton");
     model.key = "F4";
     model.showButton = true;
     model.buttonOnRight = true;
-    model.alternativePricing = true;
 
     expect(AppConfig()).toMatchObject({
-      alternativePricing: true,
       screenReading: { key: "F4", showButton: true, buttonOnRight: true },
     });
   });
+});
+
+it("shows the alternative price checking checked, with no way to change it", async () => {
+  const { html } = await render<Shared>(PriceOverlay, "showButton");
+  const [option] =
+    /<button[^>]*>(?:(?!<\/button>)[^])*Use alternative/.exec(html) ?? [];
+
+  expect(option).toMatch(/^<button[^>]* disabled/);
+  expect(option).toMatch(/^<button[^>]*opacity-50/);
+  expect(option).toContain("fa-check-square");
 });
 
 describe("the game log that the price overlay needs", () => {
@@ -128,7 +135,10 @@ describe("the game log that the price overlay needs", () => {
       html,
       opened,
       box: present(box),
-      isLocked: /<button[^>]* disabled/.test(html),
+      isLocked:
+        /<button[^>]* disabled[^>]*>(?:(?!<\/button>)[^])*Enable price overlay/.test(
+          html,
+        ),
     };
   }
 
@@ -298,7 +308,7 @@ describe("the Ritual prices page", () => {
     const { html, model } = await render<
       ComponentPublicInstance & { enabled: boolean }
     >(RitualPrices, "enabled");
-    expect(html).toContain("Enable Ritual prices (Windows)");
+    expect(html).toContain("Enable Ritual prices");
 
     model.enabled = true;
     expect(AppConfig().ritualPrices).toBe(true);
@@ -309,9 +319,9 @@ it.each([
   [
     "Price overlay",
     PriceOverlay,
-    "alternativePricing",
+    "showButton",
     /Use alternative/,
-    "Prices only the stash items you click",
+    "Prices the stash items you click",
   ],
   [
     "Ritual prices",
@@ -338,7 +348,7 @@ it.each([
     "suggestedPrice",
     "Required for the price",
   ],
-  ["Price overlay", PriceOverlay, "alternativePricing", "Show / hide prices"],
+  ["Price overlay", PriceOverlay, "showButton", "Show / hide prices"],
 ])(
   "warns about the estimated value on the %s page, and links the issue form with the version",
   async (_, page, field, above) => {

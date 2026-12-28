@@ -1,13 +1,6 @@
 <template>
   <div v-if="note" :class="$style.note">
-    <i
-      class="fas mr-2"
-      :class="
-        isBlocked
-          ? 'fa-exclamation-triangle text-orange-400'
-          : 'fa-eye text-yellow-300'
-      "
-    />
+    <i class="fas fa-eye mr-2 text-yellow-300" />
     <span>{{ text }}</span>
   </div>
 </template>
@@ -27,9 +20,6 @@ export default defineComponent({
 
     return {
       note,
-      isBlocked: computed(() =>
-        note.value?.text.startsWith("screen_reading.blocked"),
-      ),
       text: computed(() =>
         note.value
           ? t(note.value.text, {

@@ -51,17 +51,14 @@ nothing shows there.
 
 ## Skill and support gems
 
-The price file has no price for most gems, so the key press that reads the panel also starts a trade search for each of
-them, from the top. The other rows have their prices at once and do not wait for the gems.
+The price file has no price for most gems. Each of these has a **Click to Search** button instead, which starts one trade search.
 
 - **A spinner with `searching`**: this gem's search runs now. **`next in 12s`**: the first gem that waits, with
-  the time until its search, which the trade site's limits can make longer. **`waiting`**: it is searched after the ones above it, or your
-  price check goes first.
+  the time until its search, which the trade site's limits can make longer. **`waiting`**: it is searched after the ones you clicked before, or your
+  price check goes first. **Click to Retry**: the search failed.
 - The price is the [estimated value](/suggested-price) of the cheapest listings. A `Skill Level 20` gem is compared with
   gems of level 20 and up, a gem below level 19 with every level of it, and a gem without a level in the panel with every level of it.
 - **`few listings`**: fewer than three sellers list the gem, so there is no value to estimate.
-- **`search limit reached`**: the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
-  [Stash prices](/stash-prices#settings) page. Set it to 0 to turn the gem searches off.
 
 A gem takes one search, at most one every 3 seconds, and its price is kept for an hour. Hiding the prices stops the
 searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
@@ -70,13 +67,7 @@ always leave a few searches free for you.
 **Look up exact gem levels instead of greater than or equal**, on the **Expedition prices** settings page, compares a gem only
 with gems of its own level. It is off by default. Early in a league, few gems have a high level, and an exact level may be worth more.
 
-### Search the gems one by one
-
-With **Use alternative Stash / Expedition price checking** on, on the [Price overlay](/settings#price-overlay) page, the hotkey
-starts no search. Each gem without a price has a **Click to Search** button instead. These searches do not count toward
-**Max trade searches per 6 hours**.
-
-**With a controller**, the D-pad or left stick then goes only to these buttons, and **Cross / A** searches. **Circle / B**
+**With a controller**, the D-pad or left stick goes only to these buttons, and **Cross / A** searches. **Circle / B**
 returns to the game and keeps the prices, and your button for the hotkey hides them.
 
 ## What Kalandra captures
@@ -91,7 +82,7 @@ while the setting is on.
 - The picture stays in memory for that moment. It is not stored, logged or sent to another computer.
 - It never presses a key and never clicks for this.
 - Holding the hotkey counts as one press, and so does a second press within a second.
-- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#show-the-prices). Kalandra knows the area from
+- In towns and hideouts the hotkey is for the [stash prices](/stash-prices#price-an-item). Kalandra knows the area from
   the game's log file. Elsewhere it looks for the panel first and then for your stash tab.
 
 Windows can draw a yellow border around the game for a moment while Kalandra takes the picture.

@@ -1,5 +1,3 @@
-import type { StashListing } from "./stash-listings";
-
 // The grid of a normal tab in a folder as fractions of the game window's height: the left edge and the cell from a
 // 3840 x 2160 screenshot of the stash, the top from a 1920 x 1080 one with the overlay's marks in it (stash-detection.md)
 export const GRID_LEFT = 17 / 1080;
@@ -75,24 +73,13 @@ export interface FrameMapping {
   scale: number;
 }
 
-export function sideOf(quad: boolean): number {
+function sideOf(quad: boolean): number {
   return quad ? QUAD_SIDE : NORMAL_SIDE;
 }
 
 /** Returns the number of cells of a tab. */
 export function tabSize(quad: boolean): GridSize {
   return { columns: sideOf(quad), rows: sideOf(quad) };
-}
-
-/** Returns whether a listing needs a quad tab: one of its cells is past the 12th column or row. */
-export function needsQuad(
-  listings: ReadonlyArray<Pick<StashListing, "x" | "y" | "w" | "h">>,
-): boolean {
-  return listings.some(
-    (listing) =>
-      listing.x + listing.w > NORMAL_SIDE ||
-      listing.y + listing.h > NORMAL_SIDE,
-  );
 }
 
 /** Returns how much lower the grid of a tab in a folder is, in cells of a normal tab. */

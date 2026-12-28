@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-27
 **Area:** trade
-**Origin:** [app/renderer/src/web/stash-prices/stash-reader.ts](../../../../app/renderer/src/web/stash-prices/stash-reader.ts)
+**Origin:** [app/renderer/src/web/stash-prices/price-item.ts](../../../../app/renderer/src/web/stash-prices/price-item.ts)
 **Verified:** 2026-12-27
 
 The reader searches every listing of the account without a price, sorted by the time the trade site
@@ -47,3 +47,4 @@ list from the site's data once, not from a list in the code.
   ids, that the site fetches a listing by its id without its search, with `gone` on a sold one, that gems and currency have
   item level 0, and that listings of the same second come in no fixed order. The reader now keeps the older listings of the
   tab, and **Load all** splits the search once (ADR-0012, decision 10).
+- 2026-12-28: The app no longer reads the listings of the user (ADR-0012).

@@ -7,7 +7,7 @@
 
 **Claims.** The user page says that a press of the hotkey over the open Runeshape Combinations panel shows a price right of
 each reward in less than a second; that any click, the wheel, `Esc` or another area hides them; that a gem without a price
-is searched on the trade site from the same press; and that a note names the key in a logbook. The
+has a button that searches it on the trade site; and that a note names the key in a logbook. The
 finder, the text recognition of Windows and the names ran on captures of the panel ([expedition-prices.md](../../modules/expedition-prices.md)).
 
 **Do.** The steps below, at your usual resolution and in Windowed mode.
@@ -25,8 +25,8 @@ prices took, each reward that was read wrong with a screenshot, and whether the 
 3. **Rows of both kinds.** Find a panel with names under the runes. Pass: the prices are level with their rows.
 4. **Hiding.** Click a row, click beside the panel, scroll, press `Esc` and enter another area: the prices go each time. After
    a scroll, one press shows the new rows. A press over the same rows hides the prices.
-5. **Gems.** Read a panel with skill gems. Pass: the other rows are priced at once; one gem shows a spinner while the others
-   wait; the prices fill in from the top and match a price check of a gem. Do a price check during it: it is not slower.
+5. **Gems.** Read a panel with skill gems. Pass: the other rows are priced at once, and nothing is searched. Click the buttons of two gems: one shows a spinner while the other
+   waits, and the prices match a price check of a gem. Do a price check during it: it is not slower.
 6. **Hiding during a search.** Click while gems still wait, then read the panel again: the gems that were searched have
    their price at once, and the others are searched.
 7. **The note.** Enter a logbook: the note names the key, and goes after 5 seconds or when you press the key. It does not

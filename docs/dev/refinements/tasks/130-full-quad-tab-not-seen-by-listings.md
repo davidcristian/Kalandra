@@ -2,7 +2,7 @@
 
 **Status:** done 2026-12-23
 **Area:** renderer
-**Origin:** [app/renderer/src/web/stash-prices/tab-match.ts](../../../../app/renderer/src/web/stash-prices/tab-match.ts)
+**Origin:** [app/renderer/src/web/stash-prices/picture-items.ts](../../../../app/renderer/src/web/stash-prices/picture-items.ts)
 **Verified:** 2026-12-23
 
 A check reads the newest 100 listings, and `showsTab()` in `tab-match.ts` needs 90% of all cells to
@@ -29,3 +29,4 @@ hotkey stays the answer.
 - 2026-12-23: Each look at the tab now follows a press of the hotkey, so the user says which tab it is. When the account
   has more listings than were read, only the cells of the read ones count (`hasUnread()` in `stash-detector.ts`). The
   marks can still show over another full quad tab when the user presses the hotkey there.
+- 2026-12-28: The picture alone gives the items now, so no tab has to be told from another.

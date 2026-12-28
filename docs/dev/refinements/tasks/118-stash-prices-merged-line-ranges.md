@@ -1,9 +1,9 @@
 # Merged modifier lines of the newer trade format get no roll range
 
-**Status:** open
+**Status:** declined 2026-12-28
 **Area:** trade
-**Origin:** [app/renderer/src/web/stash-prices/mod-text.ts](../../../../app/renderer/src/web/stash-prices/mod-text.ts)
-**Verified:** 2026-10-28
+**Origin:** [app/renderer/src/web/stash-prices/price-item.ts](../../../../app/renderer/src/web/stash-prices/price-item.ts)
+**Verified:** 2026-12-28
 
 The trade site writes two modifiers of one stat as one line. In the older fetch format, whose lines
 are strings, `extended.hashes` names the modifiers of each line, and `kindBlocks()` in `mod-text.ts`
@@ -19,3 +19,4 @@ in `kindBlocks()` keeps the reason and this task is declined.
 ## History
 
 - 2026-10-28: Left for later by the stash prices pricer, which writes no range for such a line.
+- 2026-12-28: Declined. The app no longer reads the listings of the user, so nothing converts one to item text.

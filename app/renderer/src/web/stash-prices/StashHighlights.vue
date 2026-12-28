@@ -25,13 +25,26 @@
       v-if="view.shield"
       :class="$style.shield"
       :style="rectStyle(view.shield)"
+      @click="pressAt($event.clientX, $event.clientY)"
     />
+    <div
+      v-if="view.reading"
+      :class="$style.reading"
+      :style="rectStyle(view.reading)"
+      role="status"
+    >
+      <span>
+        <i class="fas fa-spinner fa-spin mr-2" />{{ t(":reading_tab") }}
+      </span>
+    </div>
     <pricing-boxes :boxes="view.boxes" @press="press" @reprice="reprice" />
+    <spot-prices :spots="view.spots" />
     <button
       v-if="view.modeButton"
       :class="[$style.mode, { [$style.on]: isPricing }]"
       :style="rectStyle(view.modeButton)"
       :aria-pressed="isPricing"
+      :disabled="isReading"
       @click="press(MODE_BUTTON)"
     >
       {{ t(isPricing ? ":pricing_mode_exit" : ":pricing_mode") }}
@@ -52,39 +65,23 @@
       />
       <span :class="$style.text">{{ barText }}</span>
     </div>
-    <mismatch-note
-      v-if="view.mismatch"
-      :reason="view.mismatch.reason"
-      :is-pricing="isPricing"
-      :style="barBox(view.mismatch)"
-    />
   </div>
 </template>
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
-import { useNow } from "@vueuse/core";
 import { useI18nNs } from "@/web/i18n";
 import { suggestedPriceText } from "@/web/price-check/trade/suggested-price";
 import { type Rect, rectStyle } from "./highlight-marks";
-import MismatchNote from "./MismatchNote.vue";
 import PricingBoxes from "./PricingBoxes.vue";
+import SpotPrices from "./SpotPrices.vue";
 import { CLOSE_BUTTON, MODE_BUTTON } from "./pricing-mode";
-import {
-  holdText,
-  listingNames,
-  pricingStatusText,
-  progressText,
-  READER_TEXT,
-} from "./pricing-text";
-import { useEmptyTabText } from "./use-empty-tab-text";
+import { barText } from "./pricing-text";
 import { usePicturePricer } from "./use-picture-pricer";
 import { usePricingMode } from "./use-pricing-mode";
 import { NORMAL_SIDE } from "./stash-grid";
-import { picksItems, useStashDetector } from "./use-stash-detector";
+import { useStashDetector } from "./use-stash-detector";
 import { useStashHighlights } from "./use-stash-highlights";
-import { useStashPricer } from "./use-stash-pricer";
-import { useStashReader } from "./use-stash-reader";
 
 // The text's size in cells of a normal tab, and the smallest size that stays readable
 const FONT_CELLS = 0.28;
@@ -96,23 +93,21 @@ function barBox(rect: Rect) {
 }
 
 export default defineComponent({
-  components: { MismatchNote, PricingBoxes },
+  components: { PricingBoxes, SpotPrices },
   setup() {
     const { t } = useI18nNs("stash_prices");
     const { view } = useStashHighlights();
-    const { isOn, press, reprice } = usePricingMode();
-    const picturePricer = usePicturePricer();
+    const { isOn, press, pressAt, reprice } = usePricingMode();
+    const { paused } = usePicturePricer();
     const detector = useStashDetector();
-    const pricer = useStashPricer();
-    const reader = useStashReader();
-    const emptyText = useEmptyTabText();
-    const now = useNow({ interval: 1000 });
 
     return {
       t,
       view,
       isPricing: isOn,
+      isReading: computed(() => detector.state.reading),
       press,
+      pressAt,
       reprice,
       MODE_BUTTON,
       CLOSE_BUTTON,
@@ -133,40 +128,13 @@ export default defineComponent({
               : null,
         })),
       ),
-      barText: computed(() => {
-        const translate = (key: string, values: Record<string, unknown>) =>
-          t(key, values);
-        if (picksItems()) {
-          const { counts, paused } = picturePricer;
-          return [
-            progressText(
-              { counts: counts.value, nextSearchAt: null },
-              0,
-              translate,
-            ),
-            holdText(paused.value, translate),
-          ]
-            .filter(Boolean)
-            .join(" · ");
-        }
-        const progress = progressText(
-          pricer.state,
-          now.value.getTime(),
-          (key, values) => t(key, values),
-        );
-        if (emptyText.value) return emptyText.value;
-        if (reader.state.listings.length === 0) {
-          return t(READER_TEXT[reader.state.status], {
-            error: reader.state.error ?? "",
-          });
-        }
-        const status = pricingStatusText(
-          pricer.state,
-          listingNames(reader.state.listings),
-          (key, values) => t(key, values),
-        );
-        return status ? `${progress} · ${status}` : progress;
-      }),
+      barText: computed(() =>
+        view.value.bar
+          ? barText(view.value.bar, paused.value, (key, values) =>
+              t(key, values),
+            )
+          : "",
+      ),
     };
   },
 });
@@ -222,11 +190,23 @@ export default defineComponent({
   pointer-events: auto;
 }
 
+.reading {
+  @apply absolute flex items-center justify-center;
+}
+
+.reading > span {
+  @apply px-4 py-2 rounded border border-blue-300 bg-gray-900/90 text-blue-200;
+}
+
 .mode {
   @apply absolute rounded whitespace-nowrap leading-none;
   @apply border border-blue-300 bg-gray-900 text-blue-200;
   font-size: 0.85em;
   pointer-events: auto;
+}
+
+.mode:disabled {
+  @apply border-gray-600 text-gray-500;
 }
 
 .mode:hover {

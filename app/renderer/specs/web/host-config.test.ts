@@ -102,23 +102,14 @@ describe("the settings that pushHostConfig() sends to main", () => {
   });
 
   it.each([
-    { enabled: false, captureEnabled: true, stashCapture: false },
-    { enabled: true, captureEnabled: false, stashCapture: false },
-    { enabled: true, captureEnabled: true, stashCapture: true },
-    {
-      enabled: false,
-      captureEnabled: false,
-      ritualPrices: true,
-      stashCapture: true,
-    },
+    { enabled: false, ritualPrices: false, stashCapture: false },
+    { enabled: true, ritualPrices: false, stashCapture: true },
+    { enabled: false, ritualPrices: true, stashCapture: true },
   ])(
-    "sends stashCapture $stashCapture when stash prices is on: $enabled, its capture: $captureEnabled, the Ritual prices: $ritualPrices",
-    ({ enabled, captureEnabled, stashCapture, ritualPrices = false }) => {
+    "sends stashCapture $stashCapture when stash prices is on: $enabled, the Ritual prices: $ritualPrices",
+    ({ enabled, stashCapture, ritualPrices }) => {
       const config = actual.defaultConfig();
-      Object.assign(widgetOf<StashPricesWidget>(config, "stash-prices"), {
-        enabled,
-        captureEnabled,
-      });
+      widgetOf<StashPricesWidget>(config, "stash-prices").enabled = enabled;
 
       config.ritualPrices = ritualPrices;
       config.priceOverlay = true;

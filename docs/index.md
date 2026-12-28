@@ -15,8 +15,8 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 
 - [Estimated value](/suggested-price): a price check estimates the value, a range and how reliable they are for any
   item, rares included, from the listings it already got. On by default.
-- [Stash prices](/stash-prices): put your loot into one public stash tab, and Kalandra prices every item in it while
-  you play. Press a hotkey to see the prices over the items.
+- [Stash prices](/stash-prices): open a stash tab, press a hotkey, and click the items you want to know about. Kalandra shows
+  their prices over them.
 
 ![A stash tab in the game, with a yellow price frame on each valuable item and a red trash icon on the rest](/reference-images/StashPricesMarks.png){:.rounded}
 
@@ -58,8 +58,7 @@ issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
 - [Stash search](/stash-search): saved search texts that Kalandra types into the game's search box.
 - [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition Remnant.
 - [Ritual prices](/ritual-prices): prices the items of a Ritual that you click.
-- [Stash prices](/stash-prices): prices the items in a public stash tab of yours, and shows the prices over them when you
-  press a hotkey.
+- [Stash prices](/stash-prices): prices the items of a stash tab, and shows the prices over them.
 - [XP tracker](/xp-tracker): a widget that shows your level, your experience multiplier in the current area and how
   far you are from the level penalty.
 - [Extra widgets](/extra-widgets): the Image strip, Stopwatch, Notepad and Item search widgets.

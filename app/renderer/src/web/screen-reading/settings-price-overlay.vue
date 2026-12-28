@@ -60,7 +60,7 @@
         </button>
       </div>
     </div>
-    <ui-checkbox class="mb-1" v-model="alternativePricing">{{
+    <ui-checkbox class="mb-1 opacity-50" disabled :model-value="true">{{
       t("price_overlay.alternative")
     }}</ui-checkbox>
     <div class="mb-4 italic text-gray-500">
@@ -128,10 +128,6 @@ export default defineComponent({
       buttonOnRight: configModelValue(
         () => props.config.screenReading,
         "buttonOnRight",
-      ),
-      alternativePricing: configModelValue(
-        () => props.config,
-        "alternativePricing",
       ),
     };
   },

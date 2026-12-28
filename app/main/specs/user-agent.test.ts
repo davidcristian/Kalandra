@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { nameUserAgent, userAgentOf } from "../src/user-agent";
+import { nameUserAgent } from "../src/user-agent";
 
 // What Electron 44 returns on Windows, with the name and version of package.json
 const electronsAgent = (name: string) =>
@@ -20,12 +20,5 @@ describe("the User-Agent", () => {
     const app = startedApp();
 
     expect(app.userAgentFallback).toBe(electronsAgent("kalandra-main"));
-    expect(userAgentOf("main", app)).toBe(app.userAgentFallback);
-  });
-
-  it("names the queue for its requests and keeps the rest", () => {
-    expect(userAgentOf("queue", startedApp())).toBe(
-      electronsAgent("kalandra-queue"),
-    );
   });
 });

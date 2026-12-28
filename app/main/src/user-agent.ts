@@ -1,5 +1,4 @@
 import type { App } from "electron";
-import type { RequestSender } from "../../ipc/request-sender";
 
 const APP_NAME = "kalandra";
 
@@ -11,16 +10,5 @@ export function nameUserAgent(app: Pick<App, "userAgentFallback">): void {
   app.userAgentFallback = app.userAgentFallback.replace(
     ` ${APP_NAME}/`,
     ` ${APP_NAME}-main/`,
-  );
-}
-
-/** Returns the User-Agent of a request, which names what sends it: `kalandra-main` or `kalandra-queue`. */
-export function userAgentOf(
-  sender: RequestSender,
-  app: Pick<App, "userAgentFallback">,
-): string {
-  return app.userAgentFallback.replace(
-    ` ${APP_NAME}-main/`,
-    ` ${APP_NAME}-${sender}/`,
   );
 }

@@ -162,7 +162,6 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     clientLog: null,
     windowTitle: "Test Window",
     logKeys: false,
-    alternativePricing: false,
     ritualPrices: false,
     exactGemLevels: false,
     priceOverlay: true,

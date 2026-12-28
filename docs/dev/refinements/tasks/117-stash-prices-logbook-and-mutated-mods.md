@@ -1,9 +1,9 @@
 # Stash prices cannot read an Expedition Logbook or an item with mutated modifiers
 
-**Status:** open
+**Status:** declined 2026-12-28
 **Area:** trade
-**Origin:** [app/renderer/src/web/stash-prices/item-text.ts](../../../../app/renderer/src/web/stash-prices/item-text.ts)
-**Verified:** 2026-10-28
+**Origin:** [app/renderer/src/web/stash-prices/price-item.ts](../../../../app/renderer/src/web/stash-prices/price-item.ts)
+**Verified:** 2026-12-28
 
 `listingItem()` returns `UNREADABLE` for a fetch result with `logbookMods` or `mutatedMods`
 (`UNWRITTEN_FIELDS` in `item-text.ts`), because `listingItemText()` does not write those lines, and
@@ -18,3 +18,4 @@ result of each.
 ## History
 
 - 2026-10-28: Left for later by the stash prices pricer, which counts these items as unreadable.
+- 2026-12-28: Declined. The app no longer reads the listings of the user, so nothing converts one to item text.

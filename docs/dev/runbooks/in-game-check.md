@@ -214,17 +214,15 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 ## 8. Stash prices
 
 - **Setting:** **Account name** on the Price check page, **Enable price overlay** and **Enable stash prices** on their pages, and **Allow reading of
-  Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**, and
-  on the Stash prices page **Detect tab automatically (Windows)**. Save. A public premium stash tab named `kalandra` holds items
+  Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
 - **In a Ritual:** with only **Enable Ritual prices** on, each item gets one box ([ritual-prices.md](../../ritual-prices.md)).
-- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, reading the tab,
-  pricing, the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, and the grid
-  alignment view. Read the widget with the overlay key: it shows only while the overlay is active.
+- **Press and see:** the steps of [host task 021](../host/tasks/021-stash-detection.md#steps): the note, the pricing mode,
+  the hotkey, the marks and the bar, clicks on a mark, the window shown over the active game, and the grid
+  alignment view.
 - **Logs:** `info [GameCapture] Captures the window "<title>"` once, or the `warn [GameCapture] Denied a capture` line and
-  `warn [renderer] Cannot read the game window: <message>`. A failed check of the tab or pricing search writes
-  `warn [renderer] [stash-prices] The stash tab check failed: <message>` or
-  `warn [renderer] [stash-prices] Pricing a listing failed: <message>`, once for each new message.
+  `warn [renderer] Cannot read the game window: <message>`. A failed search writes
+  `warn [renderer] Pricing a stash item failed: <message>`, once for each new message.
 
 ## 9. Expedition prices
 

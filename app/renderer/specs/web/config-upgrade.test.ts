@@ -276,6 +276,9 @@ describe("upgradeConfig", () => {
     const changed = asSaved(
       changeEverySetting(asSaved(actual.defaultConfig())) as Config,
     );
+    // The < 75 step hides the panel that the stash prices no longer have
+    const { wmWants, wmFlags } = stashPricesOf(actual.defaultConfig());
+    Object.assign(stashPricesOf(changed), { wmWants, wmFlags });
     const config = asSaved(changed);
     config.configVersion = 37;
 
@@ -638,25 +641,21 @@ describe("upgradeConfig", () => {
     });
   });
 
-  it("adds the capture and the grid correction to the stash prices widget of a version 45 config", () => {
+  it("adds the grid correction to the stash prices widget of a version 45 config", () => {
     const expected = asSaved(actual.defaultConfig());
     const config = asSaved(expected);
     config.configVersion = 45;
-    for (const key of ["captureEnabled", "gridCorrection"]) {
-      Reflect.deleteProperty(stashPricesOf(config), key);
-    }
+    Reflect.deleteProperty(stashPricesOf(config), "gridCorrection");
 
     expect(upgrade(config)).toEqual(expected);
     expect(stashPricesOf(expected)).toMatchObject({
-      captureEnabled: true,
       gridCorrection: { unit: "px", left: 0, top: 0, cell: 0 },
     });
   });
 
-  it("keeps the capture and the grid correction a version 45 config has", () => {
+  it("keeps the grid correction a version 45 config has", () => {
     const expected = asSaved(actual.defaultConfig());
     Object.assign(stashPricesOf(expected), {
-      captureEnabled: false,
       gridCorrection: { unit: "%", left: 0.5, top: -1, cell: 0.1 },
     });
     const config = asSaved(expected);
@@ -697,74 +696,6 @@ describe("upgradeConfig", () => {
     });
     const config = asSaved(expected);
     config.configVersion = 46;
-
-    expect(upgrade(config)).toEqual(expected);
-  });
-
-  it("adds the quad tab setting, off, to the stash prices widget of a version 49 config", () => {
-    const expected = asSaved(actual.defaultConfig());
-    const config = asSaved(expected);
-    config.configVersion = 49;
-    Reflect.deleteProperty(stashPricesOf(config), "quadTab");
-
-    expect(upgrade(config)).toEqual(expected);
-    expect(stashPricesOf(expected).quadTab).toBe(false);
-  });
-
-  it("adds the place of the tab, in a folder with the usual layout, to a version 63 config with stash prices", () => {
-    const expected = asSaved(actual.defaultConfig());
-    Object.assign(stashPricesOf(expected), { enabled: true, folderTab: true });
-    expected.priceOverlay = true;
-    const config = asSaved(expected);
-    config.configVersion = 63;
-    Reflect.deleteProperty(stashPricesOf(config), "folderTab");
-    Reflect.deleteProperty(stashPricesOf(config), "controllerLayout");
-
-    expect(upgrade(config)).toEqual(expected);
-    expect(stashPricesOf(expected)).toMatchObject({
-      folderTab: true,
-      controllerLayout: false,
-    });
-  });
-
-  it.each<[string, Partial<StashPricesWidget>, boolean]>([
-    ["off", {}, false],
-    ["on", { enabled: true }, true],
-    [
-      "off and a grid the user placed",
-      { gridCorrection: { unit: "px", left: 0, top: -50, cell: 0 } },
-      true,
-    ],
-  ])(
-    "changes the folder default in a version 64 config with stash prices %s",
-    (_, settings, folderTab) => {
-      const expected = asSaved(actual.defaultConfig());
-      Object.assign(stashPricesOf(expected), { ...settings, folderTab });
-      const config = asSaved(expected);
-      config.configVersion = 64;
-      stashPricesOf(config).folderTab = true;
-
-      expect(upgrade(config)).toEqual(expected);
-    },
-  );
-
-  it("keeps the place of the tab a version 63 config has", () => {
-    const expected = asSaved(actual.defaultConfig());
-    Object.assign(stashPricesOf(expected), {
-      folderTab: false,
-      controllerLayout: true,
-    });
-    const config = asSaved(expected);
-    config.configVersion = 63;
-
-    expect(upgrade(config)).toEqual(expected);
-  });
-
-  it("keeps the quad tab setting a version 49 config has", () => {
-    const expected = asSaved(actual.defaultConfig());
-    stashPricesOf(expected).quadTab = true;
-    const config = asSaved(expected);
-    config.configVersion = 49;
 
     expect(upgrade(config)).toEqual(expected);
   });
@@ -898,14 +829,6 @@ describe("upgradeConfig", () => {
     expect(upgrade(config)).toEqual(expected);
   });
 
-  it("leaves the alternative price checking off in a version 55 config", () => {
-    const config = asSaved(actual.defaultConfig());
-    config.configVersion = 55;
-    Reflect.deleteProperty(config, "alternativePricing");
-
-    expect(upgrade(config).alternativePricing).toBe(false);
-  });
-
   it("leaves the Ritual prices off in a version 58 config", () => {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 58;
@@ -1022,23 +945,61 @@ describe("upgradeConfig", () => {
     },
   );
 
-  it.each([
-    [false, undefined, 144],
-    [true, undefined, 576],
-    [true, 0, 0],
-  ])(
-    "sets the most items to price of a version 72 config: quad tab %s, saved %s, result %s",
-    (quadTab, saved, maxItems) => {
-      const config = asSaved(actual.defaultConfig());
-      expect(stashPricesOf(config).maxItems).toBe(144);
-      Object.assign(stashPricesOf(config), { quadTab, maxItems: saved });
-      config.configVersion = 72;
+  /** Returns a config of version 74 with the settings of the automatic searches. */
+  function withListings(settings: object): Config {
+    const config = asSaved(actual.defaultConfig());
+    config.configVersion = 74;
+    Object.assign(config, { alternativePricing: false, priceOverlay: true });
+    Object.assign(stashPricesOf(config), {
+      enabled: true,
+      wmWants: "show",
+      wmFlags: ["invisible-on-blur"],
+      tabName: "dump",
+      quadTab: true,
+      folderTab: true,
+      controllerLayout: true,
+      intervalMinutes: 5,
+      searchBudget: 600,
+      maxItems: 0,
+      captureEnabled: true,
+      gridCorrection: { unit: "%", left: 1, top: 2, cell: 0.5 },
+      highlightTrash: false,
+      trashThreshold: { amount: 5, currency: "exalted" },
+      ...settings,
+    });
+    return config;
+  }
 
-      const upgraded = upgrade(asSaved(config));
+  it.each([true, false])(
+    "removes the settings of the automatic searches from a version 74 config, and keeps the rest, with the picture of the tab on: %s",
+    (captureEnabled) => {
+      const expected = asSaved(actual.defaultConfig());
+      expected.priceOverlay = true;
+      Object.assign(stashPricesOf(expected), {
+        enabled: true,
+        gridCorrection: { unit: "%", left: 1, top: 2, cell: 0.5 },
+        highlightTrash: false,
+        trashThreshold: { amount: 5, currency: "exalted" },
+      });
 
-      expect(stashPricesOf(upgraded).maxItems).toBe(maxItems);
+      expect(upgrade(withListings({ captureEnabled }))).toStrictEqual(expected);
     },
   );
+
+  it("removes the settings of the tab from a version 75 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    stashPricesOf(expected).enabled = true;
+    const config = asSaved(expected);
+    config.configVersion = 75;
+    Object.assign(stashPricesOf(config), {
+      tabName: "dump",
+      quadTab: true,
+      folderTab: true,
+      controllerLayout: true,
+    });
+
+    expect(upgrade(config)).toStrictEqual(expected);
+  });
 
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {
     const config = asSaved(actual.defaultConfig());
@@ -1091,7 +1052,6 @@ describe("upgradeConfig", () => {
     "removes the setting of the referral code, which the app no longer shows, from a version %i config",
     (version) => {
       const expected = asSaved(actual.defaultConfig());
-      stashPricesOf(expected).folderTab = false;
       const config = { ...asSaved(expected), showReferral: false };
       config.configVersion = version;
 
@@ -1114,8 +1074,7 @@ describe("upgradeConfig", () => {
     const expected = asSaved(actual.defaultConfig());
     Object.assign(stashPricesOf(expected), {
       enabled: true,
-      tabName: "dump",
-      wmFlags: ["invisible-on-blur"],
+      highlightTrash: false,
     });
     const config = asSaved(expected);
     config.configVersion = 44;

@@ -1,4 +1,4 @@
-/** Prices the items that the user clicks in the picture of the stash tab, from the text that the game copies. */
+/** Prices the items that the user clicks, from the text that the game copies. */
 
 import { computed, shallowReactive } from "vue";
 import type { ParsedItem } from "@/parser";
@@ -42,10 +42,17 @@ export function createPicturePricer({
   }
 
   /** Prices an item from the price file, or searches one that is not in it. */
-  function price(id: string, item: ParsedItem, league: string) {
+  function price(
+    id: string,
+    item: ParsedItem,
+    league: string,
+    isAgain: boolean,
+  ) {
     const known = withoutSearch(item, league);
     set(id, known ?? item);
-    if (!known) queue.ask(item);
+    if (known) return;
+    if (isAgain) queue.askAgain(item);
+    else queue.ask(item);
   }
 
   /** The price of each clicked item; one without an entry can be clicked. */
@@ -80,8 +87,8 @@ export function createPicturePricer({
       queue.askAgain(known);
       return false;
     },
-    /** Prices an item from its text, or notes that the game copied none. */
-    copied(id: string, text: string | null) {
+    /** Prices an item from its text, with a new search for `isAgain`, or notes that the game copied none. */
+    copied(id: string, text: string | null, isAgain = false) {
       const known = state.clicked.get(id);
       if (!known || !("status" in known) || known.status !== "pricing") return;
       const league = leagueId();
@@ -96,13 +103,19 @@ export function createPicturePricer({
       }
       const loading = priceFile();
       if (!loading) {
-        price(id, item.value, league);
+        price(id, item.value, league, isAgain);
         return;
       }
       void loading.then(() => {
         // Another picture or click can have replaced it meanwhile
-        if (state.clicked.get(id) === known) price(id, item.value, league);
+        if (state.clicked.get(id) === known)
+          price(id, item.value, league, isAgain);
       }); // The wait ends without a file too
+    },
+    /** Forgets an item, for another click on it. */
+    forget(id: string) {
+      const clicked = new Map(state.clicked);
+      if (clicked.delete(id)) state.clicked = clicked;
     },
     /** Drops the items that wait for their search, which can then be clicked again. */
     dropQueue() {

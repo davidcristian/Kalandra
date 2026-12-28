@@ -10,7 +10,6 @@ import {
 import { propSet } from "./prop-set";
 import { DateTime } from "luxon";
 import { Host } from "@/web/background/IPC";
-import type { RequestSender } from "@ipc/request-sender";
 import {
   Account,
   getTradeEndpoint,
@@ -1094,7 +1093,6 @@ export function forgetTradeResults(body: TradeRequest, leagueId: string): void {
 export async function requestTradeResultList(
   body: TradeRequest,
   leagueId: string,
-  sender?: RequestSender,
 ): Promise<SearchResult> {
   let data = cache.get<SearchResult>([body, leagueId]);
 
@@ -1116,7 +1114,6 @@ export async function requestTradeResultList(
         },
         body: JSON.stringify(body),
       },
-      sender,
     );
     adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
 
@@ -1131,7 +1128,7 @@ export async function requestTradeResultList(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string; sender?: RequestSender },
+  opts: { accountName: string },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency, findPriceByQuery } =
     usePoeninja();
@@ -1145,8 +1142,6 @@ export async function requestResults(
 
     const response = await Host.proxy(
       `${getTradeEndpoint()}/api/trade2/fetch/${resultIds.join(",")}?query=${queryId}`,
-      undefined,
-      opts.sender,
     );
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
 

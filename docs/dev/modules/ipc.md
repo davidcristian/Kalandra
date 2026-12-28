@@ -74,7 +74,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
 | `logItems` | the setting of the same name | `FileWriter.restart()` |
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
-| `stashCapture` | `overlayPrices()`: the stash prices with `captureEnabled`, or the Ritual prices | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
+| `stashCapture` | `overlayPrices()`: the stash prices or the Ritual prices | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
 | `expeditionPrices` | `overlayPrices()`: the Expedition prices | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first

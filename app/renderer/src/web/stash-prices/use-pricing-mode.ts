@@ -3,6 +3,7 @@ import { shallowRef, watch } from "vue";
 import type { CursorArea } from "@ipc/screen-reading";
 import { Host } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
+import { canCapture } from "@/web/screen-reading/can-capture";
 import { cursorElement } from "@/web/controller/cursor";
 import {
   endCopy,
@@ -13,7 +14,8 @@ import {
 import { itemRect } from "./highlight-marks";
 import { CLOSE_BUTTON, itemId, MODE_BUTTON } from "./pricing-mode";
 import { usePicturePricer } from "./use-picture-pricer";
-import { picksItems, useStashDetector } from "./use-stash-detector";
+import { useSpotPrices } from "./use-spot-prices";
+import { useStashDetector } from "./use-stash-detector";
 
 /**
  * Returns the app's pricing mode, in which a click on an item prices it. The overlay has the focus meanwhile, so the
@@ -22,6 +24,7 @@ import { picksItems, useStashDetector } from "./use-stash-detector";
 export const usePricingMode = createGlobalState(() => {
   const detector = useStashDetector();
   const pricer = usePicturePricer();
+  const spots = useSpotPrices();
   const poeninja = usePoeninja();
   const isOn = shallowRef(false);
 
@@ -67,7 +70,11 @@ export const usePricingMode = createGlobalState(() => {
         leave();
         // A controller goes on with the buttons
         if (!pricesUse.value) focusGame();
-      } else if (picksItems()) {
+      } else if (detector.state.open) {
+        // The player can have changed the tab, as before a new picture
+        if (!canCapture()) {
+          detector.showWithoutPicture(detector.state.ritual);
+        }
         isOn.value = true;
         Host.sendEvent({
           name: "OVERLAY->MAIN::focus-overlay",
@@ -79,9 +86,15 @@ export const usePricingMode = createGlobalState(() => {
     }
   }
 
+  /** Prices the item under the mouse where no picture shows the items, one copy at a time. */
+  function pressAt(x: number, y: number) {
+    if (isOn.value && !canCapture() && !isCopying()) copy(spots.click(x, y));
+  }
+
   /** Prices an item with a result again, which needs another copy only when it was never searched. */
   function reprice(id: string) {
-    if (isOn.value && findItem(id) && pricer.reprice(id)) copy(id);
+    if (!isOn.value || !findItem(id)) return;
+    if (pricer.reprice(id)) copy(id);
   }
 
   /** Prices the item that the game copied, unless the cursor left it during the copy. */
@@ -91,6 +104,7 @@ export const usePricingMode = createGlobalState(() => {
     area: CursorArea;
   }) {
     endCopy();
+    if (spots.copied(result.id, result.text, result.area)) return;
     const item = findItem(result.id);
     if (!item) return;
     const { left, top, width, height } = itemRect(item, detector.state.grid);
@@ -109,9 +123,9 @@ export const usePricingMode = createGlobalState(() => {
     if (!overlay && !isCopying()) leave();
   });
   watch(
-    () => detector.state.open && picksItems(),
-    (available) => {
-      if (available) {
+    () => detector.state.open,
+    (isOpen) => {
+      if (isOpen) {
         poeninja.queuePricesFetch();
       } else if (isOn.value) {
         leave();
@@ -121,5 +135,5 @@ export const usePricingMode = createGlobalState(() => {
     },
   );
 
-  return { isOn, press, reprice, copied, isCopying };
+  return { isOn, press, pressAt, reprice, copied, isCopying };
 });

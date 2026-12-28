@@ -14,7 +14,6 @@ import {
   type GridCorrection,
   gridInFrame,
   type GridSize,
-  needsQuad,
   sampleArea,
   scaleGrid,
   stashGrid,
@@ -24,61 +23,29 @@ import {
 } from "./stash-grid";
 import { findItems, type ItemPlace } from "./picture-items";
 import { findRitualItems } from "./ritual-items";
-import type { StashListing } from "./stash-listings";
-import {
-  bestReading,
-  countItemCells,
-  MIN_AGREEMENT,
-  readLayouts,
-} from "./tab-match";
 
-export interface DetectorState {
+/** `quad`, `folder` and `controller` are those of the last tab in a picture. */
+export interface DetectorState extends TabLayout {
   /** Whether the marks show, as the hotkey set it. */
   open: boolean;
-  /** Whether the grid is a quad tab's: as the last frame with a grid or the listings show it, else the setting. */
-  quad: boolean;
-  /** Whether the tab is in a folder, as the last frame with a grid shows it, else the setting. */
-  folder: boolean;
-  /** Whether the game shows its controller layout, as the last frame with a grid shows it, else the setting. */
-  controller: boolean;
   /** The grid of the tab, or of the Favours window of a Ritual, in CSS pixels of the overlay. */
   grid: Grid;
-  /** Whether the grid is that of a Ritual. Its items come from the picture, also when those of a tab do not. */
+  /** Whether a button of the marks reads the game window now. */
+  reading: boolean;
+  /** Whether the grid is that of a Ritual. */
   ritual: boolean;
-  /** Why the open tab is not the one whose items have a listing, so that they come from the picture, or null. */
-  mismatch: TabMismatch | null;
   /** The number of its cells. */
   size: GridSize;
-  /** The items that the last picture showed, while the picture gives them. */
+  /** The items that the last picture showed, none without one. */
   items: readonly ItemPlace[];
 }
 
-export interface DetectorSettings {
-  enabled: boolean;
-  tabName: string;
-  /** Whether the user says that the tab is a quad one. */
-  quadTab: boolean;
-  /** Where the user says that it is, which counts until a frame shows a grid. */
-  folderTab: boolean;
-  controllerLayout: boolean;
-  gridCorrection: GridCorrection;
-}
-
-/** Why a stash tab is not the listed one: it does not hold the listed items, or no item is listed. */
-export type TabMismatch = "other-tab" | "no-items";
-
-/** What a picture of the game showed: the tab, no stash grid, or another tab. */
-export type TabSeen = "tab" | "no-grid" | TabMismatch;
-
 export interface DetectorSources {
-  settings: () => DetectorSettings;
-  listings: () => readonly StashListing[];
-  /** Whether the account has more listings than were read, so the tab can hold items that are not in `listings`. */
-  hasUnread: () => boolean;
+  /** Returns how far the user moved the grid. */
+  correction: () => GridCorrection;
   viewport: () => Viewport;
-  /** Whether the items come from the picture, so that any tab counts and the listings do not. */
-  usesPicture: () => boolean;
-  /** Whether the user wants the prices of a Ritual. */
+  /** Whether the user wants the prices of a stash tab, and of a Ritual. */
+  stashOn: () => boolean;
   ritualOn: () => boolean;
 }
 
@@ -86,35 +53,24 @@ export interface DetectorSources {
 export function createStashDetector(sources: DetectorSources) {
   const state = shallowReactive<DetectorState>({
     open: false,
+    reading: false,
     quad: false,
-    folder: true,
+    folder: false,
     controller: false,
     grid: { left: 0, top: 0, cell: 0 },
     ritual: false,
-    mismatch: null,
     size: tabSize(false),
     items: [],
   });
   // Where the last picture showed the window of a Ritual, or null when it showed none
   let ritual: RitualPlace | null = null;
-  let lastQuad: boolean | null = null;
-  let lastPlace: Omit<TabLayout, "quad"> | null = null;
   // The black bar on the left of the game's picture, for the window size it was found at
   let blackBar = 0;
   let barView = "";
-  let tabName = "";
-  let quadTab = false;
-
-  function place({ quad, folder, controller }: TabLayout) {
-    lastQuad = quad;
-    lastPlace = { folder, controller };
-    update();
-  }
 
   function placeRitual(found: RitualPlace | null) {
     ritual = found;
     state.ritual = found !== null;
-    state.mismatch = null;
     update();
   }
 
@@ -143,27 +99,28 @@ export function createStashDetector(sources: DetectorSources) {
   }
 
   /** Looks for the tab where the last one was, and then beside the black bar that the frame shows. */
-  function lookBesideBar(frame: GameFrame): TabSeen {
-    const seen = look(frame);
-    if (seen !== "no-grid") return seen;
+  function lookBesideBar(frame: GameFrame): boolean {
+    if (look(frame)) return true;
     const lastBar = blackBar;
     blackBar = leftBlackBar(
       frame,
       frameMapping(frame.size, sources.viewport()),
     );
-    if (blackBar === lastBar) return seen;
-    const seenBeside = look(frame);
-    if (seenBeside === "no-grid") blackBar = lastBar;
-    return seenBeside;
+    if (blackBar === lastBar) return false;
+    if (look(frame)) return true;
+    blackBar = lastBar;
+    return false;
   }
 
-  /** Compares the stash grid in a frame with the listings, and places the grid there. */
-  function look(frame: GameFrame): TabSeen {
+  /** Takes the layout and the items of the stash tab that a frame shows, and returns whether it shows one. */
+  function look(frame: GameFrame): boolean {
     const view = sources.viewport();
-    const { gridCorrection } = sources.settings();
     const mapping = frameMapping(frame.size, view);
     const inFrame = (layout: TabLayout) =>
-      gridInFrame(stashGrid(view, layout, gridCorrection, blackBar), mapping);
+      gridInFrame(
+        stashGrid(view, layout, sources.correction(), blackBar),
+        mapping,
+      );
     // This grid reaches furthest right and down, so its area holds the others too
     const area = sampleArea(
       frame.size,
@@ -172,69 +129,50 @@ export function createStashDetector(sources: DetectorSources) {
     const gridOf = (layout: TabLayout) =>
       scaleGrid(inFrame(layout), area.scale);
     const image = frame.read(area);
-    const listings = sources.listings();
     const shown = readGridLayout(image, gridOf);
-    const takeItems = (layout: TabLayout, mismatch: TabMismatch | null) => {
-      state.mismatch = mismatch;
-      place(layout);
-      state.items = findItems(image, gridOf(layout), tabSize(layout.quad));
-      return mismatch ?? "tab";
-    };
-    if (sources.usesPicture())
-      return shown ? takeItems(shown, null) : "no-grid";
-    if (countItemCells(listings) === 0) {
-      return shown ? takeItems(shown, "no-items") : "no-grid";
-    }
-    const best = bestReading(readLayouts(image, gridOf, listings, shown));
-    // Each cell of an unread item looks like a difference, so then only the cells of the listings count
-    const isTab =
-      best.seen ||
-      (shown !== null && sources.hasUnread() && best.items >= MIN_AGREEMENT);
-    if (isTab) {
-      place(best);
-      return "tab";
-    }
-    return shown ? takeItems(shown, "other-tab") : "no-grid";
+    if (!shown) return false;
+    Object.assign(state, shown);
+    state.items = findItems(image, gridOf(shown), tabSize(shown.quad));
+    return true;
   }
 
-  /** Places the grid for the current settings, listings and window size, and hides the marks when the feature is off. */
+  /** Places the grid for the current settings and window size, and hides the marks when the feature is off. */
   function update() {
-    const settings = sources.settings();
-    if (settings.tabName !== tabName || settings.quadTab !== quadTab) {
-      lastQuad = null;
-    }
-    ({ tabName, quadTab } = settings);
-    const { width, height, dpr } = sources.viewport();
-    const viewText = `${width} x ${height} at ${dpr}`;
+    const view = sources.viewport();
+    const viewText = `${view.width} x ${view.height} at ${view.dpr}`;
     if (viewText !== barView) blackBar = 0;
     barView = viewText;
-    // A quad tab stays one after the user takes out the items that show it
-    if (!state.mismatch && needsQuad(sources.listings())) lastQuad = true;
-    if (!(ritual ? sources.ritualOn() : settings.enabled)) state.open = false;
-    state.quad = lastQuad ?? quadTab;
-    state.folder = lastPlace?.folder ?? settings.folderTab;
-    state.controller = lastPlace?.controller ?? settings.controllerLayout;
+    if (!(ritual ? sources.ritualOn() : sources.stashOn())) state.open = false;
     state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
     state.grid = ritual
-      ? ritualGrid(sources.viewport(), ritual)
-      : stashGrid(sources.viewport(), state, settings.gridCorrection, blackBar);
+      ? ritualGrid(view, ritual)
+      : stashGrid(view, state, sources.correction(), blackBar);
   }
 
-  /** Shows the marks when the frame shows a tab, or where the last one was without a frame, and returns what it saw. */
-  function show(frame: GameFrame | null): TabSeen {
+  /** Shows the marks when the frame shows a tab, and returns whether it does. */
+  function show(frame: GameFrame): boolean {
     placeRitual(null);
-    const seen = frame ? lookBesideBar(frame) : "tab";
-    if (seen !== "no-grid") {
+    const isSeen = lookBesideBar(frame);
+    if (isSeen) {
       state.open = true;
       update();
     }
-    return seen;
+    return isSeen;
+  }
+
+  /** Shows the buttons under a tab, or above the window of a Ritual, where the app takes no picture, and forgets the items. */
+  function showWithoutPicture(isRitual: boolean) {
+    Object.assign(state, { quad: false, folder: false, controller: false });
+    state.items = [];
+    placeRitual(isRitual ? RITUAL_PLACES[0] : null);
+    state.open = true;
+    update();
   }
 
   function hide() {
     state.open = false;
-    if (ritual || state.mismatch) placeRitual(null);
+    if (ritual) placeRitual(null);
   }
 
-  return { state, update, show, showRitual, hide };
+  return { state, update, show, showRitual, showWithoutPicture, hide };
 }

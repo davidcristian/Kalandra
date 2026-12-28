@@ -129,18 +129,18 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    `app/renderer/src/web/price-check/trade/common.ts`, and `adjustRateLimits()` reads the site's `x-rate-limit-*`
    headers back into the sets ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
 8. `HttpProxy` in `app/main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
-   for a trade site and a User-Agent that names `kalandra-main` or `kalandra-queue`, and returns the response with its
+   for a trade site and a User-Agent that names `kalandra-main`, and returns the response with its
    `content-encoding` and `set-cookie` headers removed.
 
-## Stash prices, without a key press
+## Stash prices
 
-1. With stash prices on, `app/renderer/src/web/stash-prices/` reads the account's listings without a
-   price in the named public tab when the player enters a hideout, and prices each from the price file or with one trade search, after
-   the user's own requests and within a search budget ([ADR-0012](adr/ADR-0012-background-trade-searches.md)).
-2. When the user presses a hotkey, main grants the overlay page one picture of the game window on Windows (`GameCapture`),
-   and the page compares 4 pixels of each stash cell with the listings' places, to show the marks only over that tab
+1. When the user presses a hotkey, main grants the overlay page one picture of the game window on Windows (`GameCapture`),
+   and the page finds the grid of the open tab and its items in it
    ([ADR-0013](adr/ADR-0013-game-capture.md), [modules/stash-detection.md](modules/stash-detection.md)).
-3. Until the user hides them, `OverlayWindow.vue` draws a layer that is not a widget and takes no click, with a mark on each
+2. In the pricing mode, a click on an item makes main copy it in the game. Where main grants no picture, the click copies what is under the mouse. The page prices each item from the price file or with one trade search, after
+   the user's price checks ([ADR-0012](adr/ADR-0012-background-trade-searches.md),
+   [modules/stash-pricing-mode.md](modules/stash-pricing-mode.md)).
+3. Until the user hides them, `OverlayWindow.vue` draws a layer that is not a widget, with a mark on each priced
    item and a progress bar, and counts it in `render-state` so main keeps the window shown over the active game
    ([modules/renderer-stash-prices.md](modules/renderer-stash-prices.md)).
 

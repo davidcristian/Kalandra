@@ -28,12 +28,6 @@ describe("the pages the Settings window menu lists", () => {
     expect(menuPages("experience-tracker")).toEqual([["leveling"]]);
   });
 
-  it("lists the Stash prices page and the one with the shared settings for the stash prices widget", () => {
-    expect(menuPages("stash-prices")).toEqual([
-      ["stash-prices", "price-overlay"],
-    ]);
-  });
-
   it("puts the estimated value under Price check and each kind of prices under Price overlay", () => {
     const subPages = (type?: string) =>
       menuPages(type).flatMap((group) =>
@@ -46,7 +40,6 @@ describe("the pages the Settings window menu lists", () => {
       "ritual-prices",
     ]);
     expect(subPages("price-check")).toEqual(["estimated-value"]);
-    expect(subPages("stash-prices")).toEqual([]);
   });
 
   it("lists every page for a widget without its own settings", () => {

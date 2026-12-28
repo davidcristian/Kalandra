@@ -4,6 +4,7 @@ import {
   type GemReward,
 } from "@/web/expedition-prices/gem-pricer";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
+import type { PauseReason } from "@/web/stash-prices/search-hold";
 import {
   FAILED_MS,
   FRESH_MS,
@@ -28,9 +29,9 @@ class FakeTrade {
   readonly searched: string[] = [];
   readonly logged: string[] = [];
   league: string | undefined = "Standard";
-  paused: string | null = null;
+  paused: PauseReason | null = null;
   waitMs = 0;
-  result: ListingPrice | string | Error = priced(0.5);
+  result: ListingPrice | PauseReason | Error = priced(0.5);
   /** While set, a search waits until `answer()`. */
   hold = false;
   answer: () => void = () => {};

@@ -34,10 +34,9 @@ that set its price, so the search finds items that sell for the same reasons as 
 
 ### Stash prices
 
-Put your loot into one public stash tab and go back to mapping. Kalandra reads the tab from the trade site in the
-background, prices every item in it with the estimated value, within a trade search budget you set, and when you open
-the tab in the game and press a hotkey it marks each item over the stash with its price, or as trash. Turn it on under the estimated
-value setting: [how to set it up](https://davidcristian.github.io/Kalandra/stash-prices).
+Open a stash tab, press a hotkey, and click the items you want to know about. Kalandra
+prices each one with the estimated value and marks it over the stash with its price, or as trash:
+[how to set it up](https://davidcristian.github.io/Kalandra/stash-prices).
 
 ![A stash tab in the game, with a yellow price frame on each valuable item and a red trash mark on the rest](./docs/reference-images/StashPricesMarks.png)
 

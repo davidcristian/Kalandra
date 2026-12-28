@@ -66,8 +66,7 @@ The setting also lets you use the overlay with the controller, while the overlay
 after a press of **Overlay** or **Open without auto-hide**. While a price check with **Auto-hide Mode** is open, the button
 for **Overlay** keeps it open and lets you use it.
 
-When you open the [stash](/stash-prices#price-items-one-by-one), Ritual or Expedition prices with the controller and price the items
-one by one, the controller uses only the buttons of the prices.
+When you open the [stash](/stash-prices#price-an-item), Ritual or Expedition prices with the controller, the controller uses only the buttons of the prices.
 
 | Control | What it does |
 | --- | --- |
@@ -131,17 +130,17 @@ browser and the timing of price checks. [Price check](/price-check#settings) doc
 ## Price overlay
 
 The settings that the stash, Expedition and Ritual prices share. **Open Price check** opens the page where you select your
-league and enter your account name. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
+league. Under it, **Allow** turns on **Allow reading of Client.txt file**, which the price overlay
 needs to know your area. When Kalandra finds no `Client.txt`, or the game wrote nothing to it for an hour before Kalandra read it,
 as with one that an old install left, the box says so. When the [estimated value](/suggested-price) is off, another box has **Turn on**,
 since the price overlay needs it too.
 
 | Label | Default | What it changes |
 | --- | --- | --- |
-| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#show-the-prices) the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
+| **Show / hide prices** | `F6` | Shows and hides the [stash prices](/stash-prices#price-an-item), the [Expedition prices](/expedition-prices) and the [Ritual prices](/ritual-prices). |
 | **Enable price overlay** | Off | Turns on the prices over the game. The first time, it turns on the stash, Expedition and Ritual prices, and you can turn off each of them on its own page. It needs **Allow reading of Client.txt file** and the estimated value. While it is off, their switches do nothing. |
 | **Show button above the XP bar** | On, **Left** | Does the same as the hotkey with a click. **Left** and **Right** choose the side of the Ritual tribute it is on. |
-| **Use alternative Stash / Expedition price checking** | Off | Prices only the items and gems you click. See [Stash prices](/stash-prices#price-items-one-by-one) and [Expedition prices](/expedition-prices#search-the-gems-one-by-one). |
+| **Use alternative Stash / Expedition price checking** | Always on | Prices only the items and gems you click. It cannot be turned off. See [Stash prices](/stash-prices#price-an-item) and [Expedition prices](/expedition-prices#skill-and-support-gems). |
 
 - **Stash prices** has the settings of the [stash prices](/stash-prices#settings).
 - **Expedition prices** turns the [Expedition prices](/expedition-prices) on or off, and sets whether
@@ -211,7 +210,6 @@ The **edit** button of these widgets opens the settings window with only the pag
   documents it.
 - **Library**: the hotkey that logs an item, the output folder and which mods a recording keeps.
   [Item data](/item-data) documents it.
-- **Stash prices**: the **Stash prices** and **Price overlay** pages. [Stash prices](/stash-prices) documents it.
 - **XP tracker**: the **Leveling** page, with **Show experience gain percentage**. [XP tracker](/xp-tracker) documents it.
 
 The **edit** button of the Map check and Item info window opens the **Item info** and **Map check** pages. A click on

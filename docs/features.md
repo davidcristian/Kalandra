@@ -63,7 +63,7 @@ Details: [Expedition prices](/expedition-prices).
 ## Ritual prices
 
 Prices the items in the Favours window of a Ritual, also those you cannot afford yet: press a hotkey and click an item.
-On Windows. It is off until you turn it on in Settings, Price overlay.
+It is off until you turn it on in Settings, Price overlay.
 
 Details: [Ritual prices](/ritual-prices).
 
@@ -81,9 +81,8 @@ Details: [Stash search](/stash-search).
 
 ## Stash prices
 
-Prices the items in one of your public stash tabs while you play. Open the tab and press a hotkey to see the prices over
-the items, with the cheap ones shown as trash. You can also click items one by one, in any tab. It is off until you turn it on
-in Settings, Stash prices.
+Prices the items of your stash that you click. Open a tab, press a hotkey and click **Pricing Mode** to see the prices over
+the items, with the cheap ones shown as trash. It is off until you turn on the price overlay in Settings.
 
 Details: [Stash prices](/stash-prices).
 

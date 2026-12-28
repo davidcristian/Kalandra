@@ -1,5 +1,4 @@
 import { computed, shallowRef, watch } from "vue";
-import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { isCopying, pricesUse } from "@/web/controller/prices-use";
 import {
@@ -8,10 +7,7 @@ import {
 } from "@/web/expedition-prices/use-expedition-prices";
 import { CLOSE_BUTTON, MODE_BUTTON } from "@/web/stash-prices/pricing-mode";
 import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
-import {
-  picksItems,
-  useStashDetector,
-} from "@/web/stash-prices/use-stash-detector";
+import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
 
 /**
  * Gives the overlay the focus while prices with buttons show that a controller asked for, and lets the controller use
@@ -23,18 +19,16 @@ export function useControllerPrices(): (byController: boolean) => void {
   const pricingMode = usePricingMode();
   const isAsked = shallowRef(false);
 
-  const hasUse = computed(() => {
-    if (detector.state.open) return picksItems();
-    return (
-      AppConfig().alternativePricing &&
+  const hasUse = computed(
+    () =>
+      detector.state.open ||
       expedition.rows.value.some(
         (row) =>
           hasButton(row) ||
           row.search === "queued" ||
           row.search === "searching",
-      )
-    );
-  });
+      ),
+  );
 
   function end() {
     pricesUse.value = null;

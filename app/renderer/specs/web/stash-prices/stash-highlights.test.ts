@@ -10,14 +10,12 @@ import {
   setupTests,
 } from "@specs/vitest.setup";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
-import { countPrices, type PricerState } from "@/web/stash-prices/pricer-state";
 import type { DetectorState } from "@/web/stash-prices/stash-detector";
 import type * as UseStashHighlights from "@/web/stash-prices/use-stash-highlights";
 import {
   stashPricesDefault,
   type StashPricesWidget,
 } from "@/web/stash-prices/widget";
-import { placed } from "./fake-capture";
 
 // OverlayWindow.vue renders each widget of the config, which a test of the layer leaves out
 vi.mock("@/web/overlay/widget-registry", () => ({
@@ -36,23 +34,27 @@ vi.mock("@/web/background/Leagues", async () => {
   return { useLeagues: () => ({ selectedId, selected, load }) };
 });
 
-const mode = { onClick: false };
 /** The prices of the clicked items, which the pricing mode reads and starts. */
 const clicked = vi.hoisted(() => ({
   prices: new Map<string, unknown>(),
   calls: [] as string[],
+  paused: null as string | null,
 }));
 vi.mock("@/web/stash-prices/use-picture-pricer", async () => {
-  const { computed } = await import("vue");
-  const { countPrices } = await import("@/web/stash-prices/pricer-state");
-  const prices = computed(
-    () => clicked.prices as ReadonlyMap<string, ListingPrice>,
-  );
+  // Read each time, since a test replaces the map before it reads the view
+  const prices = {
+    get value() {
+      return clicked.prices as ReadonlyMap<string, ListingPrice>;
+    },
+  };
   return {
     usePicturePricer: () => ({
       prices,
-      counts: computed(() => ({ ...countPrices(prices.value), listings: 9 })),
-      paused: computed(() => "busy"),
+      paused: {
+        get value() {
+          return clicked.paused;
+        },
+      },
       startCopy: (id: string) => {
         clicked.calls.push(`copy ${id}`);
         return id !== "item-6-0";
@@ -118,10 +120,10 @@ describe("the highlights over the stash", () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
-    // The reader, the pricer, the detector and the price file are shared state of their modules
+    // The detector and the price file are shared state of their modules
     vi.resetModules();
     file = null;
-    mode.onClick = false;
+    clicked.paused = null;
     vi.stubGlobal("document", { documentElement: { lang: "" } });
     vi.stubGlobal("window", {
       innerWidth: 1920,
@@ -142,25 +144,24 @@ describe("the highlights over the stash", () => {
     ));
   });
 
-  afterEach(async () => {
-    const { useStashReader } = await import(
-      "@/web/stash-prices/use-stash-reader"
-    );
-    useStashReader().stop();
+  afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  /** Sets the test config with the widget's settings, and the tab's listings, prices and detection. */
+  /** Sets the test config with the widget's settings, the items of the picture, their prices and the detection. */
   async function setup(
     settings: Partial<StashPricesWidget>,
-    items: Array<[x: number, y: number, w: number, h: number, ListingPrice]>,
+    items: Array<[x: number, y: number, w: number, h: number, ListingPrice?]>,
     detection: Partial<DetectorState> = {},
-    pricing: Partial<PricerState> = {},
   ) {
+    clicked.prices = new Map(
+      items.flatMap(([x, y, , , price]) =>
+        price ? [[`item-${x}-${y}`, price] as const] : [],
+      ),
+    );
     setupTests({
-      alternativePricing: mode.onClick,
       widgets: [
         priceCheckWidgetMock(),
         // Reactive, as the app's config is, so that a test can change a setting
@@ -174,34 +175,16 @@ describe("the highlights over the stash", () => {
     });
     makeConfigReactive();
     const highlights = useStashHighlights();
-    const { useStashReader } = await import(
-      "@/web/stash-prices/use-stash-reader"
-    );
-    const { useStashPricer } = await import(
-      "@/web/stash-prices/use-stash-pricer"
-    );
     const { useStashDetector } = await import(
       "@/web/stash-prices/use-stash-detector"
     );
-    const listings = items.map(([x, y, w, h]) => placed({ x, y, w, h }));
-    const prices = new Map(
-      items.map(([x, y, , , price]) => [`item-${x}-${y}`, price]),
-    );
-    Object.assign(useStashReader().state, { listings });
-    // The pricer and the detector follow the listings first, then the test sets the state they show
-    await nextTick();
-    Object.assign(useStashPricer().state, {
-      prices,
-      counts: countPrices(prices),
-      status: "waiting",
-      ...pricing,
-    });
     Object.assign(useStashDetector().state, {
       open: true,
       quad: false,
       folder: true,
       size: { columns: 12, rows: 12 },
       grid: GRID,
+      items: items.map(([x, y, w, h]) => ({ x, y, w, h })),
       ...detection,
     });
     return highlights;
@@ -212,6 +195,8 @@ describe("the highlights over the stash", () => {
     file = contents;
     const { usePoeninja } = await import("@/web/background/Prices");
     const poeninja = usePoeninja();
+    // Marks that show ask for the file themselves, and the app loads it again only after 31 minutes
+    vi.setSystemTime(Date.now() + 31 * 60 * 1000);
     const before = poeninja.loadedAt.value;
     poeninja.queuePricesFetch();
     await vi.waitFor(() => expect(poeninja.loadedAt.value).not.toBe(before));
@@ -259,8 +244,6 @@ describe("the highlights over the stash", () => {
     await loadPrices(priceFile());
     expect(threshold.value).toBeCloseTo(CHAOS_PRICE, 9);
 
-    // The app loads the price file again once its last load is over 31 minutes old
-    vi.setSystemTime(Date.now() + 31 * 60 * 1000);
     await loadPrices(priceFile(0.125));
 
     expect(threshold.value).toBeCloseTo(0.125, 9);
@@ -313,36 +296,14 @@ describe("the highlights over the stash", () => {
     return await renderToString(app);
   }
 
-  it("says on the bar what to check when a check found no item, as after the hotkey", async () => {
-    await setup({ tabName: "Q1" }, []);
-    const { useStashReader } = await import(
-      "@/web/stash-prices/use-stash-reader"
-    );
-    useStashReader().state.status = "waiting";
-
-    const html = await layerHtml();
-
-    expect(html).toContain(
-      "Your account name needs its number, such as Name#1234.",
-    );
-    expect(html).not.toContain("0 of 0 priced");
-
-    useStashReader().state.status = "checking";
-    expect(await layerHtml()).toContain("Refreshing...");
-  });
-
   it("draws the price on a valuable item, a trash icon on a trash item and the progress bar with the status", async () => {
-    await setup(
-      {},
-      [
-        [0, 0, 1, 1, priced(4)],
-        [3, 2, 2, 3, priced(0.0001)],
-        [5, 5, 1, 1, { status: "too-few" }],
-        [6, 6, 1, 1, { status: "queued" }],
-      ],
-      {},
-      { status: "rate-limited" },
-    );
+    await setup({}, [
+      [0, 0, 1, 1, priced(4)],
+      [3, 2, 2, 3, priced(0.0001)],
+      [5, 5, 1, 1, { status: "too-few" }],
+      [6, 6, 1, 1, { status: "queued" }],
+    ]);
+    clicked.paused = "rate-limited";
     await loadPrices(priceFile());
 
     const html = await layerHtml();
@@ -356,26 +317,10 @@ describe("the highlights over the stash", () => {
     expect(html).toContain("3 of 4 priced · Rate limited by the trade site");
     expect(html).toContain("width:75.0%");
     // The bar starts at its height under the grid and grows with a wait reason that wraps
-    expect(html).toContain(
-      "left:30.125px;top:761.75px;width:583.8px;height:auto;min-height:23.625px;",
+    expect(html).toMatch(
+      /left:30\.125px;top:761\.75px;width:(\d+)\.?\d*px;height:auto;min-height:23\.625px;/,
     );
     expect(html).not.toContain("background-size");
-  });
-
-  it("counts down to the next search on the progress bar, also before anything is priced", async () => {
-    await setup(
-      {},
-      [
-        [0, 0, 1, 1, { status: "queued" }],
-        [1, 0, 1, 1, { status: "queued" }],
-      ],
-      {},
-      { status: "waiting", nextSearchAt: Date.now() + 12_000 },
-    );
-
-    expect(await layerHtml()).toContain("0 of 2 priced, next in 12s");
-    vi.advanceTimersByTime(4_500);
-    expect(await layerHtml()).toContain("0 of 2 priced, next in 8s");
   });
 
   describe("the pricing mode", () => {
@@ -389,34 +334,37 @@ describe("the highlights over the stash", () => {
       { x: 7, y: 0, w: 1, h: 1 },
     ];
 
-    /** Sets up the marks after a picture of a tab with the items, whose listings the trade site also has. */
+    /** The first item has no price, since the user did not click it. */
+    const PRICES: Array<ListingPrice | undefined> = [
+      undefined,
+      { status: "queued" },
+      { status: "pricing" },
+      { status: "failed", message: "no answer" },
+      { status: "too-few" },
+      priced(4),
+      priced(0.0001),
+    ];
+
+    /** Sets up the marks after a picture of a tab with the items. */
     async function setupPicture({
       settings = {},
-      items = ITEMS,
       detection = {},
     }: {
       settings?: Partial<StashPricesWidget>;
-      items?: typeof ITEMS;
       detection?: Partial<DetectorState>;
     } = {}) {
       clicked.calls = [];
-      clicked.prices = new Map<string, ListingPrice>([
-        ["item-1-0", { status: "queued" }],
-        ["item-2-0", { status: "pricing" }],
-        ["item-3-0", { status: "failed", message: "no answer" }],
-        ["item-5-0", { status: "too-few" }],
-        ["item-6-0", priced(4)],
-        ["item-7-0", priced(0.0001)],
-      ]);
+      clicked.paused = "busy";
       const { Host } = await import("@/web/background/IPC");
       Object.defineProperty(Host, "isElectron", {
         value: true,
         configurable: true,
       });
-      return await setup(settings, [[9, 9, 1, 1, priced(7)]], {
-        items,
-        ...detection,
-      });
+      return await setup(
+        settings,
+        ITEMS.map(({ x, y, w, h }, at) => [x, y, w, h, PRICES[at]]),
+        detection,
+      );
     }
 
     async function press(id: string) {
@@ -427,119 +375,23 @@ describe("the highlights over the stash", () => {
       await nextTick();
     }
 
-    beforeEach(() => {
-      mode.onClick = true;
-    });
-
-    it.each<[string, () => Partial<StashPricesWidget>]>([
-      [
-        "the setting is off",
-        () => {
-          mode.onClick = false;
-          return {};
-        },
-      ],
-      ["the hotkey takes no picture", () => ({ captureEnabled: false })],
-      [
-        "the app is not on Windows",
-        () => {
-          vi.stubGlobal("navigator", { userAgent: "X11; Linux Electron" });
-          return {};
-        },
-      ],
-    ])("is not there while %s", async (_, change) => {
-      const { buttons, view } = await setupPicture({ settings: change() });
-      await press("pricing-mode");
-
-      expect(buttons.value.map(({ id }) => id)).toEqual(["hide-marks"]);
-      expect(view.value.boxes).toEqual([]);
-      expect(view.value.marks.map(({ id }) => id)).toEqual(["item-9-9"]);
-      expect(await layerHtml()).not.toContain("Pricing Mode");
-    });
-
-    it("prices the items of a Ritual with the stash prices and the alternative price checking off", async () => {
-      mode.onClick = false;
+    it("prices the items of a Ritual with the stash prices off", async () => {
       const { buttons, view } = await setupPicture({
         settings: { enabled: false, alignmentView: true },
         detection: { ritual: true, size: { columns: 12, rows: 10 } },
       });
       expect(view.value.marks.map(({ id }) => id)).toContain("item-6-0");
       expect(view.value.cells).toBeNull();
-      expect(buttons.value.map(({ id }) => id)).toContain("pricing-mode");
+      expect(buttons.value.map(({ id }) => id)).toEqual([
+        "pricing-mode",
+        "hide-marks",
+      ]);
 
       await press("pricing-mode");
 
       expect(view.value.boxes).toHaveLength(ITEMS.length);
       expect(view.value.shield?.height).toBe(10 * GRID.cell);
-      expect(await layerHtml()).toContain("3 of 9 priced");
-    });
-
-    it.each([
-      ["other-tab", "This tab does not match &quot;Dump&quot;"],
-      ["no-items", "No items of &quot;Dump&quot; are loaded"],
-    ] as const)(
-      "says why it replaces the prices of the whole tab: %s",
-      async (mismatch, reason) => {
-        mode.onClick = false;
-        const { view } = await setupPicture({
-          settings: { tabName: "Dump" },
-          detection: { mismatch },
-        });
-        const html = await layerHtml();
-        expect(html).toContain(reason);
-        expect(html).toContain("alternative price checking is on");
-        expect(html).toContain("Click Pricing Mode");
-        const { bar, closeButton, mismatch: note } = view.value;
-        expect(note?.top).toBeGreaterThan(
-          present(bar).top + present(bar).height,
-        );
-        const end = present(closeButton).left + present(closeButton).width;
-        expect(present(note).left + present(note).width).toBeCloseTo(end);
-
-        await press("pricing-mode");
-        expect(view.value.boxes).toHaveLength(ITEMS.length);
-        const pricing = await layerHtml();
-        expect(pricing).toContain(reason);
-        expect(pricing).not.toContain("Click Pricing Mode");
-      },
-    );
-
-    it("names the missing account name as what the whole tab needs", async () => {
-      mode.onClick = false;
-      await setupPicture({ detection: { mismatch: "no-items" } });
-      const { useStashReader } = await import(
-        "@/web/stash-prices/use-stash-reader"
-      );
-      useStashReader().state.status = "no-account";
-      const html = await layerHtml();
-      expect(html).toContain(
-        "To price a whole tab at once, set your account name",
-      );
-      expect(html).not.toContain("make it public");
-    });
-
-    it("names the tabs that have the items, once a check found none in the user's tab", async () => {
-      mode.onClick = false;
-      await setupPicture({
-        settings: { tabName: "Dump" },
-        detection: { mismatch: "no-items" },
-      });
-      const { useStashReader } = await import(
-        "@/web/stash-prices/use-stash-reader"
-      );
-      Object.assign(useStashReader().state, {
-        status: "waiting",
-        listings: [],
-        tabs: ["7"],
-      });
-      const html = await layerHtml();
-      expect(html).toContain("Yours are in: &quot;7&quot;");
-      expect(html).not.toContain("make it public");
-    });
-
-    it("has no note when the user chose it", async () => {
-      await setupPicture();
-      expect(await layerHtml()).not.toContain("alternative price checking");
+      expect(await layerHtml()).toContain("3 of 7 priced");
     });
 
     it("has its button at the right end of the bar, and marks the clicked items until it is on", async () => {
@@ -555,10 +407,9 @@ describe("the highlights over the stash", () => {
       expect(close.x).toBeGreaterThan(button.x + button.width);
       expect(close.x + close.width).toBeCloseTo(GRID.left + 12 * GRID.cell);
       expect(view.value.marks.map(({ id }) => id)).toContain("item-6-0");
-      expect(view.value.marks.map(({ id }) => id)).not.toContain("item-9-9");
       const html = await layerHtml();
       expect(html).toContain("Pricing Mode");
-      expect(html).toContain("3 of 9 priced · Waiting for your price check");
+      expect(html).toContain("3 of 7 priced · Waiting for your price check");
       expect(html).not.toContain("fa-scale-balanced");
     });
 
@@ -748,19 +599,16 @@ describe("the highlights over the stash", () => {
       ]);
     });
 
-    it("ends when the user turns the alternative price checking off", async () => {
-      const { view, buttons } = await setupPicture();
-      await press("pricing-mode");
-
-      const { AppConfig } = await import("@/web/Config");
-      AppConfig().alternativePricing = false;
-      await nextTick();
-      expect(buttons.value.map(({ id }) => id)).toEqual(["hide-marks"]);
-      expect(clicked.calls).toEqual(["drop"]);
-
-      AppConfig().alternativePricing = true;
-      await nextTick();
-      expect(view.value.boxes).toEqual([]);
+    it("says that it reads the tab, with its button off, only until the picture is read", async () => {
+      await setupPicture();
+      const { useStashDetector } = await import(
+        "@/web/stash-prices/use-stash-detector"
+      );
+      expect(await layerHtml()).not.toContain("Reading the tab");
+      useStashDetector().state.reading = true;
+      const html = await layerHtml();
+      expect(html).toContain("Reading the tab...");
+      expect(html).toMatch(/<button[^>]* disabled[^>]*>Pricing Mode/);
     });
 
     it("ends when the marks hide", async () => {

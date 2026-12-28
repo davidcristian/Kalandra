@@ -1,16 +1,8 @@
 import { computed, type WritableComputedRef } from "vue";
 import type { Config } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
-import {
-  disableWidget,
-  enableWidget,
-  findWidget,
-  requireWidget,
-} from "@/web/settings/utils";
-import {
-  setStashPricesEnabled,
-  type StashPricesWidget,
-} from "@/web/stash-prices/widget";
+import { findWidget, requireWidget } from "@/web/settings/utils";
+import type { StashPricesWidget } from "@/web/stash-prices/widget";
 
 /** Which prices the overlay can show over the game. */
 export interface OverlayPrices {
@@ -55,12 +47,8 @@ export function priceOverlayModel(
         priceCheck.expeditionPrices = true;
         config.ritualPrices = true;
         // Stash prices need the estimated value
-        if (stash) setStashPricesEnabled(stash, priceCheck.suggestedPrice);
+        if (stash) stash.enabled = priceCheck.suggestedPrice;
       }
-      if (!stash) return;
-      // The main button bar has a button for stash prices only while they are on
-      if (value && stash.enabled) enableWidget(stash);
-      else disableWidget(stash);
     },
   });
 }

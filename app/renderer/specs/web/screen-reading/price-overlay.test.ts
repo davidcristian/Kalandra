@@ -14,16 +14,10 @@ import {
 import { init } from "@/web/i18n";
 import type { Widget } from "@/web/overlay/widgets";
 import General from "@/web/settings/general.vue";
-import { findWidget } from "@/web/settings/utils";
-import { listingSettings } from "@/web/stash-prices/picture-mode";
-import {
-  stashPricesDefault,
-  type StashPricesWidget,
-} from "@/web/stash-prices/widget";
+import { stashPricesDefault } from "@/web/stash-prices/widget";
 
 const NONE = { stash: false, expedition: false, ritual: false };
 const ALL = { stash: true, expedition: true, ritual: true };
-const SKIPPED = "menu::skip";
 
 /** Returns a config with the price overlay on or off, the switches of `chosen` on, and the estimated value on. */
 function configWith(
@@ -45,9 +39,6 @@ function configWith(
   return AppConfig();
 }
 
-const flagsOf = (config: Config) =>
-  present(findWidget<StashPricesWidget>("stash-prices", config)).wmFlags;
-
 describe("the switch of the price overlay", () => {
   it("leaves the prices with their own switch on, and none while it is off", () => {
     expect(overlayPrices(configWith(true, { ritual: true }))).toEqual({
@@ -57,49 +48,34 @@ describe("the switch of the price overlay", () => {
     expect(overlayPrices(configWith(false, ALL))).toEqual(NONE);
   });
 
-  it("keeps the stash prices from searching the trade site while it is off", () => {
-    configWith(false, ALL);
-    expect(listingSettings().enabled).toBe(false);
-
-    configWith(true, ALL);
-    expect(listingSettings().enabled).toBe(true);
-  });
-
-  it("turns all prices on when none was chosen, with the button of stash prices", () => {
+  it("turns all prices on when none was chosen", () => {
     const config = configWith(false);
-    expect(flagsOf(config)).toContain(SKIPPED);
 
     priceOverlayModel(() => config).value = true;
 
     expect(overlayPrices(config)).toEqual(ALL);
-    expect(flagsOf(config)).not.toContain(SKIPPED);
   });
 
   it("keeps the choices of the user when it goes off and on again", () => {
     const config = configWith(true, { stash: true, ritual: true });
     const model = priceOverlayModel(() => config);
     model.value = true;
-    expect(flagsOf(config)).not.toContain(SKIPPED);
 
     model.value = false;
     expect(overlayPrices(config)).toEqual(NONE);
-    expect(flagsOf(config)).toContain(SKIPPED);
 
     model.value = true;
     expect(overlayPrices(config)).toEqual({ ...ALL, expedition: false });
-    expect(flagsOf(config)).not.toContain(SKIPPED);
   });
 
   it("does not turn stash prices on without the estimated value, or for a user who chose others", () => {
     const noEstimate = configWith(false, {}, { suggestedPrice: false });
     priceOverlayModel(() => noEstimate).value = true;
     expect(overlayPrices(noEstimate)).toEqual({ ...ALL, stash: false });
-    expect(flagsOf(noEstimate)).toContain(SKIPPED);
 
     const onlyRitual = configWith(false, { ritual: true });
     priceOverlayModel(() => onlyRitual).value = true;
     expect(overlayPrices(onlyRitual)).toEqual({ ...NONE, ritual: true });
-    expect(flagsOf(onlyRitual)).toContain(SKIPPED);
   });
 
   it("works in a config without the stash prices widget", () => {
@@ -119,7 +95,6 @@ describe("the estimated value setting", () => {
     estimate.value = false;
     expect(estimate.value).toBe(false);
     expect(config.priceOverlay).toBe(false);
-    expect(flagsOf(config)).toContain(SKIPPED);
 
     estimate.value = true;
     expect(config.priceOverlay).toBe(false);
@@ -137,7 +112,6 @@ describe("the setting that lets main read the game's log", () => {
 
     readLog.value = false;
     expect(config).toMatchObject({ readClientLog: false, priceOverlay: false });
-    expect(flagsOf(config)).toContain(SKIPPED);
 
     readLog.value = true;
     expect(config).toMatchObject({ readClientLog: true, priceOverlay: false });

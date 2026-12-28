@@ -1,6 +1,5 @@
 /** Prices one item of the stash tab as the price check does: from the price file, or from the cheapest listings. */
 
-import type { RequestSender } from "@ipc/request-sender";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
@@ -19,10 +18,9 @@ import {
 } from "@/web/price-check/trade/suggested-price";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import { enableHighRolls } from "./high-rolls";
-import { UNREADABLE } from "./item-text";
-import type { PauseReason } from "./stash-requests";
+import type { PauseReason } from "./search-hold";
 
-/** The price of one listing of the tab, or why it has none yet. */
+/** The price of one item, or why it has none yet. */
 export type ListingPrice =
   | { status: "queued" }
   | { status: "pricing" }
@@ -44,6 +42,7 @@ export type ListingPrice =
 
 /** The reason for an item that the price file does not price and that the trade site lists only in bulk. */
 export const NO_ESTIMATE = "stash_prices.no_estimate";
+const UNREADABLE = "stash_prices.unreadable";
 
 // The price check reads the 20 cheapest listings first, two fetches, and its estimated value counts those
 const COMPARED = 20;
@@ -111,9 +110,7 @@ export function priceWithoutSearch(
 export interface SearchRequest {
   league: string;
   accountName: string;
-  /** Who the User-Agent names: `main` for an item the user clicked, or `queue`. */
-  sender: RequestSender;
-  holdFetch: () => Promise<PauseReason | "stopped" | null>;
+  holdFetch: () => Promise<PauseReason | null>;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
   /** Whether a gem is compared only with gems of its own level. */
@@ -129,7 +126,7 @@ export interface SearchRequest {
 export async function searchPrice(
   item: ParsedItem,
   request: SearchRequest,
-): Promise<ListingPrice | PauseReason | "stopped"> {
+): Promise<ListingPrice | PauseReason> {
   const estimate = fileEstimate(item);
   const highRolls = estimate && highRollPreset(item, request.league);
   const preset = highRolls ?? searchPreset(item, request.league);
@@ -145,11 +142,7 @@ export async function searchPrice(
   }
   const body = createTradeRequest(preset.filters, preset.stats, item);
   if (request.isAgain) forgetTradeResults(body, request.league);
-  const search = await requestTradeResultList(
-    body,
-    request.league,
-    request.sender,
-  );
+  const search = await requestTradeResultList(body, request.league);
   const ids = search.result.slice(0, COMPARED);
   const listings: PricingResult[] = [];
   for (let start = 0; start < ids.length; start += FETCH_SIZE) {
@@ -159,7 +152,7 @@ export async function searchPrice(
       ...(await requestResults(
         search.id,
         ids.slice(start, start + FETCH_SIZE),
-        { accountName: request.accountName, sender: request.sender },
+        { accountName: request.accountName },
       )),
     );
   }

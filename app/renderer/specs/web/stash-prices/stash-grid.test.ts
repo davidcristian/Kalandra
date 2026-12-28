@@ -3,7 +3,6 @@ import {
   frameMapping,
   type GridCorrection,
   gridInFrame,
-  needsQuad,
   sampleArea,
   scaleGrid,
   stashGrid,
@@ -158,17 +157,6 @@ describe("the grid of the controller layout beside 16:9", () => {
     expect(moved).toBeCloseTo(0.43 * 400);
     expect(at(4038, true, 100).left).toBeCloseTo(at(3838, true).left + 100);
     expect(at(4238, false).left).toBeCloseTo(at(3838, false).left);
-  });
-});
-
-describe("needsQuad", () => {
-  it("needs a quad tab for an item that reaches past the 12th column or row", () => {
-    expect(needsQuad([])).toBe(false);
-    expect(needsQuad([{ x: 11, y: 11, w: 1, h: 1 }])).toBe(false);
-    expect(needsQuad([{ x: 10, y: 9, w: 2, h: 3 }])).toBe(false);
-    expect(needsQuad([{ x: 11, y: 0, w: 2, h: 1 }])).toBe(true);
-    expect(needsQuad([{ x: 0, y: 10, w: 1, h: 3 }])).toBe(true);
-    expect(needsQuad([{ x: 23, y: 23, w: 1, h: 1 }])).toBe(true);
   });
 });
 

@@ -46,13 +46,12 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   `exactLevel` (`Config.exactGemLevels`) as its key. With it, `searchPrice()` sets the level filter's `min` and `max` to the gem's level. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
   price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()` stops it after
   the running search.
-- `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md). It waits while the
-  price check is shown, the stash reader checks or the search budget less the reader's searches is reached, and leaves 5
+- `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md) and to `searchHold()`: it waits while the
+  price check is shown, and leaves 5
   requests of each longer window free (`LEFT_FREE`). `state.nextSearchAt` is the time of the next search from the pace and
   from `searchWait()`, the wait for those limits, which `ExpeditionPrices.vue` counts down on the first row that waits (`searchAt`).
-- With `Config.alternativePricing` off, a reading asks for every gem of the panel, and `search` of a row is `queued`,
-  `searching`, `budget-reached`, `too-few` or null. With it on, a row is `offer` or `failed` until the user clicks its button in
-  `ExpeditionPrices.vue`, and the budget does not count
+- `search` of a row without a price is `offer` or `failed` until the user clicks its button in
+  `ExpeditionPrices.vue`, then `queued`, `searching` or `too-few`
   ([stash-pricing-mode.md](stash-pricing-mode.md)). `ReadingInput` and `ButtonShield` in main take the click
   ([stash-detection.md](stash-detection.md)).
 
@@ -74,8 +73,8 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 
 - No frame and no image is stored or logged, and only the white image with the names leaves the page.
 - A price is never guessed: an unsure name, level or number is shown as such.
-- It sends no input to the game, and a trade request only for a gem of the panel that the user read
-  ([ADR-0012](../adr/ADR-0012-background-trade-searches.md), decision 7).
+- It sends no input to the game, and a trade request only for a gem that the user clicked
+  ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)).
 
 **Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),
 `usePoeninja()`, `koffi` and the text recognition of Windows.

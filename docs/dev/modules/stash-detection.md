@@ -36,21 +36,19 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
   as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
-  `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
+  `reading-button`. A change of the area hides both.
 - A click on the button of the pricing mode takes a new picture (`readOpenTab()` in `read-open-tab.ts`), since the player can have changed the
-  tab. The listed tab then shows its prices without the mode, and without a stash in the picture the marks go.
+  tab. Without a stash in the picture the marks go.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
   the click to the page only when `allowOnce()` allows it. It shows with `showButton` while a feature can show something in the
   area and nothing shows yet.
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
-  find or why it failed. For 10 seconds (`BLOCKED_MS`) after the last block, once per start, it says that the trade site refused a search of the
-  queue with status 403 (`queueBlocks` in `stash-prices/queue-block.ts`), and names the alternative price checking where
-  that can help. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+  find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
   (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
-  of them on when none is, and sets the menu button of the stash prices widget. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.
+  of them on when none is. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.
 - `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
   else F6, or none when the config uses F6 for something else. `ClientLogBox.vue`, also on the Leveling page, asks for `readClientLog`, without which, or the estimated value, the main switch cannot go on, and names the `log-problem` that main sent. `settings-price-overlay.vue` is the
@@ -87,9 +85,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   outside one, and a cell is 72 pixels wide, from four screenshots. `TabLayout` holds `quad`, `folder` and `controller`, the
   things that place a grid, and `GRID_PLACES` lists the four places. Beside 16:9 this layout moves right by 0.43 of the
   extra width (`CONTROLLER_SHIFT`), from one screenshot of a 3838 x 2091 game on Linux; other shapes are not measured.
-- A normal tab has 12 cells on a side and a quad tab 24, in the same area. `needsQuad(listings)` returns true when a
-  listing reaches past the 12th column or row (`x + w` or `y + h` above 12). The trade site does not name the kind of a
-  tab, so other tabs need the frame or the setting.
+- A normal tab has 12 cells on a side and a quad tab 24, in the same area.
 - `stashGrid(view, layout, correction, blackBar)` returns the grid (`left`, `top`, `cell`) in CSS pixels of the overlay, which
   covers the game window's client area, moved right by the black bar, for a `Viewport` (the overlay's CSS size and its device pixel ratio). A
   `GridCorrection` adds `left`, `top` and `cell` (the cell of a normal tab) in pixels of the game window (`unit`
@@ -125,7 +121,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   normal tab. A grid more than about 2 pixels off at a window height of 1125 gives
   null, so the user then needs the grid correction.
 
-### The cells and the match (`cell-classifier.ts`, `tab-match.ts`)
+### The cells (`cell-classifier.ts`)
 
 - In the game, a cell under an item has a navy background, or a red one for an item the character cannot use, and an
   empty cell is dark gray with a lighter clover in its middle. Item art covers the middle of a cell, so
@@ -139,48 +135,18 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   `other`.
 - `cellState(kinds)` returns `filled` for two `item` pixels or more, `empty` for three `empty` pixels and no `item`
   one, and `unknown` otherwise.
-- `expectedCells(listings, side)` marks the cells under each listing (`x`, `y`, `w`, `h`), and
-  `compareLayout(states, expected)` returns `itemCells` (the cells under the listings), `items` (their share that is
-  `filled`) and `cells` (the share of all cells that is `filled` under a listing and `empty` elsewhere).
-- `showsTab(match)` holds for at least one item cell and at least 90% (`MIN_AGREEMENT`) of `items` and of `cells`, or
-  99% of `cells` (`MIN_FEW_AGREEMENT`) with fewer than 3 item cells, since other tabs can be nearly as empty. The item share keeps a mostly empty tab or a dark scene from matching a tab with few items, and the
-  cell share keeps another tab with items in the same places from matching. Items the listings do not have, such as
-  new ones and ones with a price, count against `cells`: 14 such cells of a normal tab and 57 of a quad tab still match.
-- `readLayouts(image, gridOf, listings, shown)` compares the image with the layout `shown` that `readGridLayout()`
-  returned, or, when it is null, at each of `GRID_PLACES`, as a quad tab, and also as a normal tab when the listings
-  fit one (`needsQuad()`). Listings that need a quad tab are compared with that alone. It returns a reading for each layout, with its `TabLayout`,
-  `seen` and the `states` of its cells. `bestReading()` returns the one that shows the tab, or else the one with the
-  higher `cells`.
 
 ### The state (`stash-detector.ts`, `use-stash-detector.ts`)
 
-- `createStashDetector(sources)` returns `{ state, update, show, hide }`. `state` (`DetectorState`, a `shallowReactive`)
-  holds `open`, `quad`, `folder`, `controller` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
-- `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()` and
-  `readLayouts()`. It returns `tab` and opens the marks when a layout shows the tab. When the account has more listings
-  than were read (`hasUnread()`), 90% of the item cells are enough, since each cell of an unread item looks like a
-  difference. Otherwise it returns `other-tab`, or `no-items` before there is a listing, and opens the grid that the frame shows with
-  the items of the picture. `mismatch` holds that result until the marks hide or another picture shows, and listings that need a quad
-  tab do not change such a grid. Without a grid it returns `no-grid` and opens nothing. On `no-grid` it measures the black
-  bar and looks once more beside it, in the same frame. It keeps a bar that showed a grid until the window size changes. Without a frame, `show(null)`
-  opens the marks where the state is.
-- `update()` places the grid for the settings, the listings and the window size, and closes the marks while the widget is
-  off. Listings that need a quad tab set `quad`, and it stays when the item past the 12th column goes. Before both, and
-  after the tab name or `quadTab` changes, `quad` is the `quadTab` setting. Before a frame showed a grid, `folder` and `controller` are the `folderTab` and `controllerLayout` settings.
+- `createStashDetector(sources)` returns `{ state, update, show, showRitual, showWithoutPicture, hide }`. `state` (`DetectorState`, a `shallowReactive`)
+  holds `open`, `quad`, `folder`, `controller`, `ritual`, `size`, `items` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
+- `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()`. With a grid it takes
+  the items with `findItems()` ([stash-pricing-mode.md](stash-pricing-mode.md)), opens the marks and returns true. Without one it measures the black
+  bar and looks once more beside it, in the same frame, and else returns false and opens nothing. It keeps a bar that showed a grid until the
+  window size changes. `showRitual(frame)` does the same for the window of a Ritual.
+- `update()` places the grid for the settings and the window size, and closes the marks while their prices are off. Before a frame showed a
+  grid, it is that of a normal tab outside a folder.
 - `useStashDetector()` is the app's one detector, a `createGlobalState`, and calls `update()` when one of those changes.
-- After `tab`, the screen reader calls `tabOpened()` of the stash reader, for up to 3 checks, and after `other-tab` and
-  `no-items` for one, since the listings can be older than the tab.
-- `DetectionLine.vue` is the panel's line under the status, which names the key that shows or hides the marks. Its tooltip
-  gives the grid in pixels of the game window.
-
-### The settings (`widget.ts`, `DetectionSettings.vue`)
-
-- `StashPricesWidget` has `captureEnabled` (true, **Detect tab automatically**), `quadTab` (false), `folderTab` (false), `controllerLayout` (false) and
-  `gridCorrection` (`unit` `px`, `left`, `top` and `cell` 0), which the `< 46`, `< 50`, `< 64` and `< 65` steps set
-  ([config.md](config.md)).
-- `DetectionSettings.vue` has the capture checkbox, the quad tab, folder and controller settings while the capture does not find the tab, and the grid correction: a unit and the left,
-  top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
-  Under them, **Show grid** sets `alignmentView`, which draws every cell of the grid over the game.
 
 ## Invariants
 
@@ -189,8 +155,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   sends none of it but the image of the reward names.
 - Window capture shows the game window's own content, so the overlay window over it is not in the picture.
 
-**Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi`, the client log,
-and the listings of the reader ([renderer-stash-prices.md](renderer-stash-prices.md)).
+**Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi` and the client log.
 
 **Tests.** In `app/main/specs/`, `game-capture.test.ts` sends requests through a fake desktop on each platform: with and without
 a press, late, twice, with a key held down, from other frames, for audio, and with no window of the title.
@@ -198,10 +163,10 @@ a press, late, twice, with a key held down, from other frames, for audio, and wi
 `button-shield.test.ts` reads the windows that cover the buttons. `shortcuts.test.ts` checks `onTrigger`.
 
 In `app/renderer/specs/web/`, `screen-reading/game-frame.test.ts` checks that every way out of the capture ends it, and
-`screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash, another tab and neither in
+`screen-reading/use-screen-reader.test.ts` presses the hotkey over pictures of a panel, a stash and neither in
 each kind of area, counts the readings, and reads the notes and what main is told. In `stash-prices/`,
-`stash-detector.test.ts` shows drawn tabs of each layout, another tab, unread items, a grid correction and a scaled
-display. `tab-match.test.ts` matches drawn tabs with new items, scenes and grids that are off. `cell-classifier.test.ts`
+`stash-detector.test.ts` shows drawn tabs of each layout, a grid correction and a scaled
+display. `cell-classifier.test.ts`
 reads the corner samples of all 144 cells of the reference screenshot (`reference-cells.ts`), `grid-lines.test.ts` crops
 of a real tab of each layout (`grid-captures.ts`), and `stash-grid.test.ts` checks the grid at several window sizes.
 `synthetic-stash.ts` draws tabs from the reference colors with noise on every pixel. `config-upgrade.test.ts` checks the

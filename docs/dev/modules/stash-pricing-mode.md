@@ -1,22 +1,9 @@
 # The pricing mode: pricing the items of any stash tab one by one
 
-**Purpose.** With `Config.alternativePricing` on, no trade search for an item of the stash or for a gem of the
-[Expedition prices](expedition-prices.md) starts without a click or a key press of its own. The setting is off by default, on the
-Price overlay page (`settings-price-overlay.vue`), and the `< 56` step adds it. It is there for users who want to choose what is searched,
-and for a change of the rules of Grinding Gear Games ([ADR-0012](../adr/ADR-0012-background-trade-searches.md), decision 8).
-
-The items come from the hotkey's one picture and their text from the game, so the tab needs no name, no account and no
-listing on the trade site. `usesPicture()` in `picture-mode.ts` is true with the setting, the stash prices' `captureEnabled` and
-an app that can take the picture (`canCapture()`, Windows). The reader and the pricer of the
-[stash prices](renderer-stash-prices.md) are off meanwhile (`listingSettings()`). Elsewhere the stash prices work as without the
-setting.
-
-## A tab that does not match the listings
-
-With the setting off, a stash tab that is not the listed one opens in this mode too, for that picture alone: the detector sets
-`mismatch` ([stash-detection.md](stash-detection.md)), and `picksItems()` is then true. The listings are still read and priced
-meanwhile. `MismatchNote.vue`, under the bar at `noteRect()`, says that the tab does not match or that no item is loaded, and what
-pricing a whole tab at once needs. While the mode is on it shows only the reason.
+**Purpose.** The user prices the items of any stash tab with a click each
+([ADR-0012](../adr/ADR-0012-background-trade-searches.md)). The items come from the hotkey's one picture and their text from the game, so the tab
+needs no name, no account and no listing on the trade site. The Price overlay page (`settings-price-overlay.vue`) shows **Use alternative Stash /
+Expedition price checking** checked and disabled, since no other way is left. Only Windows has the picture.
 
 ## The items in the picture (`picture-items.ts`)
 
@@ -37,8 +24,7 @@ pricing a whole tab at once needs. While the mode is on it shows only the reason
 
 ## The Favours window of a Ritual (`ritual-grid.ts`)
 
-- `Config.ritualPrices` turns it on, also in `stashCapture` of `HostConfig` (the `< 59` step adds it, off), on its own page and without any other setting. It has no
-  listings, so its items always come from the picture: `picksItems()` is true for it, also with `usesPicture()` false.
+- `Config.ritualPrices` turns it on, also in `stashCapture` of `HostConfig` (the `< 59` step adds it, off), on its own page and without any other setting.
 - `showRitual()` of the detector looks for this window with `readGridPlace()`, which
   counts lines as for a tab. It has 12 x 10 cells of a normal tab's size, at one place with mouse and keyboard and at another with
   a controller, both from 2000 x 1124 screenshots. On a wider screen it is tried from the left and from the middle, which no screenshot
@@ -76,6 +62,18 @@ picked the item up, although `ButtonShield` covered the button.
 price is kept for an hour. `search-hold.ts` has the waits of both: the price check goes first, and 5 requests of each longer
 window stay free. `usePicturePricer()` forgets every item with a new picture.
 
+## Without a picture (`use-spot-prices.ts`, `SpotPrices.vue`)
+
+On Linux and macOS (`canCapture()` is false) nothing tells where the items are, so the mode draws no boxes, and its shield covers the whole overlay.
+
+- `showWithoutPicture(isRitual)` of the detector places the bar under a normal tab, or above the window of a Ritual at `RITUAL_PLACES[0]`. The hotkey
+  is for the Ritual in a map, or when the stash prices are off.
+- A click sends its place to `pressAt(x, y)`, which copies the item under the mouse as steps 3 to 5 do, one at a time. `useSpotPrices()` keeps each click as a
+  spot, and `SpotPrices.vue` draws its price there.
+- A click that copies nothing leaves nothing. A cursor that moved more than a quarter of a cell during the copy gives a warning sign.
+- A click at the same spot, or one that copies the same text no further away than the item is large, replaces the earlier spot and searches the item again.
+- Each start of the mode calls `showWithoutPicture()` again, which forgets the spots, since the player can have changed the tab.
+
 ## What else shows
 
 While the mode is on, `OverlayWindow.vue` draws its background and no widget, also none that shows over the game. `useOverlayActive()` in
@@ -102,13 +100,14 @@ game could copy the item that it has selected itself.
 
 `pricingBoxes()` in `pricing-mode.ts` returns a box for each item, with its `state`: `offer` and `failed` are buttons, `waiting` is in the
 queue, `searching` is copied or searched, `valuable` and `trash` have a price, and `none` cannot get one. `splitBar()` gives
-the right end of the progress bar to the button of the mode and the cross that hides the marks, also without this mode.
+the right end of the progress bar to the button of the mode and the cross that hides the marks. From the click on that button until the picture is
+read, `reading` of the detector is true, and the layer says over the tab that it reads it.
 `isDone` boxes have a button for `reprice(id)`: the queue searches the item again (`askAgain()`), without the answers that
 the price check keeps for 5 minutes (`forgetTradeResults()`), and one without a search is copied again. The mode
-ends when the game gets the focus back for more than a copy, when the marks hide, or when the setting goes off, and the
+ends when the game gets the focus back for more than a copy, or when the marks hide, and the
 items that wait can then be clicked again. `PricingBoxes.vue` draws the boxes.
 
 **Tests.** `picture-items.test.ts` reads crops of the two screenshots, `ritual-grid.test.ts` those of a Ritual, `picture-pricer.test.ts` prices real item texts with a fake
-search, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
+search, `use-spot-prices.test.ts` clicks without a picture, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
 click, and `item-copier.test.ts` in main the order of a copy. Whether the game sees the cursor in time needs the game. On 2026-12-23
 the maintainer priced items in the window of a Ritual there.
