@@ -9,7 +9,7 @@
 954 app/renderer/src/web/Config.ts
 565 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
-402 app/renderer/src/web/overlay/OverlayWindow.vue
+375 app/renderer/src/web/overlay/OverlayWindow.vue
 337 app/renderer/src/web/overlay/Widget.vue
 309 app/renderer/src/web/price-check/CheckedItem.vue
 443 app/renderer/src/web/price-check/PriceCheckWindow.vue

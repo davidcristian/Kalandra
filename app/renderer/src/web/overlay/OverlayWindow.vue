@@ -59,13 +59,12 @@ import OpenButton from "@/web/screen-reading/OpenButton.vue";
 import ScreenNote from "@/web/screen-reading/ScreenNote.vue";
 import { useScreenReader } from "@/web/screen-reading/use-screen-reader";
 import { startControllerActions } from "@/web/controller/controller-actions";
-import { pricesUse } from "@/web/controller/prices-use";
 import StashHighlights from "@/web/stash-prices/StashHighlights.vue";
-import { usePricingMode } from "@/web/stash-prices/use-pricing-mode";
 import { useStashHighlights } from "@/web/stash-prices/use-stash-highlights";
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
 import { useClientLog } from "@/web/client-log/client-log";
+import { useOverlayActive } from "./overlay-active";
 
 type WMID = Widget["wmId"];
 
@@ -82,7 +81,6 @@ export default defineComponent({
     void useLeagues().load(); // load() sets error when it fails
     const { handleLines } = useClientLog();
 
-    const active = shallowRef(!Host.isElectron);
     const hideUI = shallowRef(false);
 
     const widgets = computed<Widget[]>({
@@ -106,38 +104,12 @@ export default defineComponent({
       });
     });
 
-    const { isCopying, isOn: isPricing } = usePricingMode();
-    // A controller that uses only the buttons of the prices has the focus, but the game shows as without the overlay
-    const showsOnlyPrices = computed(
-      () => pricesUse.value !== null && !isPricing.value,
-    );
-    const focus = shallowRef({ overlay: active.value });
-    Host.onEvent("MAIN->OVERLAY::focus-change", (state) => {
-      // The widgets would flash for each item that the pricing mode copies
-      if (!state.overlay && isCopying()) return;
-      focus.value = state;
+    const { active, isPricing } = useOverlayActive((isActive) => {
+      const flag = isActive ? "hide-on-focus" : "hide-on-blur";
+      for (const w of widgets.value) {
+        if (w.wmFlags.includes(flag)) hide(w.wmId);
+      }
     });
-    watch(
-      [focus, showsOnlyPrices],
-      ([state, hidden]) => {
-        active.value = state.overlay && !hidden;
-
-        if (active.value === false) {
-          for (const w of widgets.value) {
-            if (w.wmFlags.includes("hide-on-blur")) {
-              hide(w.wmId);
-            }
-          }
-        } else {
-          for (const w of widgets.value) {
-            if (w.wmFlags.includes("hide-on-focus")) {
-              hide(w.wmId);
-            }
-          }
-        }
-      },
-      { flush: "sync" },
-    );
     Host.onEvent("MAIN->OVERLAY::visibility", (e) => {
       hideUI.value = !e.isVisible;
     });
@@ -231,6 +203,7 @@ export default defineComponent({
     }
 
     const visibilityState = computed(() => {
+      if (isPricing.value) return [];
       let showExclusive = AppConfig().widgets.find(
         (w) => w.wmZorder === "exclusive" && w.wmWants === "show",
       );
@@ -364,7 +337,7 @@ export default defineComponent({
     }
 
     const overlayBackground = computed<string | undefined>(() => {
-      if (!active.value) return undefined;
+      if (!active.value && !isPricing.value) return undefined;
       return AppConfig().overlayBackground;
     });
 

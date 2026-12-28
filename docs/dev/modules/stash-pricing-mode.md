@@ -76,13 +76,19 @@ picked the item up, although `ButtonShield` covered the button.
 price is kept for an hour. `search-hold.ts` has the waits of both: the price check goes first, and 5 requests of each longer
 window stay free. `usePicturePricer()` forgets every item with a new picture.
 
+## What else shows
+
+While the mode is on, `OverlayWindow.vue` draws its background and no widget, also none that shows over the game. `useOverlayActive()` in
+`overlay/overlay-active.ts` keeps the widgets hidden until the next change of the focus, since main gives the game the focus a moment
+after the mode ends.
+
 ## With a controller
 
 The page hears from main that a controller asked for the prices (`byController`). `useControllerPrices()` then gives the overlay the focus and sets
 `pricesUse` in `controller/prices-use.ts`, also for a Ritual and for the search buttons of an Expedition:
 
 - `cursor.ts` stops only in layers with `data-controller-prices`. Before the pricing mode these are its button and the cross.
-- `OverlayWindow.vue` draws neither its widgets nor its background, except in the pricing mode.
+- `OverlayWindow.vue` draws neither its widgets nor its background.
 - The back button leaves the pricing mode, then hides the prices. With an Expedition it returns to the game.
 - The cursor stays while the game has the focus for a copy (`getsFocusBack()`), and for the mouse that main moves (`isSentMouse()`).
 

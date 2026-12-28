@@ -261,8 +261,8 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
     expect(widgetOf(actual.AppConfig(), MENU).wmWants).toBe("show");
   });
 
-  it("shows the widgets to a controller that uses the prices only in the pricing mode", async () => {
-    const body = await mountOverlay(testWidgets([MENU]));
+  it("shows no widget to a controller that uses the prices, nor in the pricing mode", async () => {
+    const body = await mountOverlay(testWidgets([MENU, XP_TRACKER]));
     const { pricesUse } = await import("@/web/controller/prices-use");
     const { usePricingMode } = await import(
       "@/web/stash-prices/use-pricing-mode"
@@ -274,13 +274,51 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
       overlay: true,
     });
     expect(isDrawn(body, MENU)).toBe(false);
+    expect(isDrawn(body, XP_TRACKER)).toBe(true);
 
     isOn.value = true;
     await nextTick();
+    expect(isDrawn(body, MENU)).toBe(false);
+    expect(isDrawn(body, XP_TRACKER)).toBe(false);
+  });
+
+  it("hides the menu of an open overlay once the prices use it", async () => {
+    const body = await mountOverlay(testWidgets([MENU]));
+    const { pricesUse } = await import("@/web/controller/prices-use");
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
     expect(isDrawn(body, MENU)).toBe(true);
-    isOn.value = false;
+
+    pricesUse.value = { back: () => {}, close: () => {} };
     await nextTick();
     expect(isDrawn(body, MENU)).toBe(false);
+  });
+
+  it("draws only the background in the pricing mode, and no menu for the moment after it", async () => {
+    const body = await mountOverlay(testWidgets([MENU]));
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { isOn } = usePricingMode();
+    const background = () =>
+      descendants(body).some(({ props }) =>
+        String(JSON.stringify(props.style)).includes("rgba("),
+      );
+    const OPEN = { game: false, overlay: true };
+    const GAME = { game: true, overlay: false };
+
+    isOn.value = true;
+    await receive("MAIN->OVERLAY::focus-change", OPEN);
+    expect([isDrawn(body, MENU), background()]).toEqual([false, true]);
+
+    isOn.value = false;
+    await nextTick();
+    expect([isDrawn(body, MENU), background()]).toEqual([false, false]);
+    await receive("MAIN->OVERLAY::focus-change", GAME);
+    await receive("MAIN->OVERLAY::focus-change", OPEN);
+    expect([isDrawn(body, MENU), background()]).toEqual([true, true]);
   });
 
   it("hides a hide-on-blur widget when the overlay loses focus, so it stays hidden when the overlay is active again", async () => {
