@@ -28,8 +28,9 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 4. [FAQ](/faq) and [Common issues](/issues): what to try when something does not work.
 
 Download Kalandra only from the [Download](/download) page or the
-[GitHub releases](https://github.com/davidcristian/Kalandra/releases). To report a bug or ask a question, open an
-issue on [GitHub](https://github.com/davidcristian/Kalandra/issues).
+[GitHub releases](https://github.com/davidcristian/Kalandra/releases). To report a bug, open an issue on
+[GitHub](https://github.com/davidcristian/Kalandra/issues). To ask a question or talk to other players, join
+[Kalandra's Discord server](https://discord.gg/dT8aFWjYPD).
 
 ## All pages
 

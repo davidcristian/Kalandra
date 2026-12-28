@@ -53,9 +53,10 @@ one is worth making. It works on Windows, and is off by default:
 Kalandra installs beside both and keeps its settings in its own folder. The
 [download page](https://davidcristian.github.io/Kalandra/download) has the steps to copy your settings over.
 
-## FAQ
+## Help
 
-<https://davidcristian.github.io/Kalandra/faq>
+The [FAQ](https://davidcristian.github.io/Kalandra/faq) answers the common questions. For anything else, ask on
+[Kalandra's Discord server](https://discord.gg/dT8aFWjYPD).
 
 ## Tool showcase
 

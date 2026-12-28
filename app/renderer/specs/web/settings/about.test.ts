@@ -26,6 +26,14 @@ describe("the About page", () => {
     );
   });
 
+  it("links Kalandra's Discord server through the website, where the invite can change", async () => {
+    const html = await renderToString(createSSRApp(About).use(plugin));
+
+    expect(html).toMatch(
+      /href="https:\/\/kalandra\.ashoal\.com\/discord"[^>]*>\s*Discord\s*<\/a>/,
+    );
+  });
+
   it("names each subreddit by the path of the link that opens it", async () => {
     const html = await renderToString(createSSRApp(About).use(plugin));
     const links = [

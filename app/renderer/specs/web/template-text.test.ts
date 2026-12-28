@@ -20,6 +20,7 @@ const ALLOWED = new Set([
   "www.pathofexile.com",
   "r/pathofexile2",
   "pathofexile",
+  "Discord",
   "PoE-Leveling-Guide",
   "wiki",
   "poedb",

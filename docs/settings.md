@@ -183,9 +183,10 @@ not load from the trade site. Add the log when you
 
 ## About
 
-The page shows the version of Kalandra and two links: **Release notes** opens the
-[releases page](https://github.com/davidcristian/Kalandra/releases), and **Report a bug on GitHub** opens the
-[issues page](https://github.com/davidcristian/Kalandra/issues). Below them are the notice that Grinding Gear Games
+The page shows the version of Kalandra and three links: **Release notes** opens the
+[releases page](https://github.com/davidcristian/Kalandra/releases), **Report a bug on GitHub** the
+[issues page](https://github.com/davidcristian/Kalandra/issues), and **Discord** the invite to
+[Kalandra's Discord server](https://discord.gg/dT8aFWjYPD). Below them are the notice that Grinding Gear Games
 asks each app to show, and the update status:
 
 - "Last checked: never" before the first check, or "You have the latest version" and the time of the last check,
@@ -199,7 +200,7 @@ asks each app to show, and the update status:
 - "Error while checking for updates", with **Open the Downloads page**. The [Debug](#debug) log names the error.
 
 [Updates](/download#updates) explains which downloads update themselves. The two links at the bottom of the page open
-the Path of Exile 2 subreddit and the pathofexile Discord server. They are not Kalandra support.
+the Path of Exile 2 subreddit and its Discord server. They are not Kalandra support.
 
 ## Settings of one widget
 

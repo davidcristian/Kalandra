@@ -33,6 +33,11 @@ export default defineConfig({
         text: 'GitHub',
         color: '#181717',
         link: 'https://github.com/davidcristian/Kalandra'
+      },
+      {
+        text: 'Discord',
+        color: '#5865F2',
+        link: 'https://discord.gg/dT8aFWjYPD'
       }
     ],
     sidebar: [

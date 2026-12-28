@@ -17,6 +17,13 @@
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
+        <!-- The website leads to the invite, which can change after this version is out -->
+        <a
+          class="border-b"
+          href="https://kalandra.ashoal.com/discord"
+          target="_blank"
+          >Discord</a
+        >
       </div>
       <p class="mt-4 max-w-md text-center text-gray-500">
         {{ t("app.not_affiliated") }}
