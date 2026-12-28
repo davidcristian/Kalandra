@@ -90,7 +90,7 @@ describe("the Price overlay page", () => {
   });
 });
 
-it("shows the alternative price checking checked, with no way to change it", async () => {
+it("shows the alternative price checking checked, with no way to change it before the server allows the other", async () => {
   const { html } = await render<Shared>(PriceOverlay, "showButton");
   const [option] =
     /<button[^>]*>(?:(?!<\/button>)[^])*Use alternative/.exec(html) ?? [];
@@ -321,7 +321,7 @@ it.each([
     PriceOverlay,
     "showButton",
     /Use alternative/,
-    "Prices the stash items you click",
+    "Prices only the stash items you click",
   ],
   [
     "Ritual prices",

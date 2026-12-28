@@ -74,6 +74,7 @@ https://davidcristian.github.io/Kalandra/ (each link opens the page's source).
 | `notepad` | `notepad/WidgetNotepad.vue` | `NotepadWidget` (`overlay/widgets.ts`) | multi | [`/extra-widgets`](../../extra-widgets.md) |
 | `library` | `library/WidgetLibrary.vue` | `LibraryWidget` (`library/widget.ts`) | single | [`/item-data`](../../item-data.md) |
 | `stash-prices` | `stash-prices/settings-holder.ts`, which draws nothing | `StashPricesWidget` (`stash-prices/widget.ts`) | single | [`/stash-prices`](../../stash-prices.md) |
+| `appraiser` | `appraiser/WidgetAppraiser.vue` | `AppraiserWidget` (`appraiser/widget.ts`) | single | [`/stash-prices`](../../stash-prices.md#price-a-whole-tab) |
 
 The menu, price check, item check, library and stash prices start with `menu::skip`. In the copy that the settings
 window edits, two widgets get the flag from a setting when the window opens and when the setting changes: the XP

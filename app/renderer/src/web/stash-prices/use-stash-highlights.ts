@@ -1,6 +1,7 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed } from "vue";
 import { AppConfig } from "@/web/Config";
+import { useAppraiser } from "@/web/appraiser/use-appraiser";
 import { usePoeninja } from "@/web/background/Prices";
 import { canCapture } from "@/web/screen-reading/can-capture";
 import { overlayPrices } from "@/web/screen-reading/price-overlay";
@@ -30,7 +31,8 @@ import type { StashPricesWidget } from "./widget";
 export const useStashHighlights = createGlobalState(() => {
   const detector = useStashDetector();
   const pricingMode = usePricingMode();
-  const { prices } = usePicturePricer();
+  const picturePricer = usePicturePricer();
+  const appraiser = useAppraiser();
   const { spots } = useSpotPrices();
   const viewport = useViewport();
   const poeninja = usePoeninja();
@@ -58,6 +60,10 @@ export const useStashHighlights = createGlobalState(() => {
       canCapture() &&
       widget().alignmentView,
   );
+  /** The prices of the items, where a click counts more than the appraiser. */
+  const prices = computed(
+    () => new Map([...appraiser.prices.value, ...picturePricer.prices.value]),
+  );
   /** The marks of the priced items, whether or not the pricing mode shows its boxes over them. */
   const marked = computed(() =>
     highlightView({
@@ -80,7 +86,7 @@ export const useStashHighlights = createGlobalState(() => {
       prices: prices.value,
       counts: {
         done: countDone(prices.value),
-        total: canCapture() ? detector.state.items.length : spots.value.length,
+        total: detector.state.items.length + spots.value.length,
       },
     }),
   );

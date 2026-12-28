@@ -46,7 +46,9 @@ default instead, so its result stays the same. A setting that `main` needs also 
   fetch and exchange request goes through the `RateLimiter` sets in
   `app/renderer/src/web/price-check/trade/common.ts`
   ([ADR-0005](../docs/dev/adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). No search
-  starts without a key press or a click of the user ([ADR-0012](../docs/dev/adr/ADR-0012-background-trade-searches.md)).
+  starts without a key press or a click of the user ([ADR-0012](../docs/dev/adr/ADR-0012-background-trade-searches.md)),
+  except in `appraiser/`, which nothing else may depend on
+  ([ADR-0018](../docs/dev/adr/ADR-0018-appraiser-can-be-removed.md)).
 - **Prices come from Kalandra's price service.** `app/renderer/src/web/background/Prices.ts` reads its files and
   searches their raw text, so follow [services/AGENTS.md](../services/AGENTS.md#prices) before changing how.
 - **Widgets register in one place.** A widget is a Vue component with a static `widget: WidgetSpec`, added by one

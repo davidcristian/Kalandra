@@ -17,7 +17,8 @@ every system.
 
 ## Decision
 
-**1. No trade search, exchange or fetch starts by itself.** A price check follows its hotkey or a click in its window. An item of
+**1. No trade search, exchange or fetch starts by itself,** except those of the appraiser, which the user and the server can both turn off
+([ADR-0018](ADR-0018-appraiser-can-be-removed.md)). A price check follows its hotkey or a click in its window. An item of
 the stash or of a Ritual, and an Expedition gem, is searched after a click on that item or gem, or a press of a
 controller button on it. No timer, line of the log, opened tab or reading of the screen starts one. The league, stat and item
 list requests are not searches ([ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 6). Reason: the
@@ -54,7 +55,7 @@ gives the item, so nothing has to find the items first, and the user learns one 
   the picture shows the items already, and the click of decision 5 needs none.
 - **A hotkey that prices the item under the mouse.** The developer docs of Grinding Gear Games name a key press and not a click, but it was a second way to
   do the same, with a setting of its own.
-- **Reading a public tab in the background.** It used a part of the user's searches while the user played, needed a budget
+- **Reading a public tab in the background for everyone who has stash prices on.** It used a part of the user's searches while the user played, needed a budget
   setting and a tab with a fixed name.
 - **One press that searches every gem of a panel.** The user needs the price of a few gems, not of all.
 

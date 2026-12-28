@@ -13,6 +13,7 @@ const SAVED_SINCE = new Map<string, number>([
   ["experience-tracker", 29],
   ["library", 30],
   ["stash-prices", 45],
+  ["appraiser", 77],
 ]);
 
 // The < 33 step sets the modOpts of the library profile, which the current default lacks

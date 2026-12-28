@@ -77,7 +77,8 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
 
 ## Invariants
 
-- **No search without a click** ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)). The searches use the same limiter sets as the price check,
+- **No search without a click** ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)) in this folder. The
+  [appraiser](appraiser.md) only adds its prices to those of the clicks in `use-stash-highlights.ts`. The searches use the same limiter sets as the price check,
   since the site counts per IP.
 
 **Dependencies.** `RATE_LIMIT_RULES`, `RateLimiter`, `createPresets`, `presetOptions`, `createTradeRequest`,

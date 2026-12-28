@@ -64,10 +64,18 @@ A gem takes one search, at most one every 3 seconds, and its price is kept for a
 searches that still wait. Your price checks go first: no gem is searched while the price check is open, and the gems
 always leave a few searches free for you.
 
+### Search every gem at once
+
+With **Use alternative Stash / Expedition price checking** off, on the [Price overlay](/settings#price-overlay) page, the key press that reads the panel also starts the search of
+each gem without a price, from the top. No gem needs a click then. **`search limit reached`** means that the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
+[Stash prices](/stash-prices#price-a-whole-tab) page. The checkbox is gray while this is turned off for everyone.
+
+### Exact levels
+
 **Look up exact gem levels instead of greater than or equal**, on the **Expedition prices** settings page, compares a gem only
 with gems of its own level. It is off by default. Early in a league, few gems have a high level, and an exact level may be worth more.
 
-**With a controller**, the D-pad or left stick goes only to these buttons, and **Cross / A** searches. **Circle / B**
+**With a controller**, the D-pad or left stick goes only to the buttons of the gems, and **Cross / A** searches. **Circle / B**
 returns to the game and keeps the prices, and your button for the hotkey hides them.
 
 ## What Kalandra captures

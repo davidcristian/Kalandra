@@ -75,12 +75,11 @@ export function createPicturePricer({
       set(id, { status: "pricing" });
       return true;
     },
-    /** Searches an item with a price again. Returns true for one without a search, which needs another copy. */
+    /** Searches an item with a price again. Returns true for one that was never searched, which needs a copy. */
     reprice(id: string): boolean {
       const known = state.clicked.get(id);
-      if (!known) return false;
-      if ("status" in known) {
-        if (known.status === "pricing") return false;
+      if (!known || "status" in known) {
+        if (known?.status === "pricing") return false;
         set(id, { status: "pricing" });
         return true;
       }

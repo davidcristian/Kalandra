@@ -12,6 +12,12 @@ import { registry } from "@/web/overlay/widget-registry";
 // PriceTrend.vue imports vue3-apexcharts, which reads window when it loads; no test draws a chart
 vi.mock("vue3-apexcharts", () => ({ default: {} }));
 
+const appraiser = vi.hoisted(() => ({ enabled: false }));
+vi.mock("@/web/appraiser/use-stash-reader", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  runningSettings: () => appraiser,
+}));
+
 type ConfigModule = typeof import("@/web/Config");
 
 const actual = await vi.importActual<ConfigModule>("@/web/Config");
@@ -69,6 +75,13 @@ describe("the main button bar", () => {
       "Map rolling",
       "Dump sorting",
     ]);
+  });
+
+  it("has the button of the appraiser only while it prices a tab", async () => {
+    appraiser.enabled = true;
+    expect(await menuButtons(actual.defaultConfig())).toContain("fa-tags");
+    appraiser.enabled = false;
+    expect(await menuButtons(actual.defaultConfig())).not.toContain("fa-tags");
   });
 
   it("has the XP button while reading Client.txt is on", async () => {

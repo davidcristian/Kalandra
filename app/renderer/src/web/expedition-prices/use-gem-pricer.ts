@@ -3,6 +3,8 @@ import { ITEM_BY_REF } from "@/assets/data";
 import { ItemCategory } from "@/parser/meta";
 import { createVirtualItem } from "@/parser/ParsedItem";
 import { AppConfig } from "@/web/Config";
+import { areGemsRunning, gemPause } from "@/web/appraiser/gems";
+import { noteQueueError } from "@/web/appraiser/queue-block";
 import { logToMain } from "@/web/background/log-to-main";
 import { useLeagues } from "@/web/background/Leagues";
 import { searchPrice } from "@/web/stash-prices/price-item";
@@ -18,7 +20,7 @@ export const useGemPricer = createGlobalState(() => {
   const leagues = useLeagues();
   return createGemPricer({
     leagueId: () => leagues.selectedId.value,
-    pause: searchHold,
+    pause: () => gemPause() ?? searchHold(),
     waitMs: searchWait,
     search: async ({ name, level, exactLevel }, league) => {
       const info = ITEM_BY_REF("GEM", name)?.[0];
@@ -33,9 +35,13 @@ export const useGemPricer = createGlobalState(() => {
           league,
           accountName: AppConfig().accountName,
           holdFetch,
+          sender: areGemsRunning() ? "queue" : "main",
           exactGemLevel: exactLevel,
         },
       );
+    },
+    onError: (error) => {
+      if (areGemsRunning()) noteQueueError(error);
     },
     log: (message) => {
       logToMain("warn", message);

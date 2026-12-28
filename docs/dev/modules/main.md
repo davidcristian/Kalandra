@@ -61,7 +61,7 @@ The entry, the server and the app services, in `app/main/src/`:
   official trade site. It returns 403 for a request without the `x-kalandra-proxy` header, which `Host.proxy()` sends
   and a page on another site cannot ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)). It drops
   the `sec-*`, `host`, `origin`, `content-length`, `cookie` and `x-kalandra-proxy` request headers, sends the request
-  through `net.request` with the User-Agent of `user-agent.ts`, `kalandra-main`, and, only to an official trade site, the
+  through `net.request` with the User-Agent of `user-agent.ts`, `kalandra-main`, or `kalandra-queue` for the appraiser, and, only to an official trade site, the
   session's cookies, which hold the sign-in of the built-in browser. It drops `content-encoding` and `set-cookie` from
   the response. It removes the `Partitioned` attribute from every `set-cookie` in the default session, because
   Cloudflare sets it and `net.request` cannot give a partition key. An error logs `error [proxy] <message> (<host>)`.

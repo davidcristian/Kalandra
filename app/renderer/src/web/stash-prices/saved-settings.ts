@@ -60,6 +60,36 @@ export function addMaxItems(widgets: Array<Record<string, unknown>>): void {
   }
 }
 
+/**
+ * Adds the widget of the appraiser to a saved config, with the settings that the stash prices had for it before version 75. It is
+ * off only when the user chose to price with clicks.
+ */
+export function addAppraiser(config: {
+  widgets: Array<Record<string, unknown>>;
+  alternativePricing?: boolean;
+}): void {
+  const { widgets } = config;
+  if (widgets.some((widget) => widget.wmType === "appraiser")) return;
+  const stash = widgets.find((widget) => widget.wmType === "stash-prices");
+  widgets.push({
+    wmId: Math.max(0, ...widgets.map((widget) => Number(widget.wmId))) + 1,
+    wmType: "appraiser",
+    wmTitle: "{icon=fa-tags}",
+    wmWants: "hide",
+    wmZorder: null,
+    wmFlags: ["invisible-on-blur"],
+    anchor: stash?.anchor ?? { pos: "tl", x: 5, y: 12 },
+    enabled: config.alternativePricing !== true,
+    tabName: stash?.tabName ?? "kalandra",
+    intervalMinutes: stash?.intervalMinutes ?? 10,
+    searchBudget: stash?.searchBudget ?? 400,
+    maxItems: stash?.maxItems ?? 144,
+    quadTab: stash?.quadTab ?? false,
+    folderTab: stash?.folderTab ?? false,
+    controllerLayout: stash?.controllerLayout ?? false,
+  });
+}
+
 /** The settings of the searches that started by themselves, and of the picture, which is always taken now. */
 const LISTING_SETTINGS = [
   "intervalMinutes",

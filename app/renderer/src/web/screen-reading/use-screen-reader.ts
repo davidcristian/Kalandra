@@ -8,7 +8,9 @@ import {
   type ShownReading,
 } from "@ipc/screen-reading";
 import { AppConfig } from "@/web/Config";
+import { useAppraiser } from "@/web/appraiser/use-appraiser";
 import { boundButtons } from "@/web/controller/bindings";
+import { queueBlocks } from "@/web/appraiser/queue-block";
 import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
 import {
@@ -40,6 +42,9 @@ export const REMINDER_MS = 5000;
 /** How long the note about a key press that showed nothing stays. */
 export const RESULT_MS = 8000;
 
+/** How long the note about blocked searches stays after the last one. */
+export const BLOCKED_MS = 10_000;
+
 /** What the player's area can show, or null when the area is not known. */
 type Place = "stash" | "expedition" | null;
 
@@ -50,6 +55,7 @@ export const useScreenReader = createGlobalState(() => {
   const expedition = useExpeditionPrices();
   const highlights = useStashHighlights();
   const pricingMode = usePricingMode();
+  const appraiser = useAppraiser();
   const viewport = useViewport();
   const askedByController = useControllerPrices();
   const note = shallowRef<ScreenNote | null>(null);
@@ -95,7 +101,10 @@ export const useScreenReader = createGlobalState(() => {
     const { wantsRewards, wantsRitual, wantsStash } = wanted();
     if (!wantsRewards && !wantsRitual && !wantsStash) return null;
     if (!canCapture()) {
-      detector.showWithoutPicture(!wantsStash);
+      detector.showWithoutPicture(
+        !wantsStash,
+        wantsStash ? appraiser.tabWithoutPicture() : undefined,
+      );
       return null;
     }
     const hadRewards = expedition.rows.value.length > 0;
@@ -230,6 +239,12 @@ export const useScreenReader = createGlobalState(() => {
     pricingMode.copied(copy);
   });
 
+  watch(queueBlocks, (count) => {
+    // Once per start, and a block while the note shows only makes it stay longer
+    const text = "appraiser.blocked";
+    if (count === 1 || note.value?.text === text)
+      showNote({ text }, BLOCKED_MS);
+  });
   watch(shown, (payload) => {
     Host.sendEvent({ name: "OVERLAY->MAIN::reading-shown", payload });
   });

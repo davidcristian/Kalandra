@@ -945,10 +945,14 @@ describe("upgradeConfig", () => {
     },
   );
 
+  const withoutAppraiser = ({ widgets }: Config) =>
+    widgets.filter((widget) => widget.wmType !== "appraiser");
+
   /** Returns a config of version 74 with the settings of the automatic searches. */
   function withListings(settings: object): Config {
     const config = asSaved(actual.defaultConfig());
     config.configVersion = 74;
+    config.widgets = withoutAppraiser(config);
     Object.assign(config, { alternativePricing: false, priceOverlay: true });
     Object.assign(stashPricesOf(config), {
       enabled: true,
@@ -982,7 +986,11 @@ describe("upgradeConfig", () => {
         trashThreshold: { amount: 5, currency: "exalted" },
       });
 
-      expect(upgrade(withListings({ captureEnabled }))).toStrictEqual(expected);
+      const upgraded = upgrade(withListings({ captureEnabled }));
+      expect({
+        ...upgraded,
+        widgets: withoutAppraiser(upgraded),
+      }).toStrictEqual({ ...expected, widgets: withoutAppraiser(expected) });
     },
   );
 
@@ -999,6 +1007,52 @@ describe("upgradeConfig", () => {
     });
 
     expect(upgrade(config)).toStrictEqual(expected);
+  });
+
+  const appraiserOf = (config: Config) =>
+    present(config.widgets.find((w) => w.wmType === "appraiser"));
+
+  it("moves the settings of the searches from a version 74 config to the appraiser", () => {
+    expect(appraiserOf(upgrade(withListings({})))).toEqual({
+      ...appraiserOf(asSaved(actual.defaultConfig())),
+      tabName: "dump",
+      quadTab: true,
+      folderTab: true,
+      controllerLayout: true,
+      intervalMinutes: 5,
+      searchBudget: 600,
+      maxItems: 0,
+    });
+  });
+
+  it.each([true, false])(
+    "leaves the appraiser off only when the user chose the clicks: %s, also with the price overlay off",
+    (alternativePricing) => {
+      const config = Object.assign(withListings({}), {
+        alternativePricing,
+        priceOverlay: false,
+      });
+      expect(appraiserOf(upgrade(config))).toMatchObject({
+        enabled: !alternativePricing,
+        tabName: "dump",
+      });
+    },
+  );
+
+  it("adds the appraiser to a version 76 config", () => {
+    const expected = asSaved(actual.defaultConfig());
+    const config = asSaved(expected);
+    config.configVersion = 76;
+    config.widgets = config.widgets.filter(
+      (widget) => widget.wmType !== "appraiser",
+    );
+
+    const upgraded = upgrade(config);
+    expect(upgraded).toStrictEqual(expected);
+    expect(upgraded.widgets.at(-1)).toMatchObject({
+      wmType: "appraiser",
+      enabled: true,
+    });
   });
 
   it("puts the button on the left in a version 61 config, and keeps its other settings", () => {

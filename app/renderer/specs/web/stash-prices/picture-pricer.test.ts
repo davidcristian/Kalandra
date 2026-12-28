@@ -155,14 +155,15 @@ describe("the pricer of the clicked items", () => {
     expect(again).toHaveLength(2);
   });
 
-  it("copies an item again that the price file priced, and none that was not clicked", () => {
+  it("copies an item again that the price file priced, and one that was not clicked", () => {
     const { click, reprice, status } = start();
     filePrice = PRICED;
     click("a", MagicItem.rawText);
     expect(reprice("a")).toBe(true);
     expect(status("a")).toBe("pricing");
     expect(reprice("a")).toBe(false);
-    expect(reprice("b")).toBe(false);
+    expect(reprice("b")).toBe(true);
+    expect(status("b")).toBe("pricing");
   });
 
   it("gives no price to a text that is no item, or without a league", () => {

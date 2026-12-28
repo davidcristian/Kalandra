@@ -56,7 +56,7 @@ If your account is banned, contact [Path of Exile support](https://www.pathofexi
 
 ### Does Kalandra search the trade site when I press no key?
 
-No. Each trade search follows a hotkey or a click: a price check, or an item or gem that you click in the
+Only with the [appraiser](/stash-prices#price-a-whole-tab), which searches in the background once you turn on the price overlay. The checkbox **Use alternative Stash / Expedition price checking** turns it off. Every other trade search follows a hotkey or a click: a price check, or an item or gem that you click in the
 [stash](/stash-prices), a [Ritual](/ritual-prices) or an [Expedition](/expedition-prices). These items are searched one
 after another, at most one every 3 seconds. All of them wait while the price check window is open or your own searches wait for the rate
 limit.

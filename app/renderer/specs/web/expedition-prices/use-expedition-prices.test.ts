@@ -54,6 +54,7 @@ vi.mock("@/web/expedition-prices/read-text", () => ({
 
 const trade = vi.hoisted(() => ({
   searched: [] as string[],
+  isOverBudget: false,
   answer: (() => {}) as (status: "priced" | "too-few" | "error") => void,
 }));
 
@@ -61,7 +62,7 @@ const trade = vi.hoisted(() => ({
 function fakeGemPricer() {
   return createGemPricer({
     leagueId: () => "Standard",
-    pause: () => null,
+    pause: () => (trade.isOverBudget ? "budget-reached" : null),
     search: async ({ name, level, exactLevel }) => {
       const exact = exactLevel ? " exact" : "";
       trade.searched.push(`${name} ${level ?? "any"}${exact}`);
@@ -144,6 +145,7 @@ beforeEach(() => {
   prices.queued = 0;
   page.lines = LINES;
   trade.searched = [];
+  trade.isOverBudget = false;
   gemPricer = fakeGemPricer();
 });
 
@@ -153,6 +155,19 @@ afterEach(() => {
 });
 
 describe("useExpeditionPrices", () => {
+  it("says when the search budget holds a gem", async () => {
+    page.lines = GEM_LINES;
+    trade.isOverBudget = true;
+    const { rows, show, searchRow } = await start();
+    await show(openPanel());
+    searchRow(0);
+    expect(rows.value[0].search).toBe("budget-reached");
+
+    trade.isOverBudget = false;
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+    expect(rows.value[0].search).toBe("searching");
+  });
+
   it("prices each row of the panel and marks the one worth most", async () => {
     const { rows, show } = await start();
     expect(rows.value).toEqual([]);

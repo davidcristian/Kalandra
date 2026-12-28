@@ -40,6 +40,17 @@ export interface DetectorState extends TabLayout {
   items: readonly ItemPlace[];
 }
 
+/** A tab whose items are known without a picture. */
+interface KnownTab {
+  layout: TabLayout;
+  items: readonly ItemPlace[];
+}
+
+const NO_TAB: KnownTab = {
+  layout: { quad: false, folder: false, controller: false },
+  items: [],
+};
+
 export interface DetectorSources {
   /** Returns how far the user moved the grid. */
   correction: () => GridCorrection;
@@ -160,10 +171,11 @@ export function createStashDetector(sources: DetectorSources) {
     return isSeen;
   }
 
-  /** Shows the buttons under a tab, or above the window of a Ritual, where the app takes no picture, and forgets the items. */
-  function showWithoutPicture(isRitual: boolean) {
-    Object.assign(state, { quad: false, folder: false, controller: false });
-    state.items = [];
+  /** Shows the buttons under a tab, or above the window of a Ritual, where the app takes no picture, with the items of a known tab or none. */
+  function showWithoutPicture(isRitual: boolean, tab: KnownTab = NO_TAB) {
+    Object.assign(state, tab.layout);
+    // A new list each time, which makes the pricers forget the last tab
+    state.items = [...tab.items];
     placeRitual(isRitual ? RITUAL_PLACES[0] : null);
     state.open = true;
     update();

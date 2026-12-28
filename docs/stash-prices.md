@@ -29,7 +29,35 @@ Pricing** or press `Esc` to stop.
 
 On Linux and macOS you can also click items in your inventory. The prices go when you click **Pricing Mode** again, since you can have opened another tab.
 
-### What the marks mean
+## Price a whole tab
+
+The appraiser can price one of your tabs in the background, without a click on each item, so the prices are there when you press `F6`. It searches the trade site by itself while Kalandra
+runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-at-once).
+
+1. On the [Price overlay](/settings#price-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
+2. In the game, make a premium stash tab public and name it `kalandra`. Set no price on the tab or its items: Kalandra skips items that have one.
+3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
+4. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
+
+Items without a price yet, and the items of your other tabs, still get one with a click. On Linux and macOS the prices show over any open tab,
+so press `F6` only in that one.
+
+Click the tags icon in the main button bar to see the status, the searches used and the most valuable items. **Refresh** reads the tab at once, and **Load all** reads all your
+unpriced items when you have more than 50.
+
+The checkbox is gray while the appraiser is turned off for everyone, or while Kalandra cannot reach its server. Clicks keep working then.
+
+These settings are on the **Stash prices** page while the checkbox is off:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Stash tab name** | `kalandra` | The tab to price. |
+| **Refresh at most every (minutes)** | 10 | The least time between two refreshes when you enter a hideout. The lowest is 5. |
+| **Max items to price** | 144 | The newest items in the tab. A regular tab has 144 slots and a quad tab 576. 0 means no limit. |
+| **Max trade searches per 6 hours** | 400 | The appraiser stops at this number, which includes your own price checks. The Expedition gems count too. The trade site allows 600. |
+| **Quad tab**, **Tab in a folder**, **Controller layout** | Off | Only on Linux and macOS: what your tab is like. |
+
+## What the marks mean
 
 - **Yellow frame with a price**: a valuable item. The price is for the whole stack.
 - **Red with a trash icon**: worth less than **Trash is worth less than**.
@@ -81,7 +109,7 @@ Values in **% of screen height** stay right when you change the resolution.
   rolls. When too few such items are for sale, it keeps the price estimate and is never marked as trash.
 - Every other item gets one trade search and its [estimated value](/suggested-price): at most one every 3 seconds.
 
-Kalandra searches the trade site only after you click an item. Your price checks go first: no item is searched while the price
+Kalandra searches the trade site only after you click an item, except for [the appraiser](#price-a-whole-tab), which **Use alternative Stash / Expedition price checking** turns off. Your price checks go first: no item is searched while the price
 check is open, and a few searches always stay free for you. The bar says when the searches wait.
 
 ## What Kalandra reads from the game

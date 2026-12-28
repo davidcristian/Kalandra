@@ -48,6 +48,7 @@ describe("the widget registry", () => {
       ["notepad", "multi"],
       ["library", "single"],
       ["stash-prices", "single"],
+      ["appraiser", "single"],
     ]);
   });
 
@@ -88,6 +89,7 @@ describe("the widgets of defaultConfig()", () => {
       [8, "item-check"],
       [9, "library"],
       [10, "stash-prices"],
+      [11, "appraiser"],
     ]);
   });
 

@@ -1,5 +1,6 @@
 import { computed, shallowRef, watch } from "vue";
 import { Host } from "@/web/background/IPC";
+import { areGemsRunning } from "@/web/appraiser/gems";
 import { isCopying, pricesUse } from "@/web/controller/prices-use";
 import {
   hasButton,
@@ -22,12 +23,13 @@ export function useControllerPrices(): (byController: boolean) => void {
   const hasUse = computed(
     () =>
       detector.state.open ||
-      expedition.rows.value.some(
-        (row) =>
-          hasButton(row) ||
-          row.search === "queued" ||
-          row.search === "searching",
-      ),
+      (!areGemsRunning() &&
+        expedition.rows.value.some(
+          (row) =>
+            hasButton(row) ||
+            row.search === "queued" ||
+            row.search === "searching",
+        )),
   );
 
   function end() {

@@ -1,5 +1,6 @@
 /** Prices one item of the stash tab as the price check does: from the price file, or from the cheapest listings. */
 
+import type { RequestSender } from "@ipc/request-sender";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
@@ -18,7 +19,6 @@ import {
 } from "@/web/price-check/trade/suggested-price";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import { enableHighRolls } from "./high-rolls";
-import type { PauseReason } from "./search-hold";
 
 /** The price of one item, or why it has none yet. */
 export type ListingPrice =
@@ -106,11 +106,13 @@ export function priceWithoutSearch(
   }
 }
 
-/** What a search needs from the pricer: where to search, and the wait before each fetch. */
-export interface SearchRequest {
+/** What a search needs from the pricer: where to search, and the wait before each fetch, which returns why it ended. */
+export interface SearchRequest<Hold extends string> {
   league: string;
   accountName: string;
-  holdFetch: () => Promise<PauseReason | null>;
+  holdFetch: () => Promise<Hold | null>;
+  /** What the User-Agent names as the sender: `main` by default. */
+  sender?: RequestSender;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
   /** Whether a gem is compared only with gems of its own level. */
@@ -123,10 +125,10 @@ export interface SearchRequest {
  * `holdFetch` holds a fetch, and throws the trade site's errors. A unique with high rolls is compared with others that
  * have them, and keeps the price of the price file when too few do.
  */
-export async function searchPrice(
+export async function searchPrice<Hold extends string>(
   item: ParsedItem,
-  request: SearchRequest,
-): Promise<ListingPrice | PauseReason> {
+  request: SearchRequest<Hold>,
+): Promise<ListingPrice | Hold> {
   const estimate = fileEstimate(item);
   const highRolls = estimate && highRollPreset(item, request.league);
   const preset = highRolls ?? searchPreset(item, request.league);
@@ -142,7 +144,11 @@ export async function searchPrice(
   }
   const body = createTradeRequest(preset.filters, preset.stats, item);
   if (request.isAgain) forgetTradeResults(body, request.league);
-  const search = await requestTradeResultList(body, request.league);
+  const search = await requestTradeResultList(
+    body,
+    request.league,
+    request.sender,
+  );
   const ids = search.result.slice(0, COMPARED);
   const listings: PricingResult[] = [];
   for (let start = 0; start < ids.length; start += FETCH_SIZE) {
@@ -152,7 +158,7 @@ export async function searchPrice(
       ...(await requestResults(
         search.id,
         ids.slice(start, start + FETCH_SIZE),
-        { accountName: request.accountName },
+        { accountName: request.accountName, sender: request.sender },
       )),
     );
   }

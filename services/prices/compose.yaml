@@ -24,6 +24,8 @@ services:
     volumes:
       - prices:/usr/share/nginx/html/prices:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # The folder, since a mount of the file alone does not show a file that replaces it
+      - ./switches:/etc/kalandra:ro
     ports:
       - "127.0.0.1:8080:80"
 

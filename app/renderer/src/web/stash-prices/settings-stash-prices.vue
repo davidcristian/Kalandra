@@ -1,6 +1,7 @@
 <template>
   <div class="max-w-md p-2">
     <stash-prices-option :config="config" />
+    <appraiser-settings :config="config" />
     <highlight-settings :widget="widget" />
     <screen-note-option :config="config" feature="stash" />
     <detection-settings v-if="hasPicture" :widget="widget" />
@@ -9,6 +10,7 @@
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
+import AppraiserTabSettings from "../appraiser/AppraiserTabSettings.vue";
 import DetectionSettings from "./DetectionSettings.vue";
 import HighlightSettings from "./HighlightSettings.vue";
 import ScreenNoteOption from "../screen-reading/ScreenNoteOption.vue";
@@ -20,6 +22,7 @@ import type { StashPricesWidget } from "./widget";
 export default defineComponent({
   name: "stash_prices.name",
   components: {
+    AppraiserTabSettings,
     ScreenNoteOption,
     DetectionSettings,
     HighlightSettings,

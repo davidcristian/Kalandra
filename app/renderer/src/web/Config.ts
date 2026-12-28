@@ -39,6 +39,7 @@ import { addPriceOverlay, overlayPrices } from "./screen-reading/price-overlay";
 import { DEFAULT_FONT_SIZE, validFontSize } from "./settings/font-size";
 import { stashPricesDefault } from "./stash-prices/widget";
 import {
+  addAppraiser,
   addDetectionSettings,
   addHighlightSettings,
   addMaxItems,
@@ -180,7 +181,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 76,
+  configVersion: 77,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -921,6 +922,7 @@ export function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 75) {
+    addAppraiser(config);
     removeListingSettings(config);
     config.configVersion = 75;
   }
@@ -928,6 +930,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 76) {
     removeTabSettings(config.widgets);
     config.configVersion = 76;
+  }
+
+  if (config.configVersion < 77) {
+    addAppraiser(config);
+    config.configVersion = 77;
   }
 
   return config as Config;

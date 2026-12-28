@@ -1,0 +1,2 @@
+# Only the server has this file, so that no deploy turns a switch on again
+switches.json

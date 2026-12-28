@@ -12,7 +12,7 @@ import {
   type ImportSource,
 } from "@ipc/settings-import";
 import type { UnregisteredHotkey } from "@ipc/hotkeys";
-import { SENDER_HEADER } from "@ipc/request-sender";
+import { type RequestSender, SENDER_HEADER } from "@ipc/request-sender";
 import { SETTINGS_EVENTS, SETTINGS_HASH } from "@ipc/settings-window";
 import { shallowRef } from "vue";
 import Sockette from "sockette";
@@ -183,9 +183,10 @@ class HostTransport {
   proxy = async (
     hostAndPath: string,
     init?: RequestInit,
+    sender: RequestSender = "main",
   ): Promise<Response> => {
     const headers = new Headers(init?.headers);
-    headers.set(SENDER_HEADER, "main");
+    headers.set(SENDER_HEADER, sender);
     return await window.fetch(`/proxy/${hostAndPath}`, { ...init, headers });
   };
 

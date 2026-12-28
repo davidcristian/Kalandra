@@ -3,6 +3,7 @@ import { app, net, session } from "electron";
 import { Readable, Writable } from "stream";
 import { SENDER_HEADER } from "../../ipc/request-sender";
 import type { Logger } from "./RemoteLogger";
+import { userAgentOf } from "./user-agent";
 
 // An official trade site gets the session's cookies, which hold the sign-in and the bot check passed in the
 // built-in browser; no other host needs them
@@ -36,7 +37,8 @@ export class HttpProxy {
       if (!req.url?.startsWith("/proxy/")) return;
       // A page on another site cannot send this header: a fetch that sets it needs a
       // CORS preflight, which the Origin check rejects, and an image, a script or a link sends none
-      if (req.headers[SENDER_HEADER] === undefined) {
+      const sender = req.headers[SENDER_HEADER];
+      if (sender === undefined) {
         res.statusCode = 403;
         res.end();
         return;
@@ -68,7 +70,7 @@ export class HttpProxy {
         method: req.method,
         headers: {
           ...req.headers,
-          "user-agent": app.userAgentFallback,
+          "user-agent": userAgentOf(sender === "queue" ? "queue" : "main", app),
         },
         useSessionCookies: official,
         referrerPolicy: "no-referrer-when-downgrade",

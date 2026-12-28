@@ -129,7 +129,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    `app/renderer/src/web/price-check/trade/common.ts`, and `adjustRateLimits()` reads the site's `x-rate-limit-*`
    headers back into the sets ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
 8. `HttpProxy` in `app/main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
-   for a trade site and a User-Agent that names `kalandra-main`, and returns the response with its
+   for a trade site and a User-Agent that names `kalandra-main`, or `kalandra-queue` for the appraiser, and returns the response with its
    `content-encoding` and `set-cookie` headers removed.
 
 ## Stash prices
@@ -142,7 +142,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    [modules/stash-pricing-mode.md](modules/stash-pricing-mode.md)).
 3. Until the user hides them, `OverlayWindow.vue` draws a layer that is not a widget, with a mark on each priced
    item and a progress bar, and counts it in `render-state` so main keeps the window shown over the active game
-   ([modules/renderer-stash-prices.md](modules/renderer-stash-prices.md)).
+   ([modules/renderer-stash-prices.md](modules/renderer-stash-prices.md)). The [appraiser](modules/appraiser.md) can add prices.
 
 ## The config, from file to settings
 

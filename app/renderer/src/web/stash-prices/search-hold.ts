@@ -11,18 +11,18 @@ export type PauseReason = "price-check-open" | "busy" | "rate-limited";
 export const LEFT_FREE = 5;
 
 /** The wait before a held fetch is tried again. */
-const RETRY_MS = 30_000;
+export const RETRY_MS = 30_000;
 
 /** The wait before a held search is tried again. */
 export const HELD_MS = 2000;
 
 /** Returns whether a request waits in one of the limiters, such as a price check search. */
-function hasQueue(limiters: Iterable<RateLimiter>): boolean {
+export function hasQueue(limiters: Iterable<RateLimiter>): boolean {
   return Array.from(limiters).some((limiter) => limiter.queue.value > 0);
 }
 
 /** Returns the milliseconds one request would wait for the limiters, 0 when it can go now. */
-function waitTime(limiters: Iterable<RateLimiter>): number {
+export function waitTime(limiters: Iterable<RateLimiter>): number {
   return RateLimiter.estimateTime(1, limiters);
 }
 

@@ -14,10 +14,10 @@ export interface GemReward {
 }
 
 /** Creates the pricer of the panel's gems. */
-export function createGemPricer(
-  sources: Omit<SearchSources<GemReward>, "keyOf" | "label">,
+export function createGemPricer<Reason extends string>(
+  sources: Omit<SearchSources<GemReward, Reason>, "keyOf" | "label">,
 ) {
-  return createSearchQueue<GemReward>({
+  return createSearchQueue<GemReward, Reason>({
     ...sources,
     keyOf: ({ name, level, exactLevel }) =>
       `${name}|${level ?? ""}|${exactLevel ? "exact" : ""}`,

@@ -99,6 +99,26 @@ the same version. To move to a new version:
    league, and one more after each cycle. `docker compose logs prices` has the line
    `INFO history folder: /srv/history` from the start of the service.
 
+## Turn the appraiser off or on
+
+`https://kalandra.ashoal.com/prices/switches.json` turns the
+[appraiser](../modules/appraiser.md) on or off in every installed app. `web` serves it from
+`services/prices/switches/`, where only the server has the file: git ignores it, so no deploy turns the pricing on again.
+In that folder on the server:
+
+```sh
+echo '{"appraiser": false}' > switches.json   # off
+echo '{"appraiser": true}' > switches.json    # on
+curl -s https://kalandra.ashoal.com/prices/switches.json
+```
+
+It needs no restart. A missing file, or anything but `true`, means off. An app looks every 10 minutes, and Cloudflare keeps
+the file for 5, so each running app has stopped after at most 15 minutes. To skip Cloudflare's 5, purge that address in its
+cache settings. An app that cannot reach the server stops after 30 to 31 minutes.
+
+The first deploy with this folder needs only `docker compose --profile tunnel up -d web`, which leaves `prices` running, so no
+cycle starts.
+
 ## Back up the history
 
 The `history` volume is the only copy of the past price files, and nothing deletes from it

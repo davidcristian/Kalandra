@@ -1,0 +1,60 @@
+/** Finds the listings of the user's tab among the items that a picture of the open tab shows. */
+
+import type { ListingPrice } from "@/web/stash-prices/price-item";
+import type { ItemPlace } from "@/web/stash-prices/picture-items";
+import { itemId } from "@/web/stash-prices/pricing-mode";
+
+type Listing = ItemPlace & { id: string };
+
+/** The share of the listings that the picture must show for the open tab to be the user's. */
+export const MIN_SEEN = 0.9;
+/** Below this count of listings the picture must show nothing else, since other tabs can have an item at the same place. */
+export const FEW_LISTINGS = 3;
+/** The share of a listing's cells that the picture's items in it must fill, since one item can show as several parts. */
+const MIN_FILLED = 0.5;
+
+function isWithin(part: ItemPlace, whole: ItemPlace): boolean {
+  return (
+    part.x >= whole.x &&
+    part.y >= whole.y &&
+    part.x + part.w <= whole.x + whole.w &&
+    part.y + part.h <= whole.y + whole.h
+  );
+}
+
+const cellsOf = ({ w, h }: ItemPlace) => w * h;
+
+/** Returns the listing at each item of the picture, by `itemId()`, or null when the open tab is not the user's. */
+export function matchTab(
+  items: readonly ItemPlace[],
+  listings: readonly Listing[],
+): Map<string, string> | null {
+  if (listings.length === 0) return null;
+  const found = new Map<string, string>();
+  let partCount = 0;
+  for (const listing of listings) {
+    const parts = items.filter((item) => isWithin(item, listing));
+    const filled = parts.reduce((sum, part) => sum + cellsOf(part), 0);
+    if (parts.length === 0 || filled < cellsOf(listing) * MIN_FILLED) continue;
+    found.set(itemId(parts[0]), listing.id);
+    partCount += parts.length;
+  }
+  if (found.size < listings.length * MIN_SEEN) return null;
+  if (listings.length < FEW_LISTINGS && partCount < items.length) return null;
+  return found;
+}
+
+/** Returns the prices for the items of the picture. An item that waits or failed has none, so that a click prices it. */
+export function pricesAt(
+  found: ReadonlyMap<string, string>,
+  prices: ReadonlyMap<string, ListingPrice>,
+): Map<string, ListingPrice> {
+  return new Map(
+    [...found].flatMap(([id, listingId]) => {
+      const price = prices.get(listingId);
+      return price && price.status !== "queued" && price.status !== "failed"
+        ? [[id, price] as const]
+        : [];
+    }),
+  );
+}

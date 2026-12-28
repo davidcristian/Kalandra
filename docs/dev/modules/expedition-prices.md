@@ -73,7 +73,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 
 - No frame and no image is stored or logged, and only the white image with the names leaves the page.
 - A price is never guessed: an unsure name, level or number is shown as such.
-- It sends no input to the game, and a trade request only for a gem that the user clicked
+- It sends no input to the game, and a trade request only for a gem that the user clicked or that the [appraiser](appraiser.md) searches
   ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)).
 
 **Dependencies.** The `GameFrame` of the hotkey and `frameMapping()` ([stash-detection.md](stash-detection.md)),

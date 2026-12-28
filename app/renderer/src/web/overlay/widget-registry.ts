@@ -12,6 +12,7 @@ import WidgetSettings from "../settings/SettingsWindow.vue";
 import WidgetXpTracker from "../leveling/WidgetXpTracker.vue";
 import WidgetNotepad from "../notepad/WidgetNotepad.vue";
 import WidgetLibrary from "../library/WidgetLibrary.vue";
+import WidgetAppraiser from "../appraiser/WidgetAppraiser.vue";
 import StashPricesSettings from "../stash-prices/settings-holder";
 
 export const registry = {
@@ -40,3 +41,4 @@ registerWidget(WidgetImageStrip);
 registerWidget(WidgetNotepad);
 registerWidget(WidgetLibrary);
 registerWidget(StashPricesSettings);
+registerWidget(WidgetAppraiser);

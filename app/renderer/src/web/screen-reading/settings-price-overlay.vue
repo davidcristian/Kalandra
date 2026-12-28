@@ -60,9 +60,7 @@
         </button>
       </div>
     </div>
-    <ui-checkbox class="mb-1 opacity-50" disabled :model-value="true">{{
-      t("price_overlay.alternative")
-    }}</ui-checkbox>
+    <pricing-choice :config="config" />
     <div class="mb-4 italic text-gray-500">
       {{ t("price_overlay.alternative_note") }}
     </div>
@@ -72,6 +70,7 @@
 <script lang="ts">
 import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
+import PricingChoice from "@/web/appraiser/PricingChoice.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import BindingInput from "../controller/BindingInput.vue";
 import BindingLabels from "../controller/BindingLabels.vue";
@@ -88,6 +87,7 @@ import { priceOverlayModel, suggestedPriceModel } from "./price-overlay";
 export default defineComponent({
   name: "price_overlay.name",
   components: {
+    PricingChoice,
     UiCheckbox,
     HotkeyInput,
     BindingInput,

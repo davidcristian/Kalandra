@@ -151,15 +151,22 @@ describe("the /proxy route", () => {
     expect(Object.keys(forwarded.headers)).not.toContain("host");
   });
 
-  it("sends the User-Agent of the app, whatever the page sends", async () => {
-    const reply = await get(port, fetchPath, {
-      [PROXY_HEADER]: "main",
-      "user-agent": "page",
-    });
+  it.each([
+    ["main", "kalandra-main"],
+    ["queue", "kalandra-queue"],
+    ["another", "kalandra-main"],
+  ])(
+    "names the sender %s as %s in the User-Agent, whatever the page sends",
+    async (sender, name) => {
+      const reply = await get(port, fetchPath, {
+        [PROXY_HEADER]: sender,
+        "user-agent": "page",
+      });
 
-    const forwarded = JSON.parse(reply.body) as ForwardedRequest;
-    expect(forwarded.headers["user-agent"]).toBe("Browser/1 kalandra-main/1.0");
-  });
+      const forwarded = JSON.parse(reply.body) as ForwardedRequest;
+      expect(forwarded.headers["user-agent"]).toBe(`Browser/1 ${name}/1.0`);
+    },
+  );
 
   it("sends the session's cookies to the trade site and never the page's own cookies", async () => {
     const reply = await get(port, fetchPath, {

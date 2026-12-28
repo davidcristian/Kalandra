@@ -22,6 +22,7 @@ export type SearchState =
   | "failed"
   | "queued"
   | "searching"
+  | "budget-reached"
   | "too-few";
 
 /** A row of the open panel with its price, in CSS pixels of the overlay. */
@@ -81,7 +82,8 @@ export const useExpeditionPrices = createGlobalState(() => {
     const status = gems.priceOf(gem)?.status;
     if (status === "priced") return null;
     if (status === "searching" || status === "too-few") return status;
-    return gems.isQueued(gem) ? "queued" : (status ?? "offer");
+    if (!gems.isQueued(gem)) return status ?? "offer";
+    return gems.state.paused === "budget-reached" ? "budget-reached" : "queued";
   }
 
   function hide() {

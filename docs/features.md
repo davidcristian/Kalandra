@@ -82,7 +82,7 @@ Details: [Stash search](/stash-search).
 ## Stash prices
 
 Prices the items of your stash that you click. Open a tab, press a hotkey and click **Pricing Mode** to see the prices over
-the items, with the cheap ones shown as trash. It is off until you turn on the price overlay in Settings.
+the items, with the cheap ones shown as trash. It can also [price a whole tab](/stash-prices#price-a-whole-tab) in the background. It is off until you turn on the price overlay in Settings.
 
 Details: [Stash prices](/stash-prices).
 

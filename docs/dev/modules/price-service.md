@@ -44,6 +44,7 @@ Each cycle writes into `PRICE_OUTPUT_DIR`:
   so those come from the app's `items.ndjson`, by the namespace of the category and the English name
   (`overview_icons` in `icons.py`). An item without an image is left out, and the log says how many there are. The file
   is written last, and a cycle that wrote no league keeps the old one. The app does not read it. Kalandra's website does, for its price list.
+- `switches.json` is no file of a cycle: [the runbook](../runbooks/price-service-deploy.md#turn-the-appraiser-off-or-on) says what it turns off.
 
 `write_atomic` in `files.py` writes each file as `.<name>.tmp` next to its target and then renames it, so a reader
 never gets half a file, and `nginx.conf` returns 404 for any name that starts with a dot. It syncs the temporary
