@@ -17,6 +17,12 @@ interface Game {
   on: (name: "active-change", listener: () => void) => unknown;
 }
 
+/** What a click on a button does: whether the page gets it, and whether the page can then read the window once. */
+export interface ClickResult {
+  isAllowed: boolean;
+  canRead: boolean;
+}
+
 /** Keeps the clicks on a part of the screen from the window under it. */
 export interface ClickShield {
   /** Covers these parts of the screen, and no other. */
@@ -65,8 +71,7 @@ export class ReadingInput {
     >,
     private readonly game: Game,
     private readonly shield: ClickShield,
-    /** Returns whether the page gets this click on a button. */
-    private readonly allows: (id: string) => boolean = () => true,
+    private readonly takeClick: (id: string) => ClickResult,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::reading-shown", (shown) => {
       this.follow(shown);
@@ -125,10 +130,11 @@ export class ReadingInput {
     if (e.button !== LEFT_BUTTON) return;
     this.pressed = null;
     if (id === null || !this.game.isActive || this.buttonAt(e) !== id) return;
-    if (!this.allows(id)) return;
+    const { isAllowed, canRead } = this.takeClick(id);
+    if (!isAllowed) return;
     this.server.sendEventTo("broadcast", {
       name: "MAIN->OVERLAY::reading-button",
-      payload: { id },
+      payload: { id, canRead },
     });
   };
 

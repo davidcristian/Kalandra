@@ -54,7 +54,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `OVERLAY->MAIN::focus-overlay` | `byController` | `usePricingMode()`, `useControllerPrices()` | `OverlayWindow.assertOverlayActive()`, and `ItemCopier` for a controller |
 | `OVERLAY->MAIN::copy-item` | `id` of the clicked item, `at`: where main puts the mouse for a controller, or null | `usePricingMode()` | `ItemCopier` ([stash-pricing-mode.md](stash-pricing-mode.md)) |
 | `MAIN->OVERLAY::item-copied` | `id`, `text` or null, `x` and `y` of the cursor | `ItemCopier` | `useScreenReader()` |
-| `MAIN->OVERLAY::reading-button` | `id` of the button in `buttons` | `ReadingInput` | `useScreenReader()` |
+| `MAIN->OVERLAY::reading-button` | `id` of the button in `buttons`, `canRead` for a click that allows one picture | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
 | `OVERLAY->MAIN::render-state` | `shouldShow` | `OverlayWindow.vue` | `OverlayWindow` |
 | `OVERLAY->MAIN::track-area` | `holdKey`, `closeThreshold`, `from`, `area`, `dpr` | `PriceCheckWindow.vue` | `WidgetAreaTracker` |

@@ -111,8 +111,13 @@ export const usePricingMode = createGlobalState(() => {
   watch(
     () => detector.state.open && picksItems(),
     (available) => {
-      if (available) poeninja.queuePricesFetch();
-      else leave();
+      if (available) {
+        poeninja.queuePricesFetch();
+      } else if (isOn.value) {
+        leave();
+        // Without the marks, nothing in the overlay would show that it has the focus
+        focusGame();
+      }
     },
   );
 

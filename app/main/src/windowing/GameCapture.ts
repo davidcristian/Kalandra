@@ -1,5 +1,6 @@
-import { OPEN_BUTTON } from "../../../ipc/screen-reading";
+import { MODE_BUTTON, OPEN_BUTTON } from "../../../ipc/screen-reading";
 import type { Logger } from "../RemoteLogger";
+import type { ClickResult } from "./ReadingInput";
 
 /** The frame of a page, by the two numbers Electron gives each frame. */
 export interface PageFrame {
@@ -80,9 +81,13 @@ export class GameCapture {
     return true;
   }
 
-  /** Returns whether the page gets a click on a button: the one that reads the window counts as a press of the hotkey. */
-  readonly allowClick = (id: string): boolean =>
-    id !== OPEN_BUTTON || this.allowOnce();
+  /** Allows one capture for a click on a button that reads the window, which counts as a press of the hotkey. */
+  readonly takeClick = (id: string): ClickResult => {
+    const canRead =
+      (id === OPEN_BUTTON || id === MODE_BUTTON) && this.allowOnce();
+    // The pricing mode right after the hotkey uses the picture of the hotkey
+    return { isAllowed: id !== OPEN_BUTTON || canRead, canRead };
+  };
 
   handleRequest = (request: CaptureRequest, answer: CaptureAnswer): void => {
     const reason = this.denialReason(request);

@@ -343,7 +343,10 @@ describe("the hotkey that reads the game window", () => {
         "pricing-mode",
         "hide-marks",
       ]);
-      await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
+      await receive("MAIN->OVERLAY::reading-button", {
+        id: "pricing-mode",
+        canRead: true,
+      });
       expect(sent).toContainEqual({
         name: "OVERLAY->MAIN::focus-overlay",
         payload: undefined,
@@ -472,11 +475,17 @@ describe("what main knows of the reading", () => {
     expect(shown?.buttons[0].y).toBeCloseTo(nova.top + 50);
     expect(shown?.buttons[0].x).toBeGreaterThan(100 + nova.left + nova.width);
 
-    await receive("MAIN->OVERLAY::reading-button", { id: "row-2" });
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "row-2",
+      canRead: false,
+    });
     expect(trade.searched).toEqual(["Repulsion"]);
     expect(lastShown()?.buttons).toHaveLength(1);
 
-    await receive("MAIN->OVERLAY::reading-button", { id: "row-7" });
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "row-7",
+      canRead: false,
+    });
     expect(trade.searched).toHaveLength(1);
   });
 
@@ -519,7 +528,10 @@ describe("what main knows of the reading", () => {
     );
     const { view } = useStashHighlights();
     const states = () => view.value.boxes.map(({ id, state }) => [id, state]);
-    await receive("MAIN->OVERLAY::reading-button", { id: "pricing-mode" });
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "pricing-mode",
+      canRead: true,
+    });
     expect(states()).toEqual([["item-0-0", "offer"]]);
 
     usePricingMode().press("item-0-0");
@@ -541,10 +553,123 @@ describe("what main knows of the reading", () => {
   });
 });
 
+describe("the pricing mode after the player changed the tab", () => {
+  const corner = { unit: "px" as const, left: 0, top: 0, cell: 0 };
+  const otherTab = new SyntheticFrame(VIEW.width, VIEW.height)
+    .gameWorld()
+    .stash(stashGrid(VIEW, NORMAL_TAB, corner), 12, [
+      { x: 4, y: 6, w: 1, h: 1 },
+      { x: 8, y: 2, w: 2, h: 2 },
+    ]);
+  const click = async (canRead = true) => {
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "pricing-mode",
+      canRead,
+    });
+  };
+
+  /** Shows the marks over a tab that is not the listed one, or with the alternative price checking over any tab. */
+  async function open(onClick = false) {
+    mode.onClick = onClick;
+    reader.state.listings = [placed({ x: 4, y: 6, w: 1, h: 1 })];
+    const started = await start();
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    await enter("HideoutShrine");
+    await press(STASH);
+    expect(started.marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    return { ...started, isOn: usePricingMode().isOn };
+  }
+
+  it.each([[true], [false]])(
+    "has the items of the open tab, with one more reading (alternative price checking: %s)",
+    async (onClick) => {
+      const { marks, isOn } = await open(onClick);
+      reader.state.listings = [];
+      game.image = otherTab;
+      await click();
+
+      expect(isOn.value).toBe(true);
+      expect(marks.items).toEqual([
+        { x: 8, y: 2, w: 2, h: 2 },
+        { x: 4, y: 6, w: 1, h: 1 },
+      ]);
+      expect(game.readings).toBe(2);
+    },
+  );
+
+  it("shows the prices of the listed tab, which need no click", async () => {
+    const { marks, isOn } = await open();
+    reader.state.listings = [
+      placed({ x: 4, y: 6, w: 1, h: 1 }),
+      placed({ x: 8, y: 2, w: 2, h: 2 }),
+    ];
+    game.image = otherTab;
+    await click();
+
+    expect([marks.open, marks.mismatch, isOn.value]).toEqual([
+      true,
+      null,
+      false,
+    ]);
+  });
+
+  it("gives the game the focus when the marks go, as when the player enters another area", async () => {
+    const { isOn } = await open();
+    game.image = otherTab;
+    await click();
+    sent = [];
+    await enter("MapWharf");
+
+    expect(isOn.value).toBe(false);
+    expect(sent.map(({ name }) => name)).toContain("OVERLAY->MAIN::focus-game");
+  });
+
+  it("uses the last picture when main allows no other one", async () => {
+    const { marks, isOn } = await open();
+    game.image = otherTab;
+    await click(false);
+
+    expect(isOn.value).toBe(true);
+    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(game.readings).toBe(1);
+  });
+
+  it.each([
+    ["the stash is closed", null, "screen_reading.no_tab", false],
+    ["the picture fails", new Error("denied"), "screen_reading.failed", true],
+  ])("stays off when %s", async (_, failure, text, isOpen) => {
+    const { marks, isOn, note } = await open(true);
+    game.image = NOTHING;
+    game.failure = failure;
+    await click();
+
+    expect(note.value?.text).toBe(text);
+    expect([isOn.value, marks.open]).toEqual([false, isOpen]);
+  });
+
+  it("reads the window of a Ritual again", async () => {
+    const { marks, isOn } = await open();
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await enter("MapWharf");
+    await press(RITUAL);
+    expect(marks.ritual).toBe(true);
+    await click();
+
+    expect([marks.ritual, isOn.value]).toEqual([true, true]);
+    expect(game.readings).toBe(3);
+  });
+});
+
 describe("the button above the experience bar", () => {
   const withButton = { screenReading: screenReadingDefault() };
   const click = async () => {
-    await receive("MAIN->OVERLAY::reading-button", { id: "open-prices" });
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "open-prices",
+      canRead: true,
+    });
   };
 
   it("reads the window once per click, and is gone while the marks show", async () => {
@@ -563,7 +688,10 @@ describe("the button above the experience bar", () => {
     expect(marks.open).toBe(true);
     expect(button.value).toBeNull();
 
-    await receive("MAIN->OVERLAY::reading-button", { id: "hide-marks" });
+    await receive("MAIN->OVERLAY::reading-button", {
+      id: "hide-marks",
+      canRead: false,
+    });
     expect(marks.open).toBe(false);
     expect(button.value).not.toBeNull();
     expect(game.readings).toBe(1);

@@ -1,13 +1,13 @@
 /** Returns what the pricing mode draws over the stash: a box around each item, and its own button. */
 
-import type { ReadingButton } from "@ipc/screen-reading";
+import { MODE_BUTTON, type ReadingButton } from "@ipc/screen-reading";
 import { isTrash, itemRect, type ItemMark, type Rect } from "./highlight-marks";
 import type { ListingPrice } from "./price-item";
 import type { Grid } from "./stash-grid";
 import type { ItemPlace } from "./picture-items";
 
-/** The id of the button that turns the pricing mode on and off. The buttons of the items have the id of `itemId()`. */
-export const MODE_BUTTON = "pricing-mode";
+/** The button that turns the pricing mode on and off. The buttons of the items have the id of `itemId()`. */
+export { MODE_BUTTON };
 
 /** The id of the button that hides the marks. */
 export const CLOSE_BUTTON = "hide-marks";

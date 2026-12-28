@@ -244,15 +244,23 @@ describe("allowOnce", () => {
     expect(logger.lines.at(-1)).toBe(DENIED);
   });
 
-  it("grants one capture for a click on the button that reads the window, and none for one on another", async () => {
+  it("grants one capture for a click on a button that reads the window, and none for one on another", async () => {
     onPlatform("win32");
     const { capture } = createCapture();
-    expect(capture.allowClick("hide-marks")).toBe(true);
+    const no = { isAllowed: true, canRead: false };
+    expect(capture.takeClick("hide-marks")).toEqual(no);
     expect(await send(capture)).toBeNull();
 
-    expect(capture.allowClick("open-prices")).toBe(true);
-    expect(capture.allowClick("open-prices")).toBe(false);
-    expect(await send(capture)).toEqual(GAME);
+    for (const id of ["open-prices", "pricing-mode"]) {
+      vi.advanceTimersByTime(REPEAT_MS);
+      const yes = { isAllowed: true, canRead: true };
+      expect(capture.takeClick(id)).toEqual(yes);
+      expect(await send(capture)).toEqual(GAME);
+      expect(await send(capture)).toBeNull();
+    }
+    // Too soon for another picture: only the pricing mode works with the last one
+    expect(capture.takeClick("pricing-mode")).toEqual(no);
+    expect(capture.takeClick("open-prices").isAllowed).toBe(false);
     expect(await send(capture)).toBeNull();
   });
 

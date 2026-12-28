@@ -122,7 +122,7 @@ void startWhenReady(
         eventPipe,
         poeWindow,
         new ButtonShield(logger),
-        gameCapture.allowClick,
+        gameCapture.takeClick,
       );
       // eslint-disable-next-line no-new -- as above
       new ItemCopier(

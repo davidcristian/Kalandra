@@ -37,6 +37,8 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
 - It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
   `reading-button`. A change of the area hides both, and a hideout calls `enterHideout()` of the reader.
+- A click on the button of the pricing mode takes a new picture (`readOpenTab()` in `read-open-tab.ts`), since the player can have changed the
+  tab. The listed tab then shows its prices without the mode, and without a stash in the picture the marks go.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
   the click to the page only when `allowOnce()` allows it. It shows with `showButton` while a feature can show something in the
   area and nothing shows yet.
@@ -59,8 +61,10 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 - `ReadingInput` handles `OVERLAY->MAIN::reading-shown`: `buttons` (areas of the screen in CSS pixels, each with an `id`),
   `closeOnClick` and `closeOnWheel` (`any`, `ctrl` or `never`), or null. While it is not null and the game is active it sends
-  `close-reading`, and `reading-button` with the `id` once the left button goes down and up on a button. The list can
+  `close-reading`, and `reading-button` with the `id` and `canRead` once the left button goes down and up on a button. The list can
   change before a click arrives, so a place in it would name another item.
+- `GameCapture.takeClick(id)` handles the click: the button above the experience bar and the one of the pricing mode call
+  `allowOnce()`, and `canRead` tells the page whether a picture is allowed. Without one, the first gives no click to the page.
 - `buttons` has the button above the experience bar, or those beside the progress bar, or those of the gems ([stash-pricing-mode.md](stash-pricing-mode.md)).
 - The overlay lets every click through while the game is active. So `ButtonShield` covers each button with a nearly transparent
   window that cannot take the focus (`focusable: false`) and shows the hand cursor: the click does not reach the game, and the game stays active.

@@ -22,7 +22,7 @@ happens to the pixels must be fixed, and a review must find every place that cap
 **1. One press of the hotkey is one picture.** `screenReading.key` of the config, F6 by default, is the one key that reads
 the game window. Main enforces it: `GameCapture.allowOnce()` allows one capture for a press, `GameCapture` grants it
 within 5 seconds, and denies every other request. A key held down repeats its event, so an event less than 1.1 seconds
-after the last one is no new press. Nothing else starts a reading: no timer, no line of the log, no click. Another use
+after the last one is no new press. Nothing else starts a reading: no timer, no line of the log, and no click but those of decisions 10 and 10a. Another use
 of the capture needs a new decision. Reason: the rule above, and a check in main that no change of the page can remove.
 
 **1a. A press of the controller buttons counts as a press of the key.** The overlay page reads the buttons of
@@ -71,6 +71,10 @@ for the screen recording permission, and no one has checked either with the game
 down and up on it, and only then `allowOnce()` allows one picture, with the same limit as for a held key. The rules name a
 manual key press and not a click, so this reads them as one deliberate input of the user for one reading. `showButton`
 turns it off. Reason: a player with one hand on the mouse can then use the prices.
+
+**10a. A click that enters the pricing mode counts as the key press too.** (2026-12-28) It allows one picture under the same limit,
+and within 1.1 seconds of the hotkey the mode uses the picture of the hotkey. Reason: the player can change the tab after the
+hotkey, and the mode then had the items of the tab before.
 
 **11. With a controller, a press on an item puts the mouse on it and copies it.** The user moves the overlay's own cursor to the
 item, and one press gives one move of the mouse and one copy. Reason: the game copies what is under the mouse, and finding the

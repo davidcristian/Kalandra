@@ -4,6 +4,9 @@ export const READ_SCREEN_TARGET = "read-screen";
 /** The id of the button that reads the game window once, as the hotkey does. */
 export const OPEN_BUTTON = "open-prices";
 
+/** The id of the button that turns the pricing mode on, which reads the window for the items of the open tab. */
+export const MODE_BUTTON = "pricing-mode";
+
 /** A part of the screen, in CSS pixels of the overlay page. */
 export interface ScreenRect {
   x: number;
@@ -39,10 +42,10 @@ interface IpcCloseReading {
   payload: undefined;
 }
 
-/** A click on one of the buttons. */
+/** A click on one of the buttons, and whether it allows one capture of the game window. */
 interface IpcReadingButton {
   name: "MAIN->OVERLAY::reading-button";
-  payload: { id: string };
+  payload: { id: string; canRead: boolean };
 }
 
 /** Gives the overlay the focus, so the clicks of the pricing mode, or the buttons of a controller, do not reach the game. */

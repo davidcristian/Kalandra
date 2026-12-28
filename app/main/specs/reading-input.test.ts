@@ -52,6 +52,7 @@ let server: FakeServer;
 let game: FakeGame;
 let covered: Rectangle[];
 let allowed: boolean;
+let canRead: boolean;
 
 function onPlatform(platform: NodeJS.Platform) {
   Object.defineProperty(process, "platform", { value: platform });
@@ -80,6 +81,7 @@ beforeEach(() => {
   game = new FakeGame();
   covered = [];
   allowed = true;
+  canRead = false;
   // eslint-disable-next-line no-new -- the instance listens to the page's messages from its constructor
   new ReadingInput(
     server,
@@ -89,7 +91,7 @@ beforeEach(() => {
         covered = areas;
       },
     },
-    () => allowed,
+    () => ({ isAllowed: allowed, canRead }),
   );
 });
 
@@ -129,6 +131,20 @@ describe("ReadingInput", () => {
     hook.down(450, 170);
     hook.up(450, 170);
     expect(told()).toEqual([]);
+  });
+
+  it("tells the page whether the click allows a picture", async () => {
+    await show(PANEL);
+    for (canRead of [true, false]) {
+      hook.down(450, 170);
+      hook.up(450, 170);
+      expect(server.sent.splice(0)).toEqual([
+        {
+          name: "MAIN->OVERLAY::reading-button",
+          payload: { id: "gem", canRead },
+        },
+      ]);
+    }
   });
 
   it("compares the mouse with the areas in screen pixels on Windows", async () => {

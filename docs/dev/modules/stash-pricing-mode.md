@@ -57,7 +57,7 @@ pricing a whole tab at once needs. While the mode is on it shows only the reason
 The overlay has the focus while the mode is on, so the game gets no click. In the game a click on a button over an item also
 picked the item up, although `ButtonShield` covered the button.
 
-1. `press("pricing-mode")` of `usePricingMode()` turns the mode on and sends `OVERLAY->MAIN::focus-overlay`. While the game is active,
+1. A click over the game first reads the open tab again ([stash-detection.md](stash-detection.md)). Then `press("pricing-mode")` of `usePricingMode()` turns the mode on and sends `OVERLAY->MAIN::focus-overlay`. While the game is active,
    `ReadingInput` in main gives this click to the page, once the button goes up ([stash-detection.md](stash-detection.md)).
 2. A click on an item sends `OVERLAY->MAIN::copy-item`. The rest of the tab takes clicks and does nothing, since a click on the
    overlay's background can close it.
@@ -80,7 +80,7 @@ window stay free. `usePicturePricer()` forgets every item with a new picture.
 
 While the mode is on, `OverlayWindow.vue` draws its background and no widget, also none that shows over the game. `useOverlayActive()` in
 `overlay/overlay-active.ts` keeps the widgets hidden until the next change of the focus, since main gives the game the focus a moment
-after the mode ends.
+after the mode ends. When the marks go, as in another area, the mode gives the game the focus.
 
 ## With a controller
 
