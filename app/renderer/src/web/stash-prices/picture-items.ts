@@ -36,6 +36,18 @@ const ART_BRIGHTNESS = 22;
 /** The brightness that counts of a line, so that bright art does not outweigh the lines. */
 const LINE_BRIGHTNESS = 60;
 
+/**
+ * The least of each color in the frame of an item that the search finds, (230, 180, 119) in a screenshot, and how much a
+ * color varies along it, where the art beside it changes it.
+ */
+const FRAME_BRIGHTNESS = 80;
+const FRAME_SPREAD = 30;
+/**
+ * The fewest places at which the art of an item two cells wide and one high crosses its middle: at 6 or more of a real
+ * belt. The tips of two rings beside each other met at up to 3 in a brighter picture.
+ */
+const MIN_WIDE_CROSSINGS = 5;
+
 /** Returns the red, green and blue of the pixel at a place of the image. */
 export function colorAt(image: PixelImage, x: number, y: number): number[] {
   const at = (Math.floor(y) * image.width + Math.floor(x)) * 4;
@@ -115,6 +127,37 @@ function countCrossings(
   return count;
 }
 
+/**
+ * Returns whether a line between two cells has one bright color all along it: the frame that the game draws around each
+ * item that the search of the stash finds.
+ */
+function hasFrame(
+  image: PixelImage,
+  grid: Grid,
+  { x, y }: { x: number; y: number },
+  down: boolean,
+): boolean {
+  return [-1, 0, 1].some((pixels) => {
+    const colors: number[][] = [];
+    for (let along = FIRST; along <= LAST; along += STEP) {
+      const column =
+        grid.left +
+        (down ? (x + along) * grid.cell : (x + 1) * grid.cell + pixels);
+      const row =
+        grid.top +
+        (down ? (y + 1) * grid.cell + pixels : (y + along) * grid.cell);
+      colors.push(colorAt(image, column, row));
+    }
+    return [0, 1, 2].every((c) => {
+      const values = colors.map((color) => color[c]);
+      return (
+        Math.min(...values) >= FRAME_BRIGHTNESS &&
+        Math.max(...values) - Math.min(...values) <= FRAME_SPREAD
+      );
+    });
+  });
+}
+
 /** Returns whether a place holds all of another, smaller one. */
 function covers(big: ItemPlace, small: ItemPlace): boolean {
   return (
@@ -186,13 +229,17 @@ export function itemsIn(
     };
     return [right, under].flatMap(({ from, to, down, isIn }) => {
       if (!isIn || !groups[from].length || !groups[to].length) return [];
+      if (hasFrame(image, grid, { x, y }, down)) return [];
       const strength = countCrossings(image, grid, { x, y }, down);
       return strength > 0 ? [{ from, to, strength }] : [];
     });
   });
   // The strongest first: where the art of two items meets, it does so at fewer places than inside an item
   links.sort((a, b) => b.strength - a.strength);
-  for (const { from, to } of links) {
+  for (const { from, to, strength } of links) {
+    const isPair =
+      to === from + 1 && groups[from].length + groups[to].length === 2;
+    if (isPair && strength < MIN_WIDE_CROSSINGS) continue;
     if (groups[from] === groups[to]) continue;
     const joined = [...groups[from], ...groups[to]];
     const place = around(joined.map(cellOf));

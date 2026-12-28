@@ -26,6 +26,9 @@ pricing a whole tab at once needs. While the mode is on it shows only the reason
 - Two cells belong together when art crosses the line between them: at one place along it, the pixels up to 0.09 of a cell
   on both sides are art. The links with the most such places join first, and only into a size of at most 2 x 4 cells that
   cuts no other item. A group needs one cell with an item's background.
+- Two single cells side by side need 5 such places (`MIN_WIDE_CROSSINGS`), since the tips of two items can meet: a real belt has 6 or more. A line with one bright
+  color all along it joins nothing (`hasFrame()`): the game draws that frame around each item that the search of the stash finds. On 2026-12-28 two rings with
+  such frames got one box in the game. The screenshot gave two boxes, and only a brighter copy of it with mixed colors gave one, at up to 3 places.
 - Art is brighter than 22 of 255 (`ART_BRIGHTNESS`) and has no background's color. The color alone is not enough: a captured
   frame has one color for each 2 x 2 pixels, so the background next to art loses its blue. On 2026-12-23 that joined boots
   with gloves and two single cells in the game, while a screenshot of the same tab gave all six items.

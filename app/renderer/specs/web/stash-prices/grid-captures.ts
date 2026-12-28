@@ -60,6 +60,39 @@ export function realQuadItems(): { image: PixelImage; grid: Grid } {
   };
 }
 
+/**
+ * Returns two real rings beside each other in the last cells of a quad tab at 2560 x 1440, each in the frame of an item that
+ * the search finds. The other cells of the first three rows are drawn: empty, with the lines of a real tab.
+ */
+export function realQuadRings(): { image: PixelImage; grid: Grid } {
+  const rings = readRgbPng("quad-rings-1440.png");
+  const cell = 35;
+  const grid = { left: 3, top: 2, cell };
+  const width = grid.left + 24 * cell + 3;
+  const height = grid.top + 3 * cell + 3;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const fromLine = [(x - grid.left) % cell, (y - grid.top) % cell];
+      const color = fromLine.includes(0)
+        ? [44, 36, 21, 255]
+        : fromLine.includes(1)
+          ? [20, 15, 9, 255]
+          : [5, 5, 5, 255];
+      data.set(color, (y * width + x) * 4);
+    }
+  }
+  const left = width - rings.width;
+  for (let y = 0; y < rings.height; y++) {
+    const line = rings.data.subarray(
+      y * rings.width * 4,
+      (y + 1) * rings.width * 4,
+    );
+    data.set(line, (y * width + left) * 4);
+  }
+  return { image: { width, height, data }, grid };
+}
+
 /** Returns a real quad tab of the controller layout outside a folder at 2560 x 1440 with HDR on, which has brighter lines. */
 export function realHdrTab(): GridCapture {
   const view = { width: 2560, height: 1440, dpr: 1 };
