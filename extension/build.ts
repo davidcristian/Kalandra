@@ -3,7 +3,7 @@
 import {
   cpSync,
   existsSync,
-  globSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { build, type Plugin } from "vite";
 import { alias } from "./aliases.ts";
+import { licenseFile } from "./licenses.ts";
 
 const HERE = import.meta.dirname;
 const ROOT = path.resolve(HERE, "..");
@@ -82,7 +83,7 @@ function notices(): string {
   return [...packages]
     .sort()
     .map((folder) => {
-      const [license] = globSync("LICENSE*", { cwd: folder });
+      const license = licenseFile(readdirSync(folder));
       if (!license) throw new Error(`${folder} has no license file`);
       const { name, version } = JSON.parse(
         readFileSync(path.join(folder, "package.json"), "utf8"),

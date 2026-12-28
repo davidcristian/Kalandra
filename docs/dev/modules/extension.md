@@ -18,6 +18,7 @@ decision is [ADR-0017](../adr/ADR-0017-browser-extension-for-the-website.md).
 | `src/game.ts` | loads the game data and the price file of a league |
 | `src/app/` | the replacements for four files of the app |
 | `aliases.ts` | where the build and the tests find the app's code, and what they replace |
+| `licenses.ts` | which file in a package's folder is its license |
 
 ## Public contract
 
