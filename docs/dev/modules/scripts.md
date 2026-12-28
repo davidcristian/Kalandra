@@ -15,7 +15,7 @@ The other scripts are Python, use only the standard library, and run from the re
 ### check.py
 
 `python tools/scripts/check.py` runs each `Step` in `STEPS`, in this order: the pre-commit hooks, the renderer's index
-files, lint, tests with coverage and build, main's tests with coverage and build, the price service's and the
+files, lint, tests with coverage and build, main's tests with coverage and build, the extension's tests with coverage and build, the price service's and the
 scripts' tests and coverage reports, and the docs build. A `Step` is a name, a repo folder and a command run in that
 folder.
 
@@ -123,7 +123,7 @@ its `allowScripts` field against the lock's `packages` that have `"hasInstallScr
 
 The Changed paths job of `.github/workflows/test.yml` passes the changed paths on stdin to
 `python3 tools/scripts/ci_paths.py`, with both the old and the new path of a moved file. The script prints `renderer=`,
-`main=`, `price_service=`, `scripts=`, `docs=` and `gamedata=` with `true` or `false` for `GITHUB_OUTPUT`.
+`main=`, `price_service=`, `scripts=`, `docs=`, `gamedata=` and `extension=` with `true` or `false` for `GITHUB_OUTPUT`.
 `RULES` maps a file, or a folder ending in `/`, to the jobs it affects, and the first rule that matches applies.
 `AGENTS.md` affects the Scripts job, because `test_bannedwords.py` and `test_commitlint.py` read its banned words
 table and its scope list. `app/AGENTS.md` and `services/AGENTS.md` affect no job.

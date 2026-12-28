@@ -1,0 +1,21 @@
+{
+  "name": "kalandra-extension",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts",
+    "check-types": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "24.x.x",
+    "@vitest/coverage-v8": "^4.1.12",
+    "typescript": "5.9.x",
+    "vite": "^8.3.4",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^2.0.0"
+  }
+}

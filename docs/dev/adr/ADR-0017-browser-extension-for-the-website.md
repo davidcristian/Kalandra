@@ -1,0 +1,59 @@
+# ADR-0017: A browser extension sends the trade requests of the website's stash page
+
+**Status:** Accepted (2026-12-28)
+
+## Context
+
+Kalandra's website shows a signed-in player their public stash tabs with prices, also to a console player, who has no
+overlay. A page of the website cannot ask the trade site itself: its answers have no CORS header, so the browser does not
+give them to another site. On 2026-12-28 the maintainer tried a small extension in Chrome, and it searched the trade site and
+read the results without a Path of Exile sign-in. The website is in a repo of its own, which is private.
+
+## Decision
+
+**1. The extension is in this repo, in `extension/`.** It imports the app's pricing code and copies none, and replaces four
+files of it: the config, the requests, the list of leagues and the loader of the game's texts. Reason: the app and the
+website give an item the same price, and a fix changes both. Its code is public like the app's, so a person who loads it can
+read what it does. The built files are not minified for the same reason.
+
+**2. It is in no store.** The Build workflow puts `Kalandra-Extension.zip` into each release, and a player loads the unpacked
+folder in the browser's developer mode. The maintainer decided it.
+
+**3. It sends a request only after a click on the page.** A click on an item is one search at most. The listings need two steps, and each
+click sends one request: a search that finds up to 50 IDs, and once all are found, the details of 10. The maintainer decided it,
+so that no click sends many requests. [ADR-0012](ADR-0012-background-trade-searches.md) rejects a loading button for the app, which finds
+the items in a picture of the tab. A browser has no such picture, and the listings are the only way to show the tab.
+
+**4. It follows the app's limits.** It uses the app's limiters, leaves 5 searches of each longer window to the player's own price
+checks and waits 3 seconds between two searches. It keeps the limits while the browser has stopped it. Reason: the trade site
+counts by address, and the app and the extension often share one.
+
+**5. It can do little.** Its script runs only on the stash page of the website and of its test site. It requests only the trade
+site's search and Kalandra's price files, without cookies, so it never uses the player's sign-in. The page names a league, an
+account and an item's text, and never an address.
+
+**6. It requests no lists.** The app also loads the trade site's lists of leagues, items and stats. The page names the league,
+and an item that the game data lacks has no price until the next release.
+
+## Consequences
+
+- A change to the pricing code in `app/renderer/` can change the extension, so CI runs its tests too.
+- A new game version needs a new release for both, since the game data is a part of the extension. A player then
+  has to download it again, because an unpacked extension does not update itself.
+- The messages are described in [extension.md](../modules/extension.md#the-messages) and in the website's repo. A change that an
+  older extension cannot follow raises `PROTOCOL` in both.
+- A browser sends its own User-Agent, so the trade site does not see Kalandra's name as it does for the app.
+- The trade search is not in the documented API of Grinding Gear Games, as for the app. They can block it.
+
+## Alternatives rejected
+
+- **A store.** It would update the extension by itself. The maintainer decided against it for now.
+- **The server of the website asks the trade site.** All players would share one address and its limits.
+- **Pricing code of its own.** Two copies would soon give two prices.
+- **The queue of clicked items in the extension.** The browser stops an idle extension, and the queue would be lost.
+
+## Related
+
+- [extension.md](../modules/extension.md): the parts, the messages and the tests.
+- [ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md): the limiters.
+- [release.md](../runbooks/release.md): how the zip gets into a release.

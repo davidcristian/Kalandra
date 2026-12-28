@@ -66,6 +66,29 @@ repos:
         pass_filenames: false
         files: ^app/ipc/.*\.(ts|json|md)$
 
+    # extension/ uses main's ESLint and Prettier, as app/ipc/ does.
+    -   id: lint-fix-extension
+        name: Lint Fix Extension
+        entry: node app/main/node_modules/eslint/bin/eslint.js -c app/main/eslint.config.mjs --fix extension/src extension/tests extension/aliases.ts extension/build.ts extension/vitest.config.ts
+        language: system
+        pass_filenames: false
+        files: ^extension/.*\.(ts|json)$
+
+    -   id: format-extension
+        name: Format Extension
+        entry: node app/main/node_modules/prettier/bin/prettier.cjs --config app/main/.prettierrc --ignore-path extension/.prettierignore --write extension
+        language: system
+        pass_filenames: false
+        files: ^extension/.*\.(ts|json)$
+
+    # The extension imports the app's code, so a change there type checks it too.
+    -   id: type-check-extension
+        name: Type Check Extension
+        entry: npm run check-types --prefix ./extension
+        language: system
+        pass_filenames: false
+        files: ^(extension|app/(renderer|ipc))/.*\.(ts|js|vue|json)$
+
     # Both processes import app/ipc/, so a change there type checks both.
     -   id: type-check-main
         name: Type Check Main Project

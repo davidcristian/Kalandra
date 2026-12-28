@@ -81,7 +81,7 @@ options.
 
 ## Update packages and actions
 
-- **npm packages.** In `app/renderer/`, `app/main/` and `docs/`, `npm audit` lists the packages with known
+- **npm packages.** In `app/renderer/`, `app/main/`, `extension/` and `docs/`, `npm audit` lists the packages with known
   security holes, and `npm audit fix --package-lock-only --before=<date>` updates them within the
   ranges of `package.json`. Set the date to 3 days ago, since a package that someone took over is
   usually found within days. Then run `npm ci`, `npm audit signatures` and the checks.
@@ -95,7 +95,7 @@ options.
 `python tools/scripts/check.py` runs every check in
 [AGENTS.md, What every change must pass](../../AGENTS.md#what-every-change-must-pass) that it can, one
 after another, and ends with the names of the steps that failed. `python tools/scripts/check.py --list`
-prints the steps and runs none. Run `npm ci` in `app/renderer/`, `app/main/` and `docs/` first. To run one
+prints the steps and runs none. Run `npm ci` in `app/renderer/`, `app/main/`, `extension/` and `docs/` first. To run one
 part alone:
 
 | Part | Commands |
@@ -103,6 +103,7 @@ part alone:
 | Pre-commit hooks | `pre-commit run --all-files` in the repo root |
 | Renderer | `npm run make-index-files`, `npm run lint`, `npx vitest run --coverage` and `npm run build` in `app/renderer/` |
 | Main process | `npm test -- --coverage` and `npm run build` in `app/main/` |
+| Extension | `npx vitest run --coverage` and `npm run build` in `extension/`, after `npm run make-index-files` in `app/renderer/` |
 | Price service | `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report`, in `services/prices/` |
 | Scripts | the same two commands in `tools/scripts/` |
 | Docs site | `npm run build` in `docs/` |

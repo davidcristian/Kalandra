@@ -1,5 +1,8 @@
 node_modules
 app/*/dist/**
+extension/dist/
+extension/coverage/
+Kalandra-Extension.zip
 
 # local env files
 .env.local
