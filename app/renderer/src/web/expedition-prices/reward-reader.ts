@@ -2,6 +2,7 @@ import type { TextReading } from "@ipc/text-reading";
 import { CLIENT_STRINGS } from "@/assets/data";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
+import { wideWindowBar } from "@/web/stash-prices/black-bar";
 import { frameMapping, type Viewport } from "@/web/stash-prices/stash-grid";
 import { findPanelRows, PANEL_AREA, type PanelRow } from "./panel-rows";
 import { type RewardText, parseReward } from "./reward-names";
@@ -30,10 +31,11 @@ function readArea(frame: GameFrame, viewport: Viewport, height: number) {
   const mapping = frameMapping(size, viewport);
   const windowHeight = viewport.height * mapping.scale;
   const scale = Math.min(1, height / windowHeight);
+  const pictureLeft = mapping.left + wideWindowBar(viewport) * mapping.scale;
   const pixels = frame.read({
     width: Math.min(
       size.width,
-      Math.round(mapping.left + PANEL_AREA.width * windowHeight),
+      Math.round(pictureLeft + PANEL_AREA.width * windowHeight),
     ),
     height: Math.min(
       size.height,
@@ -52,6 +54,7 @@ function readArea(frame: GameFrame, viewport: Viewport, height: number) {
     image,
     mapping: { ...mapping, top: mapping.top - titleLines / scale },
     windowHeight: windowHeight * scale,
+    pictureLeft: Math.floor(pictureLeft * scale),
   };
 }
 
@@ -76,7 +79,11 @@ export async function readRewards(
   readText: (image: TextImage) => Promise<TextReading>,
 ): Promise<PanelReward[]> {
   const small = readArea(frame, viewport, SEARCH_HEIGHT);
-  const rows = findPanelRows(small.image, small.windowHeight);
+  const rows = findPanelRows(
+    small.image,
+    small.windowHeight,
+    small.pictureLeft,
+  );
   if (rows.length === 0) return [];
   const { image, mapping, windowHeight } = readArea(frame, viewport, Infinity);
   const grow = windowHeight / small.windowHeight;

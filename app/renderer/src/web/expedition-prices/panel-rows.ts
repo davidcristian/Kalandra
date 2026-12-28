@@ -33,7 +33,7 @@ const SAME_ROWS = 0.25;
 const PAPER_PERCENTILE = 0.97;
 const LEFT_STEP = 2;
 
-/** The part of the game window that can show the panel, as shares of the window's height. */
+/** The part of the game's picture that can show the panel, as shares of the window's height. */
 export const PANEL_AREA = { width: 0.62, height: 0.8 };
 
 interface Span {
@@ -218,16 +218,18 @@ function mostRows(found: FoundRows[], windowHeight: number): FoundRows | null {
 
 /**
  * Returns the whole reward rows of an open Runeshape Combinations panel, from top to bottom, and none when the
- * image does not show the panel. `windowHeight` is the height of the game window in pixels of the image.
+ * image does not show the panel. `windowHeight` is the height of the game window in pixels of the image, and
+ * `pictureLeft` the left edge of the game's picture in it.
  */
 export function findPanelRows(
   image: PixelImage,
   windowHeight: number,
+  pictureLeft = 0,
 ): PanelRow[] {
   const width = Math.round(ROW_WIDTH * windowHeight);
   const sums = brightnessSums(image);
   const best = new Map<number, FoundRows>();
-  for (let left = 0; left + width <= image.width; left += LEFT_STEP) {
+  for (let left = pictureLeft; left + width <= image.width; left += LEFT_STEP) {
     const levels = lineLevels(image, sums, left, width);
     for (const share of PAPER_SHARES) {
       const spans = rowChain(

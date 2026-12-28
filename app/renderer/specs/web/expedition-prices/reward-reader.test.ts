@@ -104,6 +104,32 @@ describe("readRewards", () => {
     expect(Math.abs(a.left - b.left)).toBeLessThan(3);
   });
 
+  it("places the rewards of a 32:9 window, which has black bars with a frame counter beside the picture", async () => {
+    const BAR = 577;
+    const width = 3549;
+    const wide = new Uint8ClampedArray(width * OPEN.height * 4);
+    for (let y = 0; y < OPEN.height; y++) {
+      const line = y * OPEN.width * 4;
+      wide.set(
+        OPEN.data.subarray(line, line + OPEN.width * 4),
+        (y * width + BAR) * 4,
+      );
+      if (y < 20) wide.fill(230, y * width * 4, (y * width + 200) * 4);
+    }
+
+    const full = await read(OPEN);
+    const inWide = await read(
+      { width, height: OPEN.height, data: wide },
+      SHORT.rewards,
+      { width, height: OPEN.height, dpr: 1 },
+    );
+
+    expect(inWide.names).toEqual(SHORT.rewards);
+    const [a, b] = [full.rewards[0], inWide.rewards[0]];
+    expect(Math.abs(a.top - b.top)).toBeLessThan(3);
+    expect(Math.abs(a.left + BAR - b.left)).toBeLessThan(4);
+  });
+
   it("sends only the text of the rewards to be read: no rune and nothing of the game around the panel", async () => {
     const { images } = await read(OPEN);
 

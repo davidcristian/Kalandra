@@ -100,7 +100,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 
 - `leftBlackBar(frame, mapping)` in `black-bar.ts` returns the width of the black bar on the left, which the game draws when
   its picture is narrower than the window: the columns whose pixels are all at 10 or less. It reads the left half.
-  It is tested on drawn pictures only. Other parts of the app do not use it ([refinement 133](../refinements/tasks/133-black-bars-outside-the-stash.md)).
+  It is tested on drawn pictures only, and finds no bar under something bright, such as a frame counter.
+- `wideWindowBar(size)` returns the width of that bar from the window's size, since the game draws at most 2.4 times as wide as
+  high. Only the [expedition prices](expedition-prices.md) use it ([refinement 133](../refinements/tasks/133-black-bars-outside-the-stash.md)).
 
 ### The lines of the grid (`grid-lines.ts`)
 

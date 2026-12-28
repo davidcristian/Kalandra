@@ -21,11 +21,12 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 ## The page (`app/renderer/src/web/expedition-prices/`)
 
 - `reward-reader.ts`: `readRewards(frame, viewport, readText)` finds the rows in the frame scaled to a window of 720 lines and
-  without a windowed game's title bar, which can be brighter than the paper. It cuts the names out of the same frame at
+  without a windowed game's title bar, which can be brighter than the paper. In a window wider than the game's widest
+  picture, it starts at the picture, which `wideWindowBar()` places ([stash-detection.md](stash-detection.md)). It cuts the names out of the same frame at
   full size and reads them once. An error of the text recognition is thrown, and the hotkey's handler shows and logs it.
 - `price-place.ts` gives the place of each price and button. A button has a fixed width of 9 times its font size, since main
   needs its place to take the click.
-- `panel-rows.ts`: `findPanelRows(image, windowHeight)` finds the rows by their paper. Every row is 0.456 of the window
+- `panel-rows.ts`: `findPanelRows(image, windowHeight, pictureLeft)` finds the rows by their paper, right of `pictureLeft`. Every row is 0.456 of the window
   height wide, and 0.037 high, or 0.068 with the name under the runes. It tries each left edge, takes the longest list
   of bright spans with those heights and small gaps, and keeps the place with the sharpest edges. It does so for each
   brightness in `PAPER_SHARES`, since the empty paper under a short list is brighter than the darkest rows of a long
