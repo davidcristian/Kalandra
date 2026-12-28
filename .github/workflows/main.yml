@@ -6,12 +6,13 @@ on:
       - 'master'
     tags-ignore:
       - '**'
-    # Packaging reads only app/main/, app/renderer/ and app/ipc/, so a new input of a build or package
-    # step goes on this list.
+    # Packaging reads only app/main/, app/renderer/, app/ipc/ and extension/, so a new input of a build or
+    # package step goes on this list.
     paths:
       - 'app/main/**'
       - 'app/renderer/**'
       - 'app/ipc/**'
+      - 'extension/**'
       - '.github/workflows/main.yml'
       - '.github/workflows/test.yml'
 
@@ -52,6 +53,42 @@ jobs:
         name: renderer-dist
         path: ./app/renderer/dist
         retention-days: 1
+
+  extension:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version: 24
+    # The extension is built from the app's code, which reads its packages and game data there
+    - run: npm ci
+      working-directory: ./app/renderer
+    - run: npm run make-index-files
+      working-directory: ./app/renderer
+    - run: npm ci
+      working-directory: ./extension
+    - run: npm run build
+      working-directory: ./extension
+    - run: zip -r -X ../Kalandra-Extension.zip .
+      working-directory: ./extension/dist
+    # The website links the file of the latest release by this name, so the name has no version
+    - name: Upload into the draft release of this version
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        tag="v$(jq --raw-output .version app/main/package.json)"
+        if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = "true" ]; then
+          gh release upload "$tag" extension/Kalandra-Extension.zip --clobber
+        else
+          echo "$tag has no draft release, so nothing is uploaded"
+        fi
 
   package:
     needs: [tests, renderer]
