@@ -143,6 +143,57 @@ describe("startControllerActions", () => {
   });
 });
 
+describe("the back button while the game has the focus", () => {
+  const CLOSE = "MAIN->OVERLAY::close-reading";
+  const BACK = 1;
+  const startWith = async (buttons: number[]) => {
+    await start(
+      { enabled: true, bindings: { "read-screen": buttons } },
+      { ritualPrices: true },
+    );
+  };
+
+  it("hides the prices once, and starts no action", async () => {
+    await startWith([10]);
+
+    expect(await reading(BACK)).toEqual([CLOSE]);
+    expect(await reading(BACK)).toEqual([]);
+    expect(await reading()).toEqual([]);
+  });
+
+  it("hides them with an Xbox controller, which main reads", async () => {
+    await startWith([10]);
+
+    sendState({ pads: [{ buttons: [BACK], isStickMoved: false }] });
+    expect(await reading()).toEqual([CLOSE]);
+  });
+
+  it("leaves them while the overlay has the focus or gets it back after a copy", async () => {
+    await startWith([10]);
+    const { startCopy } = await import("@/web/controller/prices-use");
+    page.isFocused = true;
+    expect(await reading(BACK)).not.toContain(CLOSE);
+    page.isFocused = false;
+    await reading();
+
+    startCopy(null);
+    expect(await reading(BACK)).toEqual([]);
+  });
+
+  it("leaves them for a hotkey with this button and another, or with this button alone", async () => {
+    await startWith([BACK, 7]);
+    await reading(BACK, 7);
+    expect(await reading()).toEqual([]);
+    expect(await reading(BACK)).toEqual([]);
+    expect(await reading()).toEqual([CLOSE]);
+
+    config.controller.bindings["read-screen"] = [BACK];
+    await nextTick();
+    await reading();
+    expect(await reading(BACK)).not.toContain(CLOSE);
+  });
+});
+
 describe("a price check that closes when the player moves on", () => {
   const HIDE = "MAIN->OVERLAY::hide-exclusive-widget";
   const bindings = { "price-check": [10], "price-check-locked": [11] };

@@ -21,6 +21,8 @@ overlay with the controller. This document covers `app/renderer/src/web/controll
   (`POLL_MS`) in the Electron page while there is a binding, and sends `OVERLAY->MAIN::controller-press`. After a press of the
   price check that closes by itself, the next other button or stick move hides it, as a move of the mouse does. The buttons of
   `toggle-overlay` do not, and neither does any button once the page has the focus.
+  The back button sends the page `MAIN->OVERLAY::close-reading`, as main does for `Esc`, while the page does not have the focus and
+  no copy of an item runs, unless a hotkey has this button alone. With a hotkey that has it and more, it counts at its release.
 - `navigation.ts`: `startNavigation()`, which `startControllerActions()` calls, reads the controllers while `enabled` is true
   in the config or in the edited copy of the settings,
   and uses them while the page has the focus, in the overlay or a browser tab, and no field records. A click counts at its

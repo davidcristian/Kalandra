@@ -21,7 +21,7 @@ New items take a few minutes to appear on the trade site, so Kalandra cannot pri
 ## Show the prices
 
 Open the tab and press `F6`, or click the price tags above the XP bar. To hide the prices, press `F6` again, press `Esc`
-or click the cross beside the bar. Change the hotkey on the [Price overlay](/settings#price-overlay) page, which also has
+(**Circle / B** on a controller) or click the cross beside the bar. Change the hotkey on the [Price overlay](/settings#price-overlay) page, which also has
 the field for a [controller button](/settings#controller-buttons).
 
 - **Yellow frame with a price**: a valuable item. The price is for the whole stack.

@@ -59,6 +59,7 @@ removes the button. The hotkey on the keyboard still works.
 - When one hotkey has a button and another has the same button with more, the first works when you let go of it.
 - Two hotkeys with the same buttons are marked red, and neither works.
 - A price check with **Auto-hide Mode** closes when you press another button or move a stick.
+- **Circle / B** hides the stash, Expedition and Ritual prices, as `Esc` does. The game reacts to it too, so one press also closes the stash.
 - Price checks and the other hotkeys for an item copy the item that you selected with the controller.
 
 The setting also lets you use the overlay with the controller, while the overlay is open and not only shown over the game:
