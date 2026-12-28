@@ -8,17 +8,18 @@ import ci_paths
 class ClassifyTest(unittest.TestCase):
     def test_sends_each_part_to_its_jobs(self) -> None:
         cases: dict[str, set[str]] = {
-            "app/renderer/src/parser/Parser.ts": {"renderer"},
+            "app/renderer/src/parser/Parser.ts": {"renderer", "extension"},
             "app/main/src/server.ts": {"main"},
-            "app/ipc/types.ts": {"renderer", "main"},
-            "app/renderer/public/data/namespaceMap.json": {"renderer", "price_service"},
-            "app/renderer/public/data/en/items.ndjson": {"renderer", "price_service"},
-            "app/renderer/public/data/de/items.ndjson": {"renderer"},
-            "services/prices/tests/fixtures/price_file.json": {"renderer", "price_service"},
+            "app/ipc/types.ts": {"renderer", "main", "extension"},
+            "app/renderer/public/data/namespaceMap.json": {"renderer", "price_service", "extension"},
+            "app/renderer/public/data/en/items.ndjson": {"renderer", "price_service", "extension"},
+            "app/renderer/public/data/de/items.ndjson": {"renderer", "extension"},
+            "services/prices/tests/fixtures/price_file.json": {"renderer", "price_service", "extension"},
             "services/prices/price_service/ninja.py": {"price_service"},
             "tools/gamedata/src/main.py": {"gamedata"},
-            "app/renderer/src/assets/data/interfaces.ts": {"renderer", "gamedata"},
-            "app/renderer/src/web/trade-host.ts": {"renderer", "gamedata"},
+            "app/renderer/src/assets/data/interfaces.ts": {"renderer", "gamedata", "extension"},
+            "app/renderer/src/web/trade-host.ts": {"renderer", "gamedata", "extension"},
+            "extension/src/load.ts": {"extension"},
             "docs/faq.md": {"docs"},
             "docs/dev/index.md": set(),
             "docs/dev/refinements/index.md": {"scripts"},
@@ -56,5 +57,6 @@ class MainTest(unittest.TestCase):
                 "scripts=false",
                 "docs=true",
                 "gamedata=false",
+                "extension=false",
             ],
         )

@@ -21,6 +21,8 @@ Kalandra continues [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-
 - `app/`: the Electron app in three parts: `main/`, the main process, `renderer/`, the Vue page in the overlay, and
   `ipc/`, the types both share.
 - `services/prices/`: the Python service that builds the hourly price files.
+- `extension/`: the browser extension that prices stash tabs on Kalandra's website, built from the app's pricing code
+  ([extension.md](docs/dev/modules/extension.md)).
 - `tools/gamedata/`: a Python tool that builds the per-language game data in `app/renderer/public/data/<lang>/` from
   game and trade exports, and the only source of that data ([README](tools/gamedata/README.md)). Exiled Exchange 2
   develops its own copy in a private repo; this one is maintained here and builds the app's item and stat data.
@@ -43,18 +45,18 @@ version. `README.md` has the version of the latest full release instead. Releasi
 ## What every change must pass
 
 `python tools/scripts/check.py` runs every step below but the data tool's and names each one that failed: run it,
-after `npm ci` in `app/renderer/`, `app/main/` and `docs/`, before calling a change done.
+after `npm ci` in `app/renderer/`, `app/main/`, `extension/` and `docs/`, before calling a change done.
 [developing.md](docs/dev/developing.md#checks) gives each step's own command. CI runs the same steps on Node 24, each
 job only for a change that can affect it, except the renderer and main builds, which run only on a push to `master`.
 
 1. **The pre-commit hooks** (`pre-commit run --all-files`) check whitespace, YAML, workflows, file sizes, ESLint,
-   Prettier and `tsc` on `app/`, Ruff and strict Pyright on `services/prices/` and `tools/scripts/`, and the version,
-   line limit, dash, prose, link, backlog index and allowScripts checks. The fixers rewrite files, so stage the result
-   and run again until it passes. Never pass `--no-verify` unless the user asks.
+   Prettier and `tsc` on `app/` and `extension/`, Ruff and strict Pyright on `services/prices/` and `tools/scripts/`,
+   and the version, line limit, dash, prose, link, backlog index and allowScripts checks. The fixers rewrite files, so
+   stage the result and run again until it passes. Never pass `--no-verify` unless the user asks.
 2. **The app**: lint, tests and builds, as in [app/AGENTS.md](app/AGENTS.md#checks).
 3. **The price service**: its unit tests, as in [services/AGENTS.md](services/AGENTS.md#checks).
-4. **The scripts and the docs site**: the unit tests of `tools/scripts/`, and the site build, which fails on a dead
-   internal link or a missing image. **The data tool** is outside `check.py`: when `tools/gamedata/` changes, run
+4. **The extension, the scripts and the docs site**: the tests and build of `extension/`, the unit tests of
+   `tools/scripts/`, and the site build, which fails on a dead internal link or a missing image. **The data tool** is outside `check.py`: when `tools/gamedata/` changes, run
    `python -m pytest` there and the hooks in `tools/gamedata/.pre-commit-config.yaml`.
 5. **Tests.** New behavior has tests, and a bug fix adds a test that fails without the fix. Tests use saved responses
    and never call a live site. A test checks behavior, including the error and edge paths, through fakes (working
@@ -129,8 +131,9 @@ English that a new reader understands on the first read. `tools/scripts/proseche
 
 - **Format:** `type(scope)?: subject`, imperative mood, lowercase subject, no trailing period, at most 72 characters.
   Types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `revert`. Scopes are optional
-  and name one area: `main`, `renderer`, `parser`, `trade`, `ipc`, `data`, `gamedata`, `docs`, `ci`. Never repeat
-  the type as the scope (`docs(docs)`). A breaking change adds `!` and a `BREAKING CHANGE:` footer.
+  and name one area: `main`, `renderer`, `parser`, `trade`, `ipc`, `data`, `gamedata`, `extension`,
+  `docs`, `ci`. Never repeat the type as the scope (`docs(docs)`). A breaking change adds `!` and a `BREAKING CHANGE:`
+  footer.
 - **The subject says what changed; the body says why.** Start with a verb of change (`add`, `fix`, `remove`,
   `split`, `rename`) and write a subject that reads correctly to someone who has not seen the diff. The body is two
   or three sentences and at most 50 words outside a code fence, the problem first and then what the change does

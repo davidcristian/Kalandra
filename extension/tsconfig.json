@@ -1,0 +1,21 @@
+{
+  "extends": "../app/main/tsconfig.json",
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleResolution": "bundler",
+    "types": ["chrome", "node", "vite/client"],
+    "paths": {
+      "@/*": ["../app/renderer/src/*"],
+      "@ipc/*": ["../app/ipc/*"],
+      "@specs/*": ["../app/renderer/specs/*"],
+      "vue": ["../app/renderer/node_modules/vue"],
+      "@vueuse/core": ["../app/renderer/node_modules/@vueuse/core"],
+      "neverthrow": ["../app/renderer/node_modules/neverthrow"]
+    }
+  },
+  "include": ["*.ts", "src/**/*.ts", "tests/**/*.ts"]
+}

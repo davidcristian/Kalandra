@@ -81,6 +81,8 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   [appraiser](appraiser.md) only adds its prices to those of the clicks in `use-stash-highlights.ts`. The searches use the same limiter sets as the price check,
   since the site counts per IP.
 
+The website's [browser extension](extension.md) prices items with `price-item.ts` and waits with `search-hold.ts` too.
+
 **Dependencies.** `RATE_LIMIT_RULES`, `RateLimiter`, `createPresets`, `presetOptions`, `createTradeRequest`,
 `requestTradeResultList`, `requestResults`, `suggestPrice` and `usePoeninja` from the price check
 ([renderer-price-check.md](renderer-price-check.md)), `parseClipboard` from the parser, `logToMain()`, Vue.

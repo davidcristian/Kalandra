@@ -4,7 +4,7 @@ import sys
 from collections.abc import Iterable
 from typing import NamedTuple
 
-JOBS = ("renderer", "main", "price_service", "scripts", "docs", "gamedata")
+JOBS = ("renderer", "main", "price_service", "scripts", "docs", "gamedata", "extension")
 ALL = frozenset(JOBS)
 NONE: frozenset[str] = frozenset()
 
@@ -18,6 +18,7 @@ class Rule(NamedTuple):
 
 # The first rule that matches applies, so a file comes before its folder, and a path no rule matches runs every job.
 # Lint & Format runs every pre-commit hook on every push, so a path that only the hooks read affects no job here.
+# extension/ is built from the renderer's code and data, and its tests read the price service's fixtures.
 RULES = (
     Rule(".github/workflows/", ALL),
     Rule("tools/scripts/", ALL),
@@ -25,16 +26,17 @@ RULES = (
     Rule("AGENTS.md", frozenset({"scripts"})),
     Rule("app/AGENTS.md", NONE),
     Rule("services/AGENTS.md", NONE),
-    Rule("app/ipc/", frozenset({"renderer", "main"})),
-    Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
-    Rule("app/renderer/public/data/en/items.ndjson", frozenset({"renderer", "price_service"})),
-    Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),
+    Rule("app/ipc/", frozenset({"renderer", "main", "extension"})),
+    Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service", "extension"})),
+    Rule("app/renderer/public/data/en/items.ndjson", frozenset({"renderer", "price_service", "extension"})),
+    Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service", "extension"})),
     Rule("services/prices/", frozenset({"price_service"})),
     # test_client_string_data.py and test_urls.py in tools/gamedata/ read these two renderer files.
-    Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "gamedata"})),
-    Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "gamedata"})),
-    Rule("app/renderer/", frozenset({"renderer"})),
+    Rule("app/renderer/src/assets/data/interfaces.ts", frozenset({"renderer", "gamedata", "extension"})),
+    Rule("app/renderer/src/web/trade-host.ts", frozenset({"renderer", "gamedata", "extension"})),
+    Rule("app/renderer/", frozenset({"renderer", "extension"})),
     Rule("app/main/", frozenset({"main"})),
+    Rule("extension/", frozenset({"extension"})),
     # test_backlogcheck.py reads the task template in the backlog index.
     Rule("docs/dev/refinements/index.md", frozenset({"scripts"})),
     Rule("docs/dev/", NONE),

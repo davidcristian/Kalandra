@@ -14,7 +14,7 @@ the script does not know.
 
 **1. `tools/scripts/ci_paths.py` maps each changed path to the jobs it affects.** The Changed paths job of `test.yml`
 lists the paths with `git diff --name-only --no-renames`, from the merge base for a pull request and from the push's
-`before` commit for a push, and passes them to the script. Each of the Tests, Price service, Scripts, Docs and Data
+`before` commit for a push, and passes them to the script. Each of the Tests, Extension, Price service, Scripts, Docs and Data
 tool jobs runs only when a path affects it. Reason: a change to the docs alone runs the docs build alone, and the
 rules are Python with a unit test, not a list inside the workflow that nothing checks. `--no-renames` lists a moved
 file under its old and its new path, because git otherwise prints only the new one, and a file moved out of `app/main/`
@@ -57,7 +57,8 @@ before any setup.
   `services/AGENTS.md` runs Changed paths and Lint & Format.
   The root `AGENTS.md` is the exception: it also runs Scripts, whose tests read its banned words table and its scope list.
   So does `docs/dev/refinements/index.md`, whose task template a Scripts test reads.
-- A new folder runs every job until a rule names it. A change to `app/ipc/` runs both halves of Tests, and a change to
+- A new folder runs every job until a rule names it. A change to `app/ipc/` runs both halves of Tests. A change there or to
+  `app/renderer/` also runs Extension, which is built from that code. A change to
   `namespaceMap.json` or the price service's fixtures runs the renderer tests and the price service. A change to
   `app/renderer/src/assets/data/interfaces.ts` or `app/renderer/src/web/trade-host.ts` runs the renderer tests and the Data
   tool, whose tests read both files.

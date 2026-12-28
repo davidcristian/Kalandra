@@ -31,6 +31,8 @@ STEPS = (
     Step("renderer build", "app/renderer", ("npm", "run", "build")),
     Step("main tests", "app/main", ("npm", "test", "--", "--coverage")),
     Step("main build", "app/main", ("npm", "run", "build")),
+    Step("extension tests", "extension", ("npx", "vitest", "run", "--coverage")),
+    Step("extension build", "extension", ("npm", "run", "build")),
     Step(
         "price service tests",
         "services/prices",
