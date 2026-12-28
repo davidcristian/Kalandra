@@ -28,6 +28,9 @@ merged pull request into `master` is a push to `master`. A tag push never starts
   is electron-builder with `GH_TOKEN` set to the workflow's `GITHUB_TOKEN`. The job gives that
   token `contents: write`, because GitHub lists draft releases only to a token with write access. A
   last step prints `latest.yml` or `latest-linux.yml`.
+- The `extension` job starts after `tests`, builds `extension/` and uploads `Kalandra-Extension.zip` into the same draft. Without
+  a draft it logs that nothing is uploaded. The name has no version, because the website links
+  `releases/latest/download/Kalandra-Extension.zip`.
 - `app/main/electron-builder.yml` sets the targets: an NSIS installer and a portable exe on Windows, an
   AppImage on Linux and a universal dmg on macOS.
 - `.github/workflows/macos.yml`, the workflow named macOS, builds the dmg of a release once it is published and
@@ -103,7 +106,8 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
      `docs/.vitepress/config.js`. The site keeps its links to the newest published version.
 7. **Check the draft.** It has the three files the download page links to, with exactly these
    names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe` and `Kalandra-X.Y.Z.AppImage`.
-   It also has `latest.yml` and `latest-linux.yml`, which the auto updater reads. Install the Windows build on a test machine and
+   It also has `latest.yml` and `latest-linux.yml`, which the auto updater reads, and `Kalandra-Extension.zip`.
+   Unpack the zip and [load it](../modules/extension.md#the-build) once. Install the Windows build on a test machine and
    run the entries of [in-game-check.md](in-game-check.md) that the release touches.
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:

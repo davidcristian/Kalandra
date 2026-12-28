@@ -59,6 +59,7 @@ export default defineConfig({
           { text: 'Widgets', link: '/widgets' },
           { text: 'Stash search', link: '/stash-search' },
           { text: 'Stash prices', link: '/stash-prices' },
+          { text: 'Stash prices in a browser', link: '/browser-extension' },
           { text: 'Expedition prices', link: '/expedition-prices' },
           { text: 'Ritual prices', link: '/ritual-prices' },
           { text: 'XP tracker', link: '/xp-tracker' },
