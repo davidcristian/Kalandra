@@ -21,7 +21,8 @@ searches that no click started cannot reach anyone's account. The maintainer dec
 
 **3. The app's own sign-in comes first.** The app's own first request of each kind shows whether it is signed in, from the rule
 `Account` in `x-rate-limit-rules`. When it is not, and a browser is connected, the next ones go through the browser. After an
-answer that shows no sign-in there either, the app sends its own for a minute, so a new sign-in counts soon.
+answer that shows no sign-in there either, the app sends its own for a minute, so a new sign-in counts soon. The log and the
+setting name the sign-in that is used, since a connected browser that gets no search looks like a fault.
 
 **4. Each sign-in has its own limits, and a request counts for both.** The site also counts by address, and a client without a
 sign-in that goes over 30 searches is blocked for 30 minutes. So after 20 searches through the browser, the app's own limit has

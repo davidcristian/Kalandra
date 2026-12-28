@@ -231,7 +231,8 @@ describe("a request", () => {
 describe("the state", () => {
   it("tells the pages about the connection and the sign-in, each once", async () => {
     const extension = await FakeExtension.connect();
-    expect(link.state).toEqual({ isConnected: true, isSignedIn: null });
+    const connected = { ...NO_LINK, isConnected: true };
+    expect(link.state).toEqual(connected);
     await search();
     await search();
     extension.answer = ({ id }) => ({
@@ -246,9 +247,9 @@ describe("the state", () => {
       expect(link.state).toEqual(NO_LINK);
     });
     expect(states()).toEqual([
-      { isConnected: true, isSignedIn: null },
-      { isConnected: true, isSignedIn: true },
-      { isConnected: true, isSignedIn: false },
+      connected,
+      { ...connected, isSignedIn: true },
+      { ...connected, isSignedIn: false },
       NO_LINK,
     ]);
   });
@@ -264,11 +265,45 @@ describe("the state", () => {
     expect(logger.history).not.toContain("query");
   });
 
-  it("does not change with an answer that has no limits", async () => {
+  it("tells the pages and the log about a sign-in of the app itself, each once", async () => {
+    link.noteAppSignIn({ "x-rate-limit-rules": "Ip", "x-rate-limit-ip": "1" });
+    expect(states()).toEqual([]);
+    await FakeExtension.connect();
+    for (let count = 0; count < 2; count++) {
+      link.noteAppSignIn({
+        "x-rate-limit-rules": ["Account,Ip"],
+        "x-rate-limit-account": ["3:5:60"],
+        "x-rate-limit-ip": ["8:10:60,15:60:120,60:300:1800"],
+      });
+      link.noteAppSignIn({}); // As the site answers while it is down
+    }
+    expect(states()).toEqual([
+      { ...NO_LINK, isConnected: true },
+      { ...NO_LINK, isConnected: true, isAppSignedIn: true },
+    ]);
+    link.noteAppSignIn(SIGNED_OUT);
+    expect(link.state.isAppSignedIn).toBe(false);
+    expect(lines("Kalandra itself")).toEqual([
+      expect.stringContaining(
+        "info [BrowserLink] Kalandra itself is not signed in to the trade site. The site allows it Ip 1, Account none",
+      ),
+      expect.stringContaining(
+        "info [BrowserLink] Kalandra itself is signed in to the trade site, so it does not use the browser. The site allows it Ip 8:10:60,15:60:120,60:300:1800, Account 3:5:60",
+      ),
+      expect.stringContaining("Kalandra itself is not signed in"),
+    ]);
+  });
+
+  it("does not change with an answer that has no limits, which is logged", async () => {
     const extension = await FakeExtension.connect();
     await search();
     extension.answer = ({ id }) => ({ id, status: 503, body: "" });
     expect(await search()).toMatchObject({ status: 503, headers: {} });
+    expect(lines("without its limits")).toEqual([
+      expect.stringContaining(
+        "warn [BrowserLink] The trade site answered the browser with 503 and without its limits",
+      ),
+    ]);
     expect(link.state.isSignedIn).toBe(true);
   });
 

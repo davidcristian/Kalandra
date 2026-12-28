@@ -41,11 +41,14 @@ export interface BrowserLinkState {
   isConnected: boolean;
   /** Whether the browser is signed in to the trade site. Null before the first answer. */
   isSignedIn: boolean | null;
+  /** Whether the app's own requests are signed in, in the built-in browser. The page then sends none through the browser. */
+  isAppSignedIn: boolean;
 }
 
 export const NO_LINK: BrowserLinkState = {
   isConnected: false,
   isSignedIn: null,
+  isAppSignedIn: false,
 };
 
 /** Sent to each page that connects, and to all of them when the state changes. */

@@ -7,7 +7,7 @@ import type { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import type * as Route from "@/web/price-check/trade/trade-route";
 
 const SEARCH = "www.pathofexile.com/api/trade2/search/Standard";
-const CONNECTED = { isConnected: true, isSignedIn: null };
+const CONNECTED = { ...NO_LINK, isConnected: true };
 
 let site = "www.pathofexile.com";
 vi.mock("@/web/Config", () => ({
@@ -135,7 +135,7 @@ describe("the user's searches", () => {
     signedIn = [];
     await search();
     await search();
-    Host.browserLink.value = { isConnected: true, isSignedIn: false };
+    Host.browserLink.value = { ...CONNECTED, isSignedIn: false };
     await search();
     await search();
     await search();

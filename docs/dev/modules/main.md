@@ -69,7 +69,8 @@ The entry, the server and the app services, in `app/main/src/`:
   `update(true)` is in effect, and accepts only its origin ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)). `send(request)`
   resolves the trade site's answer, an `error` after 30 seconds or a closed connection, or null when no browser is connected. Of
   several browsers it uses the one that is signed in. It logs `info [BrowserLink]` lines with the limits that the sign-in brings, and
-  broadcasts `MAIN->CLIENT::browser-link`. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser`: it
+  broadcasts `MAIN->CLIENT::browser-link`. `noteAppSignIn(headers)` does the same for the app's own sign-in, which the proxy reads from
+  the answers to searches and listings. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser`: it
   returns 503 with the header `x-kalandra-not-sent` when nothing was sent, and logs a failure as `error [proxy]`.
 - `RemoteLogger.ts`: `Logger.write(message)` prefixes the local time, adds the line to `history`, which keeps the last
   1000 entries (`HISTORY_ENTRIES`), and broadcasts `MAIN->CLIENT::log-entry`. `logRejection(logger, source, action)`

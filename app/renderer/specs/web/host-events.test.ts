@@ -101,7 +101,7 @@ describe("Host.sendEvent", () => {
 
 it("keeps the state of the browser link that main sent last", () => {
   expect(Host.browserLink.value).toEqual(NO_LINK);
-  const state = { isConnected: true, isSignedIn: true };
+  const state = { ...NO_LINK, isConnected: true, isSignedIn: true };
   Host.selfDispatch({ name: "MAIN->CLIENT::browser-link", payload: state });
   expect(Host.browserLink.value).toEqual(state);
 });

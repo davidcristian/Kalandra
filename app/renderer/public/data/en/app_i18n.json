@@ -450,6 +450,7 @@
     "browser_link_missing": "Browser extension not connected.",
     "browser_link_get": "Get it",
     "browser_link_connected": "Connected.",
+    "browser_link_app_signed_in": "Connected, but Kalandra uses its own sign-in.",
     "browser_link_signed_in": "Connected and signed in.",
     "browser_link_signed_out": "Connected, but not signed in to pathofexile.com.",
     "browser_link_sign_in": "Sign in",

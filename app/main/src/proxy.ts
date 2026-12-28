@@ -33,12 +33,15 @@ export function isTradeSiteUrl(url: string): boolean {
   );
 }
 
+/** The requests whose answer has the limits of the sign-in. */
+const TRADE_REQUEST = /\/api\/trade2\/(?:search|exchange|fetch)\//;
+
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- the class only adds the proxy route in its constructor
 export class HttpProxy {
   constructor(
     routes: HttpRoutes,
     logger: Logger,
-    link: Pick<BrowserLink, "send">,
+    link: Pick<BrowserLink, "send" | "noteAppSignIn">,
   ) {
     routes.addListener("request", (req, res) => {
       if (!req.url?.startsWith("/proxy/")) return;
@@ -100,6 +103,9 @@ export class HttpProxy {
         try {
           if (!(proxyRes instanceof Readable)) {
             throw new Error("the response is not a readable stream");
+          }
+          if (isLinkedSite(host) && TRADE_REQUEST.test(url)) {
+            link.noteAppSignIn(proxyRes.headers);
           }
           const resHeaders = { ...proxyRes.headers };
           delete resHeaders["content-encoding"];

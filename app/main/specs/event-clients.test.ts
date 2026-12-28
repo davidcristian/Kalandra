@@ -34,7 +34,9 @@ const OVERLAY_USER_AGENT =
 
 const logger = new Logger(new FakeServer());
 const overlay = { focus: { game: false, overlay: false } };
-const browserLink = { state: { isConnected: true, isSignedIn: false } };
+const browserLink = {
+  state: { isConnected: true, isSignedIn: false, isAppSignedIn: false },
+};
 const opened: EventClient[] = [];
 const usedRecentlyWaiters: Array<(isOverlay: boolean) => void> = [];
 let port = 0;
@@ -105,7 +107,7 @@ describe("a new /events client", () => {
     });
     expect(await client.next()).toEqual({
       name: "MAIN->CLIENT::browser-link",
-      payload: { isConnected: true, isSignedIn: false },
+      payload: browserLink.state,
     });
     expect(await client.next()).toEqual({
       name: "MAIN->OVERLAY::focus-change",

@@ -46,6 +46,8 @@ checks and the items that you click through it. The trade site then allows them 
 - The settings page **Price check** shows whether the browser is connected and signed in, under **Use my browser's sign-in to the
   trade site**. Untick it to turn this off.
 - The trade site counts these searches for your account.
+- If you signed in to the trade site in Kalandra's [built-in browser](/price-check#built-in-browser), it uses that sign-in and not
+  your browser's. The limit is the same.
 - Kalandra never gets your sign-in. The browser adds it to the request, and gives back only the answer.
 - Prices that need no click, such as those of a whole stash tab, never use your sign-in.
 

@@ -41,13 +41,16 @@ export default defineComponent({
         "browserLink",
       ),
       step: computed(() => {
-        const { isConnected, isSignedIn } = Host.browserLink.value;
+        const { isConnected, isSignedIn, isAppSignedIn } =
+          Host.browserLink.value;
         if (!isConnected) return GET;
-        return isSignedIn === false ? SIGN_IN : null;
+        return isSignedIn === false && !isAppSignedIn ? SIGN_IN : null;
       }),
       state: computed(() => {
-        const { isConnected, isSignedIn } = Host.browserLink.value;
+        const { isConnected, isSignedIn, isAppSignedIn } =
+          Host.browserLink.value;
         if (!isConnected) return ":browser_link_missing";
+        if (isAppSignedIn) return ":browser_link_app_signed_in";
         if (isSignedIn === null) return ":browser_link_connected";
         return isSignedIn
           ? ":browser_link_signed_in"

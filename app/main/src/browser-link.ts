@@ -57,6 +57,14 @@ function readReply(data: RawData): LinkReply | null {
   return { id, status, headers: Object.fromEntries(passed), body };
 }
 
+type AnswerHeaders = Record<string, string | string[] | undefined>;
+
+function limitsIn(headers: AnswerHeaders): string {
+  const ip = headers["x-rate-limit-ip"] ?? "?";
+  const account = headers["x-rate-limit-account"] ?? "none";
+  return `Ip ${String(ip)}, Account ${String(account)}`;
+}
+
 /** Waits for the browser extension, and sends trade requests through it, with the browser's sign-in there. */
 export class BrowserLink {
   private readonly sockets = new WebSocketServer({
@@ -67,6 +75,7 @@ export class BrowserLink {
   private readonly browsers = new Set<Browser>();
   private http: Server | null = null;
   private published = NO_LINK;
+  private isAppSignedIn: boolean | null = null;
   private lastId = 0;
 
   constructor(
@@ -111,8 +120,19 @@ export class BrowserLink {
       browser.socket.send(JSON.stringify({ ...request, id }));
     });
     browser.open.delete(id);
-    if ("headers" in reply) this.noteSignIn(browser, reply.headers);
+    if ("headers" in reply) this.noteSignIn(browser, reply);
     return reply;
+  }
+
+  /** Notes from the trade site's answer to a request of the app itself whether the app is signed in there. */
+  noteAppSignIn(headers: AnswerHeaders): void {
+    const isSignedIn = signedInFrom(headers["x-rate-limit-rules"]?.toString());
+    if (isSignedIn === null || isSignedIn === this.isAppSignedIn) return;
+    this.isAppSignedIn = isSignedIn;
+    this.logger.write(
+      `info [BrowserLink] Kalandra itself is ${isSignedIn ? "signed in to the trade site, so it does not use the browser" : "not signed in to the trade site"}. The site allows it ${limitsIn(headers)}`,
+    );
+    this.publish();
   }
 
   /** Returns the browser that is signed in to the trade site, or else one that has not shown it yet. */
@@ -178,25 +198,37 @@ export class BrowserLink {
     });
   }
 
-  private noteSignIn(browser: Browser, headers: Record<string, string>): void {
+  private noteSignIn(
+    browser: Browser,
+    { status, headers }: Extract<LinkReply, { status: number }>,
+  ): void {
     const isSignedIn = signedInFrom(headers["x-rate-limit-rules"]);
-    if (isSignedIn === null || isSignedIn === browser.isSignedIn) return;
+    if (isSignedIn === null) {
+      this.logger.write(
+        `warn [BrowserLink] The trade site answered the browser with ${status} and without its limits`,
+      );
+      return;
+    }
+    if (isSignedIn === browser.isSignedIn) return;
     browser.isSignedIn = isSignedIn;
-    const limits = `Ip ${headers["x-rate-limit-ip"] ?? "?"}, Account ${headers["x-rate-limit-account"] ?? "none"}`;
     this.logger.write(
-      `info [BrowserLink] The browser is ${isSignedIn ? "" : "not "}signed in to the trade site, which allows ${limits}`,
+      `info [BrowserLink] The browser is ${isSignedIn ? "" : "not "}signed in to the trade site, which allows ${limitsIn(headers)}`,
     );
     this.publish();
   }
 
   private publish(): void {
     const browser = this.pick();
-    const state = browser
-      ? { isConnected: true, isSignedIn: browser.isSignedIn }
-      : NO_LINK;
-    const { isConnected, isSignedIn } = this.published;
+    const state: BrowserLinkState = {
+      isConnected: browser !== undefined,
+      isSignedIn: browser?.isSignedIn ?? null,
+      isAppSignedIn: this.isAppSignedIn === true,
+    };
+    const { isConnected, isSignedIn, isAppSignedIn } = this.published;
     const isSame =
-      state.isConnected === isConnected && state.isSignedIn === isSignedIn;
+      state.isConnected === isConnected &&
+      state.isSignedIn === isSignedIn &&
+      state.isAppSignedIn === isAppSignedIn;
     if (isSame) return;
     this.published = state;
     this.server.sendEventTo("broadcast", {

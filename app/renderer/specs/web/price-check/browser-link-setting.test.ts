@@ -44,20 +44,31 @@ it.each([
 ])(
   "says when a browser is connected (%s) and signed in (%s)",
   async (isConnected, isSignedIn, expected) => {
-    const { html, text } = await render(true, { isConnected, isSignedIn });
+    const state = { ...NO_LINK, isConnected, isSignedIn };
+    const { html, text } = await render(true, state);
     expect(text).toBe(`${LABEL} ${expected}`);
     expect(html).toContain("fa-check-square");
   },
 );
 
 it("links the site whose sign-in the searches use, and the page about the extension", async () => {
-  const { html } = await render(true, { isConnected: true, isSignedIn: false });
+  const signedOut = { ...NO_LINK, isConnected: true, isSignedIn: false };
+  const { html } = await render(true, signedOut);
   expect(html).toContain('href="https://www.pathofexile.com/login"');
   expect((await render(true, NO_LINK)).html).toContain("/browser-extension");
 });
 
+it.each([null, true, false])(
+  "says that the app uses its own sign-in, whatever the browser's is (%s)",
+  async (isSignedIn) => {
+    const state = { isConnected: true, isSignedIn, isAppSignedIn: true };
+    const { text } = await render(true, state);
+    expect(text).toBe(`${LABEL} Connected, but Kalandra uses its own sign-in.`);
+  },
+);
+
 it("says nothing about the browser while it is off", async () => {
-  const state = { isConnected: true, isSignedIn: true };
+  const state = { ...NO_LINK, isConnected: true, isSignedIn: true };
   const { html, text } = await render(false, state);
   expect(text).toBe(LABEL);
   expect(html).toContain("fa-square");

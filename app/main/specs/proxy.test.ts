@@ -59,12 +59,12 @@ vi.mock("electron", async () => {
             request.emit("error", new Error("net::ERR_CONNECTION_RESET"));
             return;
           }
-          const headers = options.url.endsWith("/sets-cookie")
-            ? {
-                "set-cookie": ["POESESSID=from-site; Path=/; Secure; HttpOnly"],
-                "x-rate-limit-rules": "Ip",
-              }
-            : {};
+          const headers = {
+            ...(options.url.endsWith("/sets-cookie") && {
+              "set-cookie": ["POESESSID=from-site; Path=/; Secure; HttpOnly"],
+            }),
+            "x-rate-limit-rules": "Ip",
+          };
           const head = { statusCode: 200, statusMessage: "OK", headers };
           const response = options.url.endsWith("/plain-response")
             ? Object.assign(new EventEmitter(), head)
@@ -97,6 +97,8 @@ let port = 0;
 const browser = {
   requests: [] as Array<Omit<LinkRequest, "id">>,
   reply: null as LinkReply | null,
+  /** The rules in each answer to a request of the app itself. */
+  appRules: [] as unknown[],
 };
 
 beforeAll(async () => {
@@ -105,6 +107,9 @@ beforeAll(async () => {
     send: async (request) => {
       browser.requests.push(request);
       return await Promise.resolve(browser.reply);
+    },
+    noteAppSignIn: (headers) => {
+      browser.appRules.push(headers["x-rate-limit-rules"]);
     },
   });
   await new Promise<void>((resolve) => {
@@ -116,6 +121,7 @@ beforeAll(async () => {
 beforeEach(() => {
   electron.forwarded.length = 0;
   browser.requests.length = 0;
+  browser.appRules.length = 0;
   browser.reply = null;
 });
 
@@ -357,6 +363,20 @@ it.each(["main", "queue"])(
     await get(port, fetchPath, { [PROXY_HEADER]: sender });
     expect(browser.requests).toEqual([]);
     expect(electron.forwarded).toHaveLength(1);
+  },
+);
+
+it.each([
+  ["www.pathofexile.com/api/trade2/search/Standard", ["Ip"]],
+  ["de.pathofexile.com/api/trade2/fetch/abc?query=x", ["Ip"]],
+  ["www.pathofexile.com/api/trade2/exchange/Standard", ["Ip"]],
+  ["www.pathofexile.com/api/trade2/data/leagues", []],
+  ["pathofexile.tw/api/trade2/search/Standard", []],
+])(
+  "shows the app's own sign-in by the answer of %s: %s",
+  async (path, rules) => {
+    await get(port, `/proxy/${path}`, { [PROXY_HEADER]: "main" });
+    expect(browser.appRules).toEqual(rules);
   },
 );
 

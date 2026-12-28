@@ -123,7 +123,9 @@ vi.mock("@/web/background/IPC", () => ({
     getConfig: vi.fn(async () => null),
     importFile: vi.fn(async (file: File) => file.name),
     hasImportSource: vi.fn(async () => false),
-    browserLink: { value: { isConnected: false, isSignedIn: null } },
+    browserLink: {
+      value: { isConnected: false, isSignedIn: null, isAppSignedIn: false },
+    },
     logProblem: { value: null },
     csvFolder: { value: "" },
     importSettings: vi.fn(async () => "{}"),
