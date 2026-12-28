@@ -161,6 +161,7 @@ import CheckPositionCircle from "./CheckPositionCircle.vue";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import { PriceCheckWidget, WidgetSpec } from "../overlay/interfaces";
+import { priceCheckDefault } from "./default-settings";
 import { loadUltraLateItems } from "@/assets/data";
 import { useWindowArea } from "./window-area";
 import {
@@ -182,41 +183,7 @@ export default defineComponent({
   widget: {
     type: "price-check",
     instances: "single",
-    initInstance: (): PriceCheckWidget => {
-      return {
-        wmId: 0,
-        wmType: "price-check",
-        wmTitle: "",
-        wmWants: "hide",
-        wmZorder: "exclusive",
-        wmFlags: ["hide-on-blur", "menu::skip"],
-        showRateLimitState: false,
-        apiLatencySeconds: 2,
-        collapseListings: "api",
-        smartInitialSearch: true,
-        lockedInitialSearch: true,
-        activateStockFilter: false,
-        builtinBrowser: false,
-        hotkey: "D",
-        hotkeyHold: "Ctrl",
-        hotkeyLocked: "Ctrl + Alt + D",
-        showSeller: false,
-        searchStatRange: 10,
-        showCursor: true,
-        defaultAllSelected: false,
-        itemHoverTooltip: "keybind",
-        alwaysShowTier: false,
-        coreCurrency: "exalted",
-        currencyVolume: "both",
-        defaultCurrency: null,
-        listingType: "securable",
-        showItemCheck: false,
-        initialDelay: 48,
-        suggestedPrice: true,
-        expeditionPrices: false,
-        savedAugments: {},
-      };
-    },
+    initInstance: priceCheckDefault,
   } satisfies WidgetSpec,
   components: {
     AppTitleBar,
