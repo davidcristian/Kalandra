@@ -5,7 +5,7 @@
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
 the developer docs, `versioncheck.py` checks that the four version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
-CI jobs a change affects. `package.sh` builds the installers on the local machine
+CI jobs a change affects. `hidecommands.py` hides comments on GitHub that ask for a command. `package.sh` builds the installers on the local machine
 ([developing.md](../developing.md#package-locally)).
 The other scripts are Python, use only the standard library, and run from the repo root. The decision is
 [ADR-0010](../adr/ADR-0010-scripts-check-the-written-rules.md).
@@ -102,6 +102,20 @@ four files that [the release runbook](../runbooks/release.md#the-four-version-pl
 The Docs workflow runs `python3 tools/scripts/releasedversions.py <file>` on GitHub's list of releases before it builds the site.
 It prints `DOWNLOAD_VERSION=<version>`, the newest published version with the Windows and Linux files, and `MAC_VERSION=<version>`,
 the newest with the dmg. A file it cannot read, or no such release, exits with 2, so the site keeps its last deployment.
+
+### hidecommands.py
+
+The Comments workflow runs `python3 tools/scripts/hidecommands.py <event file>` for each new or edited comment on an issue or a pull request, and
+each new or edited issue. Since December 2026 accounts post fake fixes that tell the reader to paste a command into PowerShell.
+
+- `PATTERNS` finds a download that is run, encoded code, a file run from the web, and a request to paste into a shell. `plain()` first removes
+  the invisible characters and the carets that can split a command. The owner, members and collaborators can post any command.
+- A comment that matches is minimized as spam, which the maintainer can undo in its menu. An issue cannot be minimized, so it stays. Either gets one
+  warning per issue, found again by `MARKER`, which also reaches the people who got the post by email.
+- It prints what it did and never the text of the post, and exits with 2 when it cannot read the event or GitHub refuses a request.
+- The job runs on GitHub's runners alone and checks out `master`, since anyone can start it. The text of a post is never part of a shell command.
+- It does not see a command in a picture, one written in other words, or a review comment on a line of a pull request. A comment that quotes such a command
+  to warn others is hidden too.
 
 ### allowscripts.py
 

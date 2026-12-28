@@ -1,0 +1,29 @@
+name: Comments
+
+# GitHub runs these events with the workflow and the script of `master`, never with those of a pull request.
+on:
+  issue_comment:
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  hide-commands:
+    name: Hide commands
+    # Never a runner of CI_RUNS_ON, since anyone can start this job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/scripts/hidecommands.py "$GITHUB_EVENT_PATH"
