@@ -23,6 +23,7 @@ class LoadCategoriesTest(unittest.TestCase):
         by_type = {category.type: category for category in categories}
         self.assertEqual(len(categories), 23)
         self.assertTrue(by_type["Currency"].exchange)
+        self.assertEqual(by_type["UniqueWeapons"].namespace, "UNIQUE")
         self.assertTrue(by_type["SoulCores"].exchange)
         self.assertFalse(by_type["UniqueWeapons"].exchange)
         self.assertFalse(by_type["PrecursorTablets"].exchange)

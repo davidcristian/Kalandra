@@ -53,11 +53,11 @@ From `services/prices/`, in a checkout of the commit to deploy:
 docker compose --profile tunnel up -d --build
 ```
 
-`--build` rebuilds the `prices` image. The build copies only `price_service/` and
-`app/renderer/public/data/namespaceMap.json` into the Python image. `Dockerfile.dockerignore` excludes every other path
-from the build context. So a change to either path reaches the service only through this command. The `prices`
-and `history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs its
-first cycle.
+`--build` rebuilds the `prices` image. The build copies only `price_service/`, and `namespaceMap.json` and
+`en/items.ndjson` from `app/renderer/public/data/`, into the Python image. `Dockerfile.dockerignore` excludes every other
+path from the build context. So a change to one of them reaches the service only through this command. The `prices` and
+`history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs
+its first cycle.
 
 ### Update an image
 
@@ -80,9 +80,10 @@ the same version. To move to a new version:
 1. `docker compose --profile tunnel ps` lists all three containers as running. `prices` shows `health: starting`
    until a check finds an `index.json` younger than 7500 seconds, which on a first deploy means after the first
    cycle, and `healthy` from then on.
-2. `docker compose logs prices` shows one line at the end of each cycle, with no warnings before it:
+2. `docker compose logs prices` shows two lines at the end of each cycle, with no warnings before them:
 
    ```text
+   <date> <time> INFO wrote the images of <items> items, <items> have none
    <date> <time> INFO wrote <leagues> leagues, 0 failed
    ```
 

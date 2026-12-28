@@ -27,6 +27,7 @@ RULES = (
     Rule("services/AGENTS.md", NONE),
     Rule("app/ipc/", frozenset({"renderer", "main"})),
     Rule("app/renderer/public/data/namespaceMap.json", frozenset({"renderer", "price_service"})),
+    Rule("app/renderer/public/data/en/items.ndjson", frozenset({"renderer", "price_service"})),
     Rule("services/prices/tests/fixtures/", frozenset({"renderer", "price_service"})),
     Rule("services/prices/", frozenset({"price_service"})),
     # test_client_string_data.py and test_urls.py in tools/gamedata/ read these two renderer files.

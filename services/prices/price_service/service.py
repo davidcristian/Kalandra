@@ -10,7 +10,7 @@ from typing import NamedTuple
 
 from .files import write_atomic
 from .history import PriceHistory
-from .icons import overview_icons
+from .icons import ItemIcons, overview_icons
 from .ninja import NinjaClient, NinjaError, StopCycleError
 from .transform import (
     ICONS_FILE,
@@ -35,10 +35,10 @@ class FileNameTakenError(ValueError):
 
 
 class LeagueFile(NamedTuple):
-    """One league's price file, and the image URL of each of its items by details id."""
+    """One league's price file, and the image URL of each of its items by details id, or None without one."""
 
     text: str
-    icons: dict[str, str]
+    icons: dict[str, str | None]
 
 
 def claim_file_name(league: str, claimed: dict[str, str]) -> str:
@@ -51,10 +51,12 @@ def claim_file_name(league: str, claimed: dict[str, str]) -> str:
     return name
 
 
-def build_league(client: NinjaClient, categories: list[Category], league: str) -> LeagueFile:
+def build_league(
+    client: NinjaClient, categories: list[Category], league: str, item_icons: ItemIcons | None = None
+) -> LeagueFile:
     """Returns one league's price file, with the exchange rates from its Currency overview, and its icons."""
     core: Json | None = None
-    icons: dict[str, str] = {}
+    icons: dict[str, str | None] = {}
     overviews: list[tuple[str, list[Json]]] = []
     for category in categories:
         response = client.overview(league, category)
@@ -66,19 +68,21 @@ def build_league(client: NinjaClient, categories: list[Category], league: str) -
             msg = f"{category.type}: {error}"
             raise SnapshotError(msg) from error
         overviews.append((category.type, lines))
-        icons.update(overview_icons(response))
+        icons.update(overview_icons(response, category.namespace, item_icons or {}))
     if core is None:
         msg = f"no {CORE_CATEGORY} category to take exchange rates from"
         raise SnapshotError(msg)
     return LeagueFile(price_file(core, overviews), icons)
 
 
-def run_cycle(
+def run_cycle(  # noqa: PLR0913 the last three are optional, and main() names each one it sets
     client: NinjaClient,
     categories: list[Category],
     output: Path,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     history: PriceHistory | None = None,
+    *,
+    item_icons: ItemIcons | None = None,
 ) -> Json:
     """Writes a price file per league, its history copy, index.json and icons.json; a failed league keeps its old file.
 
@@ -87,11 +91,11 @@ def run_cycle(
     written: list[Json] = []
     failed: list[str] = []
     claimed: dict[str, str] = {}
-    icons: dict[str, str] = {}
+    icons: dict[str, str | None] = {}
     for league in client.leagues():
         try:
             name = claim_file_name(league, claimed)
-            built = build_league(client, categories, league)
+            built = build_league(client, categories, league, item_icons)
             data = built.text.encode()
             write_atomic(output, name, data)
         # ValueError includes SnapshotError and FileNameTakenError. A value that the conversion to divines makes too
@@ -101,14 +105,17 @@ def run_cycle(
             failed.append(league)
             continue
         written.append({"id": league, "file": name})
-        icons.update(built.icons)
+        # A league can name an image that another one lacks
+        icons.update({item: image or icons.get(item) for item, image in built.icons.items()})
         if history is not None:
             history.keep(name, data, now())
     index: Json = {"generatedAt": now().isoformat(timespec="seconds"), "leagues": written, "failed": failed}
     write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2).encode())
     # Written last, since the app and the health check do not need it. A cycle that wrote no league has no icons
     if icons:
-        write_atomic(output, ICONS_FILE, json.dumps(icons, indent=0, sort_keys=True).encode())
+        images = {item: image for item, image in icons.items() if image is not None}
+        write_atomic(output, ICONS_FILE, json.dumps(images, indent=0, sort_keys=True).encode())
+        log.info("wrote the images of %d items, %d have none", len(images), len(icons) - len(images))
     log.info("wrote %d leagues, %d failed", len(written), len(failed))
     return index
 

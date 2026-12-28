@@ -16,7 +16,7 @@ request to poe.ninja's API, because poe.ninja asks apps to use their own backend
 | `price_service/__main__.py` | `read_settings` reads the environment, then `main` calls `run_schedule` with `--once` or without it |
 | `price_service/files.py` | `write_atomic`: writes a file so that a reader or a power loss never leaves half of it |
 | `price_service/history.py` | `PriceHistory`: a compressed copy of each price file, while the disk has space |
-| `price_service/icons.py` | `overview_icons`: the image URL of each item of an overview |
+| `price_service/icons.py` | `overview_icons`: the image URL of each item of an overview; `load_item_icons`: those in the app's item data |
 | `price_service/ninja.py` | `NinjaClient`: the requests to poe.ninja, one at a time, with ETags, a fallback copy and a stop on a 429 |
 | `price_service/service.py` | `run_schedule`: one cycle per interval, or one cycle with `--once`; `run_cycle` and `build_league`: one file per league, `index.json` and `icons.json` |
 | `price_service/transform.py` | turns poe.ninja's responses into the price file, in the key order the app searches |
@@ -38,10 +38,12 @@ Each cycle writes into `PRICE_OUTPUT_DIR`:
 - `index.json`: `generatedAt` (UTC, ISO 8601 to the second), `leagues` (an `{"id", "file"}` pair for each file
   written in this cycle) and `failed` (the league ids skipped in this cycle). The app does not read it. The health
   check in `compose.yaml` and the deploy runbook do.
-- `icons.json`: an object with the image URL of each item in the files of this cycle, by its `detailsId`. poe.ninja sends
-  the URLs with the prices, so the file costs no further request. An image that is not a PNG under
-  `https://web.poecdn.com/gen/image/` is left out (`overview_icons` in `icons.py`). The file is written last, and a cycle
-  that wrote no league keeps the old one. The app does not read it. Kalandra's website does, for its price list.
+- `icons.json`: an object with the image URL of each item in the files of this cycle, by its `detailsId`. Every URL is
+  a PNG under `https://web.poecdn.com/gen/image/`, the game's image server. poe.ninja sends such a URL for each stash
+  item. For the exchange items of the leagues that run, it sends images on its own server instead (seen on 28 Dec 2026),
+  so those come from the app's `items.ndjson`, by the namespace of the category and the English name
+  (`overview_icons` in `icons.py`). An item without an image is left out, and the log says how many there are. The file
+  is written last, and a cycle that wrote no league keeps the old one. The app does not read it. Kalandra's website does, for its price list.
 
 `write_atomic` in `files.py` writes each file as `.<name>.tmp` next to its target and then renames it, so a reader
 never gets half a file, and `nginx.conf` returns 404 for any name that starts with a dot. It syncs the temporary
@@ -120,7 +122,7 @@ of entries with four fields:
 
 | Field | Read by | Meaning |
 | --- | --- | --- |
-| `ns` | the app | the namespace a price lookup searches: `ITEM`, `GEM` or `UNIQUE` |
+| `ns` | both | the namespace a price lookup searches: `ITEM`, `GEM` or `UNIQUE` |
 | `cx` | both | `true` reads poe.ninja's exchange overview (`exchange/current/overview`), `false` the stash item overview (`stash/current/item/overview`) |
 | `url` | the app | the path of the poe.ninja page the app links an item to |
 | `type` | both | poe.ninja's `type` parameter, and the `type` of the overview in the file |
@@ -141,6 +143,7 @@ above, a `url` in lowercase words joined by `-`, and that no two entries have th
 | `PRICE_OUTPUT_DIR` | `/srv/prices` | where the files are written; created when missing |
 | `PRICE_HISTORY_DIR` | none | where the copies of the files are kept; created when missing; no history when unset or empty |
 | `PRICE_NAMESPACE_MAP` | `/app/namespaceMap.json` | the categories to fetch |
+| `PRICE_ITEM_DATA` | none | the app's English `items.ndjson`, for the images of the exchange items; the image sets `/app/items.ndjson`. Without it, or when it cannot be read, those items have no image |
 | `PRICE_INTERVAL_MINUTES` | `60` | time between the starts of two cycles, above 0; a cycle longer than this starts the next at once |
 | `PRICE_REQUEST_DELAY_SECONDS` | `1` | pause after every request, a failed one included; 0 or more |
 | `PRICE_CONTACT` | `DEFAULT_CONTACT` in `__main__.py`, Kalandra's GitHub issues page | the contact sent in the User-Agent; an empty value also uses the default |
@@ -224,7 +227,7 @@ seconds (`timeout_seconds` in `NinjaClient`), which no variable changes.
 
 ## Tests
 
-`python -m unittest discover -s tests -v` in `services/prices/`, 82 tests on 28 Dec 2026. The `price-service` job in
+`python -m unittest discover -s tests -v` in `services/prices/`, 89 tests on 28 Dec 2026. The `price-service` job in
 `.github/workflows/test.yml` runs it under coverage.py ([architecture.md](../architecture.md#ci)) and fails below the
 floor in `services/prices/.coveragerc`, 99.6% of lines and branches on 26 Oct 2026. The pre-commit hooks run Ruff with
 every rule but those `services/prices/ruff.toml` turns off, each with its reason, and Pyright in strict mode, set in

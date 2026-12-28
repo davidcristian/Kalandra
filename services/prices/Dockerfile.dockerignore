@@ -1,4 +1,5 @@
 *
 !services/prices/price_service/
 !app/renderer/public/data/namespaceMap.json
+!app/renderer/public/data/en/items.ndjson
 **/__pycache__

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from support import FakeGet, FakeSleep, StopScheduleError, league_routes
+from support import FakeGet, FakeSleep, StopScheduleError, fixture, league_routes, ok
 
 from price_service.__main__ import Settings, SettingsError, main, read_settings
 
@@ -39,6 +39,7 @@ class ReadSettingsTest(unittest.TestCase):
                 output=Path("/srv/prices"),
                 history=None,
                 namespace_map=Path("/app/namespaceMap.json"),
+                item_data=None,
                 interval_seconds=3600.0,
                 delay_seconds=1.0,
                 user_agent="kalandra-price-service/1 (+https://github.com/davidcristian/Kalandra/issues)",
@@ -51,6 +52,7 @@ class ReadSettingsTest(unittest.TestCase):
             "PRICE_OUTPUT_DIR": "/data/prices",
             "PRICE_HISTORY_DIR": "/data/history",
             "PRICE_NAMESPACE_MAP": "/data/namespaceMap.json",
+            "PRICE_ITEM_DATA": "/data/items.ndjson",
             "PRICE_INTERVAL_MINUTES": "1.5",
             "PRICE_REQUEST_DELAY_SECONDS": "0.25",
             "PRICE_CONTACT": "mailto:prices@example.com",
@@ -62,6 +64,7 @@ class ReadSettingsTest(unittest.TestCase):
                 output=Path("/data/prices"),
                 history=Path("/data/history"),
                 namespace_map=Path("/data/namespaceMap.json"),
+                item_data=Path("/data/items.ndjson"),
                 interval_seconds=90.0,
                 delay_seconds=0.25,
                 user_agent="kalandra-price-service/1 (+mailto:prices@example.com)",
@@ -124,6 +127,31 @@ class MainTest(unittest.TestCase):
             "PRICE_LOG_LEVEL": "ERROR",
         }
         self.get = FakeGet(league_routes())
+
+    def icons_with_item_data(self, text: str | None) -> dict[str, str]:
+        response = json.loads(fixture("exchange_currency.json"))
+        for item in response["items"]:
+            item["image"] = "https://assets.poe.ninja/poe2/items/a.webp"
+        self.get.routes["type=Currency"] = [ok(response)]
+        item_data = self.output.parent.parent / "items.ndjson"
+        if text is not None:
+            item_data.write_text(text, encoding="utf-8")
+        environ = {**self.environ, "PRICE_ITEM_DATA": str(item_data)}
+        main(["--once"], environ, get=self.get, sleep=lambda _: None)
+        self.assertEqual(sorted(path.name for path in self.output.iterdir()), LEAGUE_FILES)
+        icons: dict[str, str] = json.loads((self.output / "icons.json").read_text("utf-8"))
+        return icons
+
+    def test_takes_the_images_of_the_exchange_items_from_the_item_data(self) -> None:
+        image = "https://web.poecdn.com/gen/image/WzI1LDE0XQ/9b80b44821/FromTheItemData.png"
+        item = {"namespace": "ITEM", "refName": "Orb of Alchemy", "icon": image}
+        self.assertEqual(self.icons_with_item_data(json.dumps(item))["orb-of-alchemy"], image)
+
+    def test_writes_the_prices_when_it_cannot_read_the_item_data(self) -> None:
+        for text in (None, "not JSON"):
+            with self.subTest(text=text), self.assertLogs("price_service.__main__", "WARNING") as logs:
+                self.assertNotIn("orb-of-alchemy", self.icons_with_item_data(text))
+            self.assertRegex(logs.output[0], "no images from the item data in .*items.ndjson")
 
     def test_once_runs_one_cycle_and_returns(self) -> None:
         sleep = FakeSleep(stop_at=REQUESTS_PER_CYCLE + 1)

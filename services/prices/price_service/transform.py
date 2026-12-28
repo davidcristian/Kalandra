@@ -22,10 +22,11 @@ class SnapshotError(ValueError):
 
 @dataclass(frozen=True)
 class Category:
-    """One poe.ninja overview: its type and whether it comes from the exchange."""
+    """One poe.ninja overview: its type, whether it comes from the exchange, and the namespace of its items."""
 
     type: str
     exchange: bool
+    namespace: str = "ITEM"
 
 
 # A dict or list that json.loads returned has string keys and JSON values, which isinstance cannot check
@@ -57,7 +58,7 @@ def load_categories(text: str) -> list[Category]:
         if not isinstance(category_type, str) or "cx" not in entry:
             msg = f"namespaceMap.json has an entry without type and cx: {value!r}"
             raise SnapshotError(msg)
-        categories.append(Category(category_type, bool(entry["cx"])))
+        categories.append(Category(category_type, bool(entry["cx"]), str(entry.get("ns", "ITEM"))))
     return categories
 
 

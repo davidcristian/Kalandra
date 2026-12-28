@@ -12,6 +12,8 @@ class ClassifyTest(unittest.TestCase):
             "app/main/src/server.ts": {"main"},
             "app/ipc/types.ts": {"renderer", "main"},
             "app/renderer/public/data/namespaceMap.json": {"renderer", "price_service"},
+            "app/renderer/public/data/en/items.ndjson": {"renderer", "price_service"},
+            "app/renderer/public/data/de/items.ndjson": {"renderer"},
             "services/prices/tests/fixtures/price_file.json": {"renderer", "price_service"},
             "services/prices/price_service/ninja.py": {"price_service"},
             "tools/gamedata/src/main.py": {"gamedata"},

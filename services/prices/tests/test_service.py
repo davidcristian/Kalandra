@@ -70,6 +70,26 @@ class RunCycleTest(unittest.TestCase):
         self.assertEqual(set(icons), items)
         self.assertRegex(icons["redbeak-shortsword"], r"^https://web\.poecdn\.com/gen/image/.+/Redbeak\.png$")
 
+    def test_takes_an_image_from_another_league_or_the_item_data_and_logs_how_many_are_missing(self) -> None:
+        response = json.loads(fixture("exchange_currency.json"))
+        for item in response["items"]:
+            item["image"] = "https://assets.poe.ninja/poe2/items/a.webp"
+        routes: dict[str, list[Reply | BaseException]] = {"league=Live&type=Currency": [ok(response)]}
+        routes.update(league_routes())
+        routes["/leagues"] = [ok([{"id": "Live"}])]
+        image = "https://web.poecdn.com/gen/image/WzI1LDE0XQ/9b80b44821/FromTheItemData.png"
+        item_icons = {("ITEM", "Orb of Alchemy"): image}
+        with self.assertLogs("price_service.service", "INFO") as logs:
+            run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW, item_icons=item_icons)
+        icons = json.loads((self.output / "icons.json").read_text("utf-8"))
+        self.assertEqual(icons["orb-of-alchemy"], image)
+        self.assertEqual(len(icons), 5)
+        self.assertIn("INFO:price_service.service:wrote the images of 5 items, 2 have none", logs.output)
+        for order in (["Live", "Standard"], ["Standard", "Live"]):
+            routes["/leagues"] = [ok([{"id": league} for league in order])]
+            run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+            self.assertEqual(len(json.loads((self.output / "icons.json").read_text("utf-8"))), 7)
+
     def test_keeps_the_old_icons_when_no_league_was_written(self) -> None:
         (self.output / "icons.json").write_text("old", encoding="utf-8")
         routes = league_routes()
