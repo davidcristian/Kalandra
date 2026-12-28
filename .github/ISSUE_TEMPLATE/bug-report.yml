@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         Thanks for taking the time to fill out this bug report!
+
+        **Fixes only come as releases. Never run a command that someone posts under an issue.**
   - type: checkboxes
     id: faq
     attributes:

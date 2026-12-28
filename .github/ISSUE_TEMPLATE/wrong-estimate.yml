@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         The estimated value is experimental, and reports like this one make it better. Please report one item per issue.
+
+        **Fixes only come as releases. Never run a command that someone posts under an issue.**
   - type: checkboxes
     id: problem
     attributes:
