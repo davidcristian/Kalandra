@@ -181,10 +181,12 @@ export interface Config {
   exactGemLevels: boolean;
   /** Whether the overlay shows prices over the game: the stash, Expedition and Ritual prices whose own switch is on. */
   priceOverlay: boolean;
+  /** Whether the thanks to the projects that Kalandra is built on show under the Settings window. */
+  showCredits: boolean;
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 80,
+  configVersion: 81,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -264,6 +266,7 @@ export const defaultConfig = (): Config => ({
   ritualPrices: false,
   exactGemLevels: false,
   priceOverlay: false,
+  showCredits: true,
 });
 
 export function upgradeConfig(_config: Config): Config {
@@ -956,6 +959,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 80) {
     addSavedPrices(config.widgets);
     config.configVersion = 80;
+  }
+
+  if (config.configVersion < 81) {
+    config.showCredits ??= true;
+    config.configVersion = 81;
   }
 
   return config as Config;

@@ -69,6 +69,32 @@ describe("the Settings window", () => {
     },
   );
 
+  it.each([
+    { saved: true, draft: undefined, shown: true },
+    { saved: false, draft: undefined, shown: false },
+    { saved: true, draft: false, shown: false },
+    { saved: false, draft: true, shown: true },
+  ])(
+    "shows the credits as the open settings say, or the saved ones: %o",
+    async ({ saved, draft, shown }) => {
+      setupTests();
+      AppConfig().showCredits = saved;
+      vi.stubGlobal("document", { documentElement: { lang: "" } });
+      if (draft !== undefined) {
+        settingsDraft.open({ ...hotkeyConfig(), showCredits: draft });
+      }
+      const app = createSSRApp(SettingsWindow, {
+        config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
+      }).use(await init("en"));
+      app.provide("wm", { widgets: shallowRef([]), ...SCREEN });
+
+      const html = await renderToString(app);
+
+      expect(html.includes("Thanks to Awakened PoE Trade")).toBe(shown);
+      expect(html.includes("thanks to Kvan7")).toBe(shown);
+    },
+  );
+
   it("opens the page that a button of another page names, with it selected in the menu", async () => {
     setupTests();
     const config = hotkeyConfig();

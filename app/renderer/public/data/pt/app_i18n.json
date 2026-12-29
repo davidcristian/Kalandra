@@ -304,6 +304,7 @@
     "show_overlay_ready": "Mostrar uma notificação quando a Sobreposição detectar uma janela do PoE",
     "debug_hotkeys": "Registrar todas as teclas pressionadas",
     "new_trade_site": "Pesquisar no novo site de comércio (experimental)",
+    "show_credits": "Mostrar os créditos abaixo da janela de configurações",
     "preferred_trade_site": "Site de comércio preferido",
     "help": "Ajuda",
     "show_tips_frequency": "Frequência das dicas ao checar preço",

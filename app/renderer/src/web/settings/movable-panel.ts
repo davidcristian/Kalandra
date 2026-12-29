@@ -22,7 +22,7 @@ function around(a: Box, b: Box): Box {
 }
 
 /**
- * Lets the user drag the Settings window and the parts below it together. They stay where they are until Kalandra
+ * Lets the user drag the Settings window and the part below it, which can be missing, together. They stay where they are until Kalandra
  * restarts, and come back into view when the overlay's size changes.
  */
 export function useMovablePanel(
@@ -40,9 +40,10 @@ export function useMovablePanel(
     () => {
       const { width, height } = view.value;
       if (width === placedFor.width && height === placedFor.height) return;
-      if (!isShown() || !panel.value || !below.value) return;
+      if (!isShown() || !panel.value) return;
       placedFor = view.value;
-      const box = around(layoutBox(panel.value), layoutBox(below.value));
+      const window = layoutBox(panel.value);
+      const box = below.value ? around(window, layoutBox(below.value)) : window;
       offset.value = wholeInView(offset.value, box, view.value);
     },
     { flush: "post" },

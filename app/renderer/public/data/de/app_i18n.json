@@ -444,6 +444,7 @@
     "show_overlay_ready": "Benachrichtigung anzeigen, wenn Overlay ein PoE-Fenster erkennt",
     "debug_hotkeys": "Alle Tastenanschläge aufzeichnen",
     "new_trade_site": "Auf der neuen Handelsseite suchen (experimentell)",
+    "show_credits": "Danksagung unter dem Einstellungsfenster anzeigen",
     "preferred_trade_site": "Bevorzugte Handelsseite",
     "log_items": "Bibliothek-Widget aktivieren (zeichnet Gegenstände in einer CSV-Datei auf)",
     "log_items_folder": "Wird in {folder} gespeichert, während eine Sitzung läuft.",

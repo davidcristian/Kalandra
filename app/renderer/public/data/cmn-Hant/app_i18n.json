@@ -310,6 +310,7 @@
     "show_overlay_ready": "當輔助介面檢測到 PoE 窗口時顯示通知",
     "debug_hotkeys": "記錄所有按鍵",
     "new_trade_site": "在新的交易網站搜尋（實驗性）",
+    "show_credits": "在設置視窗下方顯示致謝名單",
     "help": "幫助",
     "show_tips_frequency": "價格檢查時顯示提示的頻率",
     "tip_frequency_1": "總是",

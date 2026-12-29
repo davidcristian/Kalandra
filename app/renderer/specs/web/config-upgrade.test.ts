@@ -945,6 +945,17 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, false])(
+    "shows the credits to a version 80 config, and keeps them at %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(config.showCredits).toBe(true);
+      Object.assign(config, { showCredits: saved, configVersion: 80 });
+
+      expect(upgrade(asSaved(config)).showCredits).toBe(saved ?? true);
+    },
+  );
+
   it.each([undefined, true])(
     "leaves the new trade site off in a version 78 config, and keeps it at %s",
     (saved) => {

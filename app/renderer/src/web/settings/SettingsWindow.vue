@@ -18,6 +18,7 @@
       </div>
     </div>
     <div
+      v-if="showsCredits"
       ref="below"
       :class="[$style.below, { invisible: podiumVisible }]"
       :style="panelStyle"
@@ -369,6 +370,10 @@ export default defineComponent({
       menuItems,
       selectedComponent,
       configClone,
+      // The box on the About page hides them at once
+      showsCredits: computed(
+        () => (configClone.value ?? AppConfig()).showCredits,
+      ),
       configWidget,
       patrons,
       patronsString: computed(() => {

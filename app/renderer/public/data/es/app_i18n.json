@@ -312,6 +312,7 @@
     "show_overlay_ready": "Mostrar una notificación cuando la Superposición detecte una ventana de PoE",
     "debug_hotkeys": "Registrar todas las teclas presionadas",
     "new_trade_site": "Buscar en el nuevo sitio de comercio (experimental)",
+    "show_credits": "Mostrar los créditos debajo de la ventana de configuración",
     "preferred_trade_site": "Sitio de comercio preferido",
     "help": "Ayuda",
     "show_tips_frequency": "¿Con qué frecuencia se deben mostrar las propinas al consultar los precios?",
