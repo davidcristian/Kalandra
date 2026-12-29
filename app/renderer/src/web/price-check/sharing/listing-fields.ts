@@ -8,6 +8,8 @@ const LINE: Fields = {
   values: "keep",
   displayMode: "keep",
   type: "keep",
+  progress: "keep",
+  suffix: "keep",
   icon: "drop",
 };
 
@@ -15,6 +17,9 @@ const LINE: Fields = {
 const MODIFIER: Fields = {
   description: "keep",
   hash: "keep",
+  domain: "keep",
+  // Which kind of hidden modifier a veiled one is
+  image: "keep",
   flags: { "*": "keep" },
   mods: {
     name: "keep",
@@ -52,9 +57,11 @@ const EXTENDED: Fields = {
 };
 
 export const ITEM_FIELDS: { [name: string]: Fields } = {
-  // The ID of the item leads to its seller, and the note is a text of the seller
+  // The ID of the item leads to its seller, and players write the notes
   id: "drop",
   note: "drop",
+  forum_note: "drop",
+  flavourTextNote: "drop",
 
   name: "keep",
   typeLine: "keep",
@@ -68,9 +75,17 @@ export const ITEM_FIELDS: { [name: string]: Fields } = {
   corrupted: "keep",
   doubleCorrupted: "keep",
   duplicated: "keep",
+  split: "keep",
   sanctified: "keep",
+  unmodifiable: "keep",
+  unmodifiableExceptChaos: "keep",
+  mutated: "keep",
   fractured: "keep",
   desecrated: "keep",
+  forgemarked: "keep",
+  veiled: "keep",
+  isRelic: "keep",
+  foilVariation: "keep",
   stackSize: "keep",
   maxStackSize: "keep",
   support: "keep",
@@ -82,8 +97,11 @@ export const ITEM_FIELDS: { [name: string]: Fields } = {
   h: "keep",
 
   properties: LINE,
+  notableProperties: LINE,
+  additionalProperties: LINE,
+  tamedBeastProperties: LINE,
   requirements: LINE,
-  grantedSkills: LINE,
+  grantedSkills: { ...LINE, hash: "keep", domain: "keep" },
   extended: EXTENDED,
   sockets: { group: "keep", type: "keep", item: "keep" },
   socket: "keep",
@@ -105,8 +123,17 @@ export const ITEM_FIELDS: { [name: string]: Fields } = {
     faction: { id: "keep", name: "keep" },
     mods: "keep",
   },
+  ultimatumMods: { type: "keep", tier: "keep" },
+  incubatedItem: {
+    name: "keep",
+    level: "keep",
+    progress: "keep",
+    total: "keep",
+    theme: "keep",
+  },
+  enshrouded: { unique: "keep", progress: "keep", total: "keep" },
 
-  // The search has the league, and the base type decides the texts and pictures
+  // The search has the league, and the base type decides the texts, the pictures and what a gem needs
   league: "drop",
   realm: "drop",
   verified: "drop",
@@ -115,6 +142,9 @@ export const ITEM_FIELDS: { [name: string]: Fields } = {
   flavourText: "drop",
   gemSkill: "drop",
   gemTabs: "drop",
+  gemBackground: "drop",
+  weaponRequirements: "drop",
+  supportGemRequirements: "drop",
   socketedIcon: "drop",
 };
 ITEM_FIELDS.socketedItems = ITEM_FIELDS;

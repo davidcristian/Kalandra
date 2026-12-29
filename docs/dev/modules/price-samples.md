@@ -35,6 +35,10 @@ is sent. The file is there to find out what the format lacks before anyone share
 - **A field is kept only when it is listed.** `listing-fields.ts` and `sample-item.ts` name each field that is kept or left out. A
   field that neither has goes to `unknown` as a name, without its value. A new field of `ParsedItem` fails the type check
   until it is listed.
+- The listed fields come from the site's answers and from the `Item` type in
+  [Grinding Gear Games' developer docs](https://www.pathofexile.com/developer/docs/reference#type-Item), as read on
+  2026-12-29. Fields that only Path of Exile 1 has are not listed. The answers of 177 searches for weapons, armour,
+  jewellery and jewels were checked, and none for a gem, a stackable item, a waystone or a tablet.
 - **Never in a sample:** the names of the seller and the character, the stash tab, notes, whispers, the token for a visit to the
   hideout, the copied item text and the user's account name. A listing of the user is only `own`, if the **Account name** setting has
   their name. A private league makes no sample.

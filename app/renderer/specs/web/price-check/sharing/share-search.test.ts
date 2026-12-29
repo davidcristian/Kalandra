@@ -147,7 +147,12 @@ describe("what a sample has", () => {
   it("numbers the sellers, and names none", async () => {
     const listings = savedListings().slice(0, 20);
     for (const [at, { item, listing }] of listings.entries()) {
-      Object.assign(item, { id: "Secret item", note: "Secret note" });
+      Object.assign(item, {
+        id: "Secret item",
+        note: "Secret note",
+        forum_note: "Secret forum note",
+        flavourTextNote: "Secret text on the item",
+      });
       Object.assign(listing, {
         account: {
           name: `Secret seller ${at % 2}`,
@@ -185,6 +190,39 @@ describe("what a sample has", () => {
       const [{ sample }] = sentSamples();
       expect(sample.unknown).toEqual([]);
     }
+  });
+
+  it("has what the site documents or sends and no saved answer has", async () => {
+    const [first] = savedListings();
+    const mod = { description: "+1", domain: "item", image: "Suffix01" };
+    const skill = {
+      name: "Grants Skill",
+      values: [],
+      hash: "7",
+      domain: "gem",
+    };
+    const kept = {
+      forgemarked: true,
+      mutated: true,
+      isRelic: true,
+      foilVariation: 3,
+      veiledMods: [mod],
+      grantedSkills: [skill],
+      incubatedItem: { name: "Egg", level: 5, progress: 1, total: 9 },
+    };
+    const line = { name: "Level", values: [] };
+    const left = { gemBackground: "a.png", weaponRequirements: [line] };
+    Object.assign(first.item, kept, left);
+    openTradeSite([first]);
+
+    await search();
+
+    const [{ sample }] = sentSamples();
+    const [{ item: sent }] = sample.listings as Loaded[];
+    expect(sample.unknown).toEqual([]);
+    expect(sent).toMatchObject(kept);
+    expect(sent).not.toHaveProperty("gemBackground");
+    expect(sent).not.toHaveProperty("weaponRequirements");
   });
 
   it("names a new field of the site without its value", async () => {
