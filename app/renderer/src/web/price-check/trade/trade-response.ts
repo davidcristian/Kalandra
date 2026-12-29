@@ -12,6 +12,9 @@ export class TradeResponseError extends Error {
   }
 }
 
+/** What the site answers with its own text "Unauthorized", which does not say what to do. */
+const SIGN_IN_NEEDED = 401;
+
 function notData(status: number, options?: ErrorOptions) {
   return new TradeResponseError(
     `The trade site sent a web page instead of data (status ${status}). It can be down, under maintenance or showing a bot check.`,
@@ -35,6 +38,12 @@ export async function readTradeData<T>(
     throw notData(response.status);
   }
 
+  if (response.status === SIGN_IN_NEEDED) {
+    throw new TradeResponseError(
+      `The trade site answers this search only with a sign-in (status ${response.status}). Sign in to pathofexile.com in your browser with Kalandra's extension, or in the built-in browser.`,
+      response.status,
+    );
+  }
   const data = body as TradeResponse<T>;
   if (data.error) {
     throw new TradeResponseError(data.error.message, response.status);

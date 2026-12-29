@@ -20,6 +20,8 @@ type TradeRequestKind = keyof typeof RATE_LIMIT_RULES;
 /** What asks for a request. Only a request of `main`, which the user started, can go through the browser. */
 export type TradeSender = Exclude<RequestSender, "browser">;
 
+/** The status of a request that needs a sign-in. The answer has no `x-rate-limit-rules`. */
+const NEEDS_SIGN_IN = 401;
 /** How long the app sends its own requests after a browser turned out not to be signed in. */
 const RECHECK_MS = 60_000;
 
@@ -69,6 +71,16 @@ function countAlso(limits: Set<RateLimiter>): void {
   for (const limiter of limits) limiter.addHits(1);
 }
 
+/** Notes that the sender of a request is not signed in. */
+function noteRefusal(kind: TradeRequestKind, isBrowser: boolean): void {
+  if (!isBrowser) {
+    isAppSignedIn[kind] = false;
+    return;
+  }
+  Host.browserLink.value = { ...Host.browserLink.value, isSignedIn: false };
+  recheckAt = Date.now() + RECHECK_MS;
+}
+
 /** Sends a request to `<path>` of the trade site's API when its limits allow it. */
 export async function sendTradeRequest(
   kind: TradeRequestKind,
@@ -93,6 +105,14 @@ export async function sendTradeRequest(
   }
   countAlso(isBrowser ? RATE_LIMIT_RULES[kind] : BROWSER_LIMITS[kind]);
   adjustRateLimits(limits, response.headers);
+  if (response.status === NEEDS_SIGN_IN) {
+    noteRefusal(kind, isBrowser);
+    // The site did not search, so the browser can still send the user's request
+    const canRetry = !isBrowser && sender === "main" && usesBrowser(kind);
+    return canRetry
+      ? await sendTradeRequest(kind, path, init, sender)
+      : response;
+  }
   const isSignedIn = signedInFrom(response.headers.get("x-rate-limit-rules"));
   if (isSignedIn === null) return response;
   knownLimits.add(limits);

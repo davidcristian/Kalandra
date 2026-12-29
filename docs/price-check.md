@@ -153,7 +153,7 @@ The **Trade** button opens the same search on the trade site. See [Built-in brow
 
 For currency and other items sold on the trade site's bulk exchange, such as each level of an uncut gem, the window
 shows exchange offers instead of listings. It does this when no stat filter is on and Kalandra's item data has a bulk
-exchange ID for the item.
+exchange ID for the item. The trade site can ask for a sign-in here: sign in to `pathofexile.com` in the browser that has Kalandra's extension, or in the [built-in browser](#built-in-browser), and click **Retry**.
 
 - **Matched:** has three buttons, Exalted Orb, Chaos Orb and Divine Orb, each with the number of offers asking for
   that currency. Click one to see its offers. The window first shows the one with more offers out of Divine Orb and

@@ -63,6 +63,17 @@ describe("readTradeData", () => {
     await expect(reading).rejects.toHaveProperty("status", 429);
   });
 
+  it("says where to sign in when the site asks for it", async () => {
+    const reading = readTradeData(
+      json({ error: { code: 8, message: "Unauthorized" } }, 401),
+    );
+
+    await expect(reading).rejects.toThrow(
+      /only with a sign-in \(status 401\)\. Sign in to pathofexile\.com/,
+    );
+    await expect(reading).rejects.toHaveProperty("status", 401);
+  });
+
   it("names the status of a failed response without an error of the site", async () => {
     await expect(readTradeData(json({}, 500))).rejects.toThrow(
       "The trade site request failed (status 500)",

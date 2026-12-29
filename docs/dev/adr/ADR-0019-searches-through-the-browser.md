@@ -20,7 +20,7 @@ app's own requests, with its own name. Reason: the site counts a signed-in reque
 searches that no click started cannot reach anyone's account. The maintainer decided it.
 
 **3. The app's own sign-in comes first.** The app's own first request of each kind shows whether it is signed in, from the rule
-`Account` in `x-rate-limit-rules`. When it is not, and a browser is connected, the next ones go through the browser. After an
+`Account` in `x-rate-limit-rules`, or from a `401`, which has no such header. When it is not, and a browser is connected, the next ones go through the browser. After an
 answer that shows no sign-in there either, the app sends its own for a minute, so a new sign-in counts soon. The log and the
 setting name the sign-in that is used, since a connected browser that gets no search looks like a fault.
 
@@ -36,7 +36,8 @@ which the `key` in its manifest sets. Reason: the app's server has another port 
 program on that port gets no other page of the account.
 
 **7. A request is never sent twice.** When no browser is connected, main says that it sent nothing, and the page sends the request
-itself. When the browser closes before the answer, the user gets the error.
+itself. When the browser closes before the answer, the user gets the error. The one exception is a `401`: the site did not search
+then, so the browser sends the user's request once. The currency exchange refused the app's own requests on 2026-12-29.
 
 **8. It is on by default, with a setting that closes the port.** The maintainer wants the higher limit without a step for the user.
 It has no effect without the extension.
