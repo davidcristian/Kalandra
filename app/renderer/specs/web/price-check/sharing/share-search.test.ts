@@ -13,6 +13,8 @@ import {
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
 import { useTradeApi } from "@/web/price-check/trade/trade-api";
+import { shareFinished } from "@/web/price-check/sharing/share-search";
+import { searchPrice } from "@/web/stash-prices/price-item";
 import { settle } from "../../held-requests";
 import { openTradeSite, savedListings, sentSamples } from "./fake-trade-site";
 
@@ -130,7 +132,12 @@ describe("what a sample has", () => {
     await search();
 
     const [{ sample }] = sentSamples();
-    expect(sample).toMatchObject({ total: 4321, inexact: true, league });
+    expect(sample).toMatchObject({
+      source: "price-check",
+      total: 4321,
+      inexact: true,
+      league,
+    });
     expect(sample.found).toEqual(site.listings.map(({ id }) => id));
     expect(sample.listings).toHaveLength(20);
     expect(sample.listings[3]).toEqual({ at: 3, is: "own" });
@@ -275,6 +282,71 @@ describe("the priced item in a sample", () => {
     await running;
 
     expect(sentSamples()[0].sample.item.quality).toBe(7);
+  });
+});
+
+describe("a price that needs no window", () => {
+  const price = async (holdFetch = async (): Promise<"busy" | null> => null) =>
+    await searchPrice(item, {
+      league,
+      accountName: "Seller04#0004",
+      onFinished: shareFinished(item, league, "stash"),
+      holdFetch,
+    });
+
+  it("becomes a sample with what asked for it, without a request more", async () => {
+    vi.stubEnv("MODE", "production");
+    const before = openTradeSite();
+    await price();
+    expect(sentSamples()).toEqual([]);
+
+    vi.stubEnv("MODE", "development");
+    const site = openTradeSite();
+    site.ended.add(site.listings[5].id);
+    league += " again";
+    await price();
+
+    const [{ sample }, ...others] = sentSamples();
+    expect(others).toEqual([]);
+    expect(sample).toMatchObject({ source: "stash", total: 4321, league });
+    expect(sample.request).toEqual(site.searched);
+    expect(sample.item.name).toBe(item.info.refName);
+    expect(sample.listings.map(({ is }) => is)).toEqual(
+      site.listings
+        .slice(0, 20)
+        .map((_, at) => ({ 3: "own", 5: "missing" })[at] ?? "loaded"),
+    );
+    expect(site.asked).toHaveLength(before.asked.length);
+  });
+
+  it("has the estimate that the item got", async () => {
+    await openTradeSite().loadPrices();
+    const priced = await price();
+    const [{ shown }] = sentSamples();
+    expect(priced).toMatchObject({ status: "priced" });
+    expect(shown.estimate).toMatchObject({
+      price: (priced as { value: number }).value,
+    });
+  });
+
+  it("becomes one sample, the first with the item, after a wait for the listings", async () => {
+    const site = openTradeSite();
+    expect(await price(async () => "busy")).toBe("busy");
+    expect(sentSamples()).toEqual([]);
+
+    await price();
+    expect(site.asked).toHaveLength(3);
+    const samples = sentSamples();
+    expect(samples).toHaveLength(1);
+    expect(samples[0].sample.search).toBe(1);
+  });
+
+  it("keeps its price when the sample fails", async () => {
+    await openTradeSite().loadPrices();
+    vi.mocked(Host.sendEvent).mockImplementationOnce(() => {
+      throw new Error("The message is too long");
+    });
+    expect(await price()).toMatchObject({ status: "priced" });
   });
 });
 

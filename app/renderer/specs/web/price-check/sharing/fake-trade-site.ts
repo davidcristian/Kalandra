@@ -108,13 +108,13 @@ export function openTradeSite(listings = savedListings()): FakeTradeSite {
   return new FakeTradeSite(listings);
 }
 
-/** Returns what the page sent to main as samples. */
-export function sentSamples(): Array<{
+/** Returns what the page sent to main as samples. A test that resets the modules passes its own `Host`. */
+export function sentSamples(host = Host): Array<{
   sample: PriceSample;
   shown: ShownEstimate;
 }> {
   return vi
-    .mocked(Host.sendEvent)
+    .mocked(host.sendEvent)
     .mock.calls.flatMap(([event]) =>
       event.name === "CLIENT->MAIN::price-sample"
         ? [JSON.parse(JSON.stringify(event.payload))]

@@ -1,6 +1,7 @@
 /** Passes each finished price check to main as a sample. It asks the trade site for nothing. */
 
 import { toRaw } from "vue";
+import type { SampleOrigin } from "@ipc/price-sample";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
@@ -38,12 +39,13 @@ function countSearch(item: ParsedItem): { check: string; search: number } {
   return counted;
 }
 
-function sourceOf(item: ParsedItem): SampleSource {
+function sourceOf(item: ParsedItem, source: SampleOrigin): SampleSource {
   const { language, realm } = AppConfig();
   return {
     id: crypto.randomUUID(),
     ...countSearch(item),
     app: Host.version.value,
+    source,
     site: getTradeEndpoint(),
     language,
     realm,
@@ -68,11 +70,12 @@ export function startSample(
   item: ParsedItem,
   request: TradeRequest,
   league: string,
+  origin: SampleOrigin,
 ): ((answers: SearchAnswers) => void) | undefined {
-  if (!sharesSearches(league)) return undefined;
-  return orLog(() => {
+  return orLog((): ((answers: SearchAnswers) => void) | undefined => {
+    if (!sharesSearches(league)) return undefined;
     const started = { item: sampleItem(item), request, league };
-    const source = sourceOf(item);
+    const source = sourceOf(item, origin);
     return (answers) => {
       if (shared.has(answers.answer)) return;
       shared.add(answers.answer);
@@ -81,6 +84,17 @@ export function startSample(
       });
     };
   });
+}
+
+/** Returns what makes a sample of a finished `searchPrice()`, during which nobody can change `item`. */
+export function shareFinished(
+  item: ParsedItem,
+  league: string,
+  origin: SampleOrigin,
+) {
+  return (request: TradeRequest, answers: SearchAnswers): void => {
+    startSample(item, request, league, origin)?.(answers);
+  };
 }
 
 function send(

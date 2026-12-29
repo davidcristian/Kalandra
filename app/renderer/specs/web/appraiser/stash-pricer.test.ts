@@ -3,6 +3,7 @@ import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
 import type { IpcEvent } from "@ipc/types";
 import type { ReaderSettings } from "@/web/appraiser/reader-settings";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
@@ -15,7 +16,7 @@ import {
   type SavedResult,
 } from "./fake-trade-site";
 
-vi.mock("@/web/background/Leagues", async () => {
+vi.mock("@/web/background/Leagues", async (importOriginal) => {
   const { computed, shallowRef } = await import("vue");
   const selectedId = shallowRef("Standard");
   const selected = computed(() => ({
@@ -23,7 +24,10 @@ vi.mock("@/web/background/Leagues", async () => {
     realm: "pc-ggg",
     isPopular: true,
   }));
-  return { useLeagues: () => ({ selectedId, selected }) };
+  return {
+    ...(await importOriginal<object>()),
+    useLeagues: () => ({ selectedId, selected }),
+  };
 });
 
 const TAB = "kalandra";
@@ -160,6 +164,7 @@ describe("the stash pricer", () => {
     poeninja.queuePricesFetch();
     await vi.waitFor(() => expect(poeninja.xchgRate.value).toBeDefined());
     mainLog = [];
+    vi.mocked(Host.sendEvent).mockClear();
     vi.mocked(Host.sendEvent).mockImplementation((event: IpcEvent) => {
       if (event.name === "CLIENT->MAIN::log-entry") {
         mainLog.push(`${event.payload.level} ${event.payload.message}`);
@@ -229,6 +234,21 @@ describe("the stash pricer", () => {
       status: "done",
       counts: { listings: 2, done: 2, priced: 2 },
     });
+  });
+
+  it("makes a sample of each search, and none of a price from the file", async () => {
+    vi.stubEnv("MODE", "development");
+    site.offers = offers(Array.from({ length: 12 }, (_, at) => 800 + at));
+    await show([listing("hammer", HAMMER), listing("amulet", AMULET)], 60_000);
+    vi.unstubAllEnvs();
+
+    expect(statuses()).toEqual({ hammer: "priced", amulet: "priced" });
+    const { Host } = await import("@/web/background/IPC");
+    const samples = sentSamples(Host).map(({ sample }) => sample);
+    expect(samples).toHaveLength(1);
+    expect(samples[0]).toMatchObject({ source: "appraiser", search: 1 });
+    expect(samples[0].listings).toHaveLength(12);
+    expect(samples[0].item.modifiers).not.toEqual([]);
   });
 
   it("sends its search and fetches as the queue", async () => {

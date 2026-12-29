@@ -1,6 +1,6 @@
 # app/renderer/src/web/price-check/sharing/: price checks as training data
 
-**Purpose.** Turns a finished price check into a sample: the priced item, the search and the listings, in a form from which a
+**Purpose.** Turns a finished search of an item into a sample: the priced item, the search and the listings, in a form from which a
 model can learn prices later. **A sample is only written to a file, and only in a dev run.** No release makes one, and nothing
 is sent. The file is there to find out what the format lacks before anyone shares a price check.
 
@@ -17,9 +17,14 @@ is sent. The file is there to find out what the format lacks before anyone share
 
 ## Public contract
 
-- `startSample(item, request, league)` is called when a search starts and reads the item then, because the user can change it
+- `startSample(item, request, league, origin)` is called when a search starts and reads the item then, because the user can change it
   while the site answers. It returns a function for the answers, or undefined for a search that does not become a sample.
   `useTradeApi()` calls that function once all listings are there and no newer search replaced this one.
+- `shareFinished(item, league, origin)` does both at once, for the `onFinished` of `searchPrice()` in the
+  [stash prices](renderer-stash-prices.md). So a search that waits and starts again counts once. The browser extension uses
+  `searchPrice()` without it.
+- `origin` becomes the field `source`: `price-check` for the window, `stash` and `expedition` for a click there, and `appraiser` for a
+  search without a click, of the tab or of a gem. A price from the price file makes no sample, since nothing was searched.
 - A line of the file is `{ at, sample, shown }`. `shown` has the estimate of the window and the rates it used. It is there to
   compute the estimate again from the sample and compare.
 

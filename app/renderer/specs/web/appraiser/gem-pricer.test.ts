@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
 import { HELD_MS } from "@/web/stash-prices/search-queue";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
 import { FakeTradeSite } from "./fake-trade-site";
 
-vi.mock("@/web/background/Leagues", async () => {
+vi.mock("@/web/background/Leagues", async (importOriginal) => {
   const { computed, shallowRef } = await import("vue");
   const selectedId = shallowRef("Standard");
   const selected = computed(() => ({
@@ -12,7 +13,10 @@ vi.mock("@/web/background/Leagues", async () => {
     realm: "pc-ggg",
     isPopular: false,
   }));
-  return { useLeagues: () => ({ selectedId, selected }) };
+  return {
+    ...(await importOriginal<object>()),
+    useLeagues: () => ({ selectedId, selected }),
+  };
 });
 
 const NOVA = { name: "Frostflame Nova", level: 20 };
@@ -39,6 +43,7 @@ describe("a gem searched by the appraiser", () => {
     site = new FakeTradeSite();
     const { Host } = await import("@/web/background/IPC");
     vi.mocked(Host.proxy).mockImplementation(site.proxy);
+    vi.mocked(Host.sendEvent).mockClear();
   });
 
   afterEach(async () => {
@@ -63,13 +68,20 @@ describe("a gem searched by the appraiser", () => {
   }
 
   it.each([
-    [true, "queue"],
-    [false, "main"],
-  ])("is sent with the pricing on: %s, as %s", async (enabled, sender) => {
-    widget.enabled = enabled;
-    await ask();
-    expect(site.senders).toEqual([sender]);
-  });
+    [true, "queue", "appraiser"],
+    [false, "main", "expedition"],
+  ])(
+    "is sent with the pricing on: %s, as %s, and its sample is of the %s",
+    async (enabled, sender, source) => {
+      vi.stubEnv("MODE", "development");
+      widget.enabled = enabled;
+      await ask();
+      vi.unstubAllEnvs();
+      expect(site.senders).toEqual([sender]);
+      const { Host } = await import("@/web/background/IPC");
+      expect(sentSamples(Host)).toMatchObject([{ sample: { source } }]);
+    },
+  );
 
   it.each([
     [true, 0],

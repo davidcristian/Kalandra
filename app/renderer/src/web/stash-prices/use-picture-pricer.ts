@@ -4,6 +4,7 @@ import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { logToMain } from "@/web/background/log-to-main";
 import { useLeagues } from "@/web/background/Leagues";
+import { shareFinished } from "@/web/price-check/sharing/share-search";
 import { createPicturePricer } from "./picture-pricer";
 import { priceFileLoad } from "./price-file";
 import { priceWithoutSearch, searchPrice } from "./price-item";
@@ -24,6 +25,7 @@ export const usePicturePricer = createGlobalState(() => {
       await searchPrice(item, {
         league,
         accountName: AppConfig().accountName,
+        onFinished: shareFinished(item, league, "stash"),
         holdFetch,
         isAgain,
       }),

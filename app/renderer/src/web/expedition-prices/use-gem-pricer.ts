@@ -7,6 +7,7 @@ import { areGemsRunning, gemPause } from "@/web/appraiser/gems";
 import { noteQueueError } from "@/web/appraiser/queue-block";
 import { logToMain } from "@/web/background/log-to-main";
 import { useLeagues } from "@/web/background/Leagues";
+import { shareFinished } from "@/web/price-check/sharing/share-search";
 import { searchPrice } from "@/web/stash-prices/price-item";
 import {
   holdFetch,
@@ -26,20 +27,23 @@ export const useGemPricer = createGlobalState(() => {
     search: async ({ name, level, exactLevel }, league) => {
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };
-      return await searchPrice(
-        createVirtualItem({
-          info,
-          category: ItemCategory.Gem,
-          gemLevel: level,
-        }),
-        {
+      const gem = createVirtualItem({
+        info,
+        category: ItemCategory.Gem,
+        gemLevel: level,
+      });
+      return await searchPrice(gem, {
+        league,
+        accountName: AppConfig().accountName,
+        onFinished: shareFinished(
+          gem,
           league,
-          accountName: AppConfig().accountName,
-          holdFetch: async () => await holdFetch(sender()),
-          sender: sender(),
-          exactGemLevel: exactLevel,
-        },
-      );
+          areGemsRunning() ? "appraiser" : "expedition",
+        ),
+        holdFetch: async () => await holdFetch(sender()),
+        sender: sender(),
+        exactGemLevel: exactLevel,
+      });
     },
     onError: (error) => {
       if (areGemsRunning()) noteQueueError(error);

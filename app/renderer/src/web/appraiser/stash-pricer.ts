@@ -3,6 +3,7 @@ import type { ParsedItem } from "@/parser";
 import { noteQueueError } from "./queue-block";
 import { logToMain } from "@/web/background/log-to-main";
 import { usePoeninja } from "@/web/background/Prices";
+import { shareFinished } from "@/web/price-check/sharing/share-search";
 import { listingItem } from "./item-text";
 import {
   type ListingPrice,
@@ -141,6 +142,7 @@ export function createStashPricer(sources: PricerSources) {
       const result = await searchPrice(next.item, {
         league,
         accountName: sources.accountName(),
+        onFinished: shareFinished(next.item, league, "appraiser"),
         sender: "queue",
         holdFetch: () =>
           holdForFetch({

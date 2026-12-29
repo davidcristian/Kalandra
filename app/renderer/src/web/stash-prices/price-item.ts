@@ -4,6 +4,7 @@ import { ItemRarity, type ParsedItem } from "@/parser";
 import { usePoeninja } from "@/web/background/Prices";
 import { createPresets } from "@/web/price-check/filters/create-presets";
 import { presetOptions } from "@/web/price-check/preset-options";
+import type { SearchAnswers } from "@/web/price-check/sharing/build-sample";
 import { apiToSatisfySearch } from "@/web/price-check/trade/common";
 import {
   createTradeRequest,
@@ -16,6 +17,7 @@ import {
   type Reliability,
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
+import type { TradeRequest } from "@/web/price-check/trade/trade-request";
 import type { TradeSender } from "@/web/price-check/trade/trade-route";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import { enableHighRolls } from "./high-rolls";
@@ -115,6 +117,8 @@ export interface SearchRequest<Hold extends string> {
   sender?: TradeSender;
   /** Whether the answers that the price check keeps for 5 minutes do not count. */
   isAgain?: boolean;
+  /** Gets the search that was sent and what came back, once every listing is there. */
+  onFinished?: (body: TradeRequest, answers: SearchAnswers) => void;
   /** Whether a gem is compared only with gems of its own level. */
   exactGemLevel?: boolean;
 }
@@ -162,6 +166,12 @@ export async function searchPrice<Hold extends string>(
       )),
     );
   }
+
+  request.onFinished?.(body, {
+    answer: search,
+    asked: ids.length,
+    rows: listings,
+  });
 
   const suggested = suggestPrice(listings, search.total);
   if (!suggested) {

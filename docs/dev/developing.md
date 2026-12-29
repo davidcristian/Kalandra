@@ -60,7 +60,7 @@ Four more facts about a dev run:
   `userData` folder, so a dev run never changes the installed app's `config.json`. Until the first
   save writes it, a dev run starts from a copy of `config.json`. Delete `config.dev.json` to start
   again from `config.json`.
-- **Each price check is saved** as a line of `apt-data/price-samples.dev.jsonl`, and sent nowhere
+- **Each search for a price is saved**, also those of the appraiser, as a line of `apt-data/price-samples.dev.jsonl`, and sent nowhere
   ([price-samples.md](modules/price-samples.md)).
 - **The game data needs its index files.** `npm run make-index-files` writes the `*.index.bin`
   files into `app/renderer/public/data/<lang>/`, which git ignores. Run it again after any change to

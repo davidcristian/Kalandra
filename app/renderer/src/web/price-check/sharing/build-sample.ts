@@ -33,7 +33,7 @@ export interface SearchAnswers {
 /** What only the running app knows. */
 export type SampleSource = Pick<
   PriceSample,
-  "id" | "check" | "search" | "app" | "site" | "language" | "realm"
+  "id" | "check" | "search" | "app" | "source" | "site" | "language" | "realm"
 >;
 
 /** The filters of a search are Kalandra's own, so all of them are kept. */
@@ -83,7 +83,6 @@ export function buildSample(
   return {
     version: 1,
     ...source,
-    source: "price-check",
     league,
     age: ageOf(answer),
     item,

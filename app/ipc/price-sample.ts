@@ -8,6 +8,12 @@ export type Json =
   | Json[]
   | { [name: string]: Json };
 
+/**
+ * What searched the item: the price check window, a click on the item in the stash or on a gem of an Expedition panel, or the
+ * appraiser, which needs no click.
+ */
+export type SampleOrigin = "price-check" | "stash" | "expedition" | "appraiser";
+
 export interface PriceSample {
   version: 1;
   /** Random, and new for each sample. */
@@ -18,7 +24,7 @@ export interface PriceSample {
   search: number;
   /** The version of the app. */
   app: string;
-  source: "price-check";
+  source: SampleOrigin;
   /** The host of the trade site, which gives the language of the listings. */
   site: string;
   /** The language of the item's text. */

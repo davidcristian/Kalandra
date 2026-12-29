@@ -3,10 +3,11 @@ import path from "path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FracturedSpiritAmulet, RareItem } from "@specs/Parser/items";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
 import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
 
-vi.mock("@/web/background/Leagues", async () => {
+vi.mock("@/web/background/Leagues", async (importOriginal) => {
   const { shallowRef } = await import("vue");
   const selectedId = shallowRef("Standard");
   const selected = shallowRef({
@@ -14,7 +15,10 @@ vi.mock("@/web/background/Leagues", async () => {
     realm: "pc-ggg",
     isPopular: true,
   });
-  return { useLeagues: () => ({ selectedId, selected }) };
+  return {
+    ...(await importOriginal<object>()),
+    useLeagues: () => ({ selectedId, selected }),
+  };
 });
 
 const PRICE_FILE = path.resolve(
@@ -24,6 +28,7 @@ const PRICE_FILE = path.resolve(
 
 beforeEach(async () => {
   vi.useFakeTimers();
+  vi.stubEnv("MODE", "development");
   // The rate limiters and the price file are shared state of their modules
   vi.resetModules();
   setupTests({
@@ -41,11 +46,12 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
-/** Copies an item for the pricer, and returns its price and the trade site with one listing per amount. */
+/** Copies an item for the pricer, and returns its price, the trade site with one listing per amount and the app's host. */
 async function price(text: string, amounts: number[]) {
   const site = new FakeTradeSite();
   site.offers = amounts.map((amount, at) => {
@@ -82,14 +88,15 @@ async function price(text: string, amounts: number[]) {
   pricer.startCopy("a");
   pricer.copied("a", text);
   await vi.advanceTimersByTimeAsync(10_000);
-  return { status: pricer.prices.value.get("a")?.status, site };
+  return { status: pricer.prices.value.get("a")?.status, site, Host };
 }
 
 it("searches a copied item once and prices it from the listings", async () => {
-  const { status, site } = await price(RareItem.rawText, [10, 12, 14]);
+  const { status, site, Host } = await price(RareItem.rawText, [10, 12, 14]);
 
   expect(status).toBe("priced");
   expect([site.searches.length, site.fetches.length]).toEqual([1, 1]);
+  expect(sentSamples(Host)).toMatchObject([{ sample: { source: "stash" } }]);
 });
 
 it("searches a fractured crafting base once, as its Base item tab, and gives it no price from two sellers", async () => {

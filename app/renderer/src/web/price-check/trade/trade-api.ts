@@ -64,7 +64,7 @@ export function useTradeApi() {
 
       const request = createTradeRequest(filters, stats, item);
       const { league } = filters.trade;
-      const share = startSample(item, request, league);
+      const share = startSample(item, request, league, "price-check");
       const _searchResult = await requestTradeResultList(request, league);
       if (_searchId !== searchId) {
         return;
