@@ -162,9 +162,9 @@ describe("a request of the app", () => {
       body: BODY,
       credentials: "include",
     });
-    expect(new Headers(init?.headers).get("Content-Type")).toBe(
-      "application/json",
-    );
+    const headers = new Headers(init?.headers);
+    expect(headers.get("Content-Type")).toBe("application/json");
+    expect(headers.get("X-Kalandra")).toBe("extension");
   });
 
   it.each([

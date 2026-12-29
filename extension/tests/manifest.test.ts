@@ -51,12 +51,20 @@ describe("the manifest", () => {
 
 describe("a request", () => {
   it.each([
-    ["www.pathofexile.com/api/trade2/search/Standard", "include", "extension"],
-    ["de.pathofexile.com/api/trade2/exchange/Standard", "include", "extension"],
+    [
+      "www.pathofexile.com/api/trade2/search/Standard",
+      "include",
+      "kalandra-web",
+    ],
+    [
+      "de.pathofexile.com/api/trade2/exchange/Standard",
+      "include",
+      "kalandra-web",
+    ],
     [
       "www.pathofexile.com/api/trade2/fetch/ab12,cd34?query=ef",
       "include",
-      "extension",
+      "kalandra-web",
     ],
     ["kalandra.ashoal.com/prices/standard.json", "omit", null],
   ])(
