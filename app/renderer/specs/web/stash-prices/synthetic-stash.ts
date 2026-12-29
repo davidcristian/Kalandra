@@ -160,9 +160,10 @@ export class SyntheticFrame implements PixelImage {
 
   // Video compression changes each pixel a little: the reference navy came out of a capture as (3, 6, 40)
   private setAt(at: number, color: Rgb, noise: number) {
-    for (let channel = 0; channel < 3; channel++) {
-      this.data[at + channel] = color[channel] + (this.next() * 2 - 1) * noise;
-    }
-    this.data[at + 3] = 255;
+    const { data } = this;
+    data[at] = color[0] + (this.next() * 2 - 1) * noise;
+    data[at + 1] = color[1] + (this.next() * 2 - 1) * noise;
+    data[at + 2] = color[2] + (this.next() * 2 - 1) * noise;
+    data[at + 3] = 255;
   }
 }

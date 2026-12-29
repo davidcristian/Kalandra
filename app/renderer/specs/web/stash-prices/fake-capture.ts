@@ -10,20 +10,24 @@ export function drawScaled(
   const width = Math.max(1, Math.round(area.width * area.scale));
   const height = Math.max(1, Math.round(area.height * area.scale));
   const data = new Uint8ClampedArray(width * height * 4);
+  const columns = Array.from(
+    { length: width },
+    (_, x) =>
+      Math.min(image.width - 1, Math.floor(((x + 0.5) * area.width) / width)) *
+      4,
+  );
   for (let y = 0; y < height; y++) {
     const from = Math.min(
       image.height - 1,
       Math.floor(((y + 0.5) * area.height) / height),
     );
     for (let x = 0; x < width; x++) {
-      const across = Math.min(
-        image.width - 1,
-        Math.floor(((x + 0.5) * area.width) / width),
-      );
-      const source = (from * image.width + across) * 4;
-      for (let channel = 0; channel < 4; channel++) {
-        data[(y * width + x) * 4 + channel] = image.data[source + channel];
-      }
+      const source = from * image.width * 4 + columns[x];
+      const to = (y * width + x) * 4;
+      data[to] = image.data[source];
+      data[to + 1] = image.data[source + 1];
+      data[to + 2] = image.data[source + 2];
+      data[to + 3] = image.data[source + 3];
     }
   }
   return { width, height, data };
