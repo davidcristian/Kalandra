@@ -6,13 +6,19 @@ import { priceCheckDefault } from "@/web/price-check/default-settings";
 /** What the pricing code reads from the config. */
 type UsedConfig = Pick<
   Config,
-  "language" | "realm" | "preferredTradeSite" | "accountName" | "widgets"
+  | "language"
+  | "realm"
+  | "preferredTradeSite"
+  | "newTradeSite"
+  | "accountName"
+  | "widgets"
 >;
 
 const config: UsedConfig = {
   language: "en",
   realm: "pc-ggg",
   preferredTradeSite: "default",
+  newTradeSite: false,
   accountName: "",
   widgets: [priceCheckDefault()],
 };

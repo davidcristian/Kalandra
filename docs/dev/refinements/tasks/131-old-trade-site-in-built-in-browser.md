@@ -22,3 +22,5 @@ language.
 ## History
 
 - 2026-12-23: Filed with the change that opens the new site in the default browser.
+- 2026-12-29: The Debug page got **Search on the new trade site (experimental)**, off by default, which moves the searches and the built-in browser to
+  `pathofexile2.com/api/trade`. That API answered a request without a sign-in with 401. Nobody has searched there with one yet.

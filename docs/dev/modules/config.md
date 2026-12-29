@@ -16,7 +16,7 @@ old one and keep that file, so a saved config must survive every update: this is
 - `Config` is the type of the whole config. Its fields: `configVersion`, `leagueId?`, `overlayKey`,
   `overlayBackground`, `overlayBackgroundClose`, `overlayAlwaysClose`, `alwaysShowOverlay`, `disableSettingsAnimation`, `autoSaveSettings`, `hideOverlayOnBlur`, `restoreClipboard`,
   `showAttachNotification`, `commands` (each with `text`, `hotkey` and `send`), `clientLog`,
-  `windowTitle`, `logKeys`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `realm`, `fontSize`,
+  `windowTitle`, `logKeys`, `accountName`, `stashScroll`, `language`, `preferredTradeSite`, `newTradeSite`, `realm`, `fontSize`,
   `widgets`, `logItems` (whether the Library widget can write items to a CSV file), `exactGemLevels`,
   `tipsFrequency` (a `TipsFrequency`) and `readClientLog`.
 - `defaultConfig()` returns a new default config with `configVersion` 78. Among its defaults: `overlayKey` is
@@ -118,7 +118,7 @@ old one and keep that file, so a saved config must survive every update: this is
   [ipc.md](ipc.md) lists each field and each action with the setting it comes from.
 - `poeWebApi()` returns the trade site host: `www.pathofexile.com` when `preferredTradeSite` is `www`, and
   otherwise `tradeHost(language, realm)` from `trade-host.ts`, the site for `language`, with `pathofexile.tw` for
-  `cmn-Hant` on the `pc-garena` realm. `tradeSite(config)` returns the site that links open, undefined on `pc-garena`.
+  `cmn-Hant` on the `pc-garena` realm. While `newTradeSite` is on, the searches go to `pathofexile2.com` in place of `www.pathofexile.com` (`trade/search-site.ts`). `tradeSite(config)` returns the site that links open, undefined on `pc-garena`.
 
 `app/renderer/src/web/overlay/widgets.ts` and the widget folders:
 

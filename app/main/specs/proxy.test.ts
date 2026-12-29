@@ -198,6 +198,17 @@ describe("the /proxy route", () => {
     expect(Object.keys(forwarded.headers)).not.toContain("cookie");
   });
 
+  it("sends the session's cookies to the new trade site too, whose searches need its sign-in", async () => {
+    const path = "/proxy/pathofexile2.com/api/trade/search/Standard";
+    const reply = await get(port, path, { [PROXY_HEADER]: "1" });
+
+    const forwarded = JSON.parse(reply.body) as ForwardedRequest;
+    expect(forwarded.url).toBe(
+      "https://pathofexile2.com/api/trade/search/Standard",
+    );
+    expect(forwarded.useSessionCookies).toBe(true);
+  });
+
   it("sends no cookies to kalandra.ashoal.com, which is not a trade site", async () => {
     const reply = await get(port, "/proxy/kalandra.ashoal.com/api", {
       [PROXY_HEADER]: "1",
@@ -340,14 +351,16 @@ describe("a request with the sender browser", () => {
     expect(electron.forwarded).toEqual([]);
   });
 
-  it.each(["pathofexile.tw", "poe.kakaogames.com", "kalandra.ashoal.com"])(
-    "never goes to %s, which has no part in the sign-in",
-    async (host) => {
-      const path = `/proxy/${host}/api/trade2/search/Standard`;
-      await expect(get(port, path, HEADERS)).rejects.toThrow();
-      expect([...browser.requests, ...electron.forwarded]).toEqual([]);
-    },
-  );
+  it.each([
+    "pathofexile.tw",
+    "poe.kakaogames.com",
+    "pathofexile2.com",
+    "kalandra.ashoal.com",
+  ])("never goes to %s, which has no part in the sign-in", async (host) => {
+    const path = `/proxy/${host}/api/trade2/search/Standard`;
+    await expect(get(port, path, HEADERS)).rejects.toThrow();
+    expect([...browser.requests, ...electron.forwarded]).toEqual([]);
+  });
 
   it("ends when its body is far longer than a search", async () => {
     const body = "x".repeat(1024 * 1024 + 1);

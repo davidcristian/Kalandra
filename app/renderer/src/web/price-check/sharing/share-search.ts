@@ -7,7 +7,7 @@ import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { isPrivateLeague } from "@/web/background/Leagues";
 import { logToMain } from "@/web/background/log-to-main";
-import { getTradeEndpoint } from "../trade/common";
+import { tradeApi } from "../trade/search-site";
 import type { TradeRequest } from "../trade/trade-request";
 import {
   buildSample,
@@ -46,7 +46,7 @@ function sourceOf(item: ParsedItem, source: SampleOrigin): SampleSource {
     ...countSearch(item),
     app: Host.version.value,
     source,
-    site: getTradeEndpoint(),
+    site: tradeApi().host,
     language,
     realm,
   };

@@ -174,6 +174,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     stashScroll: false,
     language: "en",
     preferredTradeSite: "default",
+    newTradeSite: false,
     realm: "pc-ggg",
     widgets: [priceCheckWidgetMock()],
     fontSize: 12,

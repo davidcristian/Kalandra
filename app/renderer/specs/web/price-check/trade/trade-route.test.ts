@@ -11,8 +11,10 @@ const SEARCH = "www.pathofexile.com/api/trade2/search/Standard";
 const CONNECTED = { ...NO_LINK, isConnected: true };
 
 let site = "www.pathofexile.com";
+let newTradeSite = false;
 vi.mock("@/web/Config", () => ({
   AppConfig: () => ({
+    newTradeSite,
     widgets: [{ wmType: "price-check", apiLatencySeconds: 0 }],
   }),
   poeWebApi: () => site,
@@ -82,6 +84,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   [sent, signedIn, unsent, counted] = [[], ["browser"], [], []];
   site = "www.pathofexile.com";
+  newTradeSite = false;
   Host.browserLink.value = CONNECTED;
   vi.mocked(Host.proxy).mockImplementation(proxy);
   vi.resetModules();
@@ -129,6 +132,19 @@ describe("the user's searches", () => {
     expect(sent.at(-1)).toEqual([
       "de.pathofexile.com/api/trade2/search/Standard",
       "browser",
+    ]);
+  });
+
+  it("go to the new trade site from the app when the user tries it, but only in place of the English one", async () => {
+    await search();
+    newTradeSite = true;
+    await search();
+    site = "de.pathofexile.com";
+    await search();
+    expect(sent).toEqual([
+      [SEARCH, "main"],
+      ["pathofexile2.com/api/trade/search/Standard", "main"],
+      ["de.pathofexile.com/api/trade2/search/Standard", "browser"],
     ]);
   });
 

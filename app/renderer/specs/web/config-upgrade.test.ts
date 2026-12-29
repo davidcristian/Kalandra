@@ -945,6 +945,17 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([undefined, true])(
+    "leaves the new trade site off in a version 78 config, and keeps it at %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(config.newTradeSite).toBe(false);
+      Object.assign(config, { newTradeSite: saved, configVersion: 78 });
+
+      expect(upgrade(asSaved(config)).newTradeSite).toBe(saved ?? false);
+    },
+  );
+
   it.each([undefined, false])(
     "turns on the browser link in a version 77 config, and keeps it at %s",
     (saved) => {

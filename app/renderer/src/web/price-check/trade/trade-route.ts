@@ -9,12 +9,12 @@ import { NOT_SENT_HEADER, type RequestSender } from "@ipc/request-sender";
 import { Host } from "@/web/background/IPC";
 import {
   adjustRateLimits,
-  getTradeEndpoint,
   preventQueueCreation,
   RATE_LIMIT_RULES,
   startLimits,
 } from "./common";
 import { RateLimiter } from "./RateLimiter";
+import { tradeApi } from "./search-site";
 
 type TradeRequestKind = keyof typeof RATE_LIMIT_RULES;
 /** What asks for a request. Only a request of `main`, which the user started, can go through the browser. */
@@ -39,7 +39,7 @@ let recheckAt = 0;
 function usesBrowser(kind: TradeRequestKind): boolean {
   const { isConnected, isSignedIn } = Host.browserLink.value;
   if (!isConnected || isAppSignedIn[kind] !== false) return false;
-  if (!isLinkedSite(getTradeEndpoint())) return false;
+  if (!isLinkedSite(tradeApi().host)) return false;
   return isSignedIn !== false || Date.now() >= recheckAt;
 }
 
@@ -69,7 +69,7 @@ function countAlso(limits: Set<RateLimiter>): void {
   for (const limiter of limits) limiter.addHits(1);
 }
 
-/** Sends a request to `/api/trade2/<path>` of the trade site when its limits allow it. */
+/** Sends a request to `<path>` of the trade site's API when its limits allow it. */
 export async function sendTradeRequest(
   kind: TradeRequestKind,
   path: string,
@@ -78,9 +78,10 @@ export async function sendTradeRequest(
 ): Promise<Response> {
   const limits = tradeLimits(kind, sender);
   const isBrowser = limits === BROWSER_LIMITS[kind];
+  const api = tradeApi();
   await RateLimiter.waitMulti(limits);
   const response = await Host.proxy(
-    `${getTradeEndpoint()}/api/trade2/${path}`,
+    `${api.host}${api.path}/${path}`,
     init,
     isBrowser ? "browser" : sender,
   );

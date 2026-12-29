@@ -132,6 +132,14 @@ describe("the Trade button", () => {
     expect(defaultBrowser[0]).toContain("/trade2/search/poe2/Standard/abc");
   });
 
+  it("opens the new site in the built-in browser too while the searches go there, for its sign-in", async () => {
+    await open(testPages().search("abc123"), false, { newTradeSite: true });
+
+    expect(builtIn).toEqual([
+      "https://pathofexile2.com/trade/search/poe2/Standard/abc123",
+    ]);
+  });
+
   it("opens the old site in the built-in browser, whose sign-in the searches use", async () => {
     const page = testPages().search();
 

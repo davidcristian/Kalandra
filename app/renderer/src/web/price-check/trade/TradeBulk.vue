@@ -257,9 +257,9 @@ export default defineComponent({
       },
       showSeller: computed(() => widget.value.showSeller),
       getTradePage,
-      openTradeLink() {
+      async openTradeLink() {
         showBrowser(
-          builtInBrowserLink(
+          await builtInBrowserLink(
             exchangePage(props.filters, props.item, ["mirror"]),
           ),
         );

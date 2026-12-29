@@ -274,7 +274,8 @@
     "poe_log_file": "PoE 로그 파일",
     "restore_clipboard": "클립보드 복사 내용 복구",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
-    "debug_hotkeys": "모든 키 스트로크 기록"
+    "debug_hotkeys": "모든 키 스트로크 기록",
+    "new_trade_site": "새 거래 사이트에서 검색 (실험적)"
   },
   "price_check": {
     "name": "가격 체크",

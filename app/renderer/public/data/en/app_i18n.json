@@ -425,6 +425,7 @@
     "restore_clipboard": "Restore clipboard",
     "show_overlay_ready": "Show a notification when the Overlay detects a PoE window",
     "debug_hotkeys": "Record all key presses",
+    "new_trade_site": "Search on the new trade site (experimental)",
     "preferred_trade_site": "Preferred trade site",
     "log_items": "Enable the Library widget (logs items to a CSV file)",
     "log_items_folder": "Saved to {folder} while a session runs.",

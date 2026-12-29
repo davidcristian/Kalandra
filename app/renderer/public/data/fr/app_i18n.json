@@ -317,6 +317,7 @@
     "restore_clipboard": "Restaurer le presse-papiers",
     "show_overlay_ready": "Afficher une notification lorsque la superposition détecte une fenêtre PoE",
     "debug_hotkeys": "Enregistrer toutes les pressions de touches",
+    "new_trade_site": "Rechercher sur le nouveau site de commerce (expérimental)",
     "preferred_trade_site": "Site de commerce préféré",
     "help": "Aide",
     "show_tips_frequency": "Fréquence d'affichage des astuces lors de la vérification des prix",

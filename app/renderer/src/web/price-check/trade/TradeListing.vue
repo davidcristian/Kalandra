@@ -215,8 +215,8 @@ export default defineComponent({
       }),
       showSeller: computed(() => widget.value.showSeller),
       getTradePage,
-      openTradeLink() {
-        showBrowser(builtInBrowserLink(getTradePage()));
+      async openTradeLink() {
+        showBrowser(await builtInBrowserLink(getTradePage()));
       },
       isGem: computed(
         () => props.item.category && GEM.has(props.item.category),

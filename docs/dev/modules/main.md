@@ -56,7 +56,7 @@ The entry, the server and the app services, in `app/main/src/`:
   listens on `fallback`. It resolves the address it listens on, and rejects when `address` is `fallback`.
   `startServer()` passes the defaults as `fallback` and logs the error. `pageUrl(address)` returns the page's address
   for a browser: `localhost` for `127.0.0.1`, `0.0.0.0` and `::`, else the address, an IPv6 one in brackets.
-- `proxy.ts`: `HttpProxy` forwards `/proxy/<host>/<path>` for the hosts in `PROXY_HOSTS`: the nine official trade sites
+- `proxy.ts`: `HttpProxy` forwards `/proxy/<host>/<path>` for the hosts in `PROXY_HOSTS`: the nine official trade sites, `pathofexile2.com`
   (`official: true`) and `kalandra.ashoal.com`. `isTradeSiteUrl(url)` returns whether a URL is an `https:` address on an
   official trade site. It returns 403 for a request without the `x-kalandra-proxy` header, which `Host.proxy()` sends
   and a page on another site cannot ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)). It drops

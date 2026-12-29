@@ -71,7 +71,7 @@ describe("the Browser button of a failed bulk search", () => {
     async (builtinBrowser) => {
       const tradeBulk = await renderTradeBulk(builtinBrowser);
 
-      tradeBulk.openTradeLink();
+      await tradeBulk.openTradeLink();
 
       expect(defaultBrowser).toEqual([]);
       expect(builtIn).toHaveLength(1);

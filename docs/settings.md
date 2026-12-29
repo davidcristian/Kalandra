@@ -180,6 +180,7 @@ not load from the trade site. Add the log when you
 | Label | Default | What it changes |
 | --- | --- | --- |
 | **Record all key presses** | Off | When on, Kalandra writes each key press and release to the log while the game window is active, and the action of each hotkey it runs. It records no key while the overlay or another program is active. It does record the text you type in the game's chat, so read the log before you post it. While the overlay is not active, the last lines of the log show over the game. Use it to check which keys reach Kalandra. |
+| **Search on the new trade site (experimental)** | Off | When on, Kalandra searches on `pathofexile2.com` instead of the older `www.pathofexile.com`. The new site needs a sign-in of its own, in the [built-in browser](/price-check#built-in-browser), and it doesn't use the sign-in of your own browser. The setting shows only while the searches use the English site. |
 
 ## About
 

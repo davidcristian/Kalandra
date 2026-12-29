@@ -64,7 +64,7 @@ export default defineComponent({
         if (isExternal) {
           window.open(await defaultBrowserLink(page));
         } else {
-          showBrowser(builtInBrowserLink(page));
+          showBrowser(await builtInBrowserLink(page));
         }
       },
     };

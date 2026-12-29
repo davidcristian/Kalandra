@@ -3,6 +3,7 @@ import { AppConfig } from "@/web/Config";
 import { tradeSite } from "@/web/trade-host";
 import type { ItemFilters, StatFilter } from "../filters/interfaces";
 import { getTradeEndpoint } from "./common";
+import { usesNewSite } from "./search-site";
 import { createTradeRequest as createExchangeRequest } from "./pathofexile-bulk";
 import { createTradeRequest } from "./pathofexile-trade";
 
@@ -51,10 +52,14 @@ export function exchangePage(
 }
 
 /**
- * Returns the page's address on the old trade site, for the built-in browser.
- * The searches use the sign-in of that site's host, and the new site has its own.
+ * Returns the page's address for the built-in browser: on the site that gets the searches, since they use the sign-in of
+ * its host.
  */
-export function builtInBrowserLink(page: TradePage): string {
+export async function builtInBrowserLink(page: TradePage): Promise<string> {
+  return usesNewSite() ? await defaultBrowserLink(page) : oldSiteLink(page);
+}
+
+function oldSiteLink(page: TradePage): string {
   const address = `https://${getTradeEndpoint()}/trade2/${page.kind}/poe2/${page.league}`;
   return page.id === undefined
     ? `${address}?q=${JSON.stringify(page.oldQuery)}`
@@ -64,7 +69,7 @@ export function builtInBrowserLink(page: TradePage): string {
 /** Returns the page's address for the default browser. */
 export async function defaultBrowserLink(page: TradePage): Promise<string> {
   const site = tradeSite(AppConfig());
-  if (site === undefined) return builtInBrowserLink(page);
+  if (site === undefined) return oldSiteLink(page);
   const id = page.id ?? (await encodeQuery(page.query));
   return `${site}/${page.kind}/poe2/${encodeURIComponent(page.league)}/${id}`;
 }

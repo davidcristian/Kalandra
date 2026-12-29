@@ -161,6 +161,8 @@ export interface Config {
   stashScroll: boolean;
   language: "en" | "ru" | "cmn-Hant" | "ko" | "ja" | "de" | "es" | "pt" | "fr";
   preferredTradeSite: "default" | "www";
+  /** Whether the English searches go to Path of Exile 2's own trade site, to try it. */
+  newTradeSite: boolean;
   realm: "pc-ggg" | "pc-garena";
   widgets: widget.Widget[];
   fontSize: number;
@@ -181,7 +183,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 78,
+  configVersion: 79,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -231,6 +233,7 @@ export const defaultConfig = (): Config => ({
   stashScroll: true,
   language: "en",
   preferredTradeSite: "default",
+  newTradeSite: false,
   realm: "pc-ggg",
   fontSize: DEFAULT_FONT_SIZE,
   widgets: widgetRegistry.widgets.reduce<widget.Widget[]>(
@@ -942,6 +945,11 @@ export function upgradeConfig(_config: Config): Config {
       if (widget.wmType === "price-check") widget.browserLink ??= true;
     }
     config.configVersion = 78;
+  }
+
+  if (config.configVersion < 79) {
+    config.newTradeSite ??= false;
+    config.configVersion = 79;
   }
 
   return config as Config;
