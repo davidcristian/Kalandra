@@ -93,6 +93,8 @@ replaces it with `vi.mock("electron", ...)`.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
   each platform, and reads the window it grants and the log lines. `reading-input.test.ts` and `button-shield.test.ts` test
   the input over what it showed ([stash-detection.md](stash-detection.md)).
+- `administrator.test.ts` reads the rights from a fake Windows, and on Windows once from the real one, and sends them to pages
+  that load.
 - `overlay-browser-window.test.ts` hides and shows `OverlayBrowserWindow` over a fake `BrowserWindow` on each platform.
 - `taskbar-flag.test.ts` runs `showTaskbarBeside` with a fake Windows, and on Windows once with the real one. `user32.test.ts`
   reads the calls that `openUser32()` makes.

@@ -230,7 +230,8 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 
 - **Setting:** **Enable price overlay**, and **Enable Expedition prices (Windows)** on the Expedition prices page. Save.
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
-- **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines.
+- **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines. As administrator,
+  `warn [GameCapture] Kalandra runs as administrator` comes at the start.
 
 ## After the check
 

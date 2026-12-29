@@ -278,6 +278,18 @@ describe("Host.focus", () => {
   });
 });
 
+describe("Host.isAdministrator", () => {
+  it("is true once main says so", () => {
+    expect(Host.isAdministrator.value).toBe(false);
+
+    socket().receive({
+      name: "MAIN->OVERLAY::runs-as-administrator",
+      payload: undefined,
+    });
+    expect(Host.isAdministrator.value).toBe(true);
+  });
+});
+
 describe("Host.getConfig", () => {
   it("returns the saved config and keeps main's version and updater state", async () => {
     const state: HostState = {

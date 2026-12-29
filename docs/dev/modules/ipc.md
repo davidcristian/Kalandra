@@ -51,6 +51,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `OVERLAY->MAIN::reading-shown` | `buttons`, `closeOnClick`, `closeOnWheel`; or null | `useScreenReader()` | `ReadingInput` ([stash-detection.md](stash-detection.md)) |
 | `MAIN->OVERLAY::controller-state` | `pads`, each Xbox controller's `buttons` and `isStickMoved` | `XboxControllers`, at each change ([renderer-controller.md](renderer-controller.md)) | `startControllerActions()` |
 | `OVERLAY->MAIN::controller-press` | `buttons`, of one of the `controllerActions` | `startControllerActions()` ([renderer-controller.md](renderer-controller.md)) | `Shortcuts` |
+| `MAIN->OVERLAY::runs-as-administrator` | none | `reportAdministrator()`, after each `update-host-config`, only with administrator rights ([stash-detection.md](stash-detection.md)) | `Host` (`Host.isAdministrator`) |
 | `MAIN->OVERLAY::close-reading` | none | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-overlay` | `byController` | `usePricingMode()`, `useControllerPrices()` | `OverlayWindow.assertOverlayActive()`, and `ItemCopier` for a controller |
 | `OVERLAY->MAIN::copy-item` | `id` of the clicked item, `at`: where main puts the mouse for a controller, or null | `usePricingMode()` | `ItemCopier` ([stash-pricing-mode.md](stash-pricing-mode.md)) |

@@ -608,6 +608,7 @@
     "no_panel": "No Expedition rewards found. Open a Remnant and press {key}.",
     "nothing_found": "Nothing to price found.",
     "failed": "Could not read the screen: {error}",
+    "administrator": "Could not read the screen. Restart Kalandra and the game without administrator rights.",
     "press_remnant": "Press {key} at a Remnant to show prices",
     "stash_reminder": "Remind me of the hotkey in my hideout",
     "remnant_reminder": "Remind me of the hotkey in logbooks"

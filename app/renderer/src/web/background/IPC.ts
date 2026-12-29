@@ -45,6 +45,8 @@ class HostTransport {
   unregisteredHotkeys = shallowRef<UnregisteredHotkey[]>([]);
   /** What is wrong with the game's log, as main sent it last. */
   logProblem = shallowRef<LogProblem | null>(null);
+  /** Whether main says that Kalandra runs as administrator. */
+  isAdministrator = shallowRef(false);
   /** Whether a browser with the extension is connected, and signed in to the trade site. */
   browserLink = shallowRef<BrowserLinkState>(NO_LINK);
   /** Why main sent no saved config at start although config.json exists, which the start message names. */
@@ -72,6 +74,9 @@ class HostTransport {
     });
     this.onEvent("MAIN->CLIENT::log-problem", ({ problem }) => {
       this.logProblem.value = problem;
+    });
+    this.onEvent("MAIN->OVERLAY::runs-as-administrator", () => {
+      this.isAdministrator.value = true;
     });
     this.onEvent("MAIN->CLIENT::browser-link", (state) => {
       this.browserLink.value = state;

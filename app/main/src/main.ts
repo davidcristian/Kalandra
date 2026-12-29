@@ -16,6 +16,7 @@ import { logRendererEntries } from "./renderer-log";
 import { passHostConfig } from "./host-config";
 import { GameCapture } from "./windowing/GameCapture";
 import { TextReader } from "./windowing/TextReader";
+import { reportAdministrator } from "./windowing/administrator";
 import { ButtonShield } from "./windowing/ButtonShield";
 import { CursorMover } from "./windowing/CursorMover";
 import { ItemCopier } from "./windowing/ItemCopier";
@@ -133,6 +134,7 @@ void startWhenReady(
         shortcuts.copyItemText,
         new CursorMover(logger),
       );
+      reportAdministrator(eventPipe, logger);
       passHostConfig(eventPipe, {
         overlay,
         shortcuts,

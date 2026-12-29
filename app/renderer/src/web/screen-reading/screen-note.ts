@@ -8,6 +8,7 @@ export interface ScreenNote {
     | "screen_reading.no_panel"
     | "screen_reading.nothing_found"
     | "screen_reading.failed"
+    | "screen_reading.administrator"
     | "appraiser.blocked";
   error?: string;
 }

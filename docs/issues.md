@@ -60,6 +60,26 @@ Turn off **Restore clipboard** on the **Hotkeys** settings page. When it is on, 
 the previous clipboard text back after each price check, unless that text was item text. If that text is a whisper
 copied from the trade site, a trade tool that watches the clipboard for whispers sends it again.
 
+## Price overlay
+
+### The stash, Ritual or Expedition prices cannot read the screen
+
+The message at the right edge says "Could not read the screen", with `Could not start video source` or a request to restart
+without administrator rights. Windows then gave Kalandra no picture of the game window, which these prices need. The
+price check needs none, so it can still work.
+
+The known cause is that Kalandra or the game runs as administrator. Run both without:
+
+1. Quit Kalandra, the game, and Steam if it starts the game. A program that starts another one passes its
+   administrator rights on.
+2. For each of them, right-click the program file or its shortcut, click **Properties**, and uncheck **Run this program as an
+   administrator** on the **Compatibility** tab.
+3. Start them again.
+
+To check, open the **Details** page of Task Manager, right-click a column header, click **Select columns** and check
+**Elevated**. The column says `Yes` for a program with administrator rights. If it says `No` for both,
+[open an issue](https://github.com/davidcristian/Kalandra/issues) with that and the lines from the **Debug** settings page.
+
 ## Overlay and tray
 
 ### A stopwatch or another widget stays on the screen

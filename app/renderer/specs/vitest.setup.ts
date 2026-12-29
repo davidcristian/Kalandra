@@ -127,6 +127,7 @@ vi.mock("@/web/background/IPC", () => ({
       value: { isConnected: false, isSignedIn: null, isAppSignedIn: false },
     },
     logProblem: { value: null },
+    isAdministrator: { value: false },
     csvFolder: { value: "" },
     importSettings: vi.fn(async () => "{}"),
     logs: { value: "" },

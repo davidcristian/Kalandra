@@ -77,7 +77,7 @@ If nothing shows, a message says why:
 | Message | What to do |
 | --- | --- |
 | No stash tab found. | Open the tab and press the hotkey again. If the tab is open, [adjust the position](#adjust-the-position). |
-| Could not read the screen: | `Invalid capture constraints` means that **PoE window title** on the General page is wrong, or that the game runs as administrator: then start Kalandra as administrator too. |
+| Could not read the screen: | `Invalid capture constraints` means that **PoE window title** on the General page is wrong or the game is minimized. `Could not start video source` or a request to restart: [run Kalandra and the game without administrator rights](/issues#the-stash-ritual-or-expedition-prices-cannot-read-the-screen). |
 
 ## Settings
 

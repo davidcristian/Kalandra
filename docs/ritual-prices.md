@@ -30,4 +30,5 @@ Change the hotkey on the [Price overlay](/settings#price-overlay) page. An item 
 
 - The place of the window comes from 16:9 screenshots. On a wider screen Kalandra may not find it, and on Linux and macOS the bar can be beside it.
 - On Linux and macOS, the hotkey is for the Ritual in every map, also while no Favours window is open.
-- If no price shows, a message at the right edge says why. In towns and hideouts the hotkey is for the stash.
+- If no price shows, a message at the right edge says why. When it says that Kalandra could not read the screen, see
+  [Common issues](/issues#the-stash-ritual-or-expedition-prices-cannot-read-the-screen). In towns and hideouts the hotkey is for the stash.

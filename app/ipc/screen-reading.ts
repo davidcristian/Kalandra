@@ -92,7 +92,14 @@ interface IpcLogProblem {
   payload: { problem: LogProblem | null };
 }
 
+/** Kalandra runs as administrator, with which Windows can fail to give it a picture of the game window. */
+interface IpcRunsAsAdministrator {
+  name: "MAIN->OVERLAY::runs-as-administrator";
+  payload: undefined;
+}
+
 export type IpcScreenReading =
+  | IpcRunsAsAdministrator
   | IpcLogProblem
   | IpcLastArea
   | IpcReadingShown

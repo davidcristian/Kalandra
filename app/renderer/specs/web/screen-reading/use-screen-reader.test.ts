@@ -350,6 +350,31 @@ describe("the hotkey that reads the game window", () => {
     expect(rows.value).toHaveLength(5);
   });
 
+  it.each([
+    [true, "NotReadableError", "screen_reading.administrator"],
+    [true, "AbortError", "screen_reading.failed"],
+    [false, "NotReadableError", "screen_reading.failed"],
+  ])(
+    "names administrator rights as the cause: runs with them is %s, the error %s",
+    async (isAdministrator, name, text) => {
+      const { note } = await start();
+      const { Host } = await import("@/web/background/IPC");
+      Host.isAdministrator.value = isAdministrator;
+      game.failure = new DOMException("Could not start video source", name);
+      await press(PANEL);
+
+      expect(note.value?.text).toBe(text);
+      expect(game.readings).toBe(1);
+      expect(sent).toContainEqual({
+        name: "CLIENT->MAIN::log-entry",
+        payload: {
+          level: "warn",
+          message: "Cannot read the game window: Could not start video source",
+        },
+      });
+    },
+  );
+
   it.each<[string, Setup, string]>([
     [
       "both features are off",

@@ -26,6 +26,19 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
   `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
 
+### The rights of the two programs (`app/main/src/windowing/administrator.ts`)
+
+- `reportAdministrator(server, logger)` reads once whether Kalandra runs as administrator (`TokenElevation`, through `koffi`). If
+  so, it logs `warn [GameCapture] Kalandra runs as administrator` and sends the page `MAIN->OVERLAY::runs-as-administrator`.
+- With those rights, Electron fails to capture a window with `Could not start video source`, says
+  [its issue 42882](https://github.com/electron/electron/issues/42882), which nobody has checked with Kalandra.
+- When only the game has them, main finds the window, but `CreateForWindow` of Windows returns `0x80070005`, access denied, and
+  the page gets the same error. Measured on 2026-12-29 one step lower: Electron 44.9.3 at low integrity, and a normal window.
+- In the same test, a window that closed after main listed it gave that error (`NotReadableError`) too, a denied or
+  minimized one gave `Invalid capture constraints` (`AbortError`), and six captures right after each other worked.
+- Chromium 158 and newer, so Electron 46, tries an older method of capture after such a failure. That one can copy the
+  screen, so check that the overlay is not in its picture before that update.
+
 ### The hotkey in the page (`app/renderer/src/web/screen-reading/`)
 
 - `game-frame.ts`: `captureFrame(env)` asks for the capture, waits up to 3 seconds in all for its start and its first frame, copies it and stops
@@ -45,7 +58,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
-  find or why it failed. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+  find or why it failed. After a `NotReadableError` with administrator rights it asks to restart without them. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
   (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
   of them on when none is. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.
