@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/main/build/icons/512x512.png" alt="Mirror of Kalandra" width="160">
+<img src="app/main/build/icons/512x512.png" alt="The icon of Kalandra, a mirror in a gold frame" width="160">
 
 # Kalandra
 
