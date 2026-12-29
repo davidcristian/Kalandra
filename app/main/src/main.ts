@@ -27,6 +27,7 @@ import { OverlayWindow } from "./windowing/OverlayWindow";
 import { SettingsWindow } from "./windowing/SettingsWindow";
 import { Shortcuts } from "./shortcuts/Shortcuts";
 import { XboxControllers } from "./shortcuts/XboxControllers";
+import { AccountLink } from "./account/AccountLink";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
 import { BrowserLink } from "./browser-link";
@@ -89,6 +90,8 @@ void startWhenReady(
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe, logger);
     const browserLink = new BrowserLink(eventPipe, logger);
+    const account = new AccountLink(eventPipe, logger);
+    void account.start(); // It logs its own failure
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
     new HttpProxy(httpRoutes, logger, browserLink);
     addFileUploadRoutes(httpRoutes, logger);
@@ -149,7 +152,13 @@ void startWhenReady(
       uIOhook.start();
       let address: ListenAddress;
       try {
-        address = await startServer(appUpdater, logger, overlay, browserLink);
+        address = await startServer(
+          appUpdater,
+          logger,
+          overlay,
+          browserLink,
+          account,
+        );
       } catch (error) {
         dialog.showErrorBox(
           "Kalandra cannot start",

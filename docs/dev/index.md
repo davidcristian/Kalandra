@@ -37,6 +37,7 @@ the rules for writing, numbering and editing one, including the row each new rec
 | [ADR-0017: A browser extension sends the trade requests of the website's stash page](adr/ADR-0017-browser-extension-for-the-website.md) | `extension/` imports the app's pricing code; in no store, with its zip in each release; one search for a click at most, the app's limits, the browser's sign-in to the trade site, and only two sites |
 | [ADR-0018: The appraiser is one folder that the server can turn off](adr/ADR-0018-appraiser-can-be-removed.md) | The searches in the background live in one folder, need `prices/switches.json` of the price service to say `true`, and name themselves `kalandra-queue` |
 | [ADR-0019: The user's searches can use the sign-in of their browser](adr/ADR-0019-searches-through-the-browser.md) | The browser extension sends them, so no code reads the cookie; never a search that no click started; limits for each sign-in; one port that accepts only the extension |
+| [ADR-0020: The app signs in to Kalandra's website through the browser](adr/ADR-0020-sign-in-through-the-website.md) | The user confirms in their browser, which brings a one-time code to a port of this computer; main alone has the key, encrypted by the system; no request without a sign-in |
 
 ## Contracts
 
@@ -53,6 +54,7 @@ contract, its invariants, its dependencies and its tests:
 | [settings-window.md](modules/settings-window.md) | The settings in a window of their own, which the tray item opens without the game |
 | [extension.md](modules/extension.md) | `extension/`: the browser extension of the website's stash page, its messages, how it loads an account's listings, its build and its tests |
 | [gamedata.md](modules/gamedata.md) | `tools/gamedata/`, the Python game data generator: its flags, its inputs, the image modes, the three files it writes per language, and its tests |
+| [account.md](modules/account.md) | `app/main/src/account/`: the sign-in to Kalandra's website through the browser, and the key that main keeps for it |
 | [ipc.md](modules/ipc.md) | `app/ipc/`: every `IpcEvent` with its payload, sender and handler, each `HostConfig` field, the `ShortcutAction` types, and the key tables in `KeyToCode.ts` |
 | [main.md](modules/main.md) | `app/main/`, the Electron main process: the entry, the server and the proxy, the logger, updater and tray, the hotkeys and the clipboard, the overlay window, and the files under `apt-data` |
 | [price-service.md](modules/price-service.md) | `services/prices/`: the files each cycle writes, the price file format and why its key order is a format, `namespaceMap.json`, the environment variables, its requests to poe.ninja, and the app side |

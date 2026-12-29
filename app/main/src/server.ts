@@ -23,6 +23,7 @@ import { sendFile } from "./served-file";
 import { isAllowedRequest } from "./request-origin";
 import { clientLogWriter } from "./client-log-writer";
 import { CONTENT_SECURITY_POLICY } from "../../renderer/content-security-policy";
+import type { AccountLink } from "./account/AccountLink";
 import type { AppUpdater } from "./AppUpdater";
 import type { BrowserLink } from "./browser-link";
 import type { Logger } from "./RemoteLogger";
@@ -184,6 +185,7 @@ export async function startServer(
   logger: Logger,
   overlay: Pick<OverlayWindow, "focus">,
   browserLink: Pick<BrowserLink, "state">,
+  account: Pick<AccountLink, "state">,
 ): Promise<ListenAddress> {
   const configStore = new ConfigStore(eventPipe, logger);
   addSettingsImportRoutes(httpRoutes, logger, async () => {
@@ -253,28 +255,17 @@ export async function startServer(
         });
       }
     });
-    const send = (event: IpcEvent) => {
-      socket.send(JSON.stringify(event));
-    };
-    send({
-      name: "MAIN->CLIENT::log-entry",
-      payload: { message: logger.history },
-    });
-    // The first update check starts before the page loads, so the state can change after GET /config
-    send({
-      name: "MAIN->CLIENT::updater-state",
-      payload: appUpdater.info,
-    });
-    // It is sent to all pages only when it changes
-    send({
-      name: "MAIN->CLIENT::browser-link",
-      payload: browserLink.state,
-    });
-    // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
-    send({
-      name: "MAIN->OVERLAY::focus-change",
-      payload: overlay.focus,
-    });
+    const current: IpcEvent[] = [
+      { name: "MAIN->CLIENT::log-entry", payload: { message: logger.history } },
+      // The first update check starts before the page loads, so the state can change after GET /config
+      { name: "MAIN->CLIENT::updater-state", payload: appUpdater.info },
+      // These two are sent to all pages only when they change
+      { name: "MAIN->CLIENT::browser-link", payload: browserLink.state },
+      { name: "MAIN->CLIENT::account", payload: account.state },
+      // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
+      { name: "MAIN->OVERLAY::focus-change", payload: overlay.focus },
+    ];
+    for (const event of current) socket.send(JSON.stringify(event));
   });
 
   httpRoutes.addListener("request", (req, res) => {

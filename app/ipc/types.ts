@@ -99,6 +99,7 @@ export type IpcEvent =
   | import("./text-reading").IpcTextRead
   | import("./screen-reading").IpcScreenReading
   | import("./browser-link").IpcBrowserLink
+  | import("./account").IpcAccountEvent
   | import("./renderer-log").IpcRendererLogEntry;
 
 export type IpcEventPayload<

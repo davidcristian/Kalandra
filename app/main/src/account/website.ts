@@ -1,0 +1,90 @@
+import { net } from "electron";
+import type { Account } from "../../../ipc/account";
+
+const ANSWER_MS = 15_000;
+
+/** The website's address. A dev run uses the test site, or the address in KALANDRA_SITE. */
+export function websiteUrl(): string {
+  // The build replaces exactly this text, so it cannot be read through a variable
+  if (!process.env.VITE_DEV_SERVER_URL) return "https://kalandra.ashoal.com";
+  return process.env.KALANDRA_SITE ?? "https://dev-kalandra.ashoal.com";
+}
+
+/** The website answered with a status that the caller did not expect. */
+export class WebsiteError extends Error {
+  override name = "WebsiteError";
+
+  constructor(readonly status: number) {
+    super(`the website answered ${status}`);
+  }
+}
+
+function readAccount(value: unknown): Account {
+  const { number, role, mustAnswer } = (value ?? {}) as Record<string, unknown>;
+  if (
+    typeof number !== "number" ||
+    typeof role !== "string" ||
+    typeof mustAnswer !== "boolean"
+  ) {
+    throw new Error("the website's answer has no account");
+  }
+  return { number, role, mustAnswer };
+}
+
+/** Sends the app's requests about its account to the website. No error has the key or the code in it. */
+export class Website {
+  constructor(
+    readonly url = websiteUrl(),
+    private readonly fetch: typeof net.fetch = async (input, init) =>
+      await net.fetch(input, init),
+  ) {}
+
+  /** Exchanges the browser's one-time code for a key. */
+  async keyFor(
+    code: string,
+    verifier: string,
+  ): Promise<{ key: string; account: Account }> {
+    const body = JSON.stringify({ code, verifier });
+    const response = await this.request("POST", "keys", { body });
+    if (!response.ok) throw new WebsiteError(response.status);
+    const { key, account } = ((await response.json()) ?? {}) as Record<
+      string,
+      unknown
+    >;
+    if (typeof key !== "string") throw new Error("the answer has no key");
+    return { key, account: readAccount(account) };
+  }
+
+  /** Returns the account that `key` opens, or null when the key has ended. */
+  async account(key: string): Promise<Account | null> {
+    const response = await this.request("GET", "account", { key });
+    if (response.status === 401) return null;
+    if (!response.ok) throw new WebsiteError(response.status);
+    return readAccount(await response.json());
+  }
+
+  /** Ends the key. */
+  async end(key: string): Promise<void> {
+    const response = await this.request("DELETE", "key", { key });
+    if (!response.ok) throw new WebsiteError(response.status);
+  }
+
+  private async request(
+    method: string,
+    path: string,
+    { key, body }: { key?: string; body?: string },
+  ): Promise<Response> {
+    return await this.fetch(`${this.url}/api/app/${path}`, {
+      method,
+      headers: {
+        ...(key !== undefined && { Authorization: `Bearer ${key}` }),
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+      },
+      ...(body !== undefined && { body }),
+      // The session has the cookies of the built-in browser, which the website does not need
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(ANSWER_MS),
+    });
+  }
+}

@@ -1,5 +1,6 @@
 import { present } from "@specs/present";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { SIGNED_OUT } from "@ipc/account";
 import { NO_LINK } from "@ipc/browser-link";
 import type { ConfigProblem } from "@ipc/config-problem";
 import type { HostState, IpcEvent } from "@ipc/types";
@@ -104,6 +105,15 @@ it("keeps the state of the browser link that main sent last", () => {
   const state = { ...NO_LINK, isConnected: true, isSignedIn: true };
   Host.selfDispatch({ name: "MAIN->CLIENT::browser-link", payload: state });
   expect(Host.browserLink.value).toEqual(state);
+});
+
+it("keeps the state of the account that main sent last", () => {
+  expect(Host.account.value).toEqual(SIGNED_OUT);
+  Host.selfDispatch({
+    name: "MAIN->CLIENT::account",
+    payload: { status: "waiting" },
+  });
+  expect(Host.account.value).toEqual({ status: "waiting" });
 });
 
 // main sends its history in one message when the page connects, then one message per entry

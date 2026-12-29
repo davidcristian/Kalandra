@@ -126,6 +126,7 @@ vi.mock("@/web/background/IPC", () => ({
     browserLink: {
       value: { isConnected: false, isSignedIn: null, isAppSignedIn: false },
     },
+    account: { value: { status: "signed-out", failed: false } },
     logProblem: { value: null },
     isAdministrator: { value: false },
     csvFolder: { value: "" },

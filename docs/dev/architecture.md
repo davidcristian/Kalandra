@@ -34,7 +34,7 @@ config and the game data move through them, the CI workflows, and where each par
   registers the hotkeys, presses keys in the game through `uiohook-napi`, reads the clipboard, places the overlay
   window over the game window through `electron-overlay-window`, reads and writes files under `apt-data`, follows
   the game's `Client.txt` log, reads the game's config file, checks for updates and shows the tray icon. It serves
-  the renderer and forwards the renderer's requests to the outside hosts. See [modules/main.md](modules/main.md).
+  the renderer and forwards the renderer's requests to the outside hosts. See [modules/main.md](modules/main.md) and, for the user's account, [modules/account.md](modules/account.md).
 - **renderer** (`app/renderer/src/`) is the user interface: a Vue 3 page built by Vite and styled with Tailwind. main
   loads it from its own server into the overlay window; with `--no-overlay`, or from the tray's Open in Browser
   item, it opens in a browser instead. Electron's sandbox is on (`app.enableSandbox()` in `app/main/src/main.ts`) and

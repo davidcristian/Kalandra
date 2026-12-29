@@ -1,5 +1,6 @@
 import childProcess from "child_process";
 import esbuild from "esbuild";
+import { buildValues } from "./values.mjs";
 
 const isDev = !process.argv.includes("--prod");
 
@@ -27,12 +28,7 @@ const mainContext = await esbuild.context({
   platform: "node",
   external: ["electron", "koffi", "uiohook-napi", "electron-overlay-window"],
   outdir: "dist",
-  define: {
-    "process.env.STATIC": isDev ? '"../build/icons"' : '"."',
-    "process.env.VITE_DEV_SERVER_URL": isDev
-      ? '"http://localhost:5173"'
-      : "null",
-  },
+  define: buildValues(isDev),
   plugins: isDev
     ? [
         {

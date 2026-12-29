@@ -53,6 +53,8 @@ You should see:
 
 Three more facts about a dev run:
 
+- **The account is on the test site of Kalandra's website.** `KALANDRA_SITE` gives another address, and the key is in
+  `account.dev.key` ([account.md](modules/account.md)).
 - **The config is its own file.** While `VITE_DEV_SERVER_URL` is set, `ConfigStore`
   (`app/main/src/host-files/ConfigStore.ts`) reads and writes `apt-data/config.dev.json` in Electron's
   `userData` folder, so a dev run never changes the installed app's `config.json`. Until the first

@@ -8,6 +8,15 @@
   "league": "League",
   "realm": "Realm",
   "realm_intl": "International",
+  "account": {
+    "signed_out": "Sign in with Discord to share price checks.",
+    "failed": "The sign-in did not work.",
+    "sign_in": "Sign in",
+    "waiting": "Finish the sign-in in your browser.",
+    "cancel": "Cancel",
+    "signed_in": "Signed in with Discord.",
+    "sign_out": "Sign out"
+  },
   "app": {
     "leagues_loading": "Loading leagues…",
     "leagues_failed": "Failed to load leagues",

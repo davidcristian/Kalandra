@@ -51,6 +51,18 @@ Maximum Rage, Rage on Melee Hit, the magnitude of ailments such as Bleeding, and
 A rare Waystone is searched by its bonuses: pack size, drop chance, monster rarity, monster effectiveness and item rarity.
 Its modifiers stay off. If that finds too few listings, turn off the bonuses you care about least.
 
+## Sign in with Discord
+
+The box at the bottom of the **Estimated value** page connects Kalandra to your account on Kalandra's website. You need it only to share
+price checks, and everything else works without it.
+
+1. Click **Sign in**. The website opens in your browser.
+2. Sign in there with Discord if you are not signed in yet, and click **Connect**.
+3. Go back to Kalandra. The box says **Signed in with Discord.**
+
+Kalandra gets a key for your account number and your role, and never your Discord password or name. It keeps the key encrypted on
+your computer. **Sign out** ends it, and so does **Disconnect** on the account page of the website.
+
 ## What the line shows
 
 For example: **Estimated value:** `~ 5 ex (5 ~ 6 ex)` **high reliability**, after a yellow exclamation mark.

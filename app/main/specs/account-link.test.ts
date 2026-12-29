@@ -1,0 +1,314 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type AccountState, SIGNED_OUT } from "../../ipc/account";
+import { AccountLink } from "../src/account/AccountLink";
+import type { KeyStore } from "../src/account/key-store";
+import { Website } from "../src/account/website";
+import { Logger } from "../src/RemoteLogger";
+import { FakeServer } from "./fake-server";
+import { FakeWebsite } from "./fake-website";
+import { get, getHeaders } from "./request";
+
+vi.mock("electron", () => ({ net: {}, shell: {}, safeStorage: {}, app: {} }));
+
+const SITE = "https://site.example";
+const ACCOUNT = { number: 12345678, role: "Regular", mustAnswer: false };
+const WAITING: AccountState = { status: "waiting" };
+const SIGNED_IN: AccountState = { status: "signed-in", account: ACCOUNT };
+const FAILED: AccountState = { status: "signed-out", failed: true };
+
+let site: FakeWebsite;
+let server: FakeServer;
+let logger: Logger;
+let stored: string | null;
+let opened: string[];
+let openBrowser: (url: string) => Promise<void>;
+let link: AccountLink;
+
+/** Stands in for the file with the key. */
+const keys: Pick<KeyStore, "load" | "save" | "remove"> = {
+  load: async () => await Promise.resolve(stored),
+  save: async (key) => {
+    stored = await Promise.resolve(key);
+  },
+  remove: async () => {
+    stored = await Promise.resolve(null);
+  },
+};
+
+function newLink(): AccountLink {
+  return new AccountLink(
+    server,
+    logger,
+    new Website(SITE, site.fetch),
+    keys as KeyStore,
+    async (url) => {
+      await openBrowser(url);
+    },
+  );
+}
+
+const act = async (action: "sign-in" | "cancel" | "sign-out") => {
+  await server.emit("CLIENT->MAIN::account-action", { action });
+};
+const states = () =>
+  server.sent.flatMap((event) =>
+    event.name === "MAIN->CLIENT::account" ? [event.payload] : [],
+  );
+/** Clicks Sign in, and returns the page that opens in the browser. */
+async function openedPage(): Promise<string> {
+  const count = opened.length;
+  await act("sign-in");
+  await vi.waitFor(() => {
+    expect(opened).toHaveLength(count + 1);
+  });
+  return opened[count];
+}
+/** Follows an address to the app as the browser does, and returns where it goes next. */
+async function follow(address: string) {
+  const { port, pathname, search } = new URL(address);
+  const { status, headers } = await getHeaders(Number(port), pathname + search);
+  return { status, location: headers.location };
+}
+async function signIn(): Promise<void> {
+  await follow(site.confirm(await openedPage()));
+}
+
+beforeEach(() => {
+  site = new FakeWebsite();
+  server = new FakeServer();
+  logger = new Logger(new FakeServer());
+  [stored, opened] = [null, []];
+  openBrowser = async (url) => {
+    opened.push(url);
+    await Promise.resolve();
+  };
+  link = newLink();
+});
+
+afterEach(async () => {
+  await act("cancel");
+  vi.useRealTimers();
+});
+
+describe("the sign-in", () => {
+  it("opens the website, and gets the account from the browser's answer", async () => {
+    const page = await openedPage();
+    expect(page).toMatch(
+      /^https:\/\/site\.example\/connect\?app=\d+\.[\w-]{43}\.[\w-]{43}$/,
+    );
+    expect(link.state).toEqual(WAITING);
+    expect(await follow(site.confirm(page))).toEqual({
+      status: 302,
+      location: `${SITE}/connect/done`,
+    });
+    expect(states()).toEqual([WAITING, SIGNED_IN]);
+    expect(site.keys.has(stored ?? "")).toBe(true);
+    const { path, init } = site.requests[0];
+    expect(path).toBe("/api/app/keys");
+    expect(init).toMatchObject({ credentials: "omit", redirect: "error" });
+  });
+
+  it("shows the key and the code to no page and in no log line", async () => {
+    await signIn();
+    site.failure = 500;
+    await act("sign-out");
+    await vi.waitFor(() => {
+      expect(logger.history).toContain("answered 500");
+    });
+    const shown = JSON.stringify(server.sent) + logger.history;
+    expect(shown).not.toMatch(/key-|code-/);
+  });
+
+  it("ignores an answer that belongs to no sign-in of the app", async () => {
+    const answer = site.confirm(await openedPage());
+    const { origin, port } = new URL(answer);
+    for (const wrong of [
+      answer.replace(/state=.*/, "state=another"),
+      answer.replace(/&state=.*/, ""),
+      answer.replace(/code=[^&]*/, "code="),
+      answer.replace("signed-in", "other"),
+      `${origin}/`,
+    ]) {
+      expect((await follow(wrong)).status).toBe(404);
+    }
+    expect((await get(Number(port), "//")).status).toBe(404);
+    expect(link.state).toEqual(WAITING);
+    expect(site.requests).toEqual([]);
+    expect((await follow(answer)).status).toBe(302);
+  });
+
+  it("waits no longer after the answer, so a code is used once", async () => {
+    const answer = site.confirm(await openedPage());
+    await follow(answer);
+    await expect(follow(answer)).rejects.toThrow("ECONNREFUSED");
+  });
+
+  it("fails when the website does not accept the code", async () => {
+    const answer = site.confirm(await openedPage());
+    const { location } = await follow(answer.replace("code-1", "code-9"));
+    expect(location).toBe(`${SITE}/connect/failed`);
+    expect(states()).toEqual([WAITING, FAILED]);
+    expect(stored).toBeNull();
+    expect(logger.history).toContain(
+      "error [Account] Cannot sign in: the website answered 400",
+    );
+    await signIn();
+    expect(link.state).toEqual(SIGNED_IN);
+  });
+
+  it.each([
+    '{"key":5}',
+    '{"key":"x","account":{"number":"1"}}',
+    "null",
+    "<html>",
+  ])("fails when the website answers %s", async (body) => {
+    site.body = body;
+    await signIn();
+    expect(link.state).toEqual(FAILED);
+    expect(stored).toBeNull();
+  });
+
+  it("fails when no browser opens, and does not wait then", async () => {
+    let page = "";
+    openBrowser = async (url) => {
+      page = url;
+      await Promise.reject(new Error("no browser"));
+    };
+    await act("sign-in");
+    await vi.waitFor(() => {
+      expect(link.state).toEqual(FAILED);
+    });
+    expect(logger.history).toContain(
+      "error [Account] Cannot open the website in the browser: no browser",
+    );
+    await expect(follow(site.confirm(page))).rejects.toThrow("ECONNREFUSED");
+  });
+
+  it("ends when the user cancels it, also while the website answers", async () => {
+    const answer = site.confirm(await openedPage());
+    await act("cancel");
+    expect(link.state).toEqual(SIGNED_OUT);
+    await expect(follow(answer)).rejects.toThrow("ECONNREFUSED");
+
+    const late = site.confirm(await openedPage());
+    let release = () => {};
+    site.hold = new Promise((resolve) => {
+      release = resolve;
+    });
+    const exchange = follow(late);
+    await vi.waitFor(() => {
+      expect(site.requests).toHaveLength(1);
+    });
+    await act("cancel");
+    release();
+    expect((await exchange).location).toBe(`${SITE}/connect/failed`);
+    expect([link.state, stored, site.keys.size]).toEqual([SIGNED_OUT, null, 0]);
+  });
+
+  it("ends after 10 minutes without an answer", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await act("sign-in");
+    for (let turn = 0; turn < 200 && opened.length === 0; turn++) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    vi.advanceTimersByTime(10 * 60_000 - 1);
+    expect(link.state).toEqual(WAITING);
+    vi.advanceTimersByTime(1);
+    expect(link.state).toEqual(FAILED);
+    await expect(follow(site.confirm(opened[0]))).rejects.toThrow(
+      "ECONNREFUSED",
+    );
+  });
+
+  it("starts once", async () => {
+    await openedPage();
+    await act("sign-in");
+    await someTurns();
+    expect(opened).toHaveLength(1);
+  });
+});
+
+async function someTurns(): Promise<void> {
+  for (let turn = 0; turn < 20; turn++) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
+
+describe("a start with a stored key", () => {
+  beforeEach(() => {
+    stored = "key-0";
+    site.keys.add("key-0");
+  });
+
+  it("shows the sign-in at once, and the role when the website answers", async () => {
+    site.account = { ...ACCOUNT, role: "Plus", mustAnswer: true };
+    await link.start();
+    expect(states()).toEqual([
+      { status: "signed-in", account: null },
+      { status: "signed-in", account: site.account },
+    ]);
+  });
+
+  it("ends the sign-in when the website ended the key", async () => {
+    site.keys.clear();
+    await link.start();
+    expect([link.state, stored]).toEqual([SIGNED_OUT, null]);
+    expect(logger.history).toContain("The website ended the sign-in");
+  });
+
+  it("keeps the sign-in while the website does not answer, and asks again", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    for (const failure of [new Error("net::ERR_FAILED"), 502, 403]) {
+      site.failure = failure;
+      await (site.requests.length === 0
+        ? link.start()
+        : vi.advanceTimersByTimeAsync(5 * 60_000));
+      expect(link.state).toEqual({ status: "signed-in", account: null });
+    }
+    expect(stored).toBe("key-0");
+    site.failure = null;
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(link.state).toEqual(SIGNED_IN);
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(site.requests).toHaveLength(4);
+  });
+
+  it("asks no more after the user signed out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    site.failure = 502;
+    await link.start();
+    site.failure = null;
+    await act("sign-out");
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(site.requests.map(({ method }) => method)).toEqual([
+      "GET",
+      "DELETE",
+    ]);
+    expect(link.state).toEqual(SIGNED_OUT);
+  });
+
+  it("does nothing without a key", async () => {
+    stored = null;
+    await link.start();
+    expect([states(), site.requests]).toEqual([[], []]);
+  });
+});
+
+it("signs out here and on the website, also when the website does not answer", async () => {
+  await signIn();
+  await act("sign-out");
+  await vi.waitFor(() => {
+    expect(site.keys.size).toBe(0);
+  });
+  expect([link.state, stored]).toEqual([SIGNED_OUT, null]);
+  await act("sign-out");
+  await signIn();
+  site.failure = new Error("net::ERR_FAILED");
+  await act("sign-out");
+  await vi.waitFor(() => {
+    expect(logger.history).toContain(
+      "error [Account] Cannot disconnect the app on the website: net::ERR_FAILED",
+    );
+  });
+  expect([link.state, stored]).toEqual([SIGNED_OUT, null]);
+});

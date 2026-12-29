@@ -4,6 +4,7 @@ import type { AddressInfo } from "net";
 import * as path from "path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type WebSocket from "ws";
+import { SIGNED_OUT } from "../../ipc/account";
 import { NO_LINK } from "../../ipc/browser-link";
 import type { HostState, IpcEvent, UpdateInfo } from "../../ipc/types";
 import type { ListenAddress } from "../src/listen-option";
@@ -40,6 +41,7 @@ beforeAll(async () => {
     logger,
     { focus: { game: false, overlay: false } },
     { state: NO_LINK },
+    { state: SIGNED_OUT },
   );
   port = listened.port;
   onEventAnyClient("OVERLAY->MAIN::focus-game", () => {

@@ -10,11 +10,13 @@
       {{ t(":suggested_price_overlay") }}
     </div>
     <estimate-note />
+    <account-box />
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
+import AccountBox from "@/web/account/AccountBox.vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp } from "../settings/utils";
@@ -23,7 +25,7 @@ import EstimateNote from "./EstimateNote.vue";
 
 export default defineComponent({
   name: "price_check.estimated_value",
-  components: { EstimateNote, UiCheckbox },
+  components: { AccountBox, EstimateNote, UiCheckbox },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("price_check");
