@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { present } from "@specs/present";
 import {
   inDivines,
   PricedListing,
@@ -226,6 +227,15 @@ describe("suggestPrice", () => {
       "low",
       "low",
     ]);
+  });
+
+  it("rates a range of exactly three times as medium, whatever the rate", () => {
+    const rate = 0.002712;
+    const prices = [1, 1, 1, 1, 3, 3, 3, 3, 3].map((amount) => amount * rate);
+    const estimate = present(suggestPrice(sellers(...prices)));
+
+    expect(estimate.high / estimate.low).toBeGreaterThan(3);
+    expect(estimate.reliability).toBe("medium");
   });
 
   it("is at most medium reliable when the search matched more than 1000 listings", () => {

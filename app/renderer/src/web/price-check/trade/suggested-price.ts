@@ -168,13 +168,17 @@ export function suggestedPriceText(
   };
 }
 
+/** A rate is not exact, so 1 to 3 orbs of a currency can come out as a little more than three times. */
+const ROUNDING = 1e-9;
+
 /** The limits come from a simulated market, where the number of sellers counts far more than how close they are. */
 function reliability(
   sellers: number,
   spread: number,
   matched: number,
 ): Reliability {
-  if (sellers >= 15 && spread <= 1.25 && matched <= BROAD_SEARCH) return "high";
-  if (sellers >= 8 && spread <= 3) return "medium";
+  const isWithin = (limit: number) => spread <= limit + ROUNDING;
+  if (sellers >= 15 && isWithin(1.25) && matched <= BROAD_SEARCH) return "high";
+  if (sellers >= 8 && isWithin(3)) return "medium";
   return "low";
 }
