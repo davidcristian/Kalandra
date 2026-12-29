@@ -7,9 +7,9 @@ export default defineConfig({
   description: 'A Path of Exile 2 overlay for price checking items, with widgets for maps, stash search, XP tracking and more.',
   base: BASE,
   mpa: true,
-  // The developer docs are read on GitHub, not on this site. The page of the browser extension waits for the first
-  // release with it, since its download does not exist before that (docs/dev/runbooks/release.md, step 5)
-  srcExclude: ['dev/**', 'browser-extension.md'],
+  // The developer docs are read on GitHub, not on this site. The pages of the browser extension and of the sign-in wait
+  // for the first release with them, since they link to what does not exist before that (docs/dev/runbooks/release.md, step 5)
+  srcExclude: ['dev/**', 'browser-extension.md', 'sign-in.md'],
   head: [
     ['link', { rel: 'shortcut icon', type: 'image/png', href: `${BASE}favicon.png` }]
   ],
