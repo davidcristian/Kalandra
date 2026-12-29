@@ -6,6 +6,7 @@ import { setupTests } from "@specs/vitest.setup";
 import {
   BowThreeAugments,
   FracturedItem,
+  FracturedSpiritAmulet,
   ItemAllTheModifierTypes,
   NewExplicitTypeDefinitions,
   NormalShield,
@@ -88,6 +89,7 @@ describe("parseClipboard on whole items", () => {
       "a fractured amulet with a desecrated modifier",
       NewExplicitTypeDefinitions,
     ],
+    ["a fractured amulet with four empty modifiers", FracturedSpiritAmulet],
     ["a corrupted bow with three runes", BowThreeAugments],
     ["an unidentified wand", UnidentifiedBase],
     ["an unidentified ring with a tier", UnidentifiedTier],
@@ -104,6 +106,7 @@ describe("parseClipboard on whole items", () => {
       "a fractured amulet with a desecrated modifier",
       NewExplicitTypeDefinitions,
     ],
+    ["a fractured amulet with four empty modifiers", FracturedSpiritAmulet],
     ["a corrupted bow with three runes", BowThreeAugments],
     ["an unidentified wand", UnidentifiedBase],
     ["an unidentified ring with a tier", UnidentifiedTier],

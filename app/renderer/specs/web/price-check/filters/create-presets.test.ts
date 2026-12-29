@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { createTestCreateOptions } from "@specs/helper";
 import {
+  FracturedSpiritAmulet,
   MagicJewel,
   RareJewel,
   RareMap,
@@ -11,6 +12,7 @@ import {
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { createPresets } from "@/web/price-check/filters/create-presets";
+import { createTradeRequest } from "@/web/price-check/trade/pathofexile-trade";
 
 const PSEUDO = "filters.preset_pseudo";
 const BASE_ITEM = "filters.preset_base_item";
@@ -44,4 +46,46 @@ describe("createPresets base item tab", () => {
       expect(active).toBe(PSEUDO);
     },
   );
+
+  it("searches the fracture, the empty modifiers, the base and its item level only in the Base item tab", () => {
+    const item = parseClipboard(FracturedSpiritAmulet.rawText)._unsafeUnwrap();
+    const { presets } = createPresets(item, {
+      ...createTestCreateOptions(),
+      valuableSelected: true,
+    });
+    const searches = presets.map(({ id, filters, stats }) => {
+      const { query } = createTradeRequest(filters, stats, item);
+      const type = query.filters.type_filters?.filters;
+      return {
+        id,
+        base: query.type,
+        category: type?.category?.option,
+        itemLevel: type?.ilvl?.min,
+        stats: query.stats
+          .flatMap((group) => group.filters)
+          .filter(({ disabled }) => !disabled)
+          .map((filter) => [filter.id, filter.value?.min]),
+      };
+    });
+
+    expect(searches).toEqual([
+      {
+        id: PSEUDO,
+        base: undefined,
+        category: "accessory.amulet",
+        itemLevel: undefined,
+        stats: [["explicit.stat_3981240776", 50]],
+      },
+      {
+        id: BASE_ITEM,
+        base: "Solar Amulet",
+        category: undefined,
+        itemLevel: 81,
+        stats: [
+          ["fractured.stat_3981240776", 50],
+          ["pseudo.pseudo_number_of_empty_affix_mods", 4],
+        ],
+      },
+    ]);
+  });
 });

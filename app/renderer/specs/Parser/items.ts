@@ -1110,6 +1110,42 @@ NewExplicitTypeDefinitions.implicitCount = 1;
 NewExplicitTypeDefinitions.enchantCount = 1;
 // #endregion NewExplicitTypeDefinitions
 
+// #region FracturedSpiritAmulet
+export const FracturedSpiritAmulet = new TestItem(`Item Class: Amulets
+Rarity: Rare
+Cataclysm Collar
+Solar Amulet
+--------
+Requires: Level 52
+--------
+Item Level: 81
+--------
+{ Implicit Modifier }
++11(10-15) to Spirit
+--------
+{ Fractured Prefix Modifier "Countess'" (Tier: 1) }
++50(47-50) to Spirit
+{ Prefix Modifier "Mazarine" (Tier: 4) — Mana }
++134(125-149) to maximum Mana
+--------
+Fractured Item
+`);
+FracturedSpiritAmulet.category = ItemCategory.Amulet;
+FracturedSpiritAmulet.rarity = ItemRarity.Rare;
+FracturedSpiritAmulet.itemLevel = 81;
+FracturedSpiritAmulet.requires = {
+  level: 52,
+  str: 0,
+  dex: 0,
+  int: 0,
+};
+FracturedSpiritAmulet.info.refName = "Solar Amulet";
+FracturedSpiritAmulet.isFractured = true;
+FracturedSpiritAmulet.prefixCount = 2;
+FracturedSpiritAmulet.implicitCount = 1;
+FracturedSpiritAmulet.sectionCount = 6;
+// #endregion FracturedSpiritAmulet
+
 // #region ItemAllTheModifierTypes
 export const ItemAllTheModifierTypes = new TestItem(`Item Class: Crossbows
 Rarity: Rare
