@@ -1,5 +1,7 @@
 import { net } from "electron";
 import type { Account } from "../../../ipc/account";
+import type { PriceSample } from "../../../ipc/price-sample";
+import type { PriceSharing } from "../../../ipc/price-sharing";
 import type { SavedPrice } from "../../../ipc/saved-prices";
 
 const ANSWER_MS = 15_000;
@@ -21,7 +23,10 @@ export class WebsiteError extends Error {
 }
 
 function readAccount(value: unknown): Account {
-  const { number, role, mustAnswer } = (value ?? {}) as Record<string, unknown>;
+  const { number, role, mustAnswer, sharing } = (value ?? {}) as Record<
+    string,
+    unknown
+  >;
   if (
     typeof number !== "number" ||
     typeof role !== "string" ||
@@ -29,7 +34,7 @@ function readAccount(value: unknown): Account {
   ) {
     throw new Error("the website's answer has no account");
   }
-  return { number, role, mustAnswer };
+  return { number, role, mustAnswer, sharing: sharing === true };
 }
 
 /** A saved price, and the code of the item that has it. */
@@ -66,6 +71,31 @@ function readPrice(value: unknown): SavedPrice | null {
     high,
     ...(reliability && { reliability }),
     ...(rest.atLeast === true && { atLeast: true }),
+  };
+}
+
+const BLOCKED = ["closed", "role"] as const;
+
+function readSharing(value: unknown, privacyPolicy: string): PriceSharing {
+  const { isOn, blocked, stored, agreement } = (value ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const { version, text } = (agreement ?? {}) as Record<string, unknown>;
+  if (
+    typeof isOn !== "boolean" ||
+    typeof stored !== "number" ||
+    typeof version !== "number" ||
+    typeof text !== "string"
+  ) {
+    throw new Error("the website's answer does not say what is shared");
+  }
+  return {
+    isOn,
+    blocked: BLOCKED.find((reason) => reason === blocked) ?? null,
+    stored,
+    agreement: { version, text },
+    privacyPolicy,
   };
 }
 
@@ -133,6 +163,43 @@ export class Website {
   async savePrice(key: string, code: string, price: SavedPrice): Promise<void> {
     const body = JSON.stringify({ code, price });
     const response = await this.request("PUT", "prices", { key, body });
+    if (!response.ok) throw new WebsiteError(response.status);
+  }
+
+  /** Returns what the account shares, with the text to agree to in `language`. */
+  async priceSharing(key: string, language: string): Promise<PriceSharing> {
+    const query = new URLSearchParams({ language });
+    const path = `sharing?${query.toString()}`;
+    const response = await this.request("GET", path, { key });
+    if (!response.ok) throw new WebsiteError(response.status);
+    return readSharing(await response.json(), `${this.url}/privacy`);
+  }
+
+  /** Agrees to the text with `version`. */
+  async agreeToSharing(key: string, version: number): Promise<void> {
+    const body = JSON.stringify({ version });
+    await this.send("PUT", "sharing", { key, body });
+  }
+
+  async stopSharing(key: string): Promise<void> {
+    await this.send("DELETE", "sharing", { key });
+  }
+
+  async sharePriceCheck(key: string, sample: PriceSample): Promise<void> {
+    const body = JSON.stringify(sample);
+    await this.send("POST", "price-checks", { key, body });
+  }
+
+  /** Deletes the stored price checks of the account. */
+  async deletePriceChecks(key: string): Promise<void> {
+    await this.send("DELETE", "price-checks", { key });
+  }
+
+  /** Sends a request whose answer has nothing in it. */
+  private async send(
+    ...request: Parameters<Website["request"]>
+  ): Promise<void> {
+    const response = await this.request(...request);
     if (!response.ok) throw new WebsiteError(response.status);
   }
 

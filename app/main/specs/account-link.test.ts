@@ -15,7 +15,12 @@ import { get, getHeaders } from "./request";
 vi.mock("electron", () => ({ net: {}, shell: {}, safeStorage: {}, app: {} }));
 
 const SITE = "https://site.example";
-const ACCOUNT = { number: 12345678, role: "Regular", mustAnswer: false };
+const ACCOUNT = {
+  number: 12345678,
+  role: "Regular",
+  mustAnswer: false,
+  sharing: false,
+};
 const WAITING: AccountState = { status: "waiting" };
 const SIGNED_IN: AccountState = { status: "signed-in", account: ACCOUNT };
 const FAILED: AccountState = { status: "signed-out", failed: true };

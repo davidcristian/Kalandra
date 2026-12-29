@@ -9,7 +9,7 @@
   "realm": "Realm",
   "realm_intl": "International",
   "account": {
-    "signed_out": "Sign in with Discord to use the option below.",
+    "signed_out": "Sign in with Discord to use the options below.",
     "failed": "The sign-in did not work.",
     "sign_in": "Sign in",
     "waiting": "Finish the sign-in in your browser.",
@@ -23,6 +23,21 @@
     "use": "Reuse my prices from Kalandra's website",
     "hours": "Up to this many hours old",
     "no_consent": "Turning this on does not agree to sharing price checks."
+  },
+  "price_sharing": {
+    "use": "Share price checks to improve estimates",
+    "note": "Takes no action in the game or on your Path of Exile account, and makes no extra searches.",
+    "agree": "Share",
+    "cancel": "Cancel",
+    "privacy": "Privacy policy",
+    "stored": "Stored price checks: {0}",
+    "delete": "Delete them",
+    "show_example": "Show example",
+    "hide_example": "Hide example",
+    "failed": "Kalandra's website does not answer. Try again later.",
+    "closed": "Kalandra takes no price checks at the moment.",
+    "role": "Your account can't share price checks.",
+    "new_account": "New Discord accounts can share price checks after a few days."
   },
   "app": {
     "leagues_loading": "Loading leagues…",

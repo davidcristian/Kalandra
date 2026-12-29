@@ -59,7 +59,7 @@ way around the switch.
 
 1. Delete `app/renderer/src/web/appraiser/` and `app/renderer/specs/web/appraiser/`, and remove the hooks, which `git grep appraiser app/renderer/src` lists:
    - `stash-prices/use-stash-highlights.ts` (the merged prices) and `stash-prices/settings-stash-prices.vue` (the settings).
-   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the origin of the sample, the saved price and `onError`), and `gemOf()` and `settle()`, which only the gems use.
+   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the condition of `onFinished`, the saved price and `onError`), and `gemOf()` and `settle()`, which only the gems use.
    - `saved-prices/`, its setting on the page of the estimated value, and `app/main/src/account/saved-prices.ts`: nothing else uses them.
    - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the two notes), `screen-note.ts` (the texts and `tab`), `ScreenNote.vue` (`tab`), `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a
      disabled, checked checkbox takes the place of `PricingChoice`.
@@ -67,7 +67,7 @@ way around the switch.
 2. In `Config.ts`, add a step that removes each `appraiser` widget. The `< 75` and `< 77` steps need nothing of the folder and stay.
 3. Delete the `appraiser` block of each `app_i18n.json`, and the widget from `widget-registry.test.ts`, `widget-menu.test.ts` and `config-upgrade.test.ts`.
 4. Optional, since nothing else uses them: the second parameter of `showWithoutPicture()`, `onError` of the search queue, the state `budget-reached` of a gem, and `queue` in
-   `app/ipc/request-sender.ts` with its readers (`user-agent.ts`, `proxy.ts`, `Host.proxy`, `price-item.ts` and `pathofexile-trade.ts`). Keep `appraiser` in `SampleOrigin`, since stored samples have it.
+   `app/ipc/request-sender.ts` with its readers (`user-agent.ts`, `proxy.ts`, `Host.proxy`, `price-item.ts` and `pathofexile-trade.ts`).
 5. Keep the server's file at `false`, for the versions that people still have. Delete this document, ADR-0018 and the sections in the
    [stash](../../stash-prices.md#price-a-whole-tab) and [Expedition](../../expedition-prices.md#search-every-gem-at-once) user docs.
 

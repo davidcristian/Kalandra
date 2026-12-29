@@ -4,7 +4,17 @@ import type { SavedPrice } from "../../ipc/saved-prices";
 
 /** Stands in for the website's routes for the app, and for a person who clicks Connect in the browser. */
 export class FakeWebsite {
-  account: Account = { number: 12345678, role: "Regular", mustAnswer: false };
+  account: Account = {
+    number: 12345678,
+    role: "Regular",
+    mustAnswer: false,
+    sharing: false,
+  };
+
+  /** The version of the text that the user has to agree to. */
+  agreement = 5;
+  /** The price checks that the account shared. */
+  shared: unknown[] = [];
   /** The keys that work. */
   readonly keys = new Set<string>();
   readonly requests: Array<{
@@ -69,10 +79,39 @@ export class FakeWebsite {
         this.prices.set(code, price);
         return new Response(null, { status: 204 });
       }
+      case "GET /api/app/sharing":
+        return Response.json(this.sharing(url.searchParams.get("language")));
+      case "PUT /api/app/sharing": {
+        const { version } = JSON.parse(init.body as string);
+        if (version !== this.agreement) {
+          return Response.json({}, { status: 409 });
+        }
+        this.account.sharing = true;
+        return new Response(null, { status: 204 });
+      }
+      case "DELETE /api/app/sharing":
+        this.account.sharing = false;
+        return new Response(null, { status: 204 });
+      case "POST /api/app/price-checks":
+        if (!this.account.sharing) return Response.json({}, { status: 403 });
+        this.shared.push(JSON.parse(init.body as string));
+        return new Response(null, { status: 204 });
+      case "DELETE /api/app/price-checks":
+        this.shared = [];
+        return new Response(null, { status: 204 });
       default:
         return new Response("", { status: 404 });
     }
   };
+
+  private sharing(language: string | null) {
+    return {
+      isOn: this.account.sharing,
+      blocked: null,
+      stored: this.shared.length,
+      agreement: { version: this.agreement, text: `I agree (${language})` },
+    };
+  }
 
   private isClosedTo(key: string | undefined): boolean {
     return !this.keys.has(key ?? "") || this.account.mustAnswer;

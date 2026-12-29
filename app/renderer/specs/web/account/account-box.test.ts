@@ -27,12 +27,17 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-const account = { number: 12345678, role: "Regular", mustAnswer: false };
+const account = {
+  number: 12345678,
+  role: "Regular",
+  mustAnswer: false,
+  sharing: false,
+};
 
 it.each<[AccountState, string, string]>([
   [
     SIGNED_OUT,
-    "Sign in with Discord to use the option below. Sign in",
+    "Sign in with Discord to use the options below. Sign in",
     "sign-in",
   ],
   [

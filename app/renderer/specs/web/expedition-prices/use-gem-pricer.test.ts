@@ -2,7 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
-import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
+import {
+  sentSamples,
+  signIn,
+} from "@specs/web/price-check/sharing/fake-trade-site";
 import {
   copyOf,
   FakeTradeSite,
@@ -45,6 +48,7 @@ async function start() {
       : await site.proxy(url, init),
   );
   vi.mocked(Host.sendEvent).mockClear();
+  signIn(Host);
   const { usePoeninja } = await import("@/web/background/Prices");
   const poeninja = usePoeninja();
   poeninja.queuePricesFetch();
@@ -59,7 +63,6 @@ async function start() {
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  vi.stubEnv("MODE", "development");
   // The rate limiters and the price file are shared state of their modules, so each test imports new ones
   vi.resetModules();
   const widget = priceCheckWidgetMock({
@@ -85,7 +88,6 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -108,7 +110,7 @@ describe("useGemPricer", () => {
     expect(price?.status === "priced" && price.value).toBeCloseTo(10 * EXALTED);
     const { Host } = await import("@/web/background/IPC");
     expect(sentSamples(Host)).toMatchObject([
-      { sample: { source: "expedition", item: { kind: "GEM", gemLevel: 20 } } },
+      { source: "expedition", item: { kind: "GEM", gemLevel: 20 } },
     ]);
   });
 

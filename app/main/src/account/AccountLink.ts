@@ -78,6 +78,11 @@ export class AccountLink {
     }
   }
 
+  /** Asks the website for the account again, whose state then goes to the pages. */
+  async refresh(): Promise<void> {
+    if (this.key !== null) await this.check(this.key);
+  }
+
   /** Returns whether the website lets the account do nothing until the user did something there. */
   private isClosed(): boolean {
     const { published } = this;
@@ -91,10 +96,6 @@ export class AccountLink {
     } catch (error) {
       this.report("open the website in the browser", error);
     }
-  }
-
-  private async refresh(): Promise<void> {
-    if (this.key !== null) await this.check(this.key);
   }
 
   private async check(key: string): Promise<void> {

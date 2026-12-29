@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { FakeSavedPrices } from "@specs/web/saved-prices/fake-saved-prices";
-import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
+import {
+  sentSamples,
+  signIn,
+} from "@specs/web/price-check/sharing/fake-trade-site";
 import type { IpcEvent } from "@ipc/types";
 import type { ReaderSettings } from "@/web/appraiser/reader-settings";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
@@ -244,19 +247,14 @@ describe("the stash pricer", () => {
     });
   });
 
-  it("makes a sample of each search, and none of a price from the file", async () => {
-    vi.stubEnv("MODE", "development");
+  it("shares nothing, since nobody clicked for it", async () => {
+    const { Host } = await import("@/web/background/IPC");
+    signIn(Host);
     site.offers = offers(Array.from({ length: 12 }, (_, at) => 800 + at));
     await show([listing("hammer", HAMMER), listing("amulet", AMULET)], 60_000);
-    vi.unstubAllEnvs();
 
     expect(statuses()).toEqual({ hammer: "priced", amulet: "priced" });
-    const { Host } = await import("@/web/background/IPC");
-    const samples = sentSamples(Host).map(({ sample }) => sample);
-    expect(samples).toHaveLength(1);
-    expect(samples[0]).toMatchObject({ source: "appraiser", search: 1 });
-    expect(samples[0].listings).toHaveLength(12);
-    expect(samples[0].item.modifiers).not.toEqual([]);
+    expect(sentSamples(Host)).toEqual([]);
   });
 
   it("sends its search and fetches as the queue", async () => {

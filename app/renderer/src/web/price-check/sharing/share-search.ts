@@ -1,4 +1,4 @@
-/** Passes each finished price check to main as a sample. It asks the trade site for nothing. */
+/** Passes each finished price check to main as a sample, while the user shares them. It asks the trade site for nothing. */
 
 import { toRaw } from "vue";
 import type { SampleOrigin } from "@ipc/price-sample";
@@ -13,18 +13,19 @@ import {
   buildSample,
   type SampleSource,
   type SearchAnswers,
-  shownEstimate,
   type StartedSearch,
 } from "./build-sample";
 import { sampleItem } from "./sample-item";
 
-/** The searches that main has. The same answer comes again when the user repeats a price check within 5 minutes. */
+/** The searches that main got. The same answer comes again when the user repeats a price check within 5 minutes. */
 const shared = new WeakSet<object>();
 const checks = new WeakMap<ParsedItem, { check: string; search: number }>();
 
-/** Returns whether a price check in `league` becomes a sample. Until the website takes them, only a development run does. */
+/** Returns whether a price check in `league` becomes a sample: the user agreed to it, and the league is not private. */
 function sharesSearches(league: string): boolean {
-  return import.meta.env.MODE === "development" && !isPrivateLeague(league);
+  const { value: state } = Host.account;
+  const isOn = state.status === "signed-in" && state.account?.sharing === true;
+  return isOn && !isPrivateLeague(league);
 }
 
 /** Counts the searches with each item, which the window keeps as one object while the user changes the filters. */
@@ -57,7 +58,7 @@ function orLog<T>(task: () => T): T | undefined {
   try {
     return task();
   } catch (error) {
-    logToMain("error", `Cannot save a price check: ${String(error)}`);
+    logToMain("error", `Cannot share a price check: ${String(error)}`);
     return undefined;
   }
 }
@@ -105,9 +106,6 @@ function send(
   const now = Date.now();
   Host.sendEvent({
     name: "CLIENT->MAIN::price-sample",
-    payload: {
-      sample: buildSample(started, answers, source, now),
-      shown: shownEstimate(answers, now),
-    },
+    payload: buildSample(started, answers, source, now),
   });
 }

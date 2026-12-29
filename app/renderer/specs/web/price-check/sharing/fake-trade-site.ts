@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { vi } from "vitest";
-import type { PriceSample, ShownEstimate } from "@ipc/price-sample";
+import type { PriceSample } from "@ipc/price-sample";
 import { Host } from "@/web/background/IPC";
 import { PRICE_HOST } from "@/web/background/price-source";
 import { usePoeninja } from "@/web/background/Prices";
@@ -108,11 +108,19 @@ export function openTradeSite(listings = savedListings()): FakeTradeSite {
   return new FakeTradeSite(listings);
 }
 
+/** Signs the user in, who agreed to share their price checks unless `sharing` is false. */
+export function signIn(host = Host, sharing = true): void {
+  const account = {
+    number: 12345678,
+    role: "Regular",
+    mustAnswer: false,
+    sharing,
+  };
+  host.account.value = { status: "signed-in", account };
+}
+
 /** Returns what the page sent to main as samples. A test that resets the modules passes its own `Host`. */
-export function sentSamples(host = Host): Array<{
-  sample: PriceSample;
-  shown: ShownEstimate;
-}> {
+export function sentSamples(host = Host): PriceSample[] {
   return vi
     .mocked(host.sendEvent)
     .mock.calls.flatMap(([event]) =>

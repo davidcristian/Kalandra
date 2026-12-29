@@ -9,6 +9,7 @@ import { EventEmitter } from "events";
 import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
+import { isPriceSharingRoute } from "../../ipc/price-sharing";
 import { SAVED_PRICES_ROUTE } from "../../ipc/saved-prices";
 import { IMPORT_ROUTE } from "../../ipc/settings-import";
 import { SETTINGS_EVENTS } from "../../ipc/settings-window";
@@ -52,12 +53,14 @@ let lastActiveClient: WebSocket;
 const overlayClients = new WeakSet<WebSocket>();
 const settingsClients = new WeakSet<WebSocket>();
 
-// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes() and HttpProxy answer these paths
+// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes(), addPriceSharingRoutes() and HttpProxy
+// answer these paths
 function hasOwnRoute(url: string): boolean {
   return (
     url === "/config" ||
     url === IMPORT_ROUTE ||
     url === SAVED_PRICES_ROUTE ||
+    isPriceSharingRoute(url.split("?")[0]) ||
     url.startsWith("/uploads/") ||
     url.startsWith("/proxy/")
   );

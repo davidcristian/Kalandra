@@ -3,7 +3,10 @@ import path from "path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FracturedSpiritAmulet, RareItem } from "@specs/Parser/items";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
-import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
+import {
+  sentSamples,
+  signIn,
+} from "@specs/web/price-check/sharing/fake-trade-site";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
 import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
 
@@ -28,7 +31,6 @@ const PRICE_FILE = path.resolve(
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  vi.stubEnv("MODE", "development");
   // The rate limiters and the price file are shared state of their modules
   vi.resetModules();
   setupTests({
@@ -46,7 +48,6 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.unstubAllEnvs();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -61,6 +62,7 @@ async function price(text: string, amounts: number[]) {
     return offer;
   });
   const { Host } = await import("@/web/background/IPC");
+  signIn(Host);
   const { PRICE_HOST } = await import("@/web/background/price-source");
   vi.mocked(Host.proxy).mockImplementation(async (url, init) =>
     String(url).startsWith(PRICE_HOST)
@@ -96,7 +98,7 @@ it("searches a copied item once and prices it from the listings", async () => {
 
   expect(status).toBe("priced");
   expect([site.searches.length, site.fetches.length]).toEqual([1, 1]);
-  expect(sentSamples(Host)).toMatchObject([{ sample: { source: "stash" } }]);
+  expect(sentSamples(Host)).toMatchObject([{ source: "stash" }]);
 });
 
 it("searches a fractured crafting base once, as its Base item tab, and gives it no price from two sellers", async () => {

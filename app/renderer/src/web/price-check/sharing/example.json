@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "id": "3f2b8c1e-5d47-4a90-b6e3-9c1d7f0a2e58",
+  "check": "a81c4d2f-7e36-4b19-8f05-2d6e9b3c7a14",
+  "search": 1,
+  "app": "1.0.0",
+  "source": "price-check",
+  "site": "www.pathofexile.com",
+  "language": "en",
+  "realm": "pc-ggg",
+  "league": "Standard",
+  "age": 850,
+  "item": {
+    "name": "Rider Bow",
+    "kind": "ITEM",
+    "rarity": "Rare",
+    "category": "Bow",
+    "itemLevel": 80,
+    "requires": { "level": 51, "str": 0, "dex": 103, "int": 0 },
+    "unknownModifiers": [],
+    "isUnidentified": false,
+    "isCorrupted": false,
+    "influences": [],
+    "weaponCRIT": 5,
+    "weaponAS": 1.2,
+    "weaponPHYSICAL": 48.5,
+    "weaponELEMENTAL": 86,
+    "weaponFIRE": 31.5,
+    "weaponCOLD": 11,
+    "weaponLIGHTNING": 43.5,
+    "modifiers": [
+      {
+        "type": "explicit",
+        "generation": "prefix",
+        "name": "Shocking",
+        "tier": 4,
+        "tags": ["Damage", "Elemental", "Lightning", "Attack"],
+        "stats": [
+          {
+            "ref": "Adds # to # Lightning Damage",
+            "text": "Adds # to # Lightning Damage",
+            "value": 43.5,
+            "min": 31.5,
+            "max": 47,
+            "unscalable": false
+          }
+        ]
+      },
+      {
+        "type": "explicit",
+        "generation": "prefix",
+        "name": "Scorching",
+        "tier": 5,
+        "tags": ["Damage", "Elemental", "Fire", "Attack"],
+        "stats": [
+          {
+            "ref": "Adds # to # Fire Damage",
+            "text": "Adds # to # Fire Damage",
+            "value": 31.5,
+            "min": 25.5,
+            "max": 38,
+            "unscalable": false
+          }
+        ]
+      },
+      {
+        "type": "explicit",
+        "generation": "prefix",
+        "name": "Icy",
+        "tier": 8,
+        "tags": ["Damage", "Elemental", "Cold", "Attack"],
+        "stats": [
+          {
+            "ref": "Adds # to # Cold Damage",
+            "text": "Adds # to # Cold Damage",
+            "value": 11,
+            "min": 8,
+            "max": 12,
+            "unscalable": false
+          }
+        ]
+      },
+      {
+        "type": "explicit",
+        "generation": "suffix",
+        "name": "of Radiance",
+        "tier": 1,
+        "tags": ["Attack"],
+        "stats": [
+          {
+            "ref": "# to Accuracy Rating",
+            "text": "# to Accuracy Rating",
+            "value": 57,
+            "min": 41,
+            "max": 60,
+            "unscalable": false
+          },
+          {
+            "ref": "#% increased Light Radius",
+            "text": "#% increased Light Radius",
+            "value": 15,
+            "min": 15,
+            "max": 15,
+            "unscalable": false
+          }
+        ]
+      }
+    ],
+    "sockets": {
+      "empty": 2,
+      "current": 0,
+      "normal": 2,
+      "augments": [null, null]
+    }
+  },
+  "request": {
+    "query": {
+      "status": { "option": "any" },
+      "stats": [{ "type": "and", "filters": [] }],
+      "filters": {
+        "misc_filters": {
+          "filters": {
+            "mirrored": { "option": "false" },
+            "sanctified": { "option": "false" }
+          }
+        }
+      }
+    },
+    "sort": { "price": "asc" }
+  },
+  "total": 4321,
+  "inexact": true,
+  "found": [
+    "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+  ],
+  "listings": [
+    {
+      "at": 0,
+      "is": "loaded",
+      "age": 0,
+      "seller": 1,
+      "status": "offline",
+      "gone": false,
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-12-23T14:26:31Z",
+        "price": { "type": "~b/o", "amount": 1, "currency": "alch" },
+        "fee": 9876
+      },
+      "item": {
+        "w": 2,
+        "h": 4,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Dcm9zc2Jvd3MvMkhDcm9zc2JvdzA1IiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/28ab8c9744/2HCrossbow05.png",
+        "name": "Fate Core",
+        "typeLine": "Twin Crossbow",
+        "baseType": "Twin Crossbow",
+        "rarity": "Rare",
+        "ilvl": 54,
+        "identified": true,
+        "properties": [
+          { "name": "[Crossbow]", "values": [], "displayMode": 0 },
+          {
+            "name": "[Physical] Damage",
+            "values": [["28-102", 1]],
+            "displayMode": 0,
+            "type": 9
+          },
+          {
+            "name": "Cold Damage",
+            "values": [["41-63", 5]],
+            "displayMode": 0,
+            "type": 10
+          },
+          {
+            "name": "[Critical|Critical Hit] Chance",
+            "values": [["5.00%", 0]],
+            "displayMode": 0,
+            "type": 12
+          },
+          {
+            "name": "Attacks per Second",
+            "values": [["1.86", 1]],
+            "displayMode": 0,
+            "type": 13
+          },
+          {
+            "name": "Reload Time",
+            "values": [["0.95", 1]],
+            "displayMode": 0,
+            "type": 97
+          }
+        ],
+        "requirements": [
+          {
+            "name": "Level",
+            "values": [["54", 0]],
+            "displayMode": 0,
+            "type": 62
+          },
+          {
+            "name": "[Strength|Str]",
+            "values": [["53", 0]],
+            "displayMode": 1,
+            "type": 63
+          },
+          {
+            "name": "[Dexterity|Dex]",
+            "values": [["53", 0]],
+            "displayMode": 1,
+            "type": 64
+          }
+        ],
+        "implicitMods": ["Loads an additional bolt"],
+        "explicitMods": [
+          "Adds 8 to 20 [Physical|Physical] Damage",
+          "Adds 41 to 63 [Cold|Cold] Damage",
+          "16% increased [Attack] Speed",
+          "+8 to [Strength|Strength]"
+        ],
+        "frameType": 2,
+        "extended": {
+          "dps": 241.8,
+          "pdps": 145.08,
+          "edps": 96.72,
+          "dps_aug": true,
+          "pdps_aug": true,
+          "mods": {
+            "explicit": [
+              {
+                "name": "of the Brute",
+                "tier": "S8",
+                "level": 1,
+                "magnitudes": [
+                  { "hash": "explicit.stat_4080418644", "min": "5", "max": "8" }
+                ]
+              },
+              {
+                "name": "Frozen",
+                "tier": "P5",
+                "level": 54,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1037193709",
+                    "min": "32",
+                    "max": "43"
+                  },
+                  {
+                    "hash": "explicit.stat_1037193709",
+                    "min": "49",
+                    "max": "66"
+                  }
+                ]
+              },
+              {
+                "name": "Polished",
+                "tier": "P7",
+                "level": 16,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1940865751",
+                    "min": "8",
+                    "max": "12"
+                  },
+                  {
+                    "hash": "explicit.stat_1940865751",
+                    "min": "15",
+                    "max": "22"
+                  }
+                ]
+              },
+              {
+                "name": "of Renown",
+                "tier": "S2",
+                "level": 30,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_210067635",
+                    "min": "14",
+                    "max": "16"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  { "hash": "implicit.stat_1967051901", "min": "1", "max": "1" }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              ["explicit.stat_1940865751", [2]],
+              ["explicit.stat_1037193709", [1]],
+              ["explicit.stat_210067635", [3]],
+              ["explicit.stat_4080418644", [0]]
+            ],
+            "implicit": [["implicit.stat_1967051901", [0]]]
+          }
+        }
+      }
+    },
+    { "at": 1, "is": "own" },
+    { "at": 2, "is": "missing" }
+  ],
+  "unknown": []
+}

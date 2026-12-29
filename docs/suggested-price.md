@@ -54,7 +54,7 @@ Its modifiers stay off. If that finds too few listings, turn off the bonuses you
 ## Sign in with Discord
 
 The box at the bottom of the **Estimated value** page connects Kalandra to your account on Kalandra's website. You need it only to
-[reuse your prices](#reuse-your-prices), and everything else works without it.
+[reuse your prices](#reuse-your-prices) or to [share your price checks](#share-your-price-checks), and everything else works without it.
 
 1. Click **Sign in**. The website opens in your browser.
 2. Sign in there with Discord if you are not signed in yet, and click **Connect**.
@@ -76,6 +76,20 @@ before it searches again. After a restart, the prices of [your tab](/stash-price
 - **Turning this on does not agree to sharing price checks.**
 
 When the box says that a legal text has changed, click **Open website** and read it there. Until then, Kalandra searches as before.
+
+### Share your price checks
+
+With **Share price checks to improve estimates** on, Kalandra sends its website the market data that the trade site already sent for each
+of your price checks. A statistical model will learn from it to price items in the future without using up your searches. It is off by default.
+
+- Click the option, read the text and click **Share**. It then counts for your account, so also for Kalandra on your other computers.
+- **What is sent:** the item, the search and the listings with their prices. The content is anonymous, without any player or account name.
+  **Show example** shows it, also without a sign-in.
+- It takes no action in the game or on your Path of Exile account, and makes no extra searches. Prices that Kalandra finds without your click and private
+  leagues are never shared.
+- What you shared is linked to your account so that you can delete it: with **Delete them** next to the number of stored price checks, or on the
+  website's account page. Deleting your account deletes it too.
+- Click the option again to stop. The website's [privacy policy](https://kalandra.ashoal.com/privacy) has the details.
 
 ## What the line shows
 

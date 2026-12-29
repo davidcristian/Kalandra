@@ -41,11 +41,10 @@ export const useGemPricer = createGlobalState(() => {
       const price = await searchPrice(gem, {
         league,
         accountName: AppConfig().accountName,
-        onFinished: shareFinished(
-          gem,
-          league,
-          areGemsRunning() ? "appraiser" : "expedition",
-        ),
+        // Only a search that the user started with a click is shared
+        ...(!areGemsRunning() && {
+          onFinished: shareFinished(gem, league, "expedition"),
+        }),
         holdFetch: async () => await holdFetch(sender()),
         sender: sender(),
         exactGemLevel: exactLevel,

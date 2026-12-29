@@ -5,12 +5,10 @@ import type {
   PriceSample,
   SampleItem,
   SampleListing,
-  ShownEstimate,
 } from "@ipc/price-sample";
 import type { Account } from "../trade/common";
 import type { PricingResult } from "../trade/pathofexile-trade";
 import { rawListing, whenReceived } from "../trade/raw-answers";
-import { inDivines, suggestPrice } from "../trade/suggested-price";
 import type { SearchResult, TradeRequest } from "../trade/trade-request";
 import { RESULT_FIELDS } from "./listing-fields";
 import { type Fields, pickFields } from "./pick-fields";
@@ -98,19 +96,4 @@ export function buildSample(
 function statusOf({ online }: Account): "online" | "away" | "offline" {
   if (!online) return "offline";
   return online.status === "afk" ? "away" : "online";
-}
-
-/** Returns the estimate that the window shows for the search, and the rates it used. */
-export function shownEstimate(
-  { answer, rows }: SearchAnswers,
-  now: number,
-): ShownEstimate {
-  const rates: Record<string, number> = {};
-  for (const row of rows) {
-    const price = rawListing(row)?.listing.price;
-    const divines = inDivines(price, null) ?? row.priceDivines;
-    if (price && divines) rates[price.currency] = divines / price.amount;
-  }
-  const estimate = suggestPrice(rows, answer.total, now);
-  return { estimate: estimate && { ...estimate }, rates };
 }

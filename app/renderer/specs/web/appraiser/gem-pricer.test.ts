@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
-import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
+import {
+  sentSamples,
+  signIn,
+} from "@specs/web/price-check/sharing/fake-trade-site";
 import { HELD_MS } from "@/web/stash-prices/search-queue";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
 import { FakeSavedPrices } from "@specs/web/saved-prices/fake-saved-prices";
@@ -69,18 +72,17 @@ describe("a gem searched by the appraiser", () => {
   }
 
   it.each([
-    [true, "queue", "appraiser"],
-    [false, "main", "expedition"],
+    [true, "queue", []],
+    [false, "main", ["expedition"]],
   ])(
-    "is sent with the pricing on: %s, as %s, and its sample is of the %s",
-    async (enabled, sender, source) => {
-      vi.stubEnv("MODE", "development");
+    "is sent with the pricing on: %s, as %s, and shared as %j",
+    async (enabled, sender, sources) => {
+      const { Host } = await import("@/web/background/IPC");
+      signIn(Host);
       widget.enabled = enabled;
       await ask();
-      vi.unstubAllEnvs();
       expect(site.senders).toEqual([sender]);
-      const { Host } = await import("@/web/background/IPC");
-      expect(sentSamples(Host)).toMatchObject([{ sample: { source } }]);
+      expect(sentSamples(Host).map(({ source }) => source)).toEqual(sources);
     },
   );
 

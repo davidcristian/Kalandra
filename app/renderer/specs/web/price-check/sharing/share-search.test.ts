@@ -3,6 +3,7 @@ import { createTestFilters, createTestItem } from "@specs/helper";
 import { RareItem, WandRareItem } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { SIGNED_OUT } from "@ipc/account";
 import type { SampleListing } from "@ipc/price-sample";
 import { init } from "@/assets/data";
 import { parseClipboard, type ParsedItem } from "@/parser";
@@ -12,11 +13,17 @@ import {
   type PricedListing,
   suggestPrice,
 } from "@/web/price-check/trade/suggested-price";
+import { usePoeninja } from "@/web/background/Prices";
 import { useTradeApi } from "@/web/price-check/trade/trade-api";
 import { shareFinished } from "@/web/price-check/sharing/share-search";
 import { searchPrice } from "@/web/stash-prices/price-item";
 import { settle } from "../../held-requests";
-import { openTradeSite, savedListings, sentSamples } from "./fake-trade-site";
+import {
+  openTradeSite,
+  savedListings,
+  sentSamples,
+  signIn,
+} from "./fake-trade-site";
 
 vi.mock("@/web/background/Leagues", async (importOriginal) => {
   const { shallowRef } = await import("vue");
@@ -51,7 +58,7 @@ beforeEach(async () => {
     ],
   });
   await init("en");
-  vi.stubEnv("MODE", "development");
+  signIn();
   tests += 1;
   league = `League ${tests}`;
   item = parseClipboard(RareItem.rawText)._unsafeUnwrap();
@@ -59,8 +66,28 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.mocked(Host.proxy).mockReset();
-  vi.unstubAllEnvs();
+  Host.account.value = SIGNED_OUT;
 });
+
+/** The trade site's names of the currencies in the saved answers. */
+const CURRENCIES = {
+  alch: "Orb of Alchemy",
+  exalted: "Exalted Orb",
+  regal: "Regal Orb",
+  transmute: "Orb of Transmutation",
+  vaal: "Vaal Orb",
+};
+
+/** Returns what each currency is worth in Divine Orbs, which the price history has for each hour. */
+function currentRates(): Record<string, number> {
+  const { findPriceByQuery } = usePoeninja();
+  const rates: Record<string, number> = { divine: 1 };
+  for (const [id, name] of Object.entries(CURRENCIES)) {
+    const found = findPriceByQuery({ ns: "ITEM", name });
+    if (found) rates[id] = found.primaryValue;
+  }
+  return rates;
+}
 
 describe("what a sample has", () => {
   /** Makes the listings of a price check from its sample alone, as a training does. */
@@ -92,11 +119,15 @@ describe("what a sample has", () => {
     const site = openTradeSite();
     await site.loadPrices();
     site.ended.add(site.listings[5].id);
+    const priced = await searchPrice(item, {
+      league,
+      accountName: "Seller04#0004",
+      onFinished: shareFinished(item, league, "stash"),
+      holdFetch: async () => await Promise.resolve(null),
+    });
 
-    await search();
-
-    const [{ sample, shown }] = sentSamples();
-    const listings = rebuilt(sample.listings, shown.rates);
+    const [sample] = sentSamples();
+    const listings = rebuilt(sample.listings, currentRates());
     const sent = site.listings
       .slice(0, 20)
       .filter((_, at) => ![3, 5].includes(at));
@@ -112,16 +143,15 @@ describe("what a sample has", () => {
       })),
     );
     expect(listings.some(({ isInstantBuyout }) => isInstantBuyout)).toBe(true);
-    expect(shown.estimate).toMatchObject({ sellers: expect.any(Number) });
-    const again = suggestPrice(listings, sample.total);
-    expect(again?.price).toBeCloseTo(
-      (shown.estimate as { price: number }).price,
+    const { price, low, high, reliability } = present(
+      suggestPrice(listings, sample.total),
     );
-    expect({ ...again, price: 0, low: 0, high: 0 }).toEqual({
-      ...(shown.estimate as object),
-      price: 0,
-      low: 0,
-      high: 0,
+    expect(priced).toMatchObject({
+      status: "priced",
+      value: expect.closeTo(price),
+      low: expect.closeTo(low),
+      high: expect.closeTo(high),
+      reliability,
     });
   });
 
@@ -131,7 +161,7 @@ describe("what a sample has", () => {
 
     await search();
 
-    const [{ sample }] = sentSamples();
+    const [sample] = sentSamples();
     expect(sample).toMatchObject({
       source: "price-check",
       total: 4321,
@@ -169,7 +199,7 @@ describe("what a sample has", () => {
 
     await search();
 
-    const [{ sample }] = sentSamples();
+    const [sample] = sentSamples();
     expect(JSON.stringify(sample)).not.toContain("Secret");
     const loaded = sample.listings as Loaded[];
     expect(loaded.map(({ seller }) => seller)).toEqual(
@@ -187,7 +217,7 @@ describe("what a sample has", () => {
       openTradeSite(part);
       await search();
       league += " again";
-      const [{ sample }] = sentSamples();
+      const [sample] = sentSamples();
       expect(sample.unknown).toEqual([]);
     }
   });
@@ -217,7 +247,7 @@ describe("what a sample has", () => {
 
     await search();
 
-    const [{ sample }] = sentSamples();
+    const [sample] = sentSamples();
     const [{ item: sent }] = sample.listings as Loaded[];
     expect(sample.unknown).toEqual([]);
     expect(sent).toMatchObject(kept);
@@ -236,7 +266,7 @@ describe("what a sample has", () => {
 
     await search();
 
-    const [{ sample }] = sentSamples();
+    const [sample] = sentSamples();
     expect(sample.unknown).toEqual([
       "result.item.shape",
       "result.listing.?",
@@ -254,7 +284,7 @@ describe("what a sample has", () => {
 
       await search(useTradeApi(), { currency: "exalted" });
 
-      const [{ sample }] = sentSamples();
+      const [sample] = sentSamples();
       expect(sample.age).toBe(7000);
       expect((sample.listings[0] as Loaded).age).toBe(0);
       expect(sample.request).toEqual(site.searched);
@@ -271,7 +301,7 @@ describe("the priced item in a sample", () => {
 
     await search();
 
-    const [{ sample }] = sentSamples();
+    const [sample] = sentSamples();
     expect(sample.item).toMatchObject({
       name: item.info.refName,
       kind: "ITEM",
@@ -303,7 +333,7 @@ describe("the priced item in a sample", () => {
 
     await search();
 
-    const text = JSON.stringify(sentSamples()[0].sample.item);
+    const text = JSON.stringify(sentSamples()[0].item);
     expect(text).not.toContain("~b/o");
     expect(text).not.toContain("Item Class");
   });
@@ -319,7 +349,7 @@ describe("the priced item in a sample", () => {
     answer.resolve();
     await running;
 
-    expect(sentSamples()[0].sample.item.quality).toBe(7);
+    expect(sentSamples()[0].item.quality).toBe(7);
   });
 });
 
@@ -333,18 +363,18 @@ describe("a price that needs no window", () => {
     });
 
   it("becomes a sample with what asked for it, without a request more", async () => {
-    vi.stubEnv("MODE", "production");
+    signIn(Host, false);
     const before = openTradeSite();
     await price();
     expect(sentSamples()).toEqual([]);
 
-    vi.stubEnv("MODE", "development");
+    signIn();
     const site = openTradeSite();
     site.ended.add(site.listings[5].id);
     league += " again";
     await price();
 
-    const [{ sample }, ...others] = sentSamples();
+    const [sample, ...others] = sentSamples();
     expect(others).toEqual([]);
     expect(sample).toMatchObject({ source: "stash", total: 4321, league });
     expect(sample.request).toEqual(site.searched);
@@ -357,16 +387,6 @@ describe("a price that needs no window", () => {
     expect(site.asked).toHaveLength(before.asked.length);
   });
 
-  it("has the estimate that the item got", async () => {
-    await openTradeSite().loadPrices();
-    const priced = await price();
-    const [{ shown }] = sentSamples();
-    expect(priced).toMatchObject({ status: "priced" });
-    expect(shown.estimate).toMatchObject({
-      price: (priced as { value: number }).value,
-    });
-  });
-
   it("becomes one sample, the first with the item, after a wait for the listings", async () => {
     const site = openTradeSite();
     expect(await price(async () => "busy")).toBe("busy");
@@ -376,7 +396,7 @@ describe("a price that needs no window", () => {
     expect(site.asked).toHaveLength(3);
     const samples = sentSamples();
     expect(samples).toHaveLength(1);
-    expect(samples[0].sample.search).toBe(1);
+    expect(samples[0].search).toBe(1);
   });
 
   it("keeps its price when the sample fails", async () => {
@@ -390,12 +410,12 @@ describe("a price that needs no window", () => {
 
 describe("which price checks become samples", () => {
   it("is each finished one, without a request more", async () => {
-    vi.stubEnv("MODE", "production");
+    signIn(Host, false);
     const before = openTradeSite();
     await search();
     expect(sentSamples()).toEqual([]);
 
-    vi.stubEnv("MODE", "development");
+    signIn();
     const { asked } = openTradeSite();
     league += " again";
     await search();
@@ -405,6 +425,20 @@ describe("which price checks become samples", () => {
     const kinds = (requests: string[]) =>
       requests.map((request) => request.split("/")[0]);
     expect(kinds(asked)).toEqual(kinds(before.asked));
+  });
+
+  it("is none without a sign-in, and before the website answered", async () => {
+    openTradeSite();
+    for (const state of [
+      SIGNED_OUT,
+      { status: "waiting" },
+      { status: "signed-in", account: null },
+    ] as const) {
+      Host.account.value = state;
+      league += " again";
+      await search();
+    }
+    expect(sentSamples()).toEqual([]);
   });
 
   it("is none in a private league", async () => {
@@ -440,7 +474,7 @@ describe("which price checks become samples", () => {
 
     const samples = sentSamples();
     expect(samples).toHaveLength(1);
-    expect(JSON.stringify(samples[0].sample.request)).toContain("1week");
+    expect(JSON.stringify(samples[0].request)).toContain("1week");
   });
 
   it("counts the searches with one item, and gives each item a code of its own", async () => {
@@ -450,7 +484,7 @@ describe("which price checks become samples", () => {
     item = createTestItem();
     await search(useTradeApi(), { listed: "3days" });
 
-    const samples = sentSamples().map(({ sample }) => sample);
+    const samples = sentSamples();
     expect(samples.map((sample) => sample.search)).toEqual([1, 2, 1]);
     expect(samples[1].check).toBe(samples[0].check);
     expect(samples[2].check).not.toBe(samples[0].check);
@@ -471,7 +505,7 @@ describe("which price checks become samples", () => {
       name: "CLIENT->MAIN::log-entry",
       payload: {
         level: "error",
-        message: "Cannot save a price check: Error: The message is too long",
+        message: "Cannot share a price check: Error: The message is too long",
       },
     });
   });

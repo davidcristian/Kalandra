@@ -8,11 +8,8 @@ export type Json =
   | Json[]
   | { [name: string]: Json };
 
-/**
- * What searched the item: the price check window, a click on the item in the stash or on a gem of an Expedition panel, or the
- * appraiser, which needs no click.
- */
-export type SampleOrigin = "price-check" | "stash" | "expedition" | "appraiser";
+/** What searched the item: the price check window, or a click on the item in the stash or on a gem of an Expedition panel. */
+export type SampleOrigin = "price-check" | "stash" | "expedition";
 
 export interface PriceSample {
   version: 1;
@@ -78,14 +75,7 @@ export type SampleListing =
       item: Json;
     };
 
-/** What the window showed with a sample, to check that the sample holds everything that the estimate needs. */
-export interface ShownEstimate {
-  estimate: Json;
-  /** What one of each currency of the listings was worth in Divine Orbs. */
-  rates: Record<string, number>;
-}
-
 export interface IpcPriceSample {
   name: "CLIENT->MAIN::price-sample";
-  payload: { sample: PriceSample; shown: ShownEstimate };
+  payload: PriceSample;
 }

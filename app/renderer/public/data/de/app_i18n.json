@@ -9,7 +9,7 @@
   "realm": "Realm",
   "realm_intl": "International",
   "account": {
-    "signed_out": "Melde dich mit Discord an, um die Option darunter zu nutzen.",
+    "signed_out": "Melde dich mit Discord an, um die Optionen darunter zu nutzen.",
     "failed": "Die Anmeldung hat nicht geklappt.",
     "sign_in": "Anmelden",
     "waiting": "Schließe die Anmeldung in deinem Browser ab.",
@@ -23,6 +23,21 @@
     "use": "Meine Preise von Kalandras Website wiederverwenden",
     "hours": "Höchstens so viele Stunden alt",
     "no_consent": "Damit stimmst du nicht zu, Preisprüfungen zu teilen."
+  },
+  "price_sharing": {
+    "use": "Preisprüfungen teilen, um Schätzungen zu verbessern",
+    "note": "Führt keine Aktion im Spiel oder mit deinem Path-of-Exile-Konto aus und startet keine zusätzlichen Suchen.",
+    "agree": "Teilen",
+    "cancel": "Abbrechen",
+    "privacy": "Datenschutzerklärung",
+    "stored": "Gespeicherte Preisprüfungen: {0}",
+    "delete": "Löschen",
+    "show_example": "Beispiel anzeigen",
+    "hide_example": "Beispiel ausblenden",
+    "failed": "Kalandras Website antwortet nicht. Versuche es später erneut.",
+    "closed": "Kalandra nimmt im Moment keine Preisprüfungen an.",
+    "role": "Dein Konto kann keine Preisprüfungen teilen.",
+    "new_account": "Neue Discord-Konten können nach ein paar Tagen Preisprüfungen teilen."
   },
   "app": {
     "leagues_loading": "Ligen werden geladen…",

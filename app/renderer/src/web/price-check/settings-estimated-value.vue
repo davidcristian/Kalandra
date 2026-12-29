@@ -12,6 +12,7 @@
     <estimate-note />
     <account-box />
     <saved-prices-setting :config="config" />
+    <sharing-setting />
   </div>
 </template>
 
@@ -24,10 +25,17 @@ import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp } from "../settings/utils";
 import { suggestedPriceModel } from "../screen-reading/price-overlay";
 import EstimateNote from "./EstimateNote.vue";
+import SharingSetting from "./sharing/SharingSetting.vue";
 
 export default defineComponent({
   name: "price_check.estimated_value",
-  components: { AccountBox, EstimateNote, SavedPricesSetting, UiCheckbox },
+  components: {
+    AccountBox,
+    EstimateNote,
+    SavedPricesSetting,
+    SharingSetting,
+    UiCheckbox,
+  },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("price_check");

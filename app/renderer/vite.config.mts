@@ -42,7 +42,7 @@ export default defineConfig({
   server: {
     headers: { "content-security-policy": CONTENT_SECURITY_POLICY },
     proxy: {
-      "^/(config|uploads|proxy|saved-prices)": {
+      "^/(config|uploads|proxy|saved-prices|price-sharing)": {
         target: "http://127.0.0.1:8584",
       },
       "/events": { ws: true, target: "http://127.0.0.1:8584" },

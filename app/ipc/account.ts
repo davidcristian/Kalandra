@@ -7,6 +7,8 @@ export interface Account {
   role: string;
   /** Whether the user has to open the website first, to read a changed legal text. */
   mustAnswer: boolean;
+  /** Whether the user agreed to share their price checks and the website takes them. */
+  sharing: boolean;
 }
 
 export type AccountState =
