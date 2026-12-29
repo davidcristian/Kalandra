@@ -105,7 +105,7 @@ A message at the right edge says when the hotkey found no rewards or could not r
 - `Windows has no text recognition installed for` a language: add that language in Windows Settings, Time & language,
   Language & region, with its optional text recognition feature.
 - `the text recognition stopped`: press the hotkey again, which starts it anew. The Debug page has the reason.
-- `Permission denied`, with `Found no window named` on the Debug page: **PoE window title** on the General page is not the title of the game window,
+- `Invalid capture constraints`, with `Found no window named` on the Debug page: **PoE window title** on the General page is not the title of the game window,
   `Path of Exile 2` by default. When the game runs as administrator, start Kalandra as administrator too.
 - At 1280 x 720 the text is small, and many names are not read. From 1920 x 1080 up, Kalandra read all but a few of
   the rewards in the captures it was tested with.
