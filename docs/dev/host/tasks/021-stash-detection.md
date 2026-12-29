@@ -21,7 +21,7 @@ lines; a constant that is off becomes one with the measured numbers.
 
 ## Steps
 
-1. **Turning it on.** On the Price overlay page, **Use alternative Stash / Expedition price checking** is checked, and gray while the server does not allow the [appraiser](../../modules/appraiser.md). The Stash
+1. **Turning it on.** On the Appraiser Overlay page, **Use alternative Stash / Expedition price checking** is checked, and gray while the server does not allow the [appraiser](../../modules/appraiser.md). The Stash
    prices page shows its settings without text cut off. The main button bar has no tags icon, also after an update from a version that had one. Uncheck the estimated value and Save: the
    price overlay is off, and its page asks for the estimated value.
 2. **The pricing mode.** Open any tab, press the key and click **Pricing Mode**: the overlay says that it reads the tab, and then each item has a box and no other widget shows. Click a rare, a unique, a currency stack and a gem: each gets

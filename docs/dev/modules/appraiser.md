@@ -15,7 +15,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   **Refresh** and **Load all**. Its config entry (`widget.ts`) holds the settings: `enabled` (true), `tabName` (`kalandra`), `intervalMinutes` (10),
   `searchBudget` (400), `maxItems` (144), and `quadTab`, `folderTab` and `controllerLayout` (false), which only a system without a picture
   shows. The `< 75` step fills them from the settings that the stash prices had.
-- `PricingChoice.vue` is the checkbox on the Price overlay page: checked for `enabled` false, and checked and gray while the server does not allow the appraiser.
+- `PricingChoice.vue` is the checkbox on the Appraiser Overlay page: checked for `enabled` false, and checked and gray while the server does not allow the appraiser.
   `AppraiserTabSettings.vue` has the other settings on the Stash prices page while `enabled` is true and the server allows it. `WidgetMenu.vue` shows the
   button in the main bar only while the tab is priced.
 

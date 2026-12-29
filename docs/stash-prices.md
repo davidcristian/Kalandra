@@ -11,7 +11,7 @@ draws a box around each. On Linux and macOS it takes no picture: you click any i
 
 1. Press the overlay key (`Shift + Space` by default) and click the cog icon. On the **Price check** page, select your
    league.
-2. On the **Price overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and knows whether you are
+2. On the **Appraiser Overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and knows whether you are
    near a stash. Then check **Enable price overlay**, see that **Enable stash prices** is checked on the
    **Stash prices** page, and click **Save** if it shows. The price overlay needs the
    [estimated value](/suggested-price), which is on by default.
@@ -34,7 +34,7 @@ On Linux and macOS you can also click items in your inventory. The prices go whe
 The appraiser can price one of your tabs in the background, without a click on each item, so the prices are there when you press `F6`. It searches the trade site by itself while Kalandra
 runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-at-once).
 
-1. On the [Price overlay](/settings#price-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
+1. On the [Appraiser Overlay](/settings#appraiser-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
 2. In the game, make a premium stash tab public and name it `kalandra`. Set no price on the tab or its items: Kalandra skips items that have one.
 3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
 4. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
@@ -72,7 +72,7 @@ These settings are on the **Stash prices** page while the checkbox is off:
 - **Dashed gray frame**: no price found.
 
 The bar under the tab shows how many items are priced: of the tab, or on Linux and macOS of those you clicked. After you move items, press the hotkey twice. To hide the prices, press `F6` again, press `Esc`
-(**Circle / B** on a controller) or click the cross beside the bar. Change the hotkey on the [Price overlay](/settings#price-overlay)
+(**Circle / B** on a controller) or click the cross beside the bar. Change the hotkey on the [Appraiser Overlay](/settings#appraiser-overlay)
 page, which also has the field for a [controller button](/settings#controller-buttons).
 
 **With a controller** on Windows, press your button for the hotkey. The controller then uses only the buttons under the tab: go to one
@@ -89,7 +89,7 @@ If nothing shows, a message says why:
 
 ## Settings
 
-These are on the **Stash prices** page. The hotkey is on the [Price overlay](/settings#price-overlay) page.
+These are on the **Stash prices** page. The hotkey is on the [Appraiser Overlay](/settings#appraiser-overlay) page.
 
 | Setting | Default | What it does |
 | --- | --- | --- |

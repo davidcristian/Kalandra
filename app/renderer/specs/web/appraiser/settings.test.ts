@@ -83,7 +83,7 @@ describe("the settings of the appraiser", () => {
     });
   });
 
-  describe("the choice on the Price overlay page", () => {
+  describe("the choice on the Appraiser Overlay page", () => {
     type Choice = ComponentPublicInstance & { onlyClicks: boolean };
 
     async function choice() {

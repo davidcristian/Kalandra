@@ -7,7 +7,7 @@ about, and Kalandra shows their prices over the window. It works on Windows, Lin
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page click **Allow**, so
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Appraiser Overlay** page click **Allow**, so
 Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. Click **Save** if it shows. The Ritual
 prices work on their own too: uncheck the others on their own pages.
 
@@ -26,7 +26,7 @@ favours, press the hotkey twice. Click **Exit Pricing** or press `Esc` to stop, 
 
 A controller works as in the [stash](/stash-prices#price-an-item). It only reaches items that have a box.
 
-Change the hotkey on the [Price overlay](/settings#price-overlay) page. An item below **Trash is worth less than** on the
+Change the hotkey on the [Appraiser Overlay](/settings#appraiser-overlay) page. An item below **Trash is worth less than** on the
 [Stash prices](/stash-prices#settings) page shows as trash.
 
 ## Limits

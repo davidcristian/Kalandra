@@ -69,7 +69,7 @@ async function render<T>(
   return { html: await renderToString(app), model: present(model) };
 }
 
-describe("the Price overlay page", () => {
+describe("the Appraiser Overlay page", () => {
   it("asks for the league and the account name above its settings", async () => {
     const { html } = await render<Shared>(PriceOverlay, "showButton");
 
@@ -317,7 +317,7 @@ describe("the Ritual prices page", () => {
 
 it.each([
   [
-    "Price overlay",
+    "Appraiser Overlay",
     PriceOverlay,
     "showButton",
     /Use alternative/,
@@ -348,7 +348,7 @@ it.each([
     "suggestedPrice",
     "Required for the price",
   ],
-  ["Price overlay", PriceOverlay, "showButton", "Show / hide prices"],
+  ["Appraiser Overlay", PriceOverlay, "showButton", "Show / hide prices"],
 ])(
   "warns about the estimated value on the %s page, and links the issue form with the version",
   async (_, page, field, above) => {
