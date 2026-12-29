@@ -136,6 +136,11 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
       );
       return controller;
     });
+    const focus = shallowRef({ game: false, overlay: false });
+    Object.assign(Host, { focus });
+    Host.onEvent("MAIN->OVERLAY::focus-change", (state) => {
+      focus.value = state;
+    });
     // The page saves the config with the real module in place of the mock in vitest.setup.ts
     actual = await vi.importActual<ConfigModule>("@/web/Config");
     vi.doMock("@/web/Config", () => actual);
@@ -438,6 +443,35 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
     });
     await nextTick();
     expect(count()).toBe(0);
+  });
+
+  it("hides only the button above the experience bar while another program has the focus", async () => {
+    const body = await mountOverlay(
+      testWidgets([XP_TRACKER], { enabled: true }),
+    );
+    const shown = () => ({
+      button: descendants(body).some((node) =>
+        String(node.props.class).startsWith("_open_"),
+      ),
+      tracker: isDrawn(body, XP_TRACKER),
+    });
+    const GAME = { game: true, overlay: false };
+    await receive("MAIN->OVERLAY::focus-change", GAME);
+    await nextTick();
+    expect(shown()).toEqual({ button: true, tracker: true });
+    const before = renderStates();
+
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: false,
+    });
+    await nextTick();
+    expect(shown()).toEqual({ button: false, tracker: true });
+    expect(renderStates()).toEqual(before);
+
+    await receive("MAIN->OVERLAY::focus-change", GAME);
+    await nextTick();
+    expect(shown()).toEqual({ button: true, tracker: true });
   });
 
   it("saves the config with its changes when the window loses focus", async () => {

@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="button"
+    v-if="button && hasFocus"
     :class="$style.open"
     :style="style"
     :aria-label="t(':open')"
@@ -11,6 +11,7 @@
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
+import { Host } from "@/web/background/IPC";
 import { useI18nNs } from "@/web/i18n";
 import { useScreenReader } from "./use-screen-reader";
 
@@ -23,6 +24,10 @@ export default defineComponent({
     return {
       t,
       button,
+      // With `alwaysShowOverlay` the overlay stays in view over another program, which the button would cover
+      hasFocus: computed(
+        () => Host.focus.value.game || Host.focus.value.overlay,
+      ),
       style: computed(
         () =>
           button.value && {

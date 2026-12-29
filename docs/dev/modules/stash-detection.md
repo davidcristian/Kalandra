@@ -54,7 +54,7 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
   tab. Without a stash in the picture the marks go.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
   the click to the page only when `allowOnce()` allows it. It shows with `showButton` while a feature can show something in the
-  area and nothing shows yet.
+  area and nothing shows yet, and never over another program, also with `alwaysShowOverlay`.
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
