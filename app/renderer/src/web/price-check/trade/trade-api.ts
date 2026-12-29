@@ -3,12 +3,12 @@ import { AppConfig } from "@/web/Config";
 import { shallowRef, computed, shallowReactive } from "vue";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import {
-  SearchResult,
   PricingResult,
   createTradeRequest,
   requestTradeResultList,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import type { SearchResult } from "./trade-request";
 
 const API_FETCH_LIMIT = 100;
 const MIN_NOT_GROUPED = 7;

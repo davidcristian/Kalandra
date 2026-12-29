@@ -77,7 +77,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
 
 | File | What it does |
 | --- | --- |
-| `pathofexile-trade.ts` | `createTradeRequest(filters, stats, item)` builds the search body without changing the filters; `requestTradeResultList(body, leagueId)` posts it to `/api/trade2/search/<league>`; `requestResults(queryId, ids, opts)` gets the listings from `/api/trade2/fetch/<ids>?query=<queryId>`, values each price by its currency's trade tag, also in Divine Orbs (`priceDivines`, from `inDivines`), and returns a short label such as `G. chaos` for a greater or perfect orb (`CONVERT_CURRENCY`) without changing the cached listing |
+| `pathofexile-trade.ts` | The types of what it sends and gets are in `trade-request.ts` and `fetch-result.ts`. `createTradeRequest(filters, stats, item)` builds the search body without changing the filters; `requestTradeResultList(body, leagueId)` posts it to `/api/trade2/search/<league>`; `requestResults(queryId, ids, opts)` gets the listings from `/api/trade2/fetch/<ids>?query=<queryId>`, values each price by its currency's trade tag, also in Divine Orbs (`priceDivines`, from `inDivines`), and returns a short label such as `G. chaos` for a greater or perfect orb (`CONVERT_CURRENCY`) without changing the cached listing |
 | `prop-set.ts` | `propSet(object, path, value)` sets the value at a dot path, such as `misc_filters.filters.corrupted.option`. Its types accept only a path of the object's type and a value of that path's type, so `createTradeRequest` sets only the filters that its `TradeRequest` type declares |
 | `trade-api.ts` | `useTradeApi()`: one search, then the listings 10 ids per request, the first two requests at once and the rest one by one until the grouped list has 10 rows (`MIN_GROUPED`) with 7 of them listed at most twice (`MIN_NOT_GROUPED`), or until 100 results or all of them are read |
 | `pathofexile-bulk.ts`, `bulk-api.ts` | `execBulkSearch` posts one exchange request to `/api/trade2/exchange/<league>` and keeps at most 8 offers per currency; `useBulkApi()` searches once with Divine, Exalted and Chaos Orbs as the payment currencies (without the item's own currency). A tab's `load()` searches again for its currency when the first response did not include it. Its total is then subtracted from the estimated total of the Divine Orb tab (of the Exalted Orb tab when the Divine Orb tab loads), if that tab has a result. `useShownRows(result, selected, ready)` returns the 8 rows of the selected tab once the results show, and calls its `load()` after the window updates |
@@ -193,7 +193,7 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
 - **Only the newest search sets the result and the error.** `useTradeApi` and `useBulkApi` number each search. A
   search that a newer one replaced, and a currency tab that it loads later, change neither the shown result nor its
   error when they end.
-- **`pathofexile-trade.ts` is 1816 lines** (2026-10-27,
+- **`pathofexile-trade.ts` is 1595 lines** (2026-12-29,
   `wc -l app/renderer/src/web/price-check/trade/pathofexile-trade.ts`). New, separable code goes in a new file and is
   called from it (AGENTS.md, rule 6).
 

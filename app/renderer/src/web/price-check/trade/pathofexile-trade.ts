@@ -9,7 +9,16 @@ import {
 } from "../filters/interfaces";
 import { propSet } from "./prop-set";
 import { DateTime } from "luxon";
-import { Account, preventQueueCreation, searchListingType } from "./common";
+import { preventQueueCreation, searchListingType } from "./common";
+import type {
+  FetchModInfo,
+  FetchResult,
+  FetchResultMod,
+  TradeDataRichLine,
+  TradeModHashes,
+  TradeModMetadata,
+} from "./fetch-result";
+import type { FilterRange, SearchResult, TradeRequest } from "./trade-request";
 import { STAT_BY_REF, CLIENT_STRINGS as _$, type Stat } from "@/assets/data";
 import { readTradeData } from "./trade-response";
 import { sendTradeRequest, tradeLimits, type TradeSender } from "./trade-route";
@@ -202,7 +211,7 @@ export enum TradePropType {
   RitualStoneOtherMonsters,
 }
 
-enum TradeNumberColors {
+export enum TradeNumberColors {
   White = 0,
   Augmented = 1,
   Unmet = 2,
@@ -225,250 +234,6 @@ enum TradeNumberColors {
   Desecrated = 8731,
   Sanctified = 8732,
   Mutated = 8733,
-}
-
-interface FilterBoolean {
-  option?: "true" | "false";
-}
-interface FilterRange {
-  min?: number;
-  max?: number;
-}
-
-interface TradeRequest {
-  query: {
-    status: { option: "available" | "securable" | "online" | "any" };
-    name?: string;
-    type?: string;
-    stats: Array<{
-      type: "and" | "if" | "count" | "not";
-      value?: FilterRange;
-      filters: Array<{
-        id: string;
-        value?: {
-          min?: number;
-          max?: number;
-          option?: number | string;
-        };
-        disabled?: boolean;
-      }>;
-      disabled?: boolean;
-    }>;
-    filters: {
-      type_filters?: {
-        filters: {
-          rarity?: {
-            option?: "normal" | "magic" | "nonunique" | "uniquefoil";
-          };
-          category?: {
-            option?: string;
-          };
-          ilvl?: FilterRange;
-          quality?: FilterRange;
-        };
-      };
-      equipment_filters?: {
-        filters: {
-          // Attacks per Second
-          aps?: FilterRange;
-          // Armor Rating
-          ar?: FilterRange;
-          // Block
-          block?: FilterRange;
-          // Critical Strike Chance
-          crit?: FilterRange;
-          // Damage (not used)
-          // damage?: FilterRange
-          // Damage per Second
-          dps?: FilterRange;
-          // Elemental Damage per Second
-          edps?: FilterRange;
-          // Energy Shield
-          es?: FilterRange;
-          // Evasion Rating
-          ev?: FilterRange;
-          // Physical Damage per Second
-          pdps?: FilterRange;
-          // Augment Slots (still called rune on trade site)
-          rune_sockets?: FilterRange;
-          // Spirit
-          spirit?: FilterRange;
-          // reload time
-          reload_time?: FilterRange;
-          ward?: FilterRange;
-        };
-      };
-      req_filters?: {
-        filters: {
-          dex?: FilterRange;
-          int?: FilterRange;
-          lvl?: FilterRange;
-          str?: FilterRange;
-        };
-      };
-      map_filters?: {
-        filters: {
-          map_tier?: FilterRange;
-          map_revives?: FilterRange;
-          map_packsize?: FilterRange;
-          map_magic_monsters?: FilterRange;
-          map_rare_monsters?: FilterRange;
-          map_bonus?: FilterRange;
-          map_iir?: FilterRange;
-          map_gold?: FilterRange;
-          ultimatum_hint?: {
-            option?: "Victorious" | "Cowardly" | "Deadly";
-          };
-        };
-      };
-      misc_filters?: {
-        filters: {
-          alternate_art?: FilterBoolean;
-          area_level?: FilterRange;
-          corrupted?: FilterBoolean;
-          gem_level?: FilterRange;
-          gem_sockets?: FilterRange;
-          identified?: FilterBoolean;
-          mirrored?: FilterBoolean;
-          sanctified?: FilterBoolean;
-          sanctum_gold?: FilterRange;
-          unidentified_tier?: FilterRange;
-          veiled?: FilterBoolean;
-          fractured_item?: FilterBoolean;
-        };
-      };
-      trade_filters?: {
-        filters: {
-          collapse?: FilterBoolean;
-          indexed?: { option?: string };
-          price?: FilterRange | { option?: string };
-        };
-      };
-    };
-  };
-  sort: {
-    price: "asc";
-  };
-}
-
-export interface SearchResult {
-  id: string;
-  result: string[];
-  total: number;
-  inexact?: boolean;
-}
-
-interface TradeModMetadata {
-  name: string;
-  tier: string;
-  level: number;
-  magnitudes: Array<{ hash: string; min: string; max: string }>;
-}
-
-export type TradeModHashes = [string, number[] | null];
-
-interface TradeDataRichLine {
-  name: string;
-  values: Array<[string, TradeNumberColors]>;
-  displayMode: number;
-  type?: TradePropType;
-  icon?: string;
-}
-interface FetchModInfo {
-  name?: string;
-  tier?: string;
-  level?: number;
-  magnitudes: Array<{ min: string; max: string }>;
-}
-
-interface FetchResultMod {
-  description: string;
-  hash: string;
-  mods?: FetchModInfo[];
-}
-
-interface FetchResult {
-  id: string;
-  item: {
-    w: 2;
-    h: 3;
-    icon: string;
-    sockets: Array<{
-      group: number;
-      type: string;
-      // sacred:orange, primal:blue,vivid:yellow, wild:purple
-      item?:
-        | "rune"
-        | "soulcore"
-        | "sacredtalisman"
-        | "primaltalisman"
-        | "vividtalisman"
-        | "wildtalisman"
-        | "jewel";
-    }>;
-    fractured?: true;
-    name: string;
-    typeLine: string;
-    baseType: string;
-    rarity: ItemRarity;
-    frameType?: DisplayFrameType;
-    ilvl?: number;
-    identified: boolean;
-    unidentifiedTier?: number;
-    note?: string;
-    sanctified?: true;
-    duplicated?: true;
-    stackSize?: number;
-    corrupted?: true;
-    doubleCorrupted?: true;
-    gemSockets?: string[];
-    properties?: TradeDataRichLine[];
-    requirements?: TradeDataRichLine[];
-    extended?: FetchResultExtended;
-    grantedSkills?: TradeDataRichLine[];
-    implicitMods?: FetchResultMod[] | string[];
-    explicitMods?: FetchResultMod[] | string[];
-    craftedMods?: FetchResultMod[] | string[];
-    mutatedMods?: FetchResultMod[] | string[];
-    enchantMods?: FetchResultMod[] | string[];
-    runeMods?: FetchResultMod[] | string[];
-    veiledMods?: FetchResultMod[] | string[];
-    pseudoMods?: FetchResultMod[] | string[];
-    desecratedMods?: FetchResultMod[] | string[];
-    fracturedMods?: FetchResultMod[] | string[];
-    socketedItems?: FetchResult["item"][];
-  };
-  listing: {
-    indexed: string;
-    fee?: number;
-    price?: {
-      amount: number;
-      currency: string;
-      type: "~price";
-    };
-    account: Account;
-    in_demand?: boolean;
-  };
-  gone?: boolean;
-}
-
-export interface FetchResultExtended {
-  dps?: number;
-  pdps?: number;
-  edps?: number;
-  ar?: number;
-  ev?: number;
-  es?: number;
-  ward?: number;
-  dps_aug?: boolean;
-  pdps_aug?: boolean;
-  edps_aug?: boolean;
-  ar_aug?: boolean;
-  ev_aug?: boolean;
-  es_aug?: boolean;
-  ward_aug?: boolean;
-  mods?: Record<string, TradeModMetadata[]>;
-  hashes?: Record<string, TradeModHashes[]>;
 }
 
 export interface DisplayItemLine {

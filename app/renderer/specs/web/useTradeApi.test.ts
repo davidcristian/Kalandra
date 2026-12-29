@@ -2,10 +2,8 @@ import fs from "fs";
 import path from "path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTradeApi } from "@/web/price-check/trade/trade-api";
-import type {
-  PricingResult,
-  SearchResult,
-} from "@/web/price-check/trade/pathofexile-trade";
+import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
+import type { SearchResult } from "@/web/price-check/trade/trade-request";
 import { createTestFilters, createTestItem } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 import { settle } from "./held-requests";
