@@ -14,7 +14,7 @@ export function nameUserAgent(app: Pick<App, "userAgentFallback">): void {
   );
 }
 
-/** Returns the User-Agent of a request, which names what sends it: `kalandra-main` or `kalandra-queue`. */
+/** Returns the User-Agent of a request, which names what sends it: `kalandra-main` or `kalandra-appraiser`. */
 export function userAgentOf(
   sender: RequestSender,
   app: Pick<App, "userAgentFallback">,

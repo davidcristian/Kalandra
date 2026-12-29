@@ -257,12 +257,12 @@ describe("the stash pricer", () => {
     expect(sentSamples(Host)).toEqual([]);
   });
 
-  it("sends its search and fetches as the queue", async () => {
+  it("sends its search and fetches as the appraiser", async () => {
     site.offers = offers(Array.from({ length: 12 }, (_, at) => 800 + at));
     await show([listing("hammer", HAMMER)], 60_000);
 
     expect(priceOf("hammer")?.status).toBe("priced");
-    expect(site.senders).toEqual(["queue", "queue", "queue"]);
+    expect(site.senders).toEqual(["appraiser", "appraiser", "appraiser"]);
   });
 
   describe("with the prices of the user's account", () => {
@@ -475,7 +475,7 @@ describe("the stash pricer", () => {
       const searching = searchPrice(item, {
         league: "Standard",
         accountName: "",
-        sender: "queue",
+        sender: "appraiser",
         holdFetch: async () => null,
         isAgain,
       });

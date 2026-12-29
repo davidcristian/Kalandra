@@ -23,9 +23,9 @@ describe("the User-Agent", () => {
     expect(userAgentOf("main", app)).toBe(app.userAgentFallback);
   });
 
-  it("names the queue for its requests and keeps the rest", () => {
-    expect(userAgentOf("queue", startedApp())).toBe(
-      electronsAgent("kalandra-queue"),
+  it("names the appraiser for its requests and keeps the rest", () => {
+    expect(userAgentOf("appraiser", startedApp())).toBe(
+      electronsAgent("kalandra-appraiser"),
     );
   });
 });

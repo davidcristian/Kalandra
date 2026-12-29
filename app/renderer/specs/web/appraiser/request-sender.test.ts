@@ -13,7 +13,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("sends no request of the price check as the queue", async () => {
+it("sends no request of the price check as the appraiser", async () => {
   const site = new FakeTradeSite();
   const { Host } = await import("@/web/background/IPC");
   vi.mocked(Host.proxy).mockImplementation(site.proxy);

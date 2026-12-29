@@ -72,7 +72,7 @@ describe("a gem searched by the appraiser", () => {
   }
 
   it.each([
-    [true, "queue", []],
+    [true, "appraiser", []],
     [false, "main", ["expedition"]],
   ])(
     "is sent with the pricing on: %s, as %s, and shared as %j",

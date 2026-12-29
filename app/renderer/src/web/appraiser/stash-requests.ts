@@ -92,7 +92,7 @@ export async function sendSearch(
       },
       body: JSON.stringify(stashSearchBody(accountName, options)),
     },
-    "queue",
+    "appraiser",
   );
   return readSearch(await readTradeData<unknown>(response), response.status);
 }
@@ -106,7 +106,7 @@ export async function sendFetch(
     "FETCH",
     `fetch/${ids.join(",")}?query=${queryId}`,
     undefined,
-    "queue",
+    "appraiser",
   );
   const data = await readTradeData<{ result?: unknown }>(response);
 

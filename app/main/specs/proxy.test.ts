@@ -172,7 +172,7 @@ describe("the /proxy route", () => {
 
   it.each([
     ["main", "kalandra-main"],
-    ["queue", "kalandra-queue"],
+    ["appraiser", "kalandra-appraiser"],
     ["another", "kalandra-main"],
   ])(
     "names the sender %s as %s in the User-Agent, whatever the page sends",
@@ -369,7 +369,7 @@ describe("a request with the sender browser", () => {
   });
 });
 
-it.each(["main", "queue"])(
+it.each(["main", "appraiser"])(
   "sends no request of the sender %s through the browser",
   async (sender) => {
     browser.reply = { id: 1, status: 200, headers: {}, body: "" };
