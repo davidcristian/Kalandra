@@ -196,4 +196,5 @@ layout and its reasons.
 - 132: [The data tool's client strings are behind the app's](tasks/132-client-strings-behind-the-app.md)
 - 133: [Some places do not take black bars beside the game's picture into account](tasks/133-black-bars-outside-the-stash.md)
 - 134: [An item hotkey on controller buttons that the game uses copies nothing](tasks/134-controller-buttons-the-game-uses.md)
+- 135: [The browser extension does not work in Firefox and Safari](tasks/135-extension-only-for-chromium.md)
 - 137: [Over another program, the title bars and the X of the overlay take no clicks](tasks/137-title-bars-over-other-programs.md)
