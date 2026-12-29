@@ -48,8 +48,18 @@ checks and the items that you click through it. The trade site then allows them 
 - The trade site counts these searches for your account.
 - If you signed in to the trade site in Kalandra's [built-in browser](/price-check#built-in-browser), it uses that sign-in and not
   your browser's. The limit is the same.
-- Kalandra never gets your sign-in. The browser adds it to the request, and gives back only the answer.
+- [Your sign-in stays in your browser](#your-path-of-exile-sign-in).
 - Prices that need no click, such as those of a whole stash tab, never use your sign-in.
+
+## Your Path of Exile sign-in
+
+**Kalandra never gets, reads or stores the cookie, session or token of your browser.** That is true for the extension, the overlay and
+the website.
+
+The extension only sends the requests to the trade site. If you are signed in to `pathofexile.com`, your browser adds the sign-in to
+them by itself, as it does for every page there, and gives back only the answer. The extension doesn't ask for the permission `cookies`,
+and without it no extension can read them. You can check that in its
+[list of permissions](https://github.com/davidcristian/Kalandra/blob/master/extension/manifest.json).
 
 ## Update it
 
@@ -59,6 +69,6 @@ replace the files, and click the round arrow on its card on the extensions page.
 ## What it can do
 
 It runs only on the stash page of Kalandra's website. It asks the trade site for your public listings and for the price of the
-items that you click, and it reads Kalandra's price files. It also sends the searches of Kalandra's overlay on the same computer. The
-trade site gets the browser's sign-in with these requests, and the extension cannot read it. Its
+items that you click, and it reads Kalandra's price files. It also sends the searches of Kalandra's overlay on the same computer. Your browser
+adds [your sign-in](#your-path-of-exile-sign-in) to these requests, and the extension cannot read it. Its
 [code](https://github.com/davidcristian/Kalandra/tree/master/extension) is on GitHub.

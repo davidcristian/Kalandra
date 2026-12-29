@@ -30,7 +30,8 @@ that is signed in, so you sign in through Kalandra's [built-in browser](/price-c
 Price checks now search the private league, and the requests Kalandra sends to the trade site use your sign-in.
 
 With Kalandra's browser extension in a browser that is signed in to `pathofexile.com`, only step 1 is needed. The **Price check**
-page shows whether the browser is connected and signed in.
+page shows whether the browser is connected and signed in. Your browser adds the sign-in by itself, and Kalandra never gets, reads or
+stores its cookie, session or token.
 
 ## What to expect
 
