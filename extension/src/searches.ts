@@ -28,6 +28,8 @@ export interface Step {
   /** What the search from the other end returned, as the starts of the IDs. */
   newest?: string[];
   rest?: Rest;
+  /** Whether the trade site counted a group that contains this one, or this one itself. */
+  isCounted?: boolean;
 }
 
 /** What is left to search, and what the searches before returned. The page keeps it as text. */
@@ -35,53 +37,91 @@ export interface Plan {
   steps: Step[];
   /** The listings that were found, as the starts of their IDs. */
   seen: string[];
-  /** How many listings the account has, as the first search says. */
-  total: number;
+  /** How many listings the groups have that the trade site counted. */
+  counted: number;
+  /** How many groups it did not count yet. With 0, `counted` is the number of all listings. */
+  uncounted: number;
 }
 
 export interface Found {
   ids: readonly string[];
   /** How many listings the group has. */
   total: number;
-  /** Whether the trade site counted them all. Otherwise the newest ones can be missing too. */
+  /** Whether the trade site counted them all. Otherwise there are more, and the newest ones can be missing too. */
   isExact: boolean;
 }
 
 export const newPlan = (): Plan => ({
   steps: [{ group: {}, oldestFirst: false }],
   seen: [],
-  total: 0,
+  counted: 0,
+  uncounted: 1,
 });
 
 export const idStart = (id: string) => id.slice(0, ID_START);
 
 /** Returns the searches for the groups of a split, which have `left` listings together. */
-function stepsFor([group, ...groups]: Group[], left: number | null): Step[] {
+function stepsFor(
+  [group, ...groups]: Group[],
+  left: number | null,
+  isCounted: boolean,
+): Step[] {
   if (!group || (left !== null && left <= 0)) return [];
   if (groups.length === 0 && left !== null && left > BOTH_ENDS) {
     // The size of the last group is known, so no search is needed to see that it is too large
     const parts = splitGroup(group, left);
-    if (parts.length > 0) return stepsFor(parts, left);
+    if (parts.length > 0) return stepsFor(parts, left, isCounted);
   }
-  return [{ group, oldestFirst: false, rest: { groups, left } }];
+  return [{ group, oldestFirst: false, rest: { groups, left }, isCounted }];
 }
 
-/** Returns the searches that a group and the rest of its split still need after `step` returned `found`. */
-export function stepsAfter(step: Step, found: Found): Step[] {
-  const { group, oldestFirst, newest = [], rest } = step;
-  const { total, isExact } = found;
-  const left = rest?.left == null || !isExact ? null : rest.left - total;
-  const others = rest ? stepsFor(rest.groups, left) : [];
-  const starts = found.ids.map(idStart);
-  if (starts.length === 0) return others;
+/** Returns what a group still needs after a search: its other end, or its parts. No parts mean that it needs nothing. */
+function needOf(
+  { group, oldestFirst, newest = [] }: Step,
+  { ids, total, isExact }: Found,
+): "other end" | Group[] {
   // Listings of the same second have no fixed order, so both ends can return the same ones
-  const isWhole = new Set([...newest, ...starts]).size >= total;
-  if (isWhole && isExact) return others;
+  const isWhole = new Set([...newest, ...ids.map(idStart)]).size >= total;
+  if (ids.length === 0 || (isWhole && isExact)) return [];
   const parts = splitGroup(group, total);
-  if (!oldestFirst && (parts.length === 0 || (isExact && total <= BOTH_ENDS))) {
-    return [{ group, oldestFirst: true, newest: starts }, ...others];
+  const areEndsAll = parts.length === 0 || (isExact && total <= BOTH_ENDS);
+  return areEndsAll && !oldestFirst ? "other end" : parts;
+}
+
+/**
+ * Returns the plan after its first search returned `found`, and the IDs that no search returned before. The groups of a
+ * split come before their parts, so that all of them are counted soon.
+ */
+export function planAfter(
+  { steps: [step, ...later], seen, counted, uncounted }: Plan,
+  found: Found,
+): { plan: Plan; ids: string[] } {
+  const { group, rest, oldestFirst } = step;
+  const { total, isExact } = found;
+  const known = new Set(seen);
+  const ids = found.ids.filter((id) => !known.has(idStart(id)));
+  const plan = { seen: [...seen, ...ids.map(idStart)], counted, uncounted };
+
+  const need = needOf(step, found);
+  const parts = need === "other end" ? [] : need;
+  if (!step.isCounted && !oldestFirst) {
+    const isDone = isExact || found.ids.length === 0;
+    if (isDone) plan.counted += total;
+    plan.uncounted += (isDone ? 0 : Math.max(parts.length, 1)) - 1;
   }
-  return [...stepsFor(parts, isExact ? total : null), ...others];
+  if (plan.uncounted === 0 && plan.seen.length >= plan.counted) {
+    return { plan: { ...plan, steps: [] }, ids };
+  }
+
+  const isCounted = step.isCounted === true || isExact;
+  const left = rest?.left == null || !isExact ? null : rest.left - total;
+  const others = stepsFor(rest?.groups ?? [], left, step.isCounted === true);
+  const newest = found.ids.map(idStart);
+  const own =
+    need === "other end"
+      ? [{ group, oldestFirst: true, newest, isCounted }]
+      : stepsFor(parts, isExact ? total : null, isCounted);
+  return { plan: { ...plan, steps: [...others, ...own, ...later] }, ids };
 }
 
 /** Returns the plan as text for the page, or null when nothing is left to search. */
@@ -142,6 +182,7 @@ function readStep(value: unknown): Step | null {
     oldestFirst: value.oldestFirst === true,
     newest: list(value.newest).map(String),
     rest,
+    isCounted: value.isCounted === true,
   };
 }
 
@@ -154,8 +195,10 @@ export function readPlan(text: string): Plan | null {
     console.warn("The page sent a plan that is not JSON:", error);
     return null;
   }
-  if (!isRecord(value) || !isCount(value.total)) return null;
+  if (!isRecord(value)) return null;
+  const { counted, uncounted } = value;
   const steps = readAll(value.steps, readStep);
   if (steps === null || steps.length === 0) return null;
-  return { steps, seen: list(value.seen).map(String), total: value.total };
+  if (!isCount(counted) || !isCount(uncounted)) return null;
+  return { steps, seen: list(value.seen).map(String), counted, uncounted };
 }

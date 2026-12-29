@@ -105,6 +105,8 @@ export type Answer =
       /** The listings that no search before returned. */
       ids: string[];
       total: number;
+      /** Whether the account can have more listings than `total`, since the trade site has not counted all of them. */
+      atLeast?: true;
       next: string | null;
     }
   | { answer: "listings"; listings: Listing[]; rates: Rates }

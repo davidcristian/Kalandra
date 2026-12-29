@@ -39,12 +39,13 @@ Orbs for the whole stack.
 | `ask` | Other fields | Answers |
 | --- | --- | --- |
 | `hello` | | `hello` with `protocol`, the newest version of the messages it knows, and `version`, its own |
-| `find` | `account`, `league`, `from` | `found` with `query`, `ids`, `total` and `next` |
+| `find` | `account`, `league`, `from` | `found` with `query`, `ids`, `total`, `atLeast` and `next` |
 | `details` | `account`, `league`, `query`, `ids` | `listings` with `listings` and `rates` |
 | `price` | `account`, `league`, `text`, `again` | `price` with `price` and `rates` |
 | `stop` | | none; it ends what it does for this page |
 
 - `from` is null for the first search, and otherwise the `next` of the answer before. `next` is null when nothing is left.
+- `total` is how many listings the account has. With `atLeast`, which is `true` or missing, it can have more.
 - `query` and up to 10 of the `ids` of one `found` name the listings whose details the page wants. Sold ones are left out.
 - `waits` with `until` says that the answer comes after a wait for the trade site's limits, of 1 second or more. The
   page counts it down.
@@ -59,8 +60,11 @@ Orbs for the whole stack.
 The trade site returns the IDs of 50 listings for a search, and has no next page. The first search asks for all listings, the
 newest first. When there are more, the next ones ask for smaller groups, each from its newest and, up to 100, from its
 oldest end. `splitGroup()` makes the groups: gems, currency by stack size, and the rest by item level, category and
-rarity. The count of a group shows how many listings the others of its split still have, so an empty rest needs no search. On
-made-up accounts, 130 listings took 7 searches and 625 took 23 to 26.
+rarity. The count of a group shows how many listings the others of its split still have, so an empty rest needs no search.
+
+`planAfter()` searches all groups of a split before the parts of any of them, so an account that needs a split is counted after
+four searches, unless a count is inexact again. The search ends once it found as many listings as were counted. On made-up
+accounts, 130 listings took 7 searches and 770 took 26.
 
 `next` is the plan as JSON, with the groups that are left and the start of each ID that was found, so no listing is found
 twice and the service worker needs no memory. The search has `sale_type` `any`, for listings with and without a price of the
@@ -68,8 +72,8 @@ player.
 
 What the real trade site did on 2026-12-28, for an account with 625 listings:
 
-- The search for all of them had `"inexact": true` and left out the newest ones, which a narrower search returned. So the plan
-  goes on after an inexact answer, also when its count is reached.
+- The search for all of them had `"inexact": true` and left out the newest ones, which a narrower search returned. Its count was
+  too low: the next day, 702 listings were found. So an inexact count is never the `total` without `atLeast`.
 - In a special tab, such as the one for gems, `stash.x` is a slot number such as 85. The website shows those items one after
   another.
 

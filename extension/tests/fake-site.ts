@@ -61,8 +61,10 @@ export class FakeSite {
   headers: Record<string, string> = {};
   /** Whether all listings are of the same second, which the site then gives in no fixed order. */
   isTied = false;
-  /** How many of the newest listings a search without filters leaves out, as the real site did on 2026-12-28. */
+  /** How many of the newest listings a search leaves out and does not count, as the real site did on 2026-12-28. */
   leftOut = 0;
+  /** The category whose searches without a stack size leave them out too. All other searches with filters are exact. */
+  leavesOutOf: string | null = null;
   searches: Search[] = [];
   fetched: string[][] = [];
 
@@ -105,16 +107,20 @@ export class FakeSite {
         search.account === ACCOUNT
           ? this.listings.filter((listing) => this.#matches(listing, search))
           : [];
+      const { category = null, stacks } = search;
       const isExact =
         this.leftOut === 0 ||
-        FILTERS.some((name) => at(JSON.parse(body), "query", "filters", name));
+        (FILTERS.some((name) =>
+          at(JSON.parse(body), "query", "filters", name),
+        ) &&
+          (category === null || category !== this.leavesOutOf || !!stacks));
       const known = isExact ? found : found.slice(this.leftOut);
       const ordered =
         search.oldestFirst && !this.isTied ? known.toReversed() : known;
       return Response.json({
         id: "account-query",
         result: ordered.slice(0, PER_SEARCH).map(({ id }) => id),
-        total: found.length,
+        total: known.length,
         ...(!isExact && { inexact: true }),
       });
     }

@@ -18,11 +18,10 @@ import { readListing } from "./listing.ts";
 import type { Answer, Ask, Listing } from "./messages.ts";
 import {
   type Found,
-  idStart,
   newPlan,
+  planAfter,
   readPlan,
   type Step,
-  stepsAfter,
   writePlan,
 } from "./searches.ts";
 
@@ -94,20 +93,16 @@ export async function findListings(
   ask: Extract<Ask, { ask: "find" }>,
   job: Job,
 ): Promise<Omit<Extract<Answer, { answer: "found" }>, "answer">> {
-  const plan = (ask.from === null ? null : readPlan(ask.from)) ?? newPlan();
-  const [step, ...later] = plan.steps;
+  const before = (ask.from === null ? null : readPlan(ask.from)) ?? newPlan();
   await searchTurn(job);
-  const found = await sendSearch(ask, step);
-  const seen = new Set(plan.seen);
-  const ids = found.ids.filter((id) => !seen.has(idStart(id)));
-  for (const id of ids) seen.add(idStart(id));
-  const total = Math.max(plan.total, found.total, seen.size);
-  const steps = [...stepsAfter(step, found), ...later];
+  const found = await sendSearch(ask, before.steps[0]);
+  const { plan, ids } = planAfter(before, found);
   return {
     query: found.query,
     ids,
-    total,
-    next: writePlan({ steps, seen: [...seen], total }),
+    total: Math.max(plan.counted, found.total, plan.seen.length),
+    ...(plan.uncounted > 0 && { atLeast: true }),
+    next: writePlan(plan),
   };
 }
 

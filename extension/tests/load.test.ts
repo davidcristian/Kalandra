@@ -9,18 +9,21 @@ type Found = Extract<Answer, { answer: "found" }>;
 let browser: FakeBrowser;
 let page: Page;
 
-/** Searches until nothing is left, and returns the IDs that each click found. */
-async function findAll(): Promise<string[][]> {
-  const clicks: string[][] = [];
+/** Searches until nothing is left, and returns the answer to each click. */
+async function answersOfAll(): Promise<Found[]> {
+  const answers: Found[] = [];
   let next: string | null = null;
   do {
     const found: Found = await page.answer(page.find(next), "found");
-    clicks.push(found.ids);
+    answers.push(found);
     next = found.next;
-    if (clicks.length > 200) throw new Error("The search does not end");
+    if (answers.length > 200) throw new Error("The search does not end");
   } while (next !== null);
-  return clicks;
+  return answers;
 }
+
+/** Searches until nothing is left, and returns the IDs that each click found. */
+const findAll = async () => (await answersOfAll()).map(({ ids }) => ids);
 
 /** Finds the listings with one search, and loads the details of the first ones. */
 async function loadSome() {
@@ -121,6 +124,73 @@ describe("a click on find", () => {
     expect(clicks.length).toBeLessThanOrEqual(26);
   });
 
+  it("says that there are more until every group is counted, and then how many", async () => {
+    browser.site.leftOut = 60;
+    browser.site.listings = [
+      ...Array.from({ length: 110 }, (_, index) =>
+        listingOf(index, {
+          category: "currency",
+          ilvl: 0,
+          stackSize: (index % 9) + 1,
+        }),
+      ),
+      ...some(20, 200, { category: "gem.supportgem", ilvl: 0 }),
+      ...helmets(170).map((listing, index) =>
+        listingOf(300 + index, listing.item),
+      ),
+    ];
+    const answers = await answersOfAll();
+    const counts = answers.map(({ total, atLeast }) => [total, atLeast]);
+    // The first search counted only a part, and the next three count the items, the currency and the gems
+    expect(counts.slice(0, 5)).toEqual([
+      [240, true],
+      [170, true],
+      [280, true],
+      [300, undefined],
+      [300, undefined],
+    ]);
+    let found = 0;
+    for (const { ids, next, total, atLeast } of answers) {
+      found += ids.length;
+      const saysAll = found === total && !atLeast;
+      expect(saysAll).toBe(next === null);
+    }
+    expect(found).toBe(300);
+  });
+
+  it("finds some currency and gems before the rest of the items", async () => {
+    browser.site.leftOut = 60;
+    const gems = some(20, 200, { category: "gem.supportgem", ilvl: 0 });
+    const currency = some(30, 300, { category: "currency", ilvl: 0 });
+    browser.site.listings = [...helmets(150), ...gems, ...currency];
+    const early = (await findAll()).slice(0, 4).flat();
+    for (const { id } of [...gems, ...currency]) expect(early).toContain(id);
+  });
+
+  it("counts the parts of a category that the trade site counts only in part", async () => {
+    browser.site.leftOut = 20;
+    browser.site.leavesOutOf = "currency";
+    browser.site.listings = Array.from({ length: 90 }, (_, index) =>
+      listingOf(index, { category: "currency", ilvl: 0, stackSize: index + 1 }),
+    );
+    const answers = await answersOfAll();
+    expect(answers.flatMap(({ ids }) => ids)).toHaveLength(90);
+    const counts = answers.map(({ total, atLeast }) => [total, atLeast]);
+    // The stack sizes 1 to 4 and 5 to 90 are counted one after the other
+    expect(counts.slice(-3)).toEqual([
+      [54, true],
+      [90, undefined],
+      [90, undefined],
+    ]);
+  });
+
+  it("ends once it found as many as were counted, whatever is left of the plan", async () => {
+    browser.site.leftOut = 50;
+    browser.site.listings = helmets(100);
+    // The first two searches found all, so the oldest of them need no search. The other two count currency and gems
+    expect((await findAll()).map((ids) => ids.length)).toEqual([50, 50, 0, 0]);
+  });
+
   it("splits many listings of one level by their category first", async () => {
     browser.site.listings = [
       "waystone",
@@ -209,15 +279,23 @@ describe("a click on find", () => {
     browser.site.listings = helmets(3);
     // A plan that is used finds nothing new, since it has seen all of them
     const seen = browser.site.listings.map(({ id }) => id.slice(0, 12));
-    const step = (more: object) =>
-      JSON.stringify({ total: 3, seen, steps: [{ group: {}, ...more }] });
+    const step = (more: object, counts: object = {}) =>
+      JSON.stringify({
+        seen,
+        counted: 0,
+        uncounted: 1,
+        ...counts,
+        steps: [{ group: {}, ...more }],
+      });
     const right = await page.answer(page.find(step({})), "found");
     expect(right.ids).toEqual([]);
     for (const from of [
       "no JSON",
       "{}",
-      '{"total":3,"steps":[]}',
-      '{"total":3,"steps":[5]}',
+      '{"counted":0,"uncounted":1,"steps":[]}',
+      '{"counted":0,"uncounted":1,"steps":[5]}',
+      step({}, { counted: null }),
+      step({}, { uncounted: -1 }),
       step({ group: { category: "account" } }),
       step({ group: { rarity: "any" } }),
       step({ group: { levels: [9, 1] } }),
