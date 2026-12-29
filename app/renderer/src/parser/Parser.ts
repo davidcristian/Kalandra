@@ -859,14 +859,6 @@ function parseArmour(section: string[], item: ParsedItem) {
   if (isParsed === "SECTION_PARSED") {
     parseQualityNested(section, item);
   }
-  if (item.rarity === "Unique") {
-    // undo everything
-    item.armourAR = undefined;
-    item.armourEV = undefined;
-    item.armourES = undefined;
-    item.armourRW = undefined;
-    item.armourBLOCK = undefined;
-  }
 
   return isParsed;
 }

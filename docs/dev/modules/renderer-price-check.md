@@ -58,7 +58,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   false for, and a unique's stat at its best roll. `notCannonFilter` adds a filter with `not` to a crossbow, which the
   search sends in a `not` group, and `manyModifiersFilter` the modifier count of a waystone with eight or more. `pseudo/` adds filters for the trade site's pseudo stats, each
   the sum of several item stats, such as total fire resistance (`filterPseudo` and its `PSEUDO_RULES`), and the item
-  property filters (`filterItemProp`). `addPropertyFilters` (`pseudo/unique-properties.ts`) turns those of a unique off and keeps its modifier filters beside them. The parser keeps no armour, evasion or energy shield of a unique, so only its weapons have them. The types are in `filters/interfaces.ts`.
+  property filters (`filterItemProp`). `addPropertyFilters` (`pseudo/unique-properties.ts`) turns those of a unique off and keeps its modifier filters beside them. The types are in `filters/interfaces.ts`.
 - `text-keys.ts` builds the `app_i18n.json` key that names a modifier type (`item.mod_added_rune`) or a trade
   category (`item_category.weapon_bow`). The English file has a category text for each trade id in
   `CATEGORY_TO_TRADE_ID` and for no other, which `specs/web/price-check/filters/text-keys.test.ts` checks.
@@ -205,7 +205,7 @@ neverthrow, `object-hash`, `luxon`, `@vueuse/core`.
 **Tests.** `npx vitest run` in `app/renderer/`, after `npm run make-index-files`. `specs/web/price-check/filters/`
 covers the unidentified filters of `createFilters`, the ascendancy points of trials, which items get the base item
 tab, the missing fractured rules, the pseudo stats and the rounding of rolls in `filters/util.ts`.
-`unique-properties.test.ts` there checks the DPS filters of a unique weapon, their quality and that its default search has none of them. `stat-filter-rolls.test.ts` there runs `createPresets` on real copied items and checks the search range of rare and
+`unique-properties.test.ts` there checks the DPS filters of a unique weapon and the defence filters of unique armour, their quality and that a default search has none of them. `stat-filter-rolls.test.ts` there runs `createPresets` on real copied items and checks the search range of rare and
 unique rolls, the fixed stats of a unique, negated stats and the values that the trade search sends for them.
 `text-keys.test.ts` there checks that the English `app_i18n.json` names each modifier type,
 filter tag and trade category. `shown-filters.test.ts` there checks that turning each filter button on or off
