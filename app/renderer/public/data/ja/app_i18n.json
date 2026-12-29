@@ -289,6 +289,7 @@
     "show_overlay_ready": "オーバーレイがPoEウィンドウを検出したときに通知を表示",
     "debug_hotkeys": "すべてのキー押下を記録",
     "new_trade_site": "新しいトレードサイトで検索（試験的）",
+    "show_credits": "設定ウィンドウの下にクレジットを表示",
     "help": "ヘルプ",
     "show_tips_frequency": "プライスチェック時にヒントを表示する頻度",
     "tip_frequency_1": "常に",

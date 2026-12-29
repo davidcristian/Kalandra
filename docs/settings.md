@@ -19,6 +19,7 @@ overlay with Stash prices, Expedition prices and Ritual prices under it, Map che
 
 A bar under the window scrolls the names of Awakened PoE Trade's patrons, as thanks to the project that Kalandra is
 built on, and thanks Kvan7, the maintainer of Exiled Exchange 2. Move the mouse over the bar to see all the names at once.
+[About](#about) has a box that hides the bar.
 
 ## Hotkeys
 
@@ -200,7 +201,8 @@ asks each app to show, and the update status:
   download the update, with **Open the Downloads page**.
 - "Error while checking for updates", with **Open the Downloads page**. The [Debug](#debug) log names the error.
 
-[Updates](/download#updates) explains which downloads update themselves. The two links at the bottom of the page open
+[Updates](/download#updates) explains which downloads update themselves. **Show the credits under the Settings window** is on by
+default, and hides the bar with the thanks when it is off. The two links at the bottom of the page open
 the Path of Exile 2 subreddit and its Discord server. They are not Kalandra support.
 
 ## Settings of one widget

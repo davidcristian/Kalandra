@@ -6,7 +6,7 @@
 500 app/renderer/src/assets/data/index.ts
 1732 app/renderer/src/parser/Parser.ts
 356 app/renderer/src/parser/stat-translations.ts
-991 app/renderer/src/web/Config.ts
+999 app/renderer/src/web/Config.ts
 565 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
 373 app/renderer/src/web/overlay/OverlayWindow.vue
@@ -22,4 +22,4 @@
 365 app/renderer/src/web/price-check/settings-price-check.vue
 400 app/renderer/src/web/price-check/trade/TooltipItem.vue
 1596 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
-584 app/renderer/src/web/settings/SettingsWindow.vue
+589 app/renderer/src/web/settings/SettingsWindow.vue

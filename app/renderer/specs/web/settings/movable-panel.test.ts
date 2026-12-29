@@ -38,9 +38,9 @@ describe("useMovablePanel", () => {
     vi.unstubAllGlobals();
   });
 
-  function movable() {
+  function movable(credits: HTMLElement | null = element(680, 100)) {
     const window = shallowRef(element(0, 648));
-    const below = shallowRef(element(680, 100));
+    const below = shallowRef(credits);
     const panel = present(
       scope.run(() =>
         useMovablePanel(window, below, view, () => isShown.value),
@@ -79,6 +79,15 @@ describe("useMovablePanel", () => {
     view.value = { width: 1800, height: 1000 };
     await nextTick();
     expect(translate.value).toBe("440px 220px");
+  });
+
+  it("brings the window alone back into view when nothing is below it", async () => {
+    const { translate, drag } = movable(null);
+    drag([900, 10], [2100, 900]);
+
+    view.value = { width: 1800, height: 1000 };
+    await nextTick();
+    expect(translate.value).toBe("440px 352px");
   });
 
   it("waits until the window shows after a change of the screen while it was hidden", async () => {
