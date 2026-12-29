@@ -241,7 +241,8 @@ export class OverlayWindow {
         "PoE2 window: no access",
         "Path of Exile 2 is running with administrator rights.\n" +
           "\n" +
-          "You need to restart Kalandra with administrator rights.",
+          "Restart the game, and Steam if it starts the game, without administrator rights. " +
+          "Kalandra needs none, and with them its stash, Ritual and Expedition prices can fail.",
       );
     } else {
       this.server.sendEventTo("broadcast", {

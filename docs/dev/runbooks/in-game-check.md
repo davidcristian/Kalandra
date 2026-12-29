@@ -17,7 +17,7 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
   Kalandra, move `%APPDATA%\kalandra\apt-data\config.json` aside and start it again. Put the file back afterwards.
 - **The language** in Settings, General, Language matches the game's language, since the parser reads item text in the
   app's language.
-- **The rights** of both programs match. When the game runs as administrator, start Kalandra as administrator too.
+- **The rights:** neither program runs as administrator ([why](../modules/stash-detection.md#the-rights-of-the-two-programs-appmainsrcwindowingadministratorts)).
 
 ## Where the logs are
 

@@ -27,7 +27,7 @@ const desktop = vi.hoisted(() => ({
     };
   }>,
   opened: [] as string[],
-  errors: [] as string[],
+  errors: [] as Array<{ title: string; content: string }>,
   focus: [] as string[],
   attached: [] as Array<{ window: unknown; title: string }>,
   besideTaskbar: [] as unknown[],
@@ -118,8 +118,8 @@ vi.mock("electron", async () => {
       },
     },
     dialog: {
-      showErrorBox: (title: string) => {
-        desktop.errors.push(title);
+      showErrorBox: (title: string, content: string) => {
+        desktop.errors.push({ title, content });
       },
     },
   };
@@ -435,7 +435,14 @@ describe("OverlayWindow", () => {
     createOverlay();
 
     OverlayController.events.emit("attach", { hasAccess: false });
-    expect(desktop.errors).toEqual(["PoE2 window: no access"]);
+    expect(desktop.errors).toEqual([
+      {
+        title: "PoE2 window: no access",
+        content: expect.stringContaining(
+          "Restart the game, and Steam if it starts the game, without administrator rights.",
+        ),
+      },
+    ]);
     expect(sent("MAIN->OVERLAY::overlay-attached")).toHaveLength(0);
 
     OverlayController.events.emit("attach", { hasAccess: true });

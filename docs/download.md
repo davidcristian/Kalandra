@@ -43,10 +43,10 @@ background" over the game for a few seconds. [Quick start](/quick-start) shows t
 - Path of Exile 2 language: English, Russian, Portuguese (Brazil), French, German, Spanish, Korean, Traditional
   Chinese or Japanese. Kalandra does not support Thai. Set the same language in Kalandra under Settings, General,
   **Language**.
-- Kalandra does not need administrator rights. If you run Path of Exile 2 as administrator, run Kalandra as
-  administrator too. Windows does not let a program without administrator rights send key presses to one that has
-  them. When Kalandra finds the game window but cannot reach it, it shows the error "Path of Exile 2 is running with
-  administrator rights."
+- Kalandra does not need administrator rights. Run Kalandra and Path of Exile 2 without them. Windows does not let a
+  program without administrator rights send key presses to one that has them. When Kalandra finds the game window but
+  cannot reach it, it shows the error "Path of Exile 2 is running with administrator rights." When both have them, the price
+  check works, but the stash, Ritual and Expedition prices [can fail](/issues#the-stash-ritual-or-expedition-prices-cannot-read-the-screen).
 - Kalandra reads the item text from the clipboard of the computer it runs on. It does not work with GeForce NOW or
   any other cloud gaming service that does not copy the game's clipboard to your computer.
 
