@@ -1,5 +1,9 @@
 import { Rectangle, Point, screen } from "electron";
-import { uIOhook, UiohookMouseEvent } from "uiohook-napi";
+import {
+  type PointerEvent,
+  type PointerTracker,
+  uiohookPointerTracker,
+} from "../shortcuts/input-backend";
 import type { OverlayWindow } from "./OverlayWindow";
 import type { ServerEvents } from "../server";
 
@@ -11,11 +15,16 @@ export class WidgetAreaTracker {
   constructor(
     private server: ServerEvents,
     private overlay: OverlayWindow,
+    private readonly pointer: PointerTracker = uiohookPointerTracker(),
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::track-area", (opts) => {
       this.holdKey = opts.holdKey;
 
-      if (process.platform === "win32") {
+      if (this.pointer.usesLogicalCoords) {
+        this.closeThreshold = opts.closeThreshold;
+        this.from = opts.from;
+        this.area = opts.area;
+      } else if (process.platform === "win32") {
         this.closeThreshold = opts.closeThreshold * opts.dpr;
         this.from = screen.dipToScreenPoint(opts.from);
         this.area = screen.dipToScreenRect(null, roundRect(opts.area));
@@ -55,18 +64,15 @@ export class WidgetAreaTracker {
         this.area = opts.area;
       }
 
-      this.removeListeners();
-      uIOhook.addListener("mousemove", this.handleMouseMove);
-      uIOhook.addListener("mousedown", this.handleMouseDown);
+      this.pointer.start(this.handleMouseMove, this.handleMouseDown);
     });
   }
 
   removeListeners() {
-    uIOhook.removeListener("mousemove", this.handleMouseMove);
-    uIOhook.removeListener("mousedown", this.handleMouseDown);
+    this.pointer.stop();
   }
 
-  private readonly handleMouseMove = (e: UiohookMouseEvent) => {
+  private readonly handleMouseMove = (e: PointerEvent) => {
     const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
     if (!this.overlay.isInteractable && modifier !== this.holdKey) {
       const distance = Math.hypot(e.x - this.from.x, e.y - this.from.y);
@@ -85,7 +91,7 @@ export class WidgetAreaTracker {
     }
   };
 
-  private readonly handleMouseDown = (e: UiohookMouseEvent) => {
+  private readonly handleMouseDown = (e: PointerEvent) => {
     if (isPointInsideRect(e, this.area)) {
       this.removeListeners();
       this.overlay.assertOverlayActive();

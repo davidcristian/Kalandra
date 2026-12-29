@@ -93,6 +93,8 @@ replaces it with `vi.mock("electron", ...)`.
   `fake-global-shortcut.ts`.
 - `key-names.test.ts` writes hotkeys with `hotkeyToString()`, `mergeTwoHotkeys()` and `shortcutToElectron()`, and
   checks that `KeyToCode` gives each key a code of its own and that `KeyToElectron` has an accelerator for each key.
+- `desktop-backends.test.ts` exercises `Shortcuts`, `GameWindow`, `OverlayWindow` and `WidgetAreaTracker` with
+  injected `OverlayHost`, `ShortcutRegistrar`, `KeySender`, `ClipboardBackend` and `PointerTracker` fakes.
 
 ## windowing/
 

@@ -1,9 +1,5 @@
 import path from "path";
 import { dialog, Menu } from "electron";
-import {
-  OverlayController,
-  OVERLAY_WINDOW_OPTS,
-} from "electron-overlay-window";
 import { type ListenAddress, loopbackUrl, pageUrl } from "../listen-option";
 import type { RunKey } from "../run-key";
 import type { HostConfig, IpcEventPayload } from "../../../ipc/types";
@@ -12,6 +8,7 @@ import { type Logger, logRejection } from "../RemoteLogger";
 import { nameOverlayWindow } from "../user-agent";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
+import { electronOverlayHost, type OverlayHost } from "./overlay-host";
 import { OverlayBrowserWindow } from "./OverlayBrowserWindow";
 import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
@@ -42,8 +39,13 @@ export class OverlayWindow {
     private server: ServerEvents,
     private logger: Logger,
     private poeWindow: GameWindow,
+    private readonly host: OverlayHost = electronOverlayHost(),
   ) {
-    this.overlayFocus = new OverlayFocus(logger, () => this.isInteractable);
+    this.overlayFocus = new OverlayFocus(
+      logger,
+      () => this.isInteractable,
+      host,
+    );
     this.server.onEventAnyClient(
       "OVERLAY->MAIN::focus-game",
       this.assertGameActive,
@@ -57,34 +59,36 @@ export class OverlayWindow {
       this.syncWindowVisibility();
     });
     this.poeWindow.onAttach(this.handleOverlayAttached);
-
     this.server.onEventAnyClient("CLIENT->MAIN::used-recently", (e) => {
       this.wasUsedRecently = e.isOverlay;
     });
-
     if (process.argv.includes("--no-overlay")) return;
-
     this.server.onEventAnyClient("OVERLAY->MAIN::render-state", (e) => {
       this.shouldShowOverlay = e.shouldShow;
       this.syncWindowVisibility();
     });
 
-    this.window = new OverlayBrowserWindow({
-      icon: path.join(__dirname, process.env.STATIC, "icon.png"),
-      ...OVERLAY_WINDOW_OPTS,
-      // Electron rounds a frameless window's corners on Linux too, which would clip the overlay's corners there.
-      // macOS keeps the default, since false there makes the window not fullscreenable.
-      roundedCorners: process.platform !== "linux",
-      // Each edge of a resizable window is a handle that the user can drag. macOS keeps the library's default
-      resizable: process.platform === "darwin",
-      width: 800,
-      height: 600,
-      webPreferences: {
-        allowRunningInsecureContent: false,
-        webviewTag: true,
-        spellcheck: false,
+    this.window = new OverlayBrowserWindow(
+      {
+        icon: path.join(__dirname, process.env.STATIC, "icon.png"),
+        ...this.host.windowOpts,
+        // Electron rounds a frameless window's corners on Linux too, which would clip the overlay's corners there.
+        // macOS keeps the default, since false there makes the window not fullscreenable.
+        roundedCorners: process.platform !== "linux",
+        // Each edge of a resizable window is a handle that the user can drag. macOS and Wayland keep it resizable
+        resizable:
+          process.platform === "darwin" ||
+          Boolean(this.host.windowOpts.resizable),
+        width: 800,
+        height: 600,
+        webPreferences: {
+          allowRunningInsecureContent: false,
+          webviewTag: true,
+          spellcheck: false,
+        },
       },
-    });
+      this.host,
+    );
 
     void showTaskbarBeside(this.window, this.logger); // it logs its own failure
     this.placement = new OverlayPlacement(
@@ -159,9 +163,7 @@ export class OverlayWindow {
   assertOverlayActive = () => {
     if (!this.isInteractable) {
       this.isInteractable = true;
-
       this.onOverlayActive();
-
       this.overlayFocus.take();
       this.poeWindow.isActive = false;
     }
@@ -170,9 +172,8 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
-      OverlayController.focusTarget();
+      this.host.focusTarget();
       this.poeWindow.isActive = true;
-
       this.onGameActive();
     }
   };
@@ -227,7 +228,6 @@ export class OverlayWindow {
       this.logger.write(
         "error [Overlay] PoE2 is running with administrator rights",
       );
-
       dialog.showErrorBox(
         "PoE2 window: no access",
         "Path of Exile 2 is running with administrator rights.\n" +
@@ -276,7 +276,6 @@ export class OverlayWindow {
   private showOverlay() {
     if (!this.window || this.window.isVisible() || !this.hideOverlayOnBlur)
       return;
-
     this.window.showInactive();
     this.window.setAlwaysOnTop(true, "screen-saver");
   }

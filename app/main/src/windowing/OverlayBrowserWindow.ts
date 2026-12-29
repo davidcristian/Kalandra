@@ -1,6 +1,6 @@
 import { release } from "node:os";
 import { BrowserWindow } from "electron";
-import { OverlayController } from "electron-overlay-window";
+import { electronOverlayHost, type OverlayHost } from "./overlay-host";
 
 /** Windows 11 reports the version 10.0 too, with a build number from here on. */
 const WINDOWS_11_BUILD = 22000;
@@ -23,14 +23,17 @@ export class OverlayBrowserWindow extends BrowserWindow {
   /** Whether `hide()` left the window open. */
   private isAway = false;
 
-  constructor(options: Electron.BrowserWindowConstructorOptions) {
+  constructor(
+    options: Electron.BrowserWindowConstructorOptions,
+    host: OverlayHost = electronOverlayHost(),
+  ) {
     super(options);
-    OverlayController.events.on("detach", () => {
+    host.events.on("detach", () => {
       this.hideFully();
     });
     // Alt + Tab lists the open window, so choosing it there opens the game
     this.on("focus", () => {
-      if (this.isAway) OverlayController.focusTarget();
+      if (this.isAway) host.focusTarget();
     });
   }
 

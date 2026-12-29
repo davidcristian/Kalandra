@@ -1,5 +1,8 @@
-import { clipboard, Clipboard } from "electron";
 import type { Logger } from "../RemoteLogger";
+import {
+  type ClipboardBackend,
+  electronClipboardBackend,
+} from "./input-backend";
 
 const POLL_DELAY = 48;
 const POLL_LIMIT = 500;
@@ -23,7 +26,10 @@ export class HostClipboard {
 
   private idle = true;
 
-  constructor(private logger: Logger) {}
+  constructor(
+    private logger: Logger,
+    private readonly backend: ClipboardBackend = electronClipboardBackend,
+  ) {}
 
   updateOptions(restoreClipboard: boolean) {
     this.shouldRestore = restoreClipboard;
@@ -44,26 +50,26 @@ export class HostClipboard {
   }
 
   private async pollItemText(pressCopyKeys: () => void): Promise<string> {
-    let textBefore = await clipboard.readText();
+    let textBefore = await this.backend.readText();
     let marker: string | null = null;
     if (isPoeItem(textBefore)) {
       textBefore = "";
       if (process.platform !== "linux") {
-        await clipboard.writeText("");
+        await this.backend.writeText("");
       } else {
         // workaround KDE's "Prevent empty clipboard" feature
         // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in Kalandra if discussion is requested)
-        marker = await writeMarker();
+        marker = await writeMarker(this.backend);
       }
     } else if (process.platform === "linux") {
       // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in Kalandra if discussion is requested)
-      marker = await writeMarker();
+      marker = await writeMarker(this.backend);
     }
 
     // Only after the write above ends, since a write that ends after the game copies replaces the item text
     pressCopyKeys();
 
-    let textAfter = await readTextAfter(this.initialDelay);
+    let textAfter = await readTextAfter(this.backend, this.initialDelay);
     while (!isPoeItem(textAfter)) {
       this.elapsed += POLL_DELAY;
       if (this.elapsed >= POLL_LIMIT) {
@@ -71,22 +77,22 @@ export class HostClipboard {
         // No empty text is written back, since the KDE workaround above avoids an empty clipboard.
         const markerReplacedText = textAfter === marker && textBefore !== "";
         if (this.shouldRestore || markerReplacedText) {
-          await clipboard.writeText(textBefore);
+          await this.backend.writeText(textBefore);
         }
         this.logger.write("warn [ClipboardPoller] No item text found.");
         throw new NoItemTextError();
       }
-      textAfter = await readTextAfter(POLL_DELAY);
+      textAfter = await readTextAfter(this.backend, POLL_DELAY);
     }
 
     if (this.shouldRestore) {
-      await clipboard.writeText(textBefore);
+      await this.backend.writeText(textBefore);
     }
     return textAfter;
   }
 
   /** Runs `cb` unless the last call has not ended, ends 120 ms after `cb`, and leaves the text of `cb` on the clipboard. */
-  async throttle(cb: (clipboard: Clipboard) => Promise<void>) {
+  async throttle(cb: (clipboard: ClipboardBackend) => Promise<void>) {
     // Dropping the call, rather than queueing it, helps against disconnects from "Too many actions"
     if (!this.idle) {
       return;
@@ -94,7 +100,7 @@ export class HostClipboard {
 
     this.idle = false;
     try {
-      await cb(clipboard);
+      await cb(this.backend);
       await wait(THROTTLE_TIME);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -113,14 +119,14 @@ export async function wait(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function readTextAfter(ms: number) {
+async function readTextAfter(backend: ClipboardBackend, ms: number) {
   await wait(ms);
-  return await clipboard.readText();
+  return await backend.readText();
 }
 
-async function writeMarker() {
+async function writeMarker(backend: ClipboardBackend) {
   const marker = `__EE2_FORCE_EMPTY_${Date.now()}`;
-  await clipboard.writeText(marker);
+  await backend.writeText(marker);
   return marker;
 }
 

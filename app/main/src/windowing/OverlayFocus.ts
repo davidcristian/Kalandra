@@ -1,6 +1,6 @@
-import { OverlayController } from "electron-overlay-window";
 import { uIOhook, UiohookKey } from "uiohook-napi";
 import type { Logger } from "../RemoteLogger";
+import { electronOverlayHost, type OverlayHost } from "./overlay-host";
 
 /** How long after a try the game can still lose the focus. The library looks every 83 ms. */
 export const CHECK_MS = 150;
@@ -17,6 +17,7 @@ export class OverlayFocus {
     private readonly logger: Pick<Logger, "write">,
     /** Returns whether the overlay is still to have the focus. */
     private readonly isWanted: () => boolean,
+    private readonly host: OverlayHost = electronOverlayHost(),
   ) {}
 
   take(): void {
@@ -37,9 +38,9 @@ export class OverlayFocus {
     // Windows can refuse the focus to a program without input of its own, such as after a press of a controller. No
     // program reacts to the release of a key that is not down
     if (process.platform === "win32") uIOhook.keyToggle(UiohookKey.F24, "up");
-    OverlayController.activateOverlay();
+    this.host.activateOverlay();
     this.timer = setTimeout(() => {
-      if (!this.isWanted() || !OverlayController.targetHasFocus) return;
+      if (!this.isWanted() || !this.host.targetHasFocus) return;
       if (count < TRIES) {
         this.attempt(count + 1);
       } else {

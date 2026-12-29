@@ -97,7 +97,8 @@ The entry, the server and the app services, in `app/main/src/`:
 
 `shortcuts/`:
 
-- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server)` holds the hotkeys.
+- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server, deps?)` holds the hotkeys (with injectable
+  `ShortcutRegistrar`, `KeySender`, `ClipboardBackend` and `PointerTracker` from `input-backend.ts`).
   `updateActions(settings)` replaces them with the `shortcuts` field and reads `stashScroll`, `logKeys` and
   `restoreClipboard` by name (`ShortcutSettings`), and `updateDelay(delay)` sets the clipboard's first poll delay. Each
   hotkey is registered with Electron's `globalShortcut` only while the game window is active, and again when new settings arrive then. `registrableActions()` in
@@ -168,17 +169,13 @@ The entry, the server and the app services, in `app/main/src/`:
   `Shift` and `Alt` matches the saved overlay key. `overlayKeyCommand(input, overlayKey)` returns `focus-game`,
   `toggle-overlay` or `undefined` for a key press.
 - `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
-- `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayController.attachByTitle()` to the window titled
-  `windowTitle` in the first settings of a run, which `title` returns: a changed setting needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
+- `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayHost.attachByTitle()` (`overlay-host.ts`,
+  `OverlayController` by default) to `windowTitle` in the first settings of a run, which `title` returns: a changed setting
+  needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
 - `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
   85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
   without `Alt`. It sends `MAIN->OVERLAY::visibility`.
-- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area`. It follows the mouse through
-  `uiohook-napi`. Moving further than `closeThreshold` from the press point, while the overlay is not interactable
-  and the hold key is not held, sends `MAIN->OVERLAY::hide-exclusive-widget`. With the hold key held, or while the
-  overlay is interactable, moving inside the area makes the overlay active, and so does a mouse press inside it.
-  Leaving the area while the overlay is active returns to the game. On Windows and Linux it converts the page's
-  coordinates to screen pixels first.
+- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area` through `PointerTracker` (`uiohook-napi` by default). Moving past `closeThreshold` from the press point while not interactable and without the hold key sends `MAIN->OVERLAY::hide-exclusive-widget`. Moving or clicking inside `area` makes the overlay active, and leaving returns to the game. Unless `usesLogicalCoords` is true, Windows and Linux convert page coordinates to screen pixels.
 
 `host-files/`:
 

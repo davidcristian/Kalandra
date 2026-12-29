@@ -1,13 +1,22 @@
-import { screen, globalShortcut } from "electron";
+import { type Point, screen } from "electron";
 import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import { wideWindowBar } from "../../../ipc/black-bar";
 import { isModKey } from "../../../ipc/KeyToCode";
 import { typeInChat, stashSearch } from "./text-box";
-import { registerHotkey } from "./register-hotkey";
 import { registrableActions } from "./registrable-actions";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard, NoItemTextError } from "./HostClipboard";
 import { logKeyPresses } from "./key-log";
+import {
+  type ClipboardBackend,
+  electronShortcutRegistrar,
+  type KeySender,
+  type PointerTracker,
+  pressKeysToCopyItemText,
+  releaseShortcutKeys,
+  type ShortcutRegistrar,
+  uiohookKeySender,
+} from "./input-backend";
 import type { HostConfig, ShortcutAction } from "../../../ipc/types";
 import type {
   ControllerAction,
@@ -17,8 +26,6 @@ import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
 import type { ServerEvents } from "../server";
-
-type UiohookKeyT = keyof typeof UiohookKey;
 
 /** The settings that `updateActions()` reads, by their names in `HostConfig`. */
 export type ShortcutSettings = Pick<
@@ -30,26 +37,44 @@ export type ShortcutSettings = Pick<
   | "restoreClipboard"
 >;
 
+/** Platform backends injected into `Shortcuts`; defaults use Electron and `uiohook-napi`. */
+export interface ShortcutsDeps {
+  registrar?: ShortcutRegistrar;
+  keys?: KeySender;
+  clipboard?: ClipboardBackend;
+  pointer?: PointerTracker;
+  getCursorPoint?: () => Point;
+  enableGlobalHook?: boolean;
+}
+
 export class Shortcuts {
   /** Called with the target of each `trigger-event` hotkey; false leaves that press out. */
   onTrigger: (target: string) => boolean = () => true;
   private actions: ShortcutAction[] = [];
   private controllerActions: ControllerAction[] = [];
   private unregistered: UnregisteredHotkey[] = [];
-  private taken: string[] = [];
+  private failed: UnregisteredHotkey[] = [];
   private stashScroll = false;
   private logKeys = false;
   private areaTracker: WidgetAreaTracker;
   private clipboard: HostClipboard;
+  private readonly registrar: ShortcutRegistrar;
+  private readonly keys: KeySender;
+  private readonly getCursorPoint: () => Point;
 
   constructor(
     private logger: Logger,
     private overlay: OverlayWindow,
     private poeWindow: GameWindow,
     private server: ServerEvents,
+    deps: ShortcutsDeps = {},
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay);
-    this.clipboard = new HostClipboard(logger);
+    this.registrar = deps.registrar ?? electronShortcutRegistrar(logger);
+    this.keys = deps.keys ?? uiohookKeySender;
+    this.getCursorPoint =
+      deps.getCursorPoint ?? (() => screen.getCursorScreenPoint());
+    this.areaTracker = new WidgetAreaTracker(server, overlay, deps.pointer);
+    this.clipboard = new HostClipboard(logger, deps.clipboard);
 
     this.poeWindow.on("active-change", (isActive) => {
       process.nextTick(() => {
@@ -65,7 +90,7 @@ export class Shortcuts {
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", (e) => {
       if (e.action === "stash-search") {
-        void stashSearch(e.text, this.clipboard, this.overlay);
+        void stashSearch(e.text, this.clipboard, this.overlay, this.keys);
       }
     });
 
@@ -76,19 +101,21 @@ export class Shortcuts {
       },
     );
 
-    logKeyPresses(this.logger, this.poeWindow, () => this.logKeys);
+    if (deps.enableGlobalHook !== false) {
+      logKeyPresses(this.logger, this.poeWindow, () => this.logKeys);
 
-    uIOhook.on("wheel", (e) => {
-      if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
+      uIOhook.on("wheel", (e) => {
+        if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
 
-      if (!isStashArea(e, this.poeWindow)) {
-        if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight);
-        } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft);
+        if (!isStashArea(e, this.poeWindow)) {
+          if (e.rotation > 0) {
+            this.keys.keyTap(UiohookKey.ArrowRight);
+          } else if (e.rotation < 0) {
+            this.keys.keyTap(UiohookKey.ArrowLeft);
+          }
         }
-      }
-    });
+      });
+    }
   }
 
   updateDelay(delay: number) {
@@ -103,8 +130,8 @@ export class Shortcuts {
     const registrable = registrableActions(settings.shortcuts, this.logger);
     this.actions = registrable.actions;
     this.unregistered = registrable.unregistered;
-    this.taken = this.taken.filter((shortcut) =>
-      this.actions.some((action) => action.shortcut === shortcut),
+    this.failed = this.failed.filter((item) =>
+      this.actions.some((action) => action.shortcut === item.shortcut),
     );
     // The settings that the overlay saves while it closes arrive after the game got the focus
     if (this.poeWindow.isActive) this.register();
@@ -113,59 +140,50 @@ export class Shortcuts {
   }
 
   private sendUnregistered() {
-    const taken = this.taken.map((shortcut) => ({
-      shortcut,
-      reason: "taken" as const,
-    }));
     this.server.sendEventTo("broadcast", {
       name: "MAIN->CLIENT::unregistered-hotkeys",
-      payload: { hotkeys: [...this.unregistered, ...taken] },
+      payload: { hotkeys: [...this.unregistered, ...this.failed] },
     });
   }
 
-  /** Registers the current hotkeys in place of those from before. */
-  private register() {
-    this.unregister();
-    const taken: string[] = [];
-    for (const entry of this.actions) {
-      const isOk = registerHotkey(
-        entry.shortcut,
-        () => {
-          if (this.logKeys) {
-            this.logger.write(
-              `debug [Shortcuts] Action type: ${entry.action.type}`,
-            );
-          }
-
-          if (entry.keepModKeys) {
-            const nonModKey = entry.shortcut
-              .split(" + ")
-              .filter((key) => !isModKey(key))[0];
-            uIOhook.keyToggle(UiohookKey[nonModKey as UiohookKeyT], "up");
-          } else {
-            entry.shortcut
-              .split(" + ")
-              .reverse()
-              .forEach((key) => {
-                uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
-              });
-          }
-
-          this.run(
-            entry.action,
-            entry.keepModKeys
-              ? entry.shortcut.split(" + ").filter(isModKey)
-              : [],
-          );
-        },
-        this.logger,
-      );
-
-      if (!isOk) taken.push(entry.shortcut);
+  private handleTriggered(entry: ShortcutAction) {
+    if (this.logKeys) {
+      this.logger.write(`debug [Shortcuts] Action type: ${entry.action.type}`);
     }
-    if (taken.join("\n") !== this.taken.join("\n")) {
-      this.taken = taken;
+    if (this.registrar.releasePressedKeys) {
+      releaseShortcutKeys(entry, this.keys);
+    }
+    const heldModKeys =
+      this.registrar.releasePressedKeys && entry.keepModKeys
+        ? entry.shortcut.split(" + ").filter(isModKey)
+        : [];
+    this.run(entry.action, heldModKeys);
+  }
+
+  private applyFailed(failed: UnregisteredHotkey[]) {
+    const sig = (list: UnregisteredHotkey[]) =>
+      list.map((h) => `${h.shortcut}\0${h.reason}`).join("\n");
+    if (sig(failed) !== sig(this.failed)) {
+      this.failed = failed;
       this.sendUnregistered();
+    }
+  }
+
+  private register() {
+    const result = this.registrar.register(this.actions, (entry) => {
+      this.handleTriggered(entry);
+    });
+    if (result === undefined) return;
+    if (Array.isArray(result)) {
+      this.applyFailed(result);
+    } else {
+      void result
+        .then((failed) => {
+          if (failed) this.applyFailed(failed);
+        })
+        .catch((error: unknown) => {
+          this.logError("Failed to register shortcuts", error);
+        });
     }
   }
 
@@ -180,7 +198,7 @@ export class Shortcuts {
       this.overlay.toggleActiveState();
     } else if (action.type === "paste-in-chat") {
       const { text, send } = action;
-      void typeInChat(text, send, this.clipboard, this.overlay);
+      void typeInChat(text, send, this.clipboard, this.overlay, this.keys);
     } else if (action.type === "trigger-event") {
       if (!this.onTrigger(action.target)) return;
       this.server.sendEventTo("broadcast", {
@@ -188,14 +206,14 @@ export class Shortcuts {
         payload: { target: action.target, byController },
       });
     } else if (action.type === "stash-search") {
-      void stashSearch(action.text, this.clipboard, this.overlay);
+      void stashSearch(action.text, this.clipboard, this.overlay, this.keys);
     } else if (action.type === "copy-item") {
       this.overlay.coverGame();
-      const pressPosition = screen.getCursorScreenPoint();
+      const pressPosition = this.getCursorPoint();
 
       this.clipboard
         .readItemText(() => {
-          pressKeysToCopyItemText(heldModKeys);
+          pressKeysToCopyItemText(heldModKeys, this.keys);
         })
         .then((clipboard) => {
           this.areaTracker.removeListeners();
@@ -220,7 +238,7 @@ export class Shortcuts {
   readonly copyItemText = async (): Promise<string | null> => {
     try {
       return await this.clipboard.readItemText(() => {
-        pressKeysToCopyItemText([]);
+        pressKeysToCopyItemText([], this.keys);
       });
     } catch (error) {
       this.logCopyFailure(error);
@@ -228,12 +246,14 @@ export class Shortcuts {
     }
   };
 
+  private logError(prefix: string, error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    this.logger.write(`error [Shortcuts] ${prefix}: ${msg}`);
+  }
+
   private readonly logCopyFailure = (error: unknown) => {
     if (error instanceof NoItemTextError) return;
-    const message = error instanceof Error ? error.message : String(error);
-    this.logger.write(
-      `error [Shortcuts] Failed to copy the item text: ${message}`,
-    );
+    this.logError("Failed to copy the item text", error);
   };
 
   /** Runs the action of controller buttons as its hotkey would, and none for buttons that two actions share. */
@@ -251,23 +271,8 @@ export class Shortcuts {
   }
 
   private unregister() {
-    globalShortcut.unregisterAll();
+    this.registrar.unregisterAll();
   }
-}
-
-function pressKeysToCopyItemText(pressedModKeys: string[]) {
-  // On macOS a held Ctrl is pressed again: without that, the game copied no modifier descriptions there
-  const pressesCtrl =
-    process.platform === "darwin" || !pressedModKeys.includes("Ctrl");
-  if (pressesCtrl) uIOhook.keyToggle(UiohookKey.Ctrl, "down");
-
-  uIOhook.keyTap(UiohookKey.C);
-
-  if (!pressesCtrl) return;
-  // The game dropped a key release sent right after the copy key, so it is sent 10 ms later
-  setTimeout(() => {
-    uIOhook.keyToggle(UiohookKey.Ctrl, "up");
-  }, 10);
 }
 
 function isStashArea(mouse: UiohookWheelEvent, poeWindow: GameWindow): boolean {
@@ -275,7 +280,6 @@ function isStashArea(mouse: UiohookWheelEvent, poeWindow: GameWindow): boolean {
   // The stash starts where the game's picture does, after any black bar
   const bar = wideWindowBar(poeWindow.bounds);
   if (mouse.x > x + bar + poeWindow.uiSidebarWidth) return false;
-
   return (
     mouse.y > y + (height * 154) / 1600 && mouse.y < y + (height * 1192) / 1600
   );
