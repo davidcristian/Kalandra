@@ -8,7 +8,12 @@ import { createHash } from "node:crypto";
 
 const manifest = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "../manifest.json"), "utf8"),
-) as { key: string; host_permissions: string[]; permissions: string[] };
+) as {
+  key: string;
+  host_permissions: string[];
+  permissions: string[];
+  content_scripts: Array<{ matches: string[] }>;
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -20,6 +25,15 @@ describe("the manifest", () => {
     expect(manifest.host_permissions).toEqual([
       "https://*.pathofexile.com/api/trade2/*",
       "https://kalandra.ashoal.com/prices/*",
+    ]);
+  });
+
+  it("runs its script only on the stash page of the website and of its test site", () => {
+    const [script, ...others] = manifest.content_scripts;
+    expect(others).toEqual([]);
+    expect(script.matches).toEqual([
+      "https://kalandra.ashoal.com/stash*",
+      "https://dev-kalandra.ashoal.com/stash*",
     ]);
   });
 
