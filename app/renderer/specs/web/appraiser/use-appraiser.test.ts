@@ -100,10 +100,10 @@ describe("the appraiser", () => {
     vi.useRealTimers();
   });
 
-  it("reads the tab once the server allows it, and sends as the queue", async () => {
+  it("reads the tab once the server allows it, and sends as the appraiser", async () => {
     await start();
     expect(site.searches).toHaveLength(1);
-    expect(new Set(site.senders)).toEqual(new Set(["queue"]));
+    expect(new Set(site.senders)).toEqual(new Set(["appraiser"]));
   });
 
   it.each([

@@ -48,7 +48,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   reader cannot check: at the search limit, after an error or while the site limits the rate.
 - **Without a picture** (Linux, macOS) the hotkey shows the prices over any open tab, at the place from the settings. The pricing mode hides them.
 - The panel says whether the user or the server turned it off. After an error the reader waits for the interval. A `403` of the
-  trade site, which can mean that it blocks `kalandra-queue`, is such an error.
+  trade site, which can mean that it blocks `kalandra-appraiser`, is such an error.
 
 ## Try it without the server's file
 

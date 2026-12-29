@@ -129,7 +129,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    `RateLimiter` set, and `adjustRateLimits()` reads the site's `x-rate-limit-*` headers back into it
    ([ADR-0005](adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)).
 8. `HttpProxy` in `app/main/src/proxy.ts` sends each request with Electron's `net.request`, with the session's cookies
-   for a trade site and a User-Agent that names `kalandra-main`, or `kalandra-queue` for the appraiser, and returns the response with its
+   for a trade site and a User-Agent that names `kalandra-main`, or `kalandra-appraiser` for the appraiser, and returns the response with its
    `content-encoding` and `set-cookie` headers removed. A request of the user can use [the browser's sign-in](adr/ADR-0019-searches-through-the-browser.md).
 
 ## Stash prices

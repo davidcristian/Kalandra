@@ -57,16 +57,16 @@ describe("Host.proxy", () => {
     expect(echo.headers).toEqual({ "x-kalandra-proxy": "main" });
   });
 
-  it("names the queue in the header for a request of the queue", async () => {
+  it("names the appraiser in the header for a request of the appraiser", async () => {
     vi.stubGlobal("window", { fetch: echoFetch });
     const response = await Host.proxy(
       "www.pathofexile.com/api/trade2/fetch/abc",
       undefined,
-      "queue",
+      "appraiser",
     );
     const echo = (await response.json()) as Echo;
 
-    expect(echo.headers).toEqual({ "x-kalandra-proxy": "queue" });
+    expect(echo.headers).toEqual({ "x-kalandra-proxy": "appraiser" });
   });
 
   it("takes the host and path as a string, the only input it can forward", () => {

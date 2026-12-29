@@ -117,12 +117,12 @@ describe("the stash tab reader", () => {
     ]);
   });
 
-  it("sends its search and fetches as the queue", async () => {
+  it("sends its search and fetches as the appraiser", async () => {
     await checkNow(60_000);
 
     expect(site.searches.length).toBeGreaterThan(0);
     expect(site.fetches.length).toBeGreaterThan(0);
-    expect(new Set(site.senders)).toEqual(new Set(["queue"]));
+    expect(new Set(site.senders)).toEqual(new Set(["appraiser"]));
   });
 
   it("names each tab that holds a listing once, in the order of the search", async () => {

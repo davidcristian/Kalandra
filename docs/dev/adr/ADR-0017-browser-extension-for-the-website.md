@@ -45,7 +45,7 @@ and an item that the game data lacks has no price until the next release.
   has to download it again, because an unpacked extension does not update itself.
 - The messages are described in [extension.md](../modules/extension.md#the-messages) and in the website's repo. A change that an
   older extension cannot follow raises `PROTOCOL` in both.
-- A browser sends its own User-Agent, so the header `X-Kalandra` names what sends the request.
+- A browser sends its own User-Agent, so the header `X-Kalandra: kalandra-web` names the website as the sender of the request.
 - The trade search is not in the documented API of Grinding Gear Games, as for the app. They can block it.
 
 ## Alternatives rejected

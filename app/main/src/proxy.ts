@@ -88,7 +88,10 @@ export class HttpProxy {
         method: req.method,
         headers: {
           ...req.headers,
-          "user-agent": userAgentOf(sender === "queue" ? "queue" : "main", app),
+          "user-agent": userAgentOf(
+            sender === "appraiser" ? "appraiser" : "main",
+            app,
+          ),
         },
         useSessionCookies: official,
         referrerPolicy: "no-referrer-when-downgrade",

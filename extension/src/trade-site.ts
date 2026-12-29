@@ -11,6 +11,9 @@ const PATHS: Array<[TradeKind, RegExp]> = [
   ["FETCH", /^\/api\/trade2\/fetch\/[\w,-]+$/],
 ];
 
+/** What asks the trade site: the app through its link, or the pricing code of the website. The site reads it in `X-Kalandra`. */
+export type Asker = "extension" | "kalandra-web";
+
 /** The pricing code or the app asked for an address that the extension does not request. */
 export class AddressError extends Error {
   override name = "AddressError";
@@ -22,9 +25,10 @@ export function tradeKind(url: URL): TradeKind | null {
   return PATHS.find(([, path]) => path.test(url.pathname))?.[0] ?? null;
 }
 
-/** Sends a request to one of those addresses. */
+/** Sends a request to one of those addresses, and names `asker` as its sender. */
 export async function askTradeSite(
   url: URL,
+  asker: Asker,
   init: RequestInit = {},
 ): Promise<Response> {
   if (tradeKind(url) === null) {
@@ -32,7 +36,7 @@ export async function askTradeSite(
   }
   const headers = new Headers(init.headers);
   // A browser sends its own User-Agent, so this names what asks
-  headers.set("X-Kalandra", "extension");
+  headers.set("X-Kalandra", asker);
   // The cookies are the player's sign-in, with which the site allows more searches. No code here can read them
   return await fetch(url, {
     ...init,

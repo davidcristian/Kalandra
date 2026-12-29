@@ -50,7 +50,7 @@ async function answerTo(request: LinkRequest): Promise<LinkReply> {
   const { id, method, body } = request;
   try {
     const url = new URL(request.url);
-    const response = await askTradeSite(url, {
+    const response = await askTradeSite(url, "extension", {
       method,
       ...(body !== undefined && { body }),
       headers: {

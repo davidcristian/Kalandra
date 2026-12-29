@@ -203,10 +203,10 @@ describe("a search that the trade site answers only with a sign-in", () => {
   });
 
   it("stays refused without a browser, or when no click started it", async () => {
-    expect(await exchange("queue")).toBe(401);
+    expect(await exchange("appraiser")).toBe(401);
     Host.browserLink.value = NO_LINK;
     expect(await exchange()).toBe(401);
-    expect(senders()).toEqual(["queue", "main"]);
+    expect(senders()).toEqual(["appraiser", "main"]);
   });
 
   it("goes out once from each when neither is signed in, and finds a new sign-in of the app", async () => {
@@ -231,10 +231,16 @@ describe("a search that the trade site answers only with a sign-in", () => {
 });
 
 it("never sends a search that no click started through the browser", async () => {
-  for (let count = 0; count < 3; count++) await search("queue");
+  for (let count = 0; count < 3; count++) await search("appraiser");
   await search();
-  await search("queue");
-  expect(senders()).toEqual(["queue", "queue", "queue", "browser", "queue"]);
+  await search("appraiser");
+  expect(senders()).toEqual([
+    "appraiser",
+    "appraiser",
+    "appraiser",
+    "browser",
+    "appraiser",
+  ]);
 });
 
 describe("the limits", () => {
@@ -242,7 +248,7 @@ describe("the limits", () => {
     await search();
     await search();
     expect(inFiveMinutes(route.tradeLimits("SEARCH"))).toEqual([2, 60]);
-    expect(inFiveMinutes(route.tradeLimits("SEARCH", "queue"))).toEqual([
+    expect(inFiveMinutes(route.tradeLimits("SEARCH", "appraiser"))).toEqual([
       2, 30,
     ]);
     Host.browserLink.value = NO_LINK;
@@ -251,11 +257,11 @@ describe("the limits", () => {
 
   it("count the searches of both, so the app never sends more than its own limit allows", async () => {
     for (let count = 0; count < 12; count++) await search();
-    await search("queue");
+    await search("appraiser");
     await search();
     const [clicks, queue] = [
       route.tradeLimits("SEARCH"),
-      route.tradeLimits("SEARCH", "queue"),
+      route.tradeLimits("SEARCH", "appraiser"),
     ];
     expect(inFiveMinutes(clicks)).toEqual([14, 60]);
     expect(inFiveMinutes(queue)).toEqual([14, 30]);
@@ -281,8 +287,8 @@ describe("the limits", () => {
       await vi.advanceTimersByTimeAsync(8000);
     }
     expect([hold.searchHold(), hold.searchWait()]).toEqual([null, 0]);
-    expect(hold.searchHold("queue")).toBe("rate-limited");
-    expect(hold.searchWait("queue")).toBeGreaterThan(0);
+    expect(hold.searchHold("appraiser")).toBe("rate-limited");
+    expect(hold.searchWait("appraiser")).toBeGreaterThan(0);
   });
 
   it("show no wait for the first answer of each sign-in, but a wait for a free slot", async () => {
@@ -311,7 +317,7 @@ describe("the limits", () => {
   });
 
   it("stay as they start until the trade site sent its own", async () => {
-    await route.sendTradeRequest("SEARCH", "search/Standard", {}, "queue");
+    await route.sendTradeRequest("SEARCH", "search/Standard", {}, "appraiser");
     const limits = [...route.tradeLimits("SEARCH")];
     expect(limits.map(({ max, window }) => [max, window])).toEqual([[1, 5]]);
     expect(limits[0].stack).toHaveLength(0);

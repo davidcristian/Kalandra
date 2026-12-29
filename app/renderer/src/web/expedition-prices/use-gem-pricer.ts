@@ -24,7 +24,7 @@ import { createGemPricer, gemText } from "./gem-pricer";
 /** Returns the app's one pricer of the Expedition gems, which lets the user's price checks go first. */
 export const useGemPricer = createGlobalState(() => {
   const leagues = useLeagues();
-  const sender = () => (areGemsRunning() ? "queue" : "main");
+  const sender = () => (areGemsRunning() ? "appraiser" : "main");
   return createGemPricer({
     leagueId: () => leagues.selectedId.value,
     pause: () => gemPause() ?? searchHold(sender()),
