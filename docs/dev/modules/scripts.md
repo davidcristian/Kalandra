@@ -5,7 +5,8 @@
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
 the developer docs, `versioncheck.py` checks that the four version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
-CI jobs a change affects. `hidecommands.py` hides comments on GitHub that ask for a command. `package.sh` builds the installers on the local machine
+CI jobs a change affects. `hidecommands.py` hides comments on GitHub that ask for a command, and
+`releasepost.py` writes the post about a release in Discord. `package.sh` builds the installers on the local machine
 ([developing.md](../developing.md#package-locally)).
 The other scripts are Python, use only the standard library, and run from the repo root. The decision is
 [ADR-0010](../adr/ADR-0010-scripts-check-the-written-rules.md).
@@ -102,6 +103,15 @@ four files that [the release runbook](../runbooks/release.md#the-four-version-pl
 The Docs workflow runs `python3 tools/scripts/releasedversions.py <file>` on GitHub's list of releases before it builds the site.
 It prints `DOWNLOAD_VERSION=<version>`, the newest published version with the Windows and Linux files, and `MAC_VERSION=<version>`,
 the newest with the dmg. A file it cannot read, or no such release, exits with 2, so the site keeps its last deployment.
+
+### releasepost.py
+
+The Discord workflow runs `python3 tools/scripts/releasepost.py <file>` on GitHub's answer for one release, and sends what it prints to the
+Discord server: an embed with the name, the notes and the icon, and a button for the Windows file, the Linux file and the page of the release.
+
+- An issue in the notes, such as `#53`, becomes a link. Notes above Discord's limit of 4,096 characters end after a whole line, with a link to the rest.
+- The post is not changed when someone edits the release. It notifies nobody by name.
+- A file it cannot read, or a draft, exits with 2, and nothing is sent.
 
 ### hidecommands.py
 

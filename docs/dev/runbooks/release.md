@@ -114,6 +114,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
    when you publish, so publish before anything else is pushed to `master`. You should see:
    - a run of the Docs workflow, after which the download page links to `X.Y.Z`, and still to the older dmg for macOS;
+   - a run of the Discord workflow, which posts the release notes in the releases channel;
    - an installed copy finds the update at its next check, which runs at startup and every 16
      hours (`app/main/src/AppUpdater.ts`). The NSIS install and the AppImage download it and install
      it on exit. The portable exe only reports it. The macOS build reports it too, once the
@@ -123,6 +124,7 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
    To give a fix to a few people without an update for everyone, publish it as a pre-release. Installed copies then
    find no update, since the updater reads GitHub's latest release, which is never a pre-release. The download page
    links to it all the same. `gh release edit vX.Y.Z --prerelease=false --latest` offers it to everyone later. Then set its version in `README.md` too.
+   Discord gets no second post from that. To send one, start the Discord workflow by hand with the tag.
 9. `git ls-remote --tags origin vX.Y.Z` then prints the tag, on the commit that was the head of
    `master` when you published.
 
@@ -147,6 +149,8 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
   to a token with write access, which `permissions: contents: write` on the `package` job in
   `main.yml` gives. Fix the cause, then choose Re-run all jobs on that Build run. Re-running only
   `package` needs the `renderer-dist` artifact, which is kept for one day.
+- **The Discord workflow fails.** With a 404, the webhook in the releases channel is gone. Make a new one in Discord, and store its address with
+  `gh secret set DISCORD_RELEASES_WEBHOOK --repo davidcristian/Kalandra`, which asks for it. Then re-run the job.
 - **An upload fails with HTTP 403.** The token cannot write releases. Check that the `package` job
   in `main.yml` still has `permissions: contents: write`.
 - **`GitHub release not created`.** A published release already has this version, and

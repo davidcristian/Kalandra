@@ -1,0 +1,40 @@
+name: Discord
+
+# Posts each release and pre-release in the Discord server.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the published release to post, such as v0.20.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    name: Post
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Write the post
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json"
+          python3 tools/scripts/releasepost.py "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/post.json"
+      - name: Send it
+        env:
+          # Whoever has this address can write in the channel
+          WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+        run: |
+          test -n "$WEBHOOK" || { echo "The secret DISCORD_RELEASES_WEBHOOK is not set"; exit 1; }
+          curl --silent --show-error --fail-with-body --retry 5 --header "Content-Type: application/json" \
+            --data "@$RUNNER_TEMP/post.json" "$WEBHOOK?with_components=true"

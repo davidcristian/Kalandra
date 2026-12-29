@@ -165,7 +165,8 @@ English that a new reader understands on the first read. `tools/scripts/proseche
   does, runs the Build workflow, which packages the app on two platforms and uploads it to the draft GitHub release
   for the current version if one exists. Never force-push a published branch.
 - **No secrets and no user files in the repo or the logs.** Never commit a `config.json`, a client log or anything
-  from `%APPDATA%`. The only token is CI's `GITHUB_TOKEN`. No log line contains a cookie, a token or a session ID.
+  from `%APPDATA%`. The only secrets are CI's `GITHUB_TOKEN` and
+  `DISCORD_RELEASES_WEBHOOK`, the address of a Discord channel. No log line contains a cookie, a token or a session ID.
 - **External input is untrusted.** Clipboard item text, client log lines and trade responses can be malformed or
   come from a game patch the data does not know yet. Parse them without throwing and log what failed.
 - **Be polite to other services.** No loops or tests against the live trade site, poe.ninja or poeprices. A
