@@ -5,6 +5,9 @@ import type { ItemGroup, StashSearch } from "./stash-listings";
 const MAX_ITEM_LEVEL = 100;
 const MAX_STACK = 5000;
 
+/** Every item with an item level, which gems and currency do not have. */
+export const LEVELED: ItemGroup = { levels: [1, MAX_ITEM_LEVEL] };
+
 const WITH_LEVEL = [
   "weapon",
   "armour",
@@ -67,9 +70,8 @@ export function splitGroup(
   if (category === "gem") return GEMS.map((name) => ({ category: name }));
   if (category) return null;
   if (!levels) {
-    // Gems and currency have no item level, so no search by item level returns them
     return [
-      { levels: [1, MAX_ITEM_LEVEL] },
+      LEVELED,
       { category: "gem" },
       { category: "currency", stacks: [1, MAX_STACK] },
     ];
@@ -99,17 +101,17 @@ export async function readRest<End extends string>(
       const end = await fetch(newest);
       if (end) return end;
     }
-    const { ids, total } = newest;
-    if (ids.length === 0 || total <= ids.length) continue;
+    const { ids, total, isExact } = newest;
+    if (ids.length === 0 || (isExact && total <= ids.length)) continue;
 
     const parts = canSplit ? splitGroup(group, known()) : null;
-    if (!parts || total <= 2 * ids.length) {
+    if (!parts || (isExact && total <= 2 * ids.length)) {
       const oldest = await search(group, true);
       if (typeof oldest === "string") return oldest;
       const end = await fetch(oldest);
       if (end) return end;
       // Listings of the same second have no fixed order, so both ends can return the same ones
-      if (new Set([...ids, ...oldest.ids]).size >= total) continue;
+      if (isExact && new Set([...ids, ...oldest.ids]).size >= total) continue;
     }
     if (parts)
       waiting.push(...parts.reverse().map((part) => ({ group: part })));

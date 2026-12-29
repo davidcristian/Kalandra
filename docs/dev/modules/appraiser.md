@@ -27,7 +27,9 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   at that moment can still send its two fetches.
 - **The reader** (`stash-reader.ts`, `account-read.ts`): searches the account's listings without a price, newest first, and fetches those it does not
   know. It runs at the start, when the player enters a hideout (at most once per `intervalMinutes`), and up to 3 times, a minute apart, after the
-  hotkey showed the tab. **Load all** splits the account by item level, category and stack size (`full-read.ts`), since a search returns 50 listings.
+  hotkey showed the tab. **Load all** splits the account by item level, category and stack size (`full-read.ts`), since a search returns 50 listings. When the
+  trade site marks an answer as `inexact`, its newest listings are missing, so the reader searches the items with an item level instead. That happens on an account with
+  hundreds of listings. **Load all** then also finds the gems and the currency.
 - **The pricer** (`stash-pricer.ts`): turns a listing into the text the game copies (`item-text.ts`, `mod-text.ts`), prices it from the price file, or
   with one search of `searchPrice()` every 15 seconds at most. It leaves the searches that the reader needs in 6 hours.
 - **The gems** (`start-gem-searches.ts`): searches each row of the panel that offers a click, from the top, in the queue of the

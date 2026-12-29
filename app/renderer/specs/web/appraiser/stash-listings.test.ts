@@ -14,7 +14,9 @@ describe("readSearch", () => {
       queryId: "q1",
       ids: ["a", "b"],
       total: 150,
+      isExact: true,
     });
+    expect(readSearch({ ...data, inexact: true }, 200).isExact).toBe(false);
   });
 
   it.each([

@@ -1,7 +1,7 @@
 /** One check of the account's listings: the newest, the tab's older ones, and all others when the user asks for them. */
 
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
-import { readRest } from "./full-read";
+import { LEVELED, readRest } from "./full-read";
 import type { ListingStore } from "./listing-store";
 import { clampBudget, itemLimit, type ReaderSettings } from "./reader-settings";
 import type { ItemGroup, StashSearch } from "./stash-listings";
@@ -110,8 +110,23 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
     return stopped() ? "stopped" : search;
   }
 
-  const newest = await sendSearch(check.accountName, check.leagueId);
-  if (stopped()) return "stopped";
+  /** Searches the newest listings: of all items, or of those with an item level when the site leaves out the newest of all. */
+  async function searchNewest(): Promise<StashSearch | ReadEnd> {
+    const all = await sendSearch(check.accountName, check.leagueId);
+    if (stopped()) return "stopped";
+    if (all.isExact) return all;
+    const end = await hold(RATE_LIMIT_RULES.SEARCH, 0);
+    if (end) return end;
+    const leveled = await sendSearch(check.accountName, check.leagueId, {
+      group: LEVELED,
+    });
+    if (stopped()) return "stopped";
+    const total = Math.max(all.total, leveled.total);
+    return { ...leveled, total, isExact: false };
+  }
+
+  const newest = await searchNewest();
+  if (typeof newest === "string") return newest;
   store.setNewest(newest, settings.tabName);
   check.onSearch(newest);
 
@@ -123,7 +138,9 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   if (end) return end;
   // One more search, for the oldest listings, reads the rest of an account with at most twice what a search returns
   const isNearlyRead =
-    newest.total <= 2 * newest.ids.length && store.count() < newest.total;
+    newest.isExact &&
+    newest.total <= 2 * newest.ids.length &&
+    store.count() < newest.total;
   if (!check.readAll && !isNearlyRead) return null;
 
   isPaced = true;

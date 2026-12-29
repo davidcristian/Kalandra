@@ -117,6 +117,8 @@ export class FakeTradeSite {
   searchesIn6Hours = 1;
   /** Whether the listings have one time, so that the oldest first can return some of the newest. */
   isTied = false;
+  /** How many of the newest listings a search without filters leaves out and does not count, as on 2026-12-28. */
+  leftOut = 0;
   /** An answer the site sends instead of data, such as an error. */
   failure: Answer | null = null;
   /** What the server's switch file holds, or null while the server cannot be reached. */
@@ -152,8 +154,14 @@ export class FakeTradeSite {
       const isAccount = isAccountSearch(body);
       const isUnpriced = JSON.stringify(body).includes('"unpriced"');
       const ofAccount = isUnpriced ? this.listings : this.priced;
+      const isInexact =
+        isAccount &&
+        this.leftOut > 0 &&
+        !/"(type|misc)_filters"/.test(JSON.stringify(body));
       const found = isAccount
-        ? ofAccount.filter((listing) => isInGroup(listing, body))
+        ? ofAccount
+            .filter((listing) => isInGroup(listing, body))
+            .slice(isInexact ? this.leftOut : 0)
         : this.offers;
       if (JSON.stringify(body).includes('"indexed":"asc"')) {
         if (this.isTied) found.splice(0, Math.min(37, found.length - PAGE));
@@ -166,6 +174,7 @@ export class FakeTradeSite {
           id: `query-${this.searches.length}`,
           result: ids.slice(0, isAccount ? PAGE : 100),
           total: (!isAccount && this.offersTotal) || ids.length,
+          ...(isInexact && { inexact: true }),
         }),
         headers: headers(
           SEARCH_LIMITS,

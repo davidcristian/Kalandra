@@ -20,9 +20,9 @@ export function createListingStore() {
   }
 
   /** Takes a new search: forgets what it shows to be gone, and listings of other tabs while more are kept than exist. */
-  function setNewest({ ids, total }: StashSearch, tabName: string) {
+  function setNewest({ ids, total, isExact }: StashSearch, tabName: string) {
     newest = ids;
-    const isComplete = ids.length >= total;
+    const isComplete = isExact && ids.length >= total;
     for (const [id, { listing }] of older()) {
       if (!isComplete && count() <= total) return;
       if (isComplete || listing?.stashName !== tabName) known.delete(id);

@@ -34,6 +34,8 @@ export interface StashSearch {
   queryId: string;
   ids: string[];
   total: number;
+  /** Whether the site counted every listing. Otherwise there are more, and the newest ones can be missing from `ids`. */
+  isExact: boolean;
 }
 
 /** Which of the account's listings a search returns. */
@@ -110,7 +112,12 @@ export function readSearch(data: unknown, status: number): StashSearch {
     data.result.every((id) => typeof id === "string") &&
     isCount(data.total)
   ) {
-    return { queryId: data.id, ids: data.result, total: data.total };
+    return {
+      queryId: data.id,
+      ids: data.result,
+      total: data.total,
+      isExact: data.inexact !== true,
+    };
   }
   throw new TradeResponseError(
     "The trade site sent a search result without a query id, listing ids or a total.",

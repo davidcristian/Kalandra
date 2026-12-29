@@ -111,6 +111,58 @@ describe("reading more listings than one search returns", () => {
     expect(reader.state).toMatchObject({ total: 240, read: 90 });
   });
 
+  describe("when the site leaves out the newest listings of a large account", () => {
+    const mine = () => make("mine", 45, TAB);
+    const others = () =>
+      make("other", 200, "Dump", (at) => ({ ilvl: 60 + (at % 20) }));
+    const gems = (tab: string) =>
+      make("gem", 3, tab, () => ({ category: "gem.supportgem", ilvl: 0 }));
+
+    beforeEach(() => {
+      site.leftOut = 60;
+    });
+
+    it("finds the items in the tab with a second search, for items with a level", async () => {
+      site.listings = [...mine(), ...others()];
+      await checkNow();
+
+      expect(shownIds()).toEqual(idsOf(site.listings.slice(0, 45)));
+      expect(site.searches).toHaveLength(2);
+      expect(site.fetches.flat()).toHaveLength(50);
+      expect(reader.state).toMatchObject({ status: "waiting", hasMore: true });
+    });
+
+    it("keeps the gems that a full read found, also when the newest search has every other item", async () => {
+      site.listings = [...gems(TAB), ...mine()];
+      site.leftOut = 5;
+      await readAll();
+      expect(shownIds()).toHaveLength(48);
+
+      await vi.advanceTimersByTimeAsync(INTERVAL);
+      await checkNow();
+      expect(shownIds()).toHaveLength(48);
+    });
+
+    it("reads every item of the account when asked, also those that the first search does not count", async () => {
+      site.listings = [...mine(), ...gems(TAB), ...make("old", 30, TAB)];
+      site.leftOut = 40;
+      await readAll();
+      expect(new Set(shownIds())).toEqual(new Set(idsOf(site.listings)));
+    });
+
+    it("waits for the price check before the second search", async () => {
+      site.listings = [...mine(), ...others()];
+      const check = reader.checkNow();
+      priceCheckShown = true;
+      await vi.advanceTimersByTimeAsync(MINUTE);
+      expect(site.searches).toHaveLength(1);
+      expect(reader.state.status).toBe("price-check-open");
+      priceCheckShown = false;
+      await run(check, MINUTE);
+      expect(shownIds()).toHaveLength(45);
+    });
+  });
+
   it("forgets an older item that was sold, removed, priced or moved to another tab", async () => {
     await pushOut();
     const [sold, , priced, moved] = site.listings.slice(200);
