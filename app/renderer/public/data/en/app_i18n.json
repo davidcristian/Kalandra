@@ -9,13 +9,20 @@
   "realm": "Realm",
   "realm_intl": "International",
   "account": {
-    "signed_out": "Sign in with Discord to share price checks.",
+    "signed_out": "Sign in with Discord to use the option below.",
     "failed": "The sign-in did not work.",
     "sign_in": "Sign in",
     "waiting": "Finish the sign-in in your browser.",
     "cancel": "Cancel",
     "signed_in": "Signed in with Discord.",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "must_answer": "A legal text has changed. Read it on the website to go on.",
+    "open_website": "Open website"
+  },
+  "saved_prices": {
+    "use": "Reuse my prices from Kalandra's website",
+    "hours": "Up to this many hours old",
+    "no_consent": "Turning this on does not agree to sharing price checks."
   },
   "app": {
     "leagues_loading": "Loading leagues…",

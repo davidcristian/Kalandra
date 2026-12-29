@@ -30,7 +30,7 @@ and main asks again every 5 minutes. Without a sign-in, main sends the website n
 
 ## Consequences
 
-- These are the only requests that main sends by itself. They do not go through `/proxy`, whose requests come from a page.
+- These are the only requests that main sends by itself, with those for the [saved prices](ADR-0021-saved-prices-of-the-account.md). They do not go through `/proxy`, whose requests come from a page.
 - The requests have no cookie, since the session also has those of the built-in browser.
 - A copied settings folder does not sign in another computer, because the key can be decrypted only by the same user of the system.
 - Another program on the computer can open the same page with a port of its own. The user has to confirm it there.

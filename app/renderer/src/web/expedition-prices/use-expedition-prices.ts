@@ -147,10 +147,15 @@ export const useExpeditionPrices = createGlobalState(() => {
     });
   });
 
+  /** Returns the gem of a row that only a trade search can price, or null. */
+  function gemOf(row: number): GemReward | null {
+    const reward = rewards.value.at(row)?.reward;
+    return reward ? gemToSearch(reward) : null;
+  }
+
   /** Searches the gem of a row on the trade site. */
   function searchRow(row: number) {
-    const reward = rewards.value.at(row)?.reward;
-    const gem = reward ? gemToSearch(reward) : null;
+    const gem = gemOf(row);
     if (gem) gems.ask(gem);
   }
 
@@ -162,7 +167,7 @@ export const useExpeditionPrices = createGlobalState(() => {
     },
   );
 
-  return { rows, read, hide, searchRow };
+  return { rows, read, hide, gemOf, searchRow };
 });
 
 /** Returns whether a row shows a button that searches it. */

@@ -5,28 +5,24 @@ import { logToMain } from "@/web/background/log-to-main";
 import { usePoeninja } from "@/web/background/Prices";
 import { shareFinished } from "@/web/price-check/sharing/share-search";
 import { listingItem } from "./item-text";
+import { createSavedTabPrices, type ReadListing } from "./saved-tab-prices";
 import {
   type ListingPrice,
   priceWithoutSearch,
   searchPrice,
 } from "@/web/stash-prices/price-item";
-import { countPrices, type PricerState, searchPause } from "./pricer-state";
+import {
+  countPrices,
+  type PricerSources,
+  type PricerState,
+  searchPause,
+} from "./pricer-state";
 import { clampInterval, type ReaderSettings } from "./reader-settings";
 import type { StashListing } from "./stash-listings";
 import { holdForFetch, RETRY_MS } from "./stash-requests";
 
 // At most one pricing search in this time, from the start of one to the start of the next
 export const PACE_MS = 15_000;
-
-/** What the pricer reads from the app, each time it needs the value. */
-export interface PricerSources {
-  settings: () => ReaderSettings;
-  listings: () => readonly StashListing[];
-  leagueId: () => string | undefined;
-  accountName: () => string;
-  priceCheckShown: () => boolean;
-  readerChecking: () => boolean;
-}
 
 /** Creates the pricer that prices the reader's listings, newest first, within the search budget. */
 export function createStashPricer(sources: PricerSources) {
@@ -41,6 +37,7 @@ export function createStashPricer(sources: PricerSources) {
   const items = new Map<string, ReturnType<typeof listingItem>>();
   // The listings that need a search, so each run does not build their filters again
   const needsSearch = new Set<string>();
+  const saved = createSavedTabPrices(sources.usesSavedPrices);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let runId = 0;
   let running = false;
@@ -91,6 +88,29 @@ export function createStashPricer(sources: PricerSources) {
       else needsSearch.add(listing.id);
     }
     setPrices(prices);
+  }
+
+  /** Returns the listings that need a search and whose saved price nobody asked for yet. */
+  function unasked(): ReadListing[] {
+    return sources.listings().flatMap(({ id }) => {
+      const item = needsSearch.has(id) ? items.get(id) : undefined;
+      return item?.isOk() && saved.isNew(id) ? [{ id, item: item.value }] : [];
+    });
+  }
+
+  /** Takes the saved prices of these listings. Returns false when the pricer stopped meanwhile. */
+  async function settleSaved(league: string, wanted: ReadListing[]) {
+    const id = ++runId;
+    running = true;
+    const found = await saved.find(league, wanted);
+    if (id !== runId) return false;
+    running = false;
+    const prices = new Map(state.prices);
+    for (const [listing, price] of found) {
+      if (prices.get(listing)?.status === "queued") prices.set(listing, price);
+    }
+    setPrices(prices);
+    return true;
   }
 
   /** Returns the next listing to search: the newest queued one, else the first that failed. */
@@ -163,6 +183,7 @@ export function createStashPricer(sources: PricerSources) {
         return false;
       }
       setPrice(next.listing.id, result);
+      saved.save(league, next.item, result);
       loggedError = null;
       return true;
     } catch (error) {
@@ -203,6 +224,8 @@ export function createStashPricer(sources: PricerSources) {
       return schedule(RETRY_MS);
     }
     settleWithoutSearch(league);
+    const wanted = unasked();
+    if (wanted.length > 0 && !(await settleSaved(league, wanted))) return;
     const next = nextListing();
     if (!next) {
       state.status = "done";
@@ -248,6 +271,7 @@ export function createStashPricer(sources: PricerSources) {
     for (const id of needsSearch) {
       if (!ids.has(id)) needsSearch.delete(id);
     }
+    saved.keepOnly(ids);
     setPrices(prices);
     if (!running) void run();
   }
@@ -259,6 +283,7 @@ export function createStashPricer(sources: PricerSources) {
     clearTimeout(timer);
     items.clear();
     needsSearch.clear();
+    saved.keepOnly(new Set());
     resumeAt = 0;
     setPrices(new Map());
     Object.assign(state, {

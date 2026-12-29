@@ -956,6 +956,28 @@ describe("upgradeConfig", () => {
     },
   );
 
+  it.each([
+    [undefined, undefined],
+    [true, 12],
+  ])(
+    "leaves the prices of the account off in a version 79 config, and keeps %s and %s",
+    (savedPrices, savedPriceHours) => {
+      const config = asSaved(actual.defaultConfig());
+      const defaults = { savedPrices: false, savedPriceHours: 6 };
+      expect(priceCheckOf(config)).toMatchObject(defaults);
+      Object.assign(priceCheckOf(config), { savedPrices, savedPriceHours });
+      config.configVersion = 79;
+
+      const { savedPrices: isOn, savedPriceHours: hours } = priceCheckOf(
+        upgrade(asSaved(config)),
+      );
+      expect([isOn, hours]).toEqual([
+        savedPrices ?? false,
+        savedPriceHours ?? 6,
+      ]);
+    },
+  );
+
   it.each([undefined, false])(
     "turns on the browser link in a version 77 config, and keeps it at %s",
     (saved) => {

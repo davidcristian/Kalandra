@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import type { Account } from "../../ipc/account";
+import type { SavedPrice } from "../../ipc/saved-prices";
 
 /** Stands in for the website's routes for the app, and for a person who clicks Connect in the browser. */
 export class FakeWebsite {
@@ -11,6 +12,9 @@ export class FakeWebsite {
     path: string;
     init: RequestInit;
   }> = [];
+
+  /** The prices of the account, by the code of the item. */
+  readonly prices = new Map<string, SavedPrice>();
 
   /** The status of every answer, or an error in place of one. */
   failure: number | Error | null = null;
@@ -56,10 +60,33 @@ export class FakeWebsite {
       case "DELETE /api/app/key":
         this.keys.delete(key ?? "");
         return new Response(null, { status: 204 });
+      case "POST /api/app/prices/find":
+        if (this.isClosedTo(key)) return Response.json({}, { status: 403 });
+        return this.find(JSON.parse(init.body as string));
+      case "PUT /api/app/prices": {
+        if (this.isClosedTo(key)) return Response.json({}, { status: 403 });
+        const { code, price } = JSON.parse(init.body as string);
+        this.prices.set(code, price);
+        return new Response(null, { status: 204 });
+      }
       default:
         return new Response("", { status: 404 });
     }
   };
+
+  private isClosedTo(key: string | undefined): boolean {
+    return !this.keys.has(key ?? "") || this.account.mustAnswer;
+  }
+
+  private find({ codes }: { codes: string[] }): Response {
+    if (codes.length > 200) return Response.json({}, { status: 400 });
+    return Response.json({
+      prices: codes.flatMap((code) => {
+        const price = this.prices.get(code);
+        return price ? [{ code, price: { ...price, at: 5 } }] : [];
+      }),
+    });
+  }
 
   private exchange(sent: { code: string; verifier: string }): Response {
     const challenge = createHash("sha256")

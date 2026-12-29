@@ -14,7 +14,12 @@ import {
   searchHold,
   searchWait,
 } from "@/web/stash-prices/search-hold";
-import { createGemPricer } from "./gem-pricer";
+import {
+  itemName,
+  savePrice,
+  savesPrices,
+} from "@/web/saved-prices/saved-prices";
+import { createGemPricer, gemText } from "./gem-pricer";
 
 /** Returns the app's one pricer of the Expedition gems, which lets the user's price checks go first. */
 export const useGemPricer = createGlobalState(() => {
@@ -24,7 +29,8 @@ export const useGemPricer = createGlobalState(() => {
     leagueId: () => leagues.selectedId.value,
     pause: () => gemPause() ?? searchHold(sender()),
     waitMs: () => searchWait(sender()),
-    search: async ({ name, level, exactLevel }, league) => {
+    search: async (reward, league) => {
+      const { name, level, exactLevel } = reward;
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };
       const gem = createVirtualItem({
@@ -32,7 +38,7 @@ export const useGemPricer = createGlobalState(() => {
         category: ItemCategory.Gem,
         gemLevel: level,
       });
-      return await searchPrice(gem, {
+      const price = await searchPrice(gem, {
         league,
         accountName: AppConfig().accountName,
         onFinished: shareFinished(
@@ -44,6 +50,10 @@ export const useGemPricer = createGlobalState(() => {
         sender: sender(),
         exactGemLevel: exactLevel,
       });
+      if (typeof price !== "string" && areGemsRunning() && savesPrices()) {
+        void savePrice(itemName(league, gemText(reward)), price); // logs its own failure
+      }
+      return price;
     },
     onError: (error) => {
       if (areGemsRunning()) noteQueueError(error);

@@ -32,7 +32,7 @@ const account = { number: 12345678, role: "Regular", mustAnswer: false };
 it.each<[AccountState, string, string]>([
   [
     SIGNED_OUT,
-    "Sign in with Discord to share price checks. Sign in",
+    "Sign in with Discord to use the option below. Sign in",
     "sign-in",
   ],
   [
@@ -54,6 +54,11 @@ it.each<[AccountState, string, string]>([
     { status: "signed-in", account },
     "Signed in with Discord. Sign out",
     "sign-out",
+  ],
+  [
+    { status: "signed-in", account: { ...account, mustAnswer: true } },
+    "A legal text has changed. Read it on the website to go on. Open website",
+    "open-website",
   ],
 ])("shows %j as %s, with its button", async (state, expected, action) => {
   Host.account.value = state;

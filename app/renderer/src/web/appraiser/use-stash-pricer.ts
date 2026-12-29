@@ -3,6 +3,7 @@ import { watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
+import { savesPrices } from "@/web/saved-prices/saved-prices";
 import { createStashPricer } from "./stash-pricer";
 import { runningSettings, useStashReader } from "./use-stash-reader";
 
@@ -17,6 +18,7 @@ export const useStashPricer = createGlobalState(() => {
     accountName: () => AppConfig().accountName,
     priceCheckShown: () => priceCheckConfig().wmWants === "show",
     readerChecking: () => reader.state.status === "checking",
+    usesSavedPrices: savesPrices,
   });
   // The reader replaces its list on each change, and empties it when it stops
   watch(

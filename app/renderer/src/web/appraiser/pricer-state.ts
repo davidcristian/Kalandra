@@ -8,6 +8,7 @@ import {
   type ReaderSettings,
   SEARCH_WINDOW_HOURS,
 } from "./reader-settings";
+import type { StashListing } from "./stash-listings";
 import {
   hasQueue,
   type PauseReason,
@@ -46,6 +47,18 @@ export interface PricerState {
   /** The id of the listing that a search prices now, or null. */
   pricing: string | null;
   nextSearchAt: number | null;
+}
+
+/** What the pricer reads from the app, each time it needs the value. */
+export interface PricerSources {
+  settings: () => ReaderSettings;
+  listings: () => readonly StashListing[];
+  leagueId: () => string | undefined;
+  accountName: () => string;
+  priceCheckShown: () => boolean;
+  readerChecking: () => boolean;
+  /** Returns whether the prices of the user's account on the website count. */
+  usesSavedPrices: () => boolean;
 }
 
 /** Returns the searches the reader may need in the 6 hours of the budget, one per interval, which pricing leaves for it. */

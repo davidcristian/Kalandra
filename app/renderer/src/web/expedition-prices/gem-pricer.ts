@@ -13,14 +13,18 @@ export interface GemReward {
   exactLevel?: boolean;
 }
 
+/** Returns a text that names a gem, which no copied item text equals. */
+export function gemText({ name, level, exactLevel }: GemReward): string {
+  return `${name}|${level ?? ""}|${exactLevel ? "exact" : ""}`;
+}
+
 /** Creates the pricer of the panel's gems. */
 export function createGemPricer<Reason extends string>(
   sources: Omit<SearchSources<GemReward, Reason>, "keyOf" | "label">,
 ) {
   return createSearchQueue<GemReward, Reason>({
     ...sources,
-    keyOf: ({ name, level, exactLevel }) =>
-      `${name}|${level ?? ""}|${exactLevel ? "exact" : ""}`,
+    keyOf: gemText,
     label: "an Expedition gem",
   });
 }

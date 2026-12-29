@@ -11,12 +11,14 @@
     </div>
     <estimate-note />
     <account-box />
+    <saved-prices-setting :config="config" />
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from "vue";
 import AccountBox from "@/web/account/AccountBox.vue";
+import SavedPricesSetting from "@/web/saved-prices/SavedPricesSetting.vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { configProp } from "../settings/utils";
@@ -25,7 +27,7 @@ import EstimateNote from "./EstimateNote.vue";
 
 export default defineComponent({
   name: "price_check.estimated_value",
-  components: { AccountBox, EstimateNote, UiCheckbox },
+  components: { AccountBox, EstimateNote, SavedPricesSetting, UiCheckbox },
   props: configProp(),
   setup(props) {
     const { t } = useI18nNs("price_check");

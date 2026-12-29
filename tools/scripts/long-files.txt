@@ -6,7 +6,7 @@
 500 app/renderer/src/assets/data/index.ts
 1732 app/renderer/src/parser/Parser.ts
 356 app/renderer/src/parser/stat-translations.ts
-985 app/renderer/src/web/Config.ts
+991 app/renderer/src/web/Config.ts
 565 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
 373 app/renderer/src/web/overlay/OverlayWindow.vue

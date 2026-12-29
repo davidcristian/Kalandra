@@ -7,6 +7,7 @@ import {
   type SavedResult,
 } from "@specs/web/stash-prices/fake-trade-site";
 import { type ParsedItem, parseClipboard } from "@/parser";
+import { listingItem } from "@/web/appraiser/item-text";
 import { loadGame } from "../src/game.ts";
 import { listingItemText, UNREADABLE } from "../src/item-text.ts";
 import { FakeBrowser } from "./support.ts";
@@ -356,4 +357,15 @@ Corrupted`);
     );
     expect(result._unsafeUnwrapErr()).toBe("item.unknown");
   });
+});
+
+// The website's codes of the saved prices come from this text, so the app and the stash page find each other's prices
+it("writes each saved listing as the app does", () => {
+  const written = [...SAVED, ...NEWER].flatMap(({ item }) => {
+    const text = listingItemText(item);
+    const read = listingItem({ item });
+    return text.isOk() && read.isOk() ? [[text.value, read.value.rawText]] : [];
+  });
+  expect(written.length).toBeGreaterThan(20);
+  for (const [text, rawText] of written) expect(rawText).toBe(text);
 });

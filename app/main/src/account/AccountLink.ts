@@ -8,7 +8,7 @@ import type { Logger } from "../RemoteLogger";
 import type { ServerEvents } from "../server";
 import { BrowserAnswer, type BrowserCode } from "./browser-answer";
 import { KeyStore } from "./key-store";
-import { Website } from "./website";
+import { Website, WebsiteError } from "./website";
 
 /** The time between two tries while the website does not answer. */
 const RETRY_MS = 5 * 60_000;
@@ -18,6 +18,7 @@ export class AccountLink {
   private published: AccountState = SIGNED_OUT;
   private key: string | null = null;
   private waiting: BrowserAnswer | null = null;
+  private retry: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly server: ServerEvents,
@@ -34,7 +35,11 @@ export class AccountLink {
       if (action === "sign-in")
         void this.signIn(); // It logs its own failure
       else if (action === "cancel") this.cancel();
-      else void this.signOut(); // As above
+      else if (action === "sign-out")
+        void this.signOut(); // As above
+      else if (action === "open-website")
+        void this.openWebsite(); // As above
+      else void this.refresh(); // As above
     });
   }
 
@@ -51,13 +56,55 @@ export class AccountLink {
     await this.check(key);
   }
 
+  /**
+   * Runs `work` with the key of the account, and returns null when nobody is signed in. An answer that does not fit the
+   * state of the account makes main ask for the account again.
+   */
+  async request<T>(
+    work: (website: Website, key: string) => Promise<T>,
+  ): Promise<T | null> {
+    const { key } = this;
+    if (key === null) return null;
+    try {
+      const result = await work(this.website, key);
+      if (this.isClosed()) void this.check(key); // It logs its own failure
+      return result;
+    } catch (error) {
+      const status = error instanceof WebsiteError ? error.status : 0;
+      if (status === 401 || (status === 403 && !this.isClosed())) {
+        void this.check(key); // As above
+      }
+      throw error;
+    }
+  }
+
+  /** Returns whether the website lets the account do nothing until the user did something there. */
+  private isClosed(): boolean {
+    const { published } = this;
+    if (published.status !== "signed-in" || !published.account) return false;
+    return published.account.mustAnswer || published.account.role === "Banned";
+  }
+
+  private async openWebsite(): Promise<void> {
+    try {
+      await this.openBrowser(`${this.website.url}/account`);
+    } catch (error) {
+      this.report("open the website in the browser", error);
+    }
+  }
+
+  private async refresh(): Promise<void> {
+    if (this.key !== null) await this.check(this.key);
+  }
+
   private async check(key: string): Promise<void> {
     let account: Account | null;
     try {
       account = await this.website.account(key);
     } catch (error) {
       this.report("ask the website for the account", error);
-      setTimeout(() => {
+      clearTimeout(this.retry);
+      this.retry = setTimeout(() => {
         if (this.key === key) void this.check(key); // It logs its own failure
       }, RETRY_MS);
       return;

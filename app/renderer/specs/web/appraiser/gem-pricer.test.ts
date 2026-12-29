@@ -3,6 +3,7 @@ import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { sentSamples } from "@specs/web/price-check/sharing/fake-trade-site";
 import { HELD_MS } from "@/web/stash-prices/search-queue";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
+import { FakeSavedPrices } from "@specs/web/saved-prices/fake-saved-prices";
 import { FakeTradeSite } from "./fake-trade-site";
 
 vi.mock("@/web/background/Leagues", async (importOriginal) => {
@@ -80,6 +81,33 @@ describe("a gem searched by the appraiser", () => {
       expect(site.senders).toEqual([sender]);
       const { Host } = await import("@/web/background/IPC");
       expect(sentSamples(Host)).toMatchObject([{ sample: { source } }]);
+    },
+  );
+
+  it.each([
+    [true, true, 1],
+    [false, true, 0],
+    [true, false, 0],
+  ])(
+    "is saved in the account only without a click (on: %s) and when the user wants it (%s)",
+    async (enabled, savedPrices, count) => {
+      widget.enabled = enabled;
+      const { AppConfig } = await import("@/web/Config");
+      Object.assign(AppConfig().widgets[0], { savedPrices });
+      const { Host } = await import("@/web/background/IPC");
+      Host.account.value = { status: "signed-in", account: null };
+      const main = new FakeSavedPrices();
+      vi.stubGlobal("window", { fetch: main.fetch });
+      const pricer = await ask();
+      vi.unstubAllGlobals();
+      Host.account.value = { status: "signed-out", failed: false };
+      expect(pricer.priceOf(NOVA)).toEqual({ status: "too-few" });
+      expect([...main.prices.values()]).toEqual(
+        Array(count).fill({ kind: "too-few" }),
+      );
+      expect([...main.prices.keys()].join()).toContain(
+        count ? "Frostflame Nova|20|" : "",
+      );
     },
   );
 

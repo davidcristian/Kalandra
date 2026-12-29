@@ -9,12 +9,22 @@ import { AppConfig } from "@/web/Config";
 import type { SearchState } from "@/web/expedition-prices/use-expedition-prices";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
+import { FakeSavedPrices } from "@specs/web/saved-prices/fake-saved-prices";
 import { FakeTradeSite } from "./fake-trade-site";
 
 const panel = vi.hoisted(() => ({
   rows: { value: [] as Array<{ search: string | null }> },
   calls: [] as Array<number | "drop">,
+  /** The prices that rows show without a search, by their gem. */
+  settled: [] as Array<[string, string]>,
 }));
+/** Shows another state of the search in one row. */
+function showAt(row: number, search: string | null) {
+  panel.rows.value = panel.rows.value.map((shown, index) =>
+    index === row ? { search } : shown,
+  );
+}
+const gemOf = (row: number) => ({ name: `Gem ${row}`, level: 20 });
 
 vi.mock("@/web/expedition-prices/use-expedition-prices", async (original) => {
   const { shallowRef } = await import("vue");
@@ -23,13 +33,24 @@ vi.mock("@/web/expedition-prices/use-expedition-prices", async (original) => {
     ...(await original<object>()),
     useExpeditionPrices: () => ({
       rows: panel.rows,
-      searchRow: (row: number) => panel.calls.push(row),
+      gemOf,
+      searchRow: (row: number) => {
+        panel.calls.push(row);
+        showAt(row, "queued");
+      },
       hide: () => {},
     }),
   };
 });
 vi.mock("@/web/expedition-prices/use-gem-pricer", () => ({
-  useGemPricer: () => ({ dropQueue: () => panel.calls.push("drop") }),
+  useGemPricer: () => ({
+    dropQueue: () => panel.calls.push("drop"),
+    isQueued: () => false,
+    settle: ({ name }: { name: string }, { status }: { status: string }) => {
+      panel.settled.push([name, status]);
+      showAt(Number(name.slice("Gem ".length)), null);
+    },
+  }),
 }));
 vi.mock("@/web/background/Leagues", async () => {
   const { shallowRef } = await import("vue");
@@ -52,6 +73,7 @@ describe("the searches of the Expedition gems", () => {
       addEventListener: () => {},
     });
     panel.calls = [];
+    panel.settled = [];
     panel.rows.value = [];
     widget = reactive({ ...appraiserDefault(), wmId: 4, enabled: true });
     const check = reactive(priceCheckWidgetMock({ expeditionPrices: true }));
@@ -88,6 +110,69 @@ describe("the searches of the Expedition gems", () => {
     const show = await start();
     await show("offer", null, "offer", "failed", "too-few");
     expect(panel.calls).toEqual([0, 2]);
+  });
+
+  describe("with the prices of the user's account", () => {
+    let main: FakeSavedPrices;
+
+    beforeEach(async () => {
+      Object.assign(priceCheck, { savedPrices: true, savedPriceHours: 6 });
+      const { Host } = await import("@/web/background/IPC");
+      Host.account.value = { status: "signed-in", account: null };
+      main = new FakeSavedPrices();
+      Object.assign(window, { fetch: main.fetch });
+    });
+    afterEach(async () => {
+      const { Host } = await import("@/web/background/IPC");
+      Host.account.value = { status: "signed-out", failed: false };
+    });
+
+    async function save(row: number) {
+      const { itemName } = await import("@/web/saved-prices/saved-prices");
+      const price = { kind: "too-few" } as const;
+      main.prices.set(itemName("Standard", `Gem ${row}|20|`), price);
+    }
+
+    it("start only for the gems without one", async () => {
+      await save(0);
+      const show = await start();
+      await show("offer", "offer", null, "offer");
+      await vi.waitFor(() => expect(panel.calls).toEqual([1, 3]));
+      expect(panel.settled).toEqual([["Gem 0", "too-few"]]);
+      expect(main.asked[0].items).toHaveLength(3);
+    });
+
+    it("start for all when the website does not help", async () => {
+      main.isDown = true;
+      const show = await start();
+      await show("offer", "offer");
+      await vi.waitFor(() => expect(panel.calls).toEqual([0, 1]));
+    });
+
+    it("start for none when the panel closed meanwhile", async () => {
+      let release = () => {};
+      main.hold = new Promise((resolve) => (release = resolve));
+      const show = await start();
+      await show("offer");
+      await show();
+      release();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(panel.calls).toEqual([]);
+    });
+
+    it("drop a price of the league before", async () => {
+      await save(0);
+      let release = () => {};
+      main.hold = new Promise((resolve) => (release = resolve));
+      const show = await start();
+      await show("offer");
+      const { useLeagues } = await import("@/web/background/Leagues");
+      const { selectedId } = useLeagues();
+      Object.assign(selectedId, { value: "Hardcore" });
+      release();
+      await vi.waitFor(() => expect(panel.calls).toEqual([0]));
+      expect(panel.settled).toEqual([]);
+    });
   });
 
   it.each<[string, () => unknown]>([

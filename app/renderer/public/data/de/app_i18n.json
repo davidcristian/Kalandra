@@ -8,6 +8,22 @@
   "league": "Liga",
   "realm": "Realm",
   "realm_intl": "International",
+  "account": {
+    "signed_out": "Melde dich mit Discord an, um die Option darunter zu nutzen.",
+    "failed": "Die Anmeldung hat nicht geklappt.",
+    "sign_in": "Anmelden",
+    "waiting": "Schließe die Anmeldung in deinem Browser ab.",
+    "cancel": "Abbrechen",
+    "signed_in": "Mit Discord angemeldet.",
+    "sign_out": "Abmelden",
+    "must_answer": "Ein rechtlicher Text hat sich geändert. Lies ihn auf der Website, um weiterzumachen.",
+    "open_website": "Website öffnen"
+  },
+  "saved_prices": {
+    "use": "Meine Preise von Kalandras Website wiederverwenden",
+    "hours": "Höchstens so viele Stunden alt",
+    "no_consent": "Damit stimmst du nicht zu, Preisprüfungen zu teilen."
+  },
   "app": {
     "leagues_loading": "Ligen werden geladen…",
     "leagues_failed": "Laden der Ligen fehlgeschlagen",

@@ -32,6 +32,9 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   hundreds of listings. **Load all** then also finds the gems and the currency.
 - **The pricer** (`stash-pricer.ts`): turns a listing into the text the game copies (`item-text.ts`, `mod-text.ts`), prices it from the price file, or
   with one search of `searchPrice()` every 15 seconds at most. It leaves the searches that the reader needs in 6 hours.
+- **The prices of the account** (`saved-tab-prices.ts`): when the user reuses them ([ADR-0021](../adr/ADR-0021-saved-prices-of-the-account.md)), the pricer asks
+  once for all listings that need a search, before the first one and also while the searches wait. It saves each price that a search
+  finds. The gems do the same.
 - **The gems** (`start-gem-searches.ts`): searches each row of the panel that offers a click, from the top, in the queue of the
   [Expedition prices](expedition-prices.md). One that failed keeps its button.
 - **The match** (`tab-items.ts`): the open tab is the user's when at least 9 of 10 listings have an item in the picture at their cells. With fewer
@@ -56,7 +59,8 @@ way around the switch.
 
 1. Delete `app/renderer/src/web/appraiser/` and `app/renderer/specs/web/appraiser/`, and remove the hooks, which `git grep appraiser app/renderer/src` lists:
    - `stash-prices/use-stash-highlights.ts` (the merged prices) and `stash-prices/settings-stash-prices.vue` (the settings).
-   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the origin of the sample and `onError`).
+   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the origin of the sample, the saved price and `onError`), and `gemOf()` and `settle()`, which only the gems use.
+   - `saved-prices/`, its setting on the page of the estimated value, and `app/main/src/account/saved-prices.ts`: nothing else uses them.
    - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the two notes), `screen-note.ts` (the texts and `tab`), `ScreenNote.vue` (`tab`), `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a
      disabled, checked checkbox takes the place of `PricingChoice`.
    - `overlay/widget-registry.ts`, `overlay/WidgetMenu.vue` and `missing-widgets.ts`.

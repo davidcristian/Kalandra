@@ -28,4 +28,11 @@ export type IpcAccountEvent =
     }
   | import("./price-sample").IpcPriceSample;
 
-export type AccountAction = "sign-in" | "cancel" | "sign-out";
+export type AccountAction =
+  | "sign-in"
+  | "cancel"
+  | "sign-out"
+  /** Opens the account page of the website, where the user reads a changed legal text. */
+  | "open-website"
+  /** Asks the website for the account again. */
+  | "refresh";

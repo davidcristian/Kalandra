@@ -170,6 +170,11 @@ export function createSearchQueue<T, Reason extends string = PauseReason>(
       renewed.add(keyOf(item));
       ask(item);
     },
+    /** Shows a price that is known already for an item, which then needs no search. */
+    settle(item: T, price: ListingPrice) {
+      if (price.status !== "priced" && price.status !== "too-few") return;
+      setPrice(keyOf(item), price, FRESH_MS);
+    },
     /** Drops the items that wait for their search. */
     dropQueue() {
       clearTimeout(timer);

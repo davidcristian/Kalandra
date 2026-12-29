@@ -76,6 +76,10 @@ export interface PriceCheckWidget extends Widget {
   suggestedPrice: boolean;
   /** Whether Kalandra reads the game window at a key press to price the rewards of an Expedition Remnant. */
   expeditionPrices: boolean;
+  /** Whether an item that is priced without a click takes a price that the user's account has on the website. */
+  savedPrices: boolean;
+  /** How old such a price can be. */
+  savedPriceHours: number;
   savedAugments: SavedAugments;
 }
 

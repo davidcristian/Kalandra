@@ -34,6 +34,8 @@ export function priceCheckDefault(): PriceCheckWidget {
     initialDelay: 48,
     suggestedPrice: true,
     expeditionPrices: false,
+    savedPrices: false,
+    savedPriceHours: 6,
     savedAugments: {},
   };
 }

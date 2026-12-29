@@ -6,7 +6,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from "vue";
+import { computed, defineComponent, onMounted, onUnmounted } from "vue";
 import type { AccountAction, AccountState } from "@ipc/account";
 import { Host } from "@/web/background/IPC";
 import { useI18nNs } from "@/web/i18n";
@@ -20,7 +20,13 @@ interface View {
 function viewOf(state: AccountState): View {
   switch (state.status) {
     case "signed-in":
-      return { text: ":signed_in", button: ":sign_out", action: "sign-out" };
+      return state.account?.mustAnswer
+        ? {
+            text: ":must_answer",
+            button: ":open_website",
+            action: "open-website",
+          }
+        : { text: ":signed_in", button: ":sign_out", action: "sign-out" };
     case "waiting":
       return { text: ":waiting", button: ":cancel", action: "cancel" };
     case "signed-out": {
@@ -35,14 +41,28 @@ export default defineComponent({
   setup() {
     const { t } = useI18nNs("account");
     const view = computed(() => viewOf(Host.account.value));
+    const send = (action: AccountAction) => {
+      Host.sendEvent({
+        name: "CLIENT->MAIN::account-action",
+        payload: { action },
+      });
+    };
+    // The user can have read a changed text on the website since main asked
+    const refresh = () => {
+      if (Host.account.value.status === "signed-in") send("refresh");
+    };
+    onMounted(() => {
+      refresh();
+      window.addEventListener("focus", refresh);
+    });
+    onUnmounted(() => {
+      window.removeEventListener("focus", refresh);
+    });
     return {
       t,
       view,
       act() {
-        Host.sendEvent({
-          name: "CLIENT->MAIN::account-action",
-          payload: { action: view.value.action },
-        });
+        send(view.value.action);
       },
     };
   },

@@ -38,6 +38,7 @@ the rules for writing, numbering and editing one, including the row each new rec
 | [ADR-0018: The appraiser is one folder that the server can turn off](adr/ADR-0018-appraiser-can-be-removed.md) | The searches in the background live in one folder, need `prices/switches.json` of the price service to say `true`, and name themselves `kalandra-queue` |
 | [ADR-0019: The user's searches can use the sign-in of their browser](adr/ADR-0019-searches-through-the-browser.md) | The browser extension sends them, so no code reads the cookie; never a search that no click started; limits for each sign-in; one port that accepts only the extension |
 | [ADR-0020: The app signs in to Kalandra's website through the browser](adr/ADR-0020-sign-in-through-the-website.md) | The user confirms in their browser, which brings a one-time code to a port of this computer; main alone has the key, encrypted by the system; no request without a sign-in |
+| [ADR-0021: The appraiser can reuse the prices that the user's account has](adr/ADR-0021-saved-prices-of-the-account.md) | Off by default; only for prices without a click; the website gets a code of the item; it is not consent to share price checks. |
 
 ## Contracts
 
@@ -54,7 +55,7 @@ contract, its invariants, its dependencies and its tests:
 | [settings-window.md](modules/settings-window.md) | The settings in a window of their own, which the tray item opens without the game |
 | [extension.md](modules/extension.md) | `extension/`: the browser extension of the website's stash page, its messages, how it loads an account's listings, its build and its tests |
 | [gamedata.md](modules/gamedata.md) | `tools/gamedata/`, the Python game data generator: its flags, its inputs, the image modes, the three files it writes per language, and its tests |
-| [account.md](modules/account.md) | `app/main/src/account/`: the sign-in to Kalandra's website through the browser, and the key that main keeps for it |
+| [account.md](modules/account.md) | `app/main/src/account/`: the sign-in to Kalandra's website through the browser, the key that main keeps for it, and the prices of the account |
 | [price-samples.md](modules/price-samples.md) | `app/renderer/src/web/price-check/sharing/`: finished searches for a price as training data, which only a dev run writes to a file |
 | [ipc.md](modules/ipc.md) | `app/ipc/`: every `IpcEvent` with its payload, sender and handler, each `HostConfig` field, the `ShortcutAction` types, and the key tables in `KeyToCode.ts` |
 | [main.md](modules/main.md) | `app/main/`, the Electron main process: the entry, the server and the proxy, the logger, updater and tray, the hotkeys and the clipboard, the overlay window, and the files under `apt-data` |

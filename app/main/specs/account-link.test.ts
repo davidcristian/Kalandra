@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type AccountState, SIGNED_OUT } from "../../ipc/account";
+import {
+  type AccountAction,
+  type AccountState,
+  SIGNED_OUT,
+} from "../../ipc/account";
 import { AccountLink } from "../src/account/AccountLink";
 import type { KeyStore } from "../src/account/key-store";
-import { Website } from "../src/account/website";
+import { Website, WebsiteError } from "../src/account/website";
 import { Logger } from "../src/RemoteLogger";
 import { FakeServer } from "./fake-server";
 import { FakeWebsite } from "./fake-website";
@@ -47,7 +51,7 @@ function newLink(): AccountLink {
   );
 }
 
-const act = async (action: "sign-in" | "cancel" | "sign-out") => {
+const act = async (action: AccountAction) => {
   await server.emit("CLIENT->MAIN::account-action", { action });
 };
 const states = () =>
@@ -291,6 +295,82 @@ describe("a start with a stored key", () => {
     stored = null;
     await link.start();
     expect([states(), site.requests]).toEqual([[], []]);
+  });
+});
+
+describe("a request with the key", () => {
+  const CLOSED = { ...ACCOUNT, mustAnswer: true };
+  const refused = (status: number) => async () =>
+    await Promise.reject(new WebsiteError(status));
+  const asked = () =>
+    site.requests.filter(({ path }) => path === "/api/app/account").length;
+
+  beforeEach(() => {
+    stored = "key-0";
+    site.keys.add("key-0");
+  });
+
+  it("gets the website and the key, and runs only with a sign-in", async () => {
+    const work = async (website: Website, key: string) =>
+      await Promise.resolve(`${website.url} ${key}`);
+    expect(await link.request(work)).toBeNull();
+    await link.start();
+    expect(await link.request(work)).toBe(`${SITE} key-0`);
+    expect(asked()).toBe(1);
+  });
+
+  it("ends the sign-in when the website does not know the key", async () => {
+    await link.start();
+    site.keys.clear();
+    await expect(link.request(refused(401))).rejects.toThrow("answered 401");
+    await vi.waitFor(() => {
+      expect(link.state).toEqual(SIGNED_OUT);
+    });
+  });
+
+  it("asks for the account once when the website refuses it, and again when it no longer does", async () => {
+    await link.start();
+    site.account = CLOSED;
+    for (let time = 0; time < 3; time++) {
+      await expect(link.request(refused(403))).rejects.toThrow("answered 403");
+      await someTurns();
+    }
+    expect(asked()).toBe(2);
+    expect(link.state).toEqual({ status: "signed-in", account: CLOSED });
+    site.account = ACCOUNT;
+    await link.request(async () => {
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => {
+      expect(link.state).toEqual(SIGNED_IN);
+    });
+  });
+
+  it("changes nothing after another failure", async () => {
+    await link.start();
+    await expect(link.request(refused(502))).rejects.toThrow("answered 502");
+    await someTurns();
+    expect([asked(), link.state]).toEqual([1, SIGNED_IN]);
+  });
+});
+
+it("opens the account page on the website, and asks for the account again", async () => {
+  await act("refresh");
+  expect(site.requests).toEqual([]);
+  await signIn();
+  await act("open-website");
+  expect(opened.at(-1)).toBe(`${SITE}/account`);
+  site.account = { ...ACCOUNT, role: "Plus" };
+  await act("refresh");
+  await vi.waitFor(() => {
+    expect(link.state).toEqual({ status: "signed-in", account: site.account });
+  });
+  openBrowser = async () => {
+    await Promise.reject(new Error("no browser"));
+  };
+  await act("open-website");
+  await vi.waitFor(() => {
+    expect(logger.history).toContain("Cannot open the website in the browser");
   });
 });
 

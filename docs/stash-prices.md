@@ -39,6 +39,8 @@ runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-
 3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
 4. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
 
+To have the prices back at once after a restart, [reuse your prices](/suggested-price#reuse-your-prices).
+
 Items without a price yet, and the items of your other tabs, still get one with a click. On Linux and macOS the prices show over any open tab,
 so press `F6` only in that one.
 

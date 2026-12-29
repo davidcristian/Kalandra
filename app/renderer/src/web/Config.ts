@@ -49,6 +49,7 @@ import {
   removeListingSettings,
   removeTabSettings,
 } from "./stash-prices/saved-settings";
+import { addSavedPrices } from "@/web/saved-prices/settings";
 import { tradeHost } from "./trade-host";
 
 const _config = shallowRef<Config | null>(null);
@@ -183,7 +184,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 79,
+  configVersion: 80,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -950,6 +951,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 79) {
     config.newTradeSite ??= false;
     config.configVersion = 79;
+  }
+
+  if (config.configVersion < 80) {
+    addSavedPrices(config.widgets);
+    config.configVersion = 80;
   }
 
   return config as Config;

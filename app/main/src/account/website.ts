@@ -1,5 +1,6 @@
 import { net } from "electron";
 import type { Account } from "../../../ipc/account";
+import type { SavedPrice } from "../../../ipc/saved-prices";
 
 const ANSWER_MS = 15_000;
 
@@ -29,6 +30,43 @@ function readAccount(value: unknown): Account {
     throw new Error("the website's answer has no account");
   }
   return { number, role, mustAnswer };
+}
+
+/** A saved price, and the code of the item that has it. */
+export interface CodedPrice {
+  code: string;
+  price: SavedPrice;
+}
+
+const RELIABILITIES = ["high", "medium", "low"] as const;
+
+/** Returns the price in an answer, without fields that the app does not know, or null when it is none. */
+function readPrice(value: unknown): SavedPrice | null {
+  const {
+    kind,
+    value: price,
+    low,
+    high,
+    ...rest
+  } = (value ?? {}) as Record<string, unknown>;
+  if (kind === "too-few") return { kind };
+  if (
+    kind !== "estimate" ||
+    typeof price !== "number" ||
+    typeof low !== "number" ||
+    typeof high !== "number"
+  ) {
+    return null;
+  }
+  const reliability = RELIABILITIES.find((name) => name === rest.reliability);
+  return {
+    kind,
+    value: price,
+    low,
+    high,
+    ...(reliability && { reliability }),
+    ...(rest.atLeast === true && { atLeast: true }),
+  };
 }
 
 /** Sends the app's requests about its account to the website. No error has the key or the code in it. */
@@ -66,6 +104,35 @@ export class Website {
   /** Ends the key. */
   async end(key: string): Promise<void> {
     const response = await this.request("DELETE", "key", { key });
+    if (!response.ok) throw new WebsiteError(response.status);
+  }
+
+  /** Returns the prices that the account found for these codes in the last `hours`. */
+  async findPrices(
+    key: string,
+    codes: string[],
+    hours: number,
+  ): Promise<CodedPrice[]> {
+    const body = JSON.stringify({ codes, hours });
+    const response = await this.request("POST", "prices/find", { key, body });
+    if (!response.ok) throw new WebsiteError(response.status);
+    const { prices } = ((await response.json()) ?? {}) as Record<
+      string,
+      unknown
+    >;
+    if (!Array.isArray(prices)) throw new Error("the answer has no prices");
+    return prices.flatMap((entry: { code?: unknown; price?: unknown }) => {
+      const price = readPrice(entry.price);
+      return typeof entry.code === "string" && price
+        ? [{ code: entry.code, price }]
+        : [];
+    });
+  }
+
+  /** Saves a price that the app found just now. */
+  async savePrice(key: string, code: string, price: SavedPrice): Promise<void> {
+    const body = JSON.stringify({ code, price });
+    const response = await this.request("PUT", "prices", { key, body });
     if (!response.ok) throw new WebsiteError(response.status);
   }
 
