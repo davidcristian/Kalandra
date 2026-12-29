@@ -9,6 +9,10 @@ export interface ScreenNote {
     | "screen_reading.nothing_found"
     | "screen_reading.failed"
     | "screen_reading.administrator"
-    | "appraiser.blocked";
+    | "appraiser.blocked"
+    | "appraiser.tab_differs"
+    | "appraiser.tab_outdated";
   error?: string;
+  /** The name of the user's stash tab. */
+  tab?: string;
 }

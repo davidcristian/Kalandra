@@ -45,6 +45,14 @@ so press `F6` only in that one.
 Click the tags icon in the main button bar to see the status, the searches used and the most valuable items. **Refresh** reads the tab at once, and **Load all** reads all your
 unpriced items when you have more than 50.
 
+If many items of your tab have changed, a message says so for a few seconds when you press `F6`, and the prices of the tab stay hidden until it matches again:
+
+- **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, so press `F6` twice after that. If it stays, look for a
+  second tab with the same name. Kalandra cannot tell the two apart, so rename one.
+- **Many items from the last refresh of "kalandra" are gone**: Kalandra cannot refresh the tab now. The status behind the tags icon says why, such as **Search limit reached**.
+
+No message shows when Kalandra is not sure that the tab is yours, as with fewer than about 20 items or with items of one size. Clicks work in every case.
+
 The checkbox is gray while the appraiser is turned off for everyone, or while Kalandra cannot reach its server. Clicks keep working then.
 
 These settings are on the **Stash prices** page while the checkbox is off:

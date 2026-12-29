@@ -25,6 +25,7 @@ export default defineComponent({
           ? t(note.value.text, {
               key: readKeyText(AppConfig(), t),
               error: note.value.error ?? "",
+              tab: note.value.tab ?? "",
             })
           : "",
       ),

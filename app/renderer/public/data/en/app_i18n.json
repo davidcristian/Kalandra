@@ -689,7 +689,9 @@
     "most_valuable": "Most valuable:",
     "estimate": "market price",
     "status_switched_off": "The appraiser is turned off by Kalandra's server.",
-    "blocked": "The trade site blocked the searches of the appraiser. Turn on \"Use alternative Stash / Expedition price checking\" on the Price overlay page."
+    "blocked": "The trade site blocked the searches of the appraiser. Turn on \"Use alternative Stash / Expedition price checking\" on the Price overlay page.",
+    "tab_differs": "Many items listed in \"{tab}\" are not in this tab. If you just moved items, try again in a few minutes. If another tab has the same name, rename it.",
+    "tab_outdated": "Many items from the last refresh of \"{tab}\" are gone, and it cannot refresh now. Open the Appraiser to see why."
   },
   "library": {
     "name": "Library",

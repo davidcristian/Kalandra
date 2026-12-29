@@ -12,6 +12,7 @@ import { matchTab, pricesAt } from "./tab-items";
 import { startGemSearches } from "./start-gem-searches";
 import { usePricedTab } from "./use-priced-tab";
 import { useStashPricer } from "./use-stash-pricer";
+import { useTabNote } from "./use-tab-note";
 import {
   runningSettings,
   useServerSwitch,
@@ -70,24 +71,22 @@ export const useAppraiser = createGlobalState(() => {
     },
   );
 
-  const found = computed(() =>
-    detector.state.open && !detector.state.ritual
-      ? matchTab(detector.state.items, reader.state.listings)
-      : null,
+  /** The items of the open stash tab, or null. */
+  const shown = computed(() =>
+    detector.state.open && !detector.state.ritual ? detector.state.items : null,
   );
-  watch(
-    () =>
-      detector.state.open && !detector.state.ritual
-        ? detector.state.items
-        : null,
-    (items) => {
-      if (!items || !runningSettings().enabled) return;
-      // The items of a tab that does not match can have changed since the last check
-      reader.tabOpened(found.value ? QUICK_CHECKS : 1);
-    },
+  const found = computed(
+    () => shown.value && matchTab(shown.value, reader.state.listings),
   );
+  watch(shown, (items) => {
+    if (!items || !runningSettings().enabled) return;
+    // The items of a tab that does not match can have changed since the last check
+    reader.tabOpened(found.value ? QUICK_CHECKS : 1);
+  });
 
   return {
+    /** The note that says why the user's open tab has no prices, or null. */
+    tabNote: useTabNote(reader.state, shown, () => found.value !== null),
     /** The price of each item in the open tab that has one, by `itemId()`, and none for another tab than the user's. */
     prices: computed<ReadonlyMap<string, ListingPrice>>(() =>
       found.value ? pricesAt(found.value, pricer.state.prices) : new Map(),

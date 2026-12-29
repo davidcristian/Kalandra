@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, reactive } from "vue";
+import { createSSRApp, nextTick, reactive, watch } from "vue";
+import { renderToString } from "vue/server-renderer";
 import {
   makeConfigReactive,
   priceCheckWidgetMock,
@@ -14,6 +15,7 @@ import {
   type StashPricesWidget,
 } from "@/web/stash-prices/widget";
 import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
+import { filledTab } from "./filled-tab";
 
 vi.mock("@/web/background/Leagues", async () => {
   const { computed, shallowRef } = await import("vue");
@@ -308,6 +310,171 @@ describe("the appraiser", () => {
       expect(note.value).toBeNull();
       await block(0);
       expect(note.value).toBeNull();
+    });
+
+    describe("with a tab that differs from its listings", () => {
+      const TAB = filledTab(12, 46, 1);
+      const LEFT = TAB.filter((_, at) => at % 3 !== 0);
+      const listed = (items: typeof TAB) =>
+        items.map(({ x, y, w, h }) => {
+          const copy = copyOf(SAVED[0], `at-${x}-${y}`, "kalandra");
+          Object.assign(copy.item, { w, h });
+          Object.assign(copy.listing.stash, { x, y });
+          return copy;
+        });
+      const DIFFERS = { text: "appraiser.tab_differs", tab: "kalandra" };
+      const OUTDATED = { text: "appraiser.tab_outdated", tab: "kalandra" };
+
+      /** Reads the listings of the whole tab, and returns the note of the overlay `ms` later. */
+      async function openAfter(ms: number, system?: string) {
+        site.listings = listed(TAB);
+        await open(system);
+        await vi.advanceTimersByTimeAsync(ms);
+        const { useScreenReader } = await import(
+          "@/web/screen-reading/use-screen-reader"
+        );
+        return useScreenReader().note;
+      }
+      function show(items: typeof TAB) {
+        Object.assign(detector.state, { items, open: true });
+      }
+
+      it("says so for 8 seconds after the check that the hotkey starts, once", async () => {
+        const note = await openAfter(5 * MINUTE);
+        show(LEFT);
+        await nextTick();
+        expect(note.value).toBeNull();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(note.value).toEqual(DIFFERS);
+
+        vi.stubGlobal("document", { documentElement: { lang: "" } });
+        const { init } = await import("@/web/i18n");
+        const { default: ScreenNote } = await import(
+          "@/web/screen-reading/ScreenNote.vue"
+        );
+        const app = createSSRApp(ScreenNote);
+        app.use(await init("en"));
+        expect(await renderToString(app)).toContain(
+          "Many items listed in &quot;kalandra&quot; are not in this tab",
+        );
+
+        await vi.advanceTimersByTimeAsync(8000);
+        expect(note.value).toBeNull();
+        const { useStashReader } = await import(
+          "@/web/appraiser/use-stash-reader"
+        );
+        await useStashReader().checkNow();
+        await nextTick();
+        expect(note.value).toBeNull();
+      });
+
+      it("says so at once after a check in the last minute, until the next one finds the change", async () => {
+        const note = await openAfter(MINUTE - 5000);
+        show(LEFT);
+        await nextTick();
+        expect(note.value).toEqual(DIFFERS);
+        site.listings = listed(LEFT);
+        await vi.advanceTimersByTimeAsync(5100);
+        expect(note.value).toBeNull();
+      });
+
+      it("hides it with the prices", async () => {
+        const note = await openAfter(0);
+        show(LEFT);
+        await nextTick();
+        expect(note.value).not.toBeNull();
+        detector.hide();
+        await nextTick();
+        expect(note.value).toBeNull();
+      });
+
+      it.each([
+        ["the search limit is reached", () => (widget.searchBudget = 1)],
+        ["the last check failed", () => fail(500)],
+        ["the site limits the rate", limitRate],
+      ])("says that the tab cannot be refreshed while %s", async (_, stop) => {
+        const note = await openAfter(5 * MINUTE);
+        await stop();
+        show(LEFT);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(note.value).toEqual(OUTDATED);
+      });
+
+      async function limitRate() {
+        const { RATE_LIMIT_RULES } = await import(
+          "@/web/price-check/trade/common"
+        );
+        for (const limiter of RATE_LIMIT_RULES.SEARCH) limiter.restrict(3600);
+      }
+
+      function fail(status: number) {
+        site.failure = { status, body: "{}" };
+      }
+
+      it("keeps the note about a block instead", async () => {
+        const note = await openAfter(5 * MINUTE);
+        fail(403);
+        show(LEFT);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(note.value).toEqual({ text: "appraiser.blocked" });
+      });
+
+      it.each([
+        ["for the tab as it is listed", () => {}, TAB],
+        ["for another tab", () => {}, filledTab(12, 46, 2)],
+        [
+          "while the user does not want it",
+          () => (widget.enabled = false),
+          LEFT,
+        ],
+        [
+          "while the server does not allow it",
+          () => (site.switchFile = off(200)),
+          LEFT,
+        ],
+      ])("says nothing %s", async (_, change, items) => {
+        const note = await openAfter(0);
+        const notes: unknown[] = [];
+        watch(note, (next) => notes.push(next));
+        change();
+        await vi.advanceTimersByTimeAsync(CHECK_MS);
+        show(items);
+        await vi.advanceTimersByTimeAsync(2 * MINUTE);
+        expect(notes).toEqual([]);
+      });
+
+      it("waits for the next check when the search limit is free again", async () => {
+        const note = await openAfter(5 * MINUTE);
+        widget.searchBudget = 1;
+        show(LEFT);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(note.value).toEqual(OUTDATED);
+        detector.hide();
+        await nextTick();
+
+        widget.searchBudget = 400;
+        show([...LEFT]);
+        await nextTick();
+        expect(note.value).toBeNull();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(note.value).toEqual(DIFFERS);
+      });
+
+      it("says nothing when the pricing mode reads the open tab again", async () => {
+        const note = await openAfter(5 * MINUTE);
+        show(LEFT);
+        await nextTick();
+        show([...LEFT]);
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(note.value).toBeNull();
+      });
+
+      it("says nothing where no picture shows the open tab", async () => {
+        const note = await openAfter(0, "X11; Linux");
+        show(LEFT);
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(note.value).toBeNull();
+      });
     });
 
     it("shows the items of the user's tab on the hotkey where no picture is taken, until the pricing mode starts", async () => {

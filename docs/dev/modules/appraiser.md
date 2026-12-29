@@ -35,6 +35,12 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - **The match** (`tab-items.ts`): the open tab is the user's when at least 9 of 10 listings have an item in the picture at their cells. With fewer
   than 3 listings the picture must show nothing else. An item that is queued or failed has no price there, so a click prices it, and a price from a click counts
   more than one of the appraiser. Another tab filled the same way can match.
+- **The note** (`use-tab-note.ts`): `tabNote` of `useAppraiser()` is a `ScreenNote` for a tab that does not match but is probably the user's, at most one each time the
+  hotkey opens it, and none for the picture of the pricing mode. `isLikelyTab()` leaves out the listings of the most common size, since two tabs full of rings look the same. At least 10 of the others, and half of them, must have
+  an item of their size at their place. With random tabs of 46 pieces of gear it returned true for all 500 with a third of the items gone, all 500 with 18 listings of a
+  second tab of the same name, 275 of 500 with half gone, and none of 1500 other tabs. With rings and belts it returned true for 4 to 8 of 500 other tabs.
+- `tab_differs` shows after a check that ended after the picture, or at most a minute before it, since such a check can bring the prices instead. `tab_outdated` shows when the
+  reader cannot check: at the search limit, after an error or while the site limits the rate.
 - **Without a picture** (Linux, macOS) the hotkey shows the prices over any open tab, at the place from the settings. The pricing mode hides them.
 - The panel says whether the user or the server turned it off. After an error the reader waits for the interval. A `403` of the
   trade site, which can mean that it blocks `kalandra-queue`, is such an error.
@@ -49,7 +55,7 @@ way around the switch.
 1. Delete `app/renderer/src/web/appraiser/` and `app/renderer/specs/web/appraiser/`, and remove the hooks, which `git grep appraiser app/renderer/src` lists:
    - `stash-prices/use-stash-highlights.ts` (the merged prices) and `stash-prices/settings-stash-prices.vue` (the settings).
    - `expedition-prices/use-gem-pricer.ts` (the pause, the sender and `onError`).
-   - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the note), `screen-note.ts`, `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a
+   - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the two notes), `screen-note.ts` (the texts and `tab`), `ScreenNote.vue` (`tab`), `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a
      disabled, checked checkbox takes the place of `PricingChoice`.
    - `overlay/widget-registry.ts`, `overlay/WidgetMenu.vue` and `missing-widgets.ts`.
 2. In `Config.ts`, add a step that removes each `appraiser` widget. The `< 75` and `< 77` steps need nothing of the folder and stay.

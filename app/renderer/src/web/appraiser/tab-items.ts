@@ -12,6 +12,12 @@ export const MIN_SEEN = 0.9;
 export const FEW_LISTINGS = 3;
 /** The share of a listing's cells that the picture's items in it must fill, since one item can show as several parts. */
 const MIN_FILLED = 0.5;
+/**
+ * The share of the listings that count for `isLikelyTab()`, and their least number, that the picture must show. Of 32,400
+ * random tabs with the same kinds of items as the listings, 0.03% reached both.
+ */
+const MIN_LIKELY = 0.5;
+const MIN_LIKELY_COUNT = 10;
 
 function isWithin(part: ItemPlace, whole: ItemPlace): boolean {
   return (
@@ -23,6 +29,8 @@ function isWithin(part: ItemPlace, whole: ItemPlace): boolean {
 }
 
 const cellsOf = ({ w, h }: ItemPlace) => w * h;
+const sizeOf = ({ w, h }: ItemPlace) => `${w}x${h}`;
+const placeOf = (item: ItemPlace) => `${item.x},${item.y} ${sizeOf(item)}`;
 
 /** Returns the listing at each item of the picture, by `itemId()`, or null when the open tab is not the user's. */
 export function matchTab(
@@ -42,6 +50,28 @@ export function matchTab(
   if (found.size < listings.length * MIN_SEEN) return null;
   if (listings.length < FEW_LISTINGS && partCount < items.length) return null;
   return found;
+}
+
+/**
+ * Returns whether a tab that does not match is probably still the user's: many listings have an item of their own size at
+ * their place. Those of the most common size do not count, since two tabs full of rings look the same.
+ */
+export function isLikelyTab(
+  items: readonly ItemPlace[],
+  listings: readonly ItemPlace[],
+): boolean {
+  const counts = new Map<string, number>();
+  for (const listing of listings) {
+    const size = sizeOf(listing);
+    counts.set(size, (counts.get(size) ?? 0) + 1);
+  }
+  const [mostCommon] = [...counts].sort(([, a], [, b]) => b - a);
+  const others = listings.filter(
+    (listing) => sizeOf(listing) !== mostCommon[0],
+  );
+  const places = new Set(items.map(placeOf));
+  const seen = others.filter((listing) => places.has(placeOf(listing))).length;
+  return seen >= MIN_LIKELY_COUNT && seen >= others.length * MIN_LIKELY;
 }
 
 /** Returns the prices for the items of the picture. An item that waits or failed has none, so that a click prices it. */

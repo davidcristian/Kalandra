@@ -253,6 +253,12 @@ export const useScreenReader = createGlobalState(() => {
     if (count === 1 || note.value?.text === text)
       showNote({ text }, BLOCKED_MS);
   });
+  watch(appraiser.tabNote, (next, last) => {
+    // The note about a block says why the tab cannot be read
+    if (next && note.value?.text !== "appraiser.blocked")
+      showNote(next, RESULT_MS);
+    else if (last && note.value === last) note.value = null;
+  });
   watch(shown, (payload) => {
     Host.sendEvent({ name: "OVERLAY->MAIN::reading-shown", payload });
   });
