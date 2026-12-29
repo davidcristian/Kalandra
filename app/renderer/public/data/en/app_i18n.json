@@ -609,9 +609,9 @@
     "button_other": "Button {number}"
   },
   "price_overlay": {
-    "name": "Price overlay",
+    "name": "Appraiser Overlay",
     "enabled": "Enable price overlay",
-    "needs_switch": "Turn on \"Enable price overlay\" on the Price overlay page.",
+    "needs_switch": "Turn on \"Enable price overlay\" on the Appraiser Overlay page.",
     "alternative": "Use alternative Stash / Expedition price checking",
     "alternative_note": "Prices only the stash items you click, after you click Pricing Mode, instead of the whole tab at once. In Expedition, only gems without a known price need a click. Keep the mouse still for a moment when you click an item.",
     "keep_still": "Keep the mouse still for a moment when you click an item.",
@@ -719,7 +719,7 @@
     "most_valuable": "Most valuable:",
     "estimate": "market price",
     "status_switched_off": "The appraiser is turned off by Kalandra's server.",
-    "blocked": "The trade site blocked the searches of the appraiser. Turn on \"Use alternative Stash / Expedition price checking\" on the Price overlay page.",
+    "blocked": "The trade site blocked the searches of the appraiser. Turn on \"Use alternative Stash / Expedition price checking\" on the Appraiser Overlay page.",
     "tab_differs": "Many items listed in \"{tab}\" are not in this tab. If you just moved items, try again in a few minutes. If another tab has the same name, rename it.",
     "tab_outdated": "Many items from the last refresh of \"{tab}\" are gone, and it cannot refresh now. Open the Appraiser to see why."
   },

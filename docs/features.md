@@ -54,7 +54,7 @@ Details: [Map check](/map-check).
 
 ## Expedition prices
 
-Shows a price beside each reward of an Expedition Remnant when you press a hotkey. It works on Windows, and is off until you turn it on in Settings, Price overlay.
+Shows a price beside each reward of an Expedition Remnant when you press a hotkey. It works on Windows, and is off until you turn it on in Settings, Appraiser Overlay.
 
 Details: [Expedition prices](/expedition-prices).
 
@@ -63,7 +63,7 @@ Details: [Expedition prices](/expedition-prices).
 ## Ritual prices
 
 Prices the items in the Favours window of a Ritual, also those you cannot afford yet: press a hotkey and click an item.
-It is off until you turn it on in Settings, Price overlay.
+It is off until you turn it on in Settings, Appraiser Overlay.
 
 Details: [Ritual prices](/ritual-prices).
 

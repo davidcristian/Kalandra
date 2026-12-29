@@ -66,9 +66,9 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   `< 45` step adds it to a saved config, `< 75` removes the settings of the automatic searches it had, and `< 76` those of the tab without a picture
   ([config.md](config.md)).
 - `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
-  `settings/menu.ts`), under Price overlay. `StashPricesOption.vue` is its switch. While the estimated value is off, the checkbox is
+  `settings/menu.ts`), under Appraiser Overlay. `StashPricesOption.vue` is its switch. While the estimated value is off, the checkbox is
   disabled and its setter keeps `enabled` false, since the items are priced with it. `price-check/EstimateNote.vue`, on the
-  Estimated value and the Price overlay pages, links `wrong-estimate.yml` of the issue forms.
+  Estimated value and the Appraiser Overlay pages, links `wrong-estimate.yml` of the issue forms.
 - `DetectionSettings.vue`, which shows only where the app takes a picture, has the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
   Under them, **Show grid** sets `alignmentView`.

@@ -2,7 +2,7 @@
 
 **Purpose.** The user prices the items of any stash tab with a click each
 ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)). The items come from the hotkey's one picture and their text from the game, so the tab
-needs no name, no account and no listing on the trade site. The Price overlay page (`settings-price-overlay.vue`) shows **Use alternative Stash /
+needs no name, no account and no listing on the trade site. The Appraiser Overlay page (`settings-price-overlay.vue`) shows **Use alternative Stash /
 Expedition price checking** checked and disabled, since no other way is left. Only Windows has the picture.
 
 ## The items in the picture (`picture-items.ts`)

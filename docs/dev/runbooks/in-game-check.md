@@ -214,7 +214,7 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 ## 8. Stash prices
 
 - **Setting:** **Account name** on the Price check page, **Enable price overlay** and **Enable stash prices** on their pages, and **Allow reading of
-  Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
+  Client.txt file** on the General page. On the Appraiser Overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
 - **The appraiser:** with **Use alternative Stash / Expedition price checking** off, the items of the public tab have marks on the hotkey without a click, and the
   gems of a Remnant are searched ([how to try it without the server](../modules/appraiser.md#try-it-without-the-servers-file)).

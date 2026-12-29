@@ -600,9 +600,9 @@
     "button_other": "Taste {number}"
   },
   "price_overlay": {
-    "name": "Preis-Overlay",
+    "name": "Appraiser-Overlay",
     "enabled": "Preis-Overlay aktivieren",
-    "needs_switch": "Schalte auf der Seite Preis-Overlay \"Preis-Overlay aktivieren\" ein.",
+    "needs_switch": "Schalte auf der Seite Appraiser-Overlay \"Preis-Overlay aktivieren\" ein.",
     "alternative": "Alternative Lager- und Expeditions-Preisprüfung nutzen",
     "alternative_note": "Preist nur die Stash-Gegenstände, die du anklickst, nachdem du den Preis-Modus geklickt hast, statt den ganzen Tab auf einmal. Bei Expedition brauchen nur Gemmen ohne bekannten Preis einen Klick. Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
     "keep_still": "Bewege die Maus einen Moment nicht, wenn du einen Gegenstand anklickst.",
@@ -709,7 +709,7 @@
     "most_valuable": "Wertvollste:",
     "estimate": "Marktpreis",
     "status_switched_off": "Der Schätzer ist vom Kalandra-Server ausgeschaltet.",
-    "blocked": "Die Handelsseite hat die Suchen des Schätzers blockiert. Schalte auf der Seite Preis-Overlay \"Alternative Lager- und Expeditions-Preisprüfung nutzen\" ein."
+    "blocked": "Die Handelsseite hat die Suchen des Schätzers blockiert. Schalte auf der Seite Appraiser-Overlay \"Alternative Lager- und Expeditions-Preisprüfung nutzen\" ein."
   },
   "library": {
     "name": "Bibliothek",

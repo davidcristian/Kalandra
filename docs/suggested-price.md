@@ -15,7 +15,7 @@ Settings, **Estimated value** page, and click **Save** if it shows. While it is 
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
 under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
-The [price overlay](/settings#price-overlay) needs the estimated value to price items in your stash, Expeditions and Rituals.
+The [price overlay](/settings#appraiser-overlay) needs the estimated value to price items in your stash, Expeditions and Rituals.
 Unchecking the estimated value turns the price overlay off too, and it cannot go on again without it.
 
 For a rare item, it also turns on the filters of the stats that set most of an item's price, at any tier: skill
@@ -100,7 +100,7 @@ value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly t
 ## Report a wrong estimate
 
 The value is experimental and should not be fully trusted. When it looks wrong, or the wrong modifiers are selected, click
-**Open an issue** on the **Estimated value** or the **Price overlay** settings page. It opens a
+**Open an issue** on the **Estimated value** or the **Appraiser Overlay** settings page. It opens a
 [form on GitHub](https://github.com/davidcristian/Kalandra/issues/new?template=wrong-estimate.yml) that asks for the item text, the
 estimate that Kalandra showed and the one you expected.
 

@@ -4,7 +4,7 @@ title: Expedition prices
 
 When you click an Expedition Remnant, the game opens the **Runeshape Combinations** panel: a list of rewards, each with
 the runes it takes. With Expedition prices on, press a hotkey while that panel is open and Kalandra shows a price beside
-each reward. It is off until you turn on the [price overlay](/settings#price-overlay).
+each reward. It is off until you turn on the [price overlay](/settings#appraiser-overlay).
 
 It works on Windows, with mouse and keyboard or a controller, in every language of the app. Set **Language** on the General
 page to the language of your game. English and German were checked with pictures of the game. For Russian, Japanese,
@@ -12,7 +12,7 @@ Korean and Traditional Chinese, Windows needs the [text recognition of that lang
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page click **Allow**, so
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Appraiser Overlay** page click **Allow**, so
 Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. To have only some of them,
 uncheck the others on their own pages. Click **Save** if it shows.
 
@@ -23,7 +23,7 @@ scrolled, press the hotkey again for the new rows. Pressing it over the same row
 ![The Runeshape Combinations panel in the game, with a price beside each reward and a yellow frame around the highest](/reference-images/ExpeditionPrices.png)
 
 **Without the keyboard**, click the price tags above the XP bar. To remove them, uncheck **Show button above
-the XP bar** on the **Price overlay** page.
+the XP bar** on the **Appraiser Overlay** page.
 
 **In an Expedition logbook**, a message shows the hotkey for 5 seconds when you enter. Uncheck
 **Remind me of the hotkey in logbooks** to turn it off. It needs **Allow reading of Client.txt file** on the
@@ -66,7 +66,7 @@ always leave a few searches free for you.
 
 ### Search every gem at once
 
-With **Use alternative Stash / Expedition price checking** off, on the [Price overlay](/settings#price-overlay) page, the key press that reads the panel also starts the search of
+With **Use alternative Stash / Expedition price checking** off, on the [Appraiser Overlay](/settings#appraiser-overlay) page, the key press that reads the panel also starts the search of
 each gem without a price, from the top. No gem needs a click then. **`search limit reached`** means that the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
 [Stash prices](/stash-prices#price-a-whole-tab) page. The checkbox is gray while this is turned off for everyone.
 
