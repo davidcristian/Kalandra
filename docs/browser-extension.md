@@ -29,8 +29,8 @@ Download it only from this page, from the website or from the
    to be public. You can also go on with step 2 before all are found.
 2. Switch from **Find** to **Price** beside the button, and click **Load next 10 items**. The button shows how many seconds are left
    before the trade site allows a request.
-3. Click **Price next item** for each item. One item can wait while another is searched, and the button then shows its
-   name. Or click an item in the grid to price it. Currency, gems and most uniques have a price at once.
+3. Click **Price next item** for each item. One item can wait while another is searched. Or click an item in the grid to
+   price it. Currency, gems and most uniques have a price at once.
 
 The trade site allows about 30 searches in 5 minutes, and more when the browser is signed in to
 [pathofexile.com](https://www.pathofexile.com/login). Kalandra's overlay on the same connection counts too. Items that you click in the
