@@ -33,6 +33,7 @@ import { AppTray } from "./AppTray";
 import { BrowserLink } from "./browser-link";
 import { OverlayVisibility } from "./windowing/OverlayVisibility";
 import { GameLogWatcher } from "./host-files/GameLogWatcher";
+import { PriceSampleFile } from "./price-sample-file";
 import { HttpProxy } from "./proxy";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import { FileWriter } from "./host-files/FileWriter";
@@ -99,6 +100,8 @@ void startWhenReady(
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
 
     if (process.env.VITE_DEV_SERVER_URL) {
+      // eslint-disable-next-line no-new -- the instance listens to the page's messages from its constructor
+      new PriceSampleFile(eventPipe, logger);
       try {
         // The production build defines VITE_DEV_SERVER_URL as null, so esbuild leaves this import out of its bundle
         const { installExtension, VUEJS_DEVTOOLS } = await import(

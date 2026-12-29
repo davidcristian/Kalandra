@@ -78,6 +78,6 @@ export const useLeagues = createGlobalState(() => {
   };
 });
 
-function isPrivateLeague(id: string) {
+export function isPrivateLeague(id: string) {
   return /\(PL\d+\)$/.test(id);
 }

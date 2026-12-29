@@ -32,6 +32,7 @@ import {
   usePoeninja,
 } from "@/web/background/Prices";
 import { getCurrencyDetailsId } from "../trends/getDetailsId";
+import { madeFrom, received } from "./raw-answers";
 import { inDivines } from "./suggested-price";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
 
@@ -874,7 +875,7 @@ export async function requestTradeResultList(
       sender,
     );
 
-    data = await readTradeData<SearchResult>(response);
+    data = received(await readTradeData<SearchResult>(response));
 
     cache.set<SearchResult>([body, leagueId], data);
   }
@@ -905,7 +906,7 @@ export async function requestResults(
     const _data = await readTradeData<{
       result: Array<FetchResult | null>;
     }>(response);
-    data = _data.result.filter((res) => res != null);
+    data = _data.result.filter((res) => res != null).map(received);
 
     cache.set<FetchResult[]>(resultIds, data);
   }
@@ -935,7 +936,7 @@ export async function requestResults(
     const prop = (type: TradePropType) =>
       result.item.properties?.find((p) => p.type === type)?.values[0][0];
 
-    return {
+    return madeFrom(result, {
       id: result.id,
       itemLevel: prop(TradePropType.ItemLevel) ?? String(result.item.ilvl),
       stackSize: result.item.stackSize,
@@ -973,7 +974,7 @@ export async function requestResults(
       displayItem,
       inDemand: result.listing.in_demand,
       gone: result.gone,
-    };
+    });
   });
 }
 

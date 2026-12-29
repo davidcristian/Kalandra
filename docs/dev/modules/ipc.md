@@ -40,6 +40,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->CLIENT::browser-link` | `isConnected`, `isSignedIn` (null before the trade site's first answer), `isAppSignedIn` (the app's own requests are signed in) | `BrowserLink`; `server.ts` sends the current state to a new client | `Host` (`Host.browserLink`) |
 | `MAIN->CLIENT::account` | [`AccountState`](account.md#public-contract) | `AccountLink`; `server.ts` sends the current state to a new client | `Host` (`Host.account`) |
 | `CLIENT->MAIN::account-action` | `action`: `sign-in`, `cancel` or `sign-out` | `AccountBox.vue` | `AccountLink` |
+| `CLIENT->MAIN::price-sample` | `sample` and `shown` ([price-samples.md](price-samples.md)), only in a dev run | `share-search.ts` | `PriceSampleFile` |
 | `MAIN->CLIENT::log-problem` | `problem`: `not-found`, `outdated`, or null, also while the user does not let main read the log | `GameLogWatcher`, after each `update-host-config`, which every page sends when it loads, and when the game writes to an outdated log | `Host` (`Host.logProblem`) |
 | `MAIN->CLIENT::game-log` | `lines` | `GameLogWatcher` | `OverlayWindow.vue` |
 | `MAIN->CLIENT::library-session` | `sessionName`, `result`: `started`, `invalid-name` or `failed` | `FileWriter`, after each `session` start | `library/session.ts` |

@@ -1,0 +1,368 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTestFilters, createTestItem } from "@specs/helper";
+import { RareItem, WandRareItem } from "@specs/Parser/items";
+import { present } from "@specs/present";
+import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import type { SampleListing } from "@ipc/price-sample";
+import { init } from "@/assets/data";
+import { parseClipboard, type ParsedItem } from "@/parser";
+import { Host } from "@/web/background/IPC";
+import type * as Leagues from "@/web/background/Leagues";
+import {
+  type PricedListing,
+  suggestPrice,
+} from "@/web/price-check/trade/suggested-price";
+import { useTradeApi } from "@/web/price-check/trade/trade-api";
+import { settle } from "../../held-requests";
+import { openTradeSite, savedListings, sentSamples } from "./fake-trade-site";
+
+vi.mock("@/web/background/Leagues", async (importOriginal) => {
+  const { shallowRef } = await import("vue");
+  const selected = shallowRef({
+    id: "Standard",
+    realm: "pc-ggg",
+    isPopular: true,
+  });
+  return {
+    ...(await importOriginal<typeof Leagues>()),
+    useLeagues: () => ({ selectedId: shallowRef("Standard"), selected }),
+  };
+});
+
+type Loaded = Extract<SampleListing, { is: "loaded" }>;
+
+/** A new league for each test, since a search with the same body and league is answered from memory. */
+let league = "";
+let tests = 0;
+let item: ParsedItem;
+
+const search = async (api = useTradeApi(), filters = {}) => {
+  await api.search(createTestFilters({ league, ...filters }), [], item);
+  return api;
+};
+
+beforeEach(async () => {
+  setupTests({
+    accountName: "Seller04#0004",
+    widgets: [
+      priceCheckWidgetMock({ coreCurrency: "exalted", suggestedPrice: true }),
+    ],
+  });
+  await init("en");
+  vi.stubEnv("MODE", "development");
+  tests += 1;
+  league = `League ${tests}`;
+  item = parseClipboard(RareItem.rawText)._unsafeUnwrap();
+});
+
+afterEach(() => {
+  vi.mocked(Host.proxy).mockReset();
+  vi.unstubAllEnvs();
+});
+
+describe("what a sample has", () => {
+  /** Makes the listings of a price check from its sample alone, as a training does. */
+  function rebuilt(
+    listings: SampleListing[],
+    rates: Record<string, number>,
+  ): PricedListing[] {
+    return listings
+      .filter((listing): listing is Loaded => listing.is === "loaded")
+      .map(({ seller, listing }) => {
+        const { price, indexed, fee } = listing as {
+          price?: { amount: number; currency: string };
+          indexed: string;
+          fee?: number;
+        };
+        // A currency without a rate has no value, as in the window
+        const rate = price && rates[price.currency];
+        return {
+          priceDivines: rate && price.amount * rate,
+          accountName: String(seller),
+          isMine: false,
+          isInstantBuyout: fee != null,
+          listedAt: Date.parse(indexed),
+        };
+      });
+  }
+
+  it("is enough to compute the estimate again", async () => {
+    const site = openTradeSite();
+    await site.loadPrices();
+    site.ended.add(site.listings[5].id);
+
+    await search();
+
+    const [{ sample, shown }] = sentSamples();
+    const listings = rebuilt(sample.listings, shown.rates);
+    const sent = site.listings
+      .slice(0, 20)
+      .filter((_, at) => ![3, 5].includes(at));
+    expect(
+      listings.map(({ listedAt, isInstantBuyout }) => ({
+        listedAt,
+        isInstantBuyout,
+      })),
+    ).toEqual(
+      sent.map(({ listing }) => ({
+        listedAt: Date.parse(listing.indexed),
+        isInstantBuyout: listing.fee !== undefined,
+      })),
+    );
+    expect(listings.some(({ isInstantBuyout }) => isInstantBuyout)).toBe(true);
+    expect(shown.estimate).toMatchObject({ sellers: expect.any(Number) });
+    const again = suggestPrice(listings, sample.total);
+    expect(again?.price).toBeCloseTo(
+      (shown.estimate as { price: number }).price,
+    );
+    expect({ ...again, price: 0, low: 0, high: 0 }).toEqual({
+      ...(shown.estimate as object),
+      price: 0,
+      low: 0,
+      high: 0,
+    });
+  });
+
+  it("says which found listings are gone, the user's own or not asked for", async () => {
+    const site = openTradeSite();
+    site.ended.add(site.listings[5].id);
+
+    await search();
+
+    const [{ sample }] = sentSamples();
+    expect(sample).toMatchObject({ total: 4321, inexact: true, league });
+    expect(sample.found).toEqual(site.listings.map(({ id }) => id));
+    expect(sample.listings).toHaveLength(20);
+    expect(sample.listings[3]).toEqual({ at: 3, is: "own" });
+    expect(sample.listings[5]).toEqual({ at: 5, is: "missing" });
+  });
+
+  it("numbers the sellers, and names none", async () => {
+    const listings = savedListings().slice(0, 20);
+    for (const [at, { item, listing }] of listings.entries()) {
+      Object.assign(item, { id: "Secret item", note: "Secret note" });
+      Object.assign(listing, {
+        account: {
+          name: `Secret seller ${at % 2}`,
+          lastCharacterName: "Secret character",
+          online: at === 0 ? { league: "Secret league", status: "afk" } : {},
+        },
+        stash: { name: "Secret tab", x: 1, y: 2 },
+        hideout_token: "Secret token",
+        whisper: "Secret whisper",
+        whisper_token: "Secret whisper token",
+      });
+    }
+    openTradeSite(listings);
+
+    await search();
+
+    const [{ sample }] = sentSamples();
+    expect(JSON.stringify(sample)).not.toContain("Secret");
+    const loaded = sample.listings as Loaded[];
+    expect(loaded.map(({ seller }) => seller)).toEqual(
+      listings.map((_, at) => (at % 2) + 1),
+    );
+    expect(loaded.slice(0, 2).map(({ status }) => status)).toEqual([
+      "away",
+      "online",
+    ]);
+  });
+
+  it("has every field of the saved answers, but for those that are left out by name", async () => {
+    const listings = savedListings();
+    for (const part of [listings.slice(0, 20), listings.slice(3)]) {
+      openTradeSite(part);
+      await search();
+      league += " again";
+      const [{ sample }] = sentSamples();
+      expect(sample.unknown).toEqual([]);
+    }
+  });
+
+  it("names a new field of the site without its value", async () => {
+    const listings = savedListings().slice(0, 3);
+    Object.assign(listings[0].item, { shape: { owner: "Secret" } });
+    Object.assign(listings[1].listing, { "a name with spaces": "Secret" });
+    Object.assign(present(listings[2].listing.price), {
+      amount: { of: "Secret" },
+    });
+    openTradeSite(listings);
+
+    await search();
+
+    const [{ sample }] = sentSamples();
+    expect(sample.unknown).toEqual([
+      "result.item.shape",
+      "result.listing.?",
+      "result.listing.price.amount",
+    ]);
+    expect(JSON.stringify(sample)).not.toContain("Secret");
+  });
+
+  it("has the search as it was sent, and the time since the site answered", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const start = Date.now();
+      const site = openTradeSite();
+      site.onFetch = () => vi.setSystemTime(start + 7000);
+
+      await search(useTradeApi(), { currency: "exalted" });
+
+      const [{ sample }] = sentSamples();
+      expect(sample.age).toBe(7000);
+      expect((sample.listings[0] as Loaded).age).toBe(0);
+      expect(sample.request).toEqual(site.searched);
+      expect(JSON.stringify(sample.request)).toContain("exalted");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the priced item in a sample", () => {
+  it("has its modifiers with their rolls and tiers", async () => {
+    openTradeSite();
+
+    await search();
+
+    const [{ sample }] = sentSamples();
+    expect(sample.item).toMatchObject({
+      name: item.info.refName,
+      kind: "ITEM",
+      rarity: "Rare",
+      itemLevel: item.itemLevel,
+      category: item.category,
+      isCorrupted: false,
+    });
+    expect(sample.item.modifiers).toHaveLength(item.newMods.length);
+    const [{ info, stats }] = item.newMods;
+    expect(sample.item.modifiers[0]).toMatchObject({
+      type: info.type,
+      tier: info.tier,
+      stats: [
+        {
+          ref: stats[0].stat.ref,
+          value: stats[0].roll?.value,
+          min: stats[0].roll?.min,
+          max: stats[0].roll?.max,
+        },
+      ],
+    });
+  });
+
+  it("has neither the user's note nor the copied text", async () => {
+    item = parseClipboard(WandRareItem.rawText)._unsafeUnwrap();
+    expect(item.note).toBe("~b/o 5 exalted");
+    openTradeSite();
+
+    await search();
+
+    const text = JSON.stringify(sentSamples()[0].sample.item);
+    expect(text).not.toContain("~b/o");
+    expect(text).not.toContain("Item Class");
+  });
+
+  it("is the item at the start of the search, not one that the user changed since", async () => {
+    const site = openTradeSite();
+    const answer = Promise.withResolvers<void>();
+    site.searchWait = answer.promise;
+    item.quality = 7;
+    const running = search();
+    await settle();
+    item.quality = 20;
+    answer.resolve();
+    await running;
+
+    expect(sentSamples()[0].sample.item.quality).toBe(7);
+  });
+});
+
+describe("which price checks become samples", () => {
+  it("is each finished one, without a request more", async () => {
+    vi.stubEnv("MODE", "production");
+    const before = openTradeSite();
+    await search();
+    expect(sentSamples()).toEqual([]);
+
+    vi.stubEnv("MODE", "development");
+    const { asked } = openTradeSite();
+    league += " again";
+    await search();
+
+    expect(sentSamples()).toHaveLength(1);
+    expect(asked).toHaveLength(3);
+    const kinds = (requests: string[]) =>
+      requests.map((request) => request.split("/")[0]);
+    expect(kinds(asked)).toEqual(kinds(before.asked));
+  });
+
+  it("is none in a private league", async () => {
+    openTradeSite();
+    league = "Friends (PL12345)";
+    await search();
+    expect(sentSamples()).toEqual([]);
+  });
+
+  it("is one for a search that is answered from memory the second time", async () => {
+    const site = openTradeSite();
+    await search();
+    await search();
+    expect(site.asked).toHaveLength(3);
+    expect(sentSamples()).toHaveLength(1);
+  });
+
+  it("is none for a search that failed or that a newer one replaced", async () => {
+    const site = openTradeSite();
+    site.failsFetches = true;
+    const api = await search();
+    expect(api.error.value).not.toBeNull();
+    expect(sentSamples()).toEqual([]);
+
+    site.failsFetches = false;
+    const answer = Promise.withResolvers<void>();
+    site.fetchWait = answer.promise;
+    const replaced = search(api, { listed: "1day" });
+    await settle();
+    const newer = search(api, { listed: "1week" });
+    answer.resolve();
+    await Promise.all([replaced, newer]);
+
+    const samples = sentSamples();
+    expect(samples).toHaveLength(1);
+    expect(JSON.stringify(samples[0].sample.request)).toContain("1week");
+  });
+
+  it("counts the searches with one item, and gives each item a code of its own", async () => {
+    openTradeSite();
+    await search();
+    await search(useTradeApi(), { listed: "1day" });
+    item = createTestItem();
+    await search(useTradeApi(), { listed: "3days" });
+
+    const samples = sentSamples().map(({ sample }) => sample);
+    expect(samples.map((sample) => sample.search)).toEqual([1, 2, 1]);
+    expect(samples[1].check).toBe(samples[0].check);
+    expect(samples[2].check).not.toBe(samples[0].check);
+    expect(new Set(samples.map(({ id }) => id)).size).toBe(3);
+  });
+
+  it("leaves the price check as it is when a sample fails", async () => {
+    openTradeSite();
+    vi.mocked(Host.sendEvent).mockImplementationOnce(() => {
+      throw new Error("The message is too long");
+    });
+
+    const api = await search();
+
+    expect(api.error.value).toBeNull();
+    expect(api.groupedResults.value).toHaveLength(19);
+    expect(vi.mocked(Host.sendEvent)).toHaveBeenLastCalledWith({
+      name: "CLIENT->MAIN::log-entry",
+      payload: {
+        level: "error",
+        message: "Cannot save a price check: Error: The message is too long",
+      },
+    });
+  });
+});

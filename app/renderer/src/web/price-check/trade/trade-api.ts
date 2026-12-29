@@ -9,6 +9,7 @@ import {
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
 import type { SearchResult } from "./trade-request";
+import { startSample } from "../sharing/share-search";
 
 const API_FETCH_LIMIT = 100;
 const MIN_NOT_GROUPED = 7;
@@ -62,10 +63,9 @@ export function useTradeApi() {
       fetchResults.value = _fetchResults;
 
       const request = createTradeRequest(filters, stats, item);
-      const _searchResult = await requestTradeResultList(
-        request,
-        filters.trade.league,
-      );
+      const { league } = filters.trade;
+      const share = startSample(item, request, league);
+      const _searchResult = await requestTradeResultList(request, league);
       if (_searchId !== searchId) {
         return;
       }
@@ -123,6 +123,8 @@ export function useTradeApi() {
         }
       }
       await fetchMore();
+      if (_searchId !== searchId) return;
+      share?.({ answer: _searchResult, asked: fetched, rows: _fetchResults });
     } catch (err) {
       if (_searchId === searchId) {
         error.value = (err as Error).message;

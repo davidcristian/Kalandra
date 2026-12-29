@@ -25,6 +25,7 @@ export type IpcAccountEvent =
   | {
       name: "CLIENT->MAIN::account-action";
       payload: { action: AccountAction };
-    };
+    }
+  | import("./price-sample").IpcPriceSample;
 
 export type AccountAction = "sign-in" | "cancel" | "sign-out";
