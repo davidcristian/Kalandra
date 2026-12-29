@@ -54,6 +54,10 @@ describe("enableHighRolls", () => {
       [roll(95), roll(92), roll(50), roll(5), roll(5)],
       [true, true, false, false, false],
     ],
+    [
+      [roll(95), { ...roll(95), tag: FilterTag.Property }],
+      [true, false],
+    ],
   ])("turns on only the high rolls: %#", (filters, expected) => {
     expect(enableHighRolls(filters)).toBe(true);
     expect(enabled(filters)).toEqual(expected);
@@ -66,6 +70,10 @@ describe("enableHighRolls", () => {
     ["one high roll of three", [roll(100), roll(50), roll(50)]],
     ["a fixed roll", [{ ...roll(95), roll: undefined }]],
     ["a hidden filter", [{ ...roll(95), hidden: "filters.hide_const_roll" }]],
+    [
+      "the sum of rolls, such as DPS",
+      [{ ...roll(95), tag: FilterTag.Property }],
+    ],
   ])("turns on nothing for %s", (_, filters) => {
     expect(enableHighRolls(filters)).toBe(false);
     expect(enabled(filters)).not.toContain(true);

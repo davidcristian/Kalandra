@@ -92,12 +92,12 @@ Each stat row has:
 - a tag that names where the stat comes from (**explicit**, **implicit**, **pseudo** for a
   [pseudo stat](/quick-start#terms), **Augment** and others), and **Tier 1** or **Tier 2** for a modifier of that
   tier. **Always show tier** shows every tier,
-- **Q 20%** on armour, evasion, energy shield and DPS filters of an item you can still modify: the value is for the
-  item at 20% quality, or at its own quality when that is higher,
+- **Q 20%** on armour, evasion, energy shield and DPS filters of an item whose quality you can still raise, a unique weapon
+  too: the value is for the item at 20% quality, or at its own quality when that is higher,
 - a crossed eye icon on a filter that Kalandra hid. Point at it to read why.
 
 Under the stats, **Collapse** hides the stat list, and **Hidden** (**Explicit** for a Waystone) switches the list to
-the filters Kalandra hid as less useful, such as the one that leaves Trarthan Cannons out of a crossbow search. With **Mods** on, pointing at a filter shows the modifiers it comes from.
+the filters Kalandra hid as less useful, such as the one that leaves Trarthan Cannons out of a crossbow search. With **Mods** on, pointing at a filter shows the modifiers it comes from. A unique weapon has its DPS, **Attacks per Second** and **Critical Hit Chance** filters turned off at first, since augments change these values too. Those that no roll of the unique changes are under **Hidden**.
 
 ## Search
 

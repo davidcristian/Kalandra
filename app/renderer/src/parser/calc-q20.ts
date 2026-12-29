@@ -1,4 +1,4 @@
-import { itemIsModifiable, ParsedItem } from "./ParsedItem";
+import { canGainQuality, ParsedItem } from "./ParsedItem";
 import { stat } from "@/assets/data";
 import { StatRoll, StatSource, statSourcesTotal } from "./modifiers";
 
@@ -100,8 +100,12 @@ export function propAt20Quality(
   item: ParsedItem,
 ): { roll: StatRoll; sources: StatSource[] } {
   const { incr, flat, sources } = calcPropBase(statRefs, item);
+  // "No Physical Damage" is a 100% reduction, so the damage before it cannot be computed
+  if (incr.value <= -100) {
+    return { roll: { value: 0, min: 0, max: 0 }, sources: [] };
+  }
   const base = calcFlat(total, incr.value, item.quality) - flat.value;
-  const quality = itemIsModifiable(item)
+  const quality = canGainQuality(item)
     ? Math.max(20, item.quality ?? 0)
     : (item.quality ?? 0);
   return {

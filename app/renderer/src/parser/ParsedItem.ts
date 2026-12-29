@@ -128,10 +128,17 @@ export function createVirtualItem(
 }
 
 export function itemIsModifiable(item: ParsedItem) {
+  return item.info.craftable && !isLocked(item);
+}
+
+/** Returns whether the quality of the item can still be raised. A unique's can, although its modifiers stay. */
+export function canGainQuality(item: ParsedItem): boolean {
   return (
-    item.info.craftable &&
-    !item.isCorrupted &&
-    !item.isMirrored &&
-    !item.isSanctified
+    (Boolean(item.info.craftable) || item.rarity === ItemRarity.Unique) &&
+    !isLocked(item)
   );
+}
+
+function isLocked(item: ParsedItem): boolean {
+  return Boolean(item.isCorrupted || item.isMirrored || item.isSanctified);
 }

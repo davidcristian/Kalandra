@@ -23,7 +23,7 @@ import {
 } from "./interfaces";
 import { filterPseudo } from "./pseudo";
 import { applyRules as applyMissingFracturedRules } from "./pseudo/missing-fractured-rules";
-import { filterItemProp } from "./pseudo/item-property";
+import { addPropertyFilters } from "./pseudo/unique-properties";
 import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
 import { explicitModifierCount, maxUsefulItemLevel } from "./common";
@@ -223,7 +223,7 @@ export function initUiModFilters(
   };
 
   if (item.info.refName !== "Split Personality") {
-    filterItemProp(ctx);
+    addPropertyFilters(ctx);
     // No pseudo filters for a unique that can have sockets, since the trade site's totals
     // also count the augments of each listed unique
     if (item.rarity !== ItemRarity.Unique || !getMaxSockets(item)) {
@@ -699,13 +699,10 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
     item.rarity === ItemRarity.Unique ||
     item.category === ItemCategory.Relic
   ) {
-    const countVisible = ctx.filters.reduce(
-      (cnt, filter) => (filter.hidden ? cnt : cnt + 1),
-      0,
+    const shown = ctx.filters.filter(
+      ({ hidden, tag }) => !hidden && tag !== FilterTag.Property,
     );
-    if (countVisible <= 3) {
-      enableAllFilters(ctx.filters);
-    }
+    if (shown.length <= 3) enableAllFilters(shown);
   }
 }
 

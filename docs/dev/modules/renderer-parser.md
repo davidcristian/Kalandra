@@ -11,7 +11,7 @@ this doc describes.
 ## Public contract
 
 [app/renderer/src/parser/index.ts](../../../app/renderer/src/parser/index.ts) exports `parseClipboard`, the `ParsedItem`
-type, `ItemRarity`, `ItemInfluence`, `itemIsModifiable` and `ItemCategory`. Code outside the parser, mostly the
+type, `ItemRarity`, `ItemInfluence`, `itemIsModifiable`, `canGainQuality` and `ItemCategory`. Code outside the parser, mostly the
 price check, also imports `@/parser/<file>` directly for `ParsedItem`, `Parser`, `meta`, `modifiers`,
 `advanced-mod-desc`, `stat-translations`, `calc-base`, `calc-q20` and `augment-builder`. `Parser.ts` exports
 `parseAffixStrings`, `getMaxSockets` and `replaceHashWithValues` for that use.

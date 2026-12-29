@@ -21,7 +21,7 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   `createTradeRequest` through `requestTradeResultList`, fetches the 20 cheapest ids with `requestResults` (two
   fetches), and returns `suggestPrice()` of them, or `too-few`. It is also the search of the
   [Expedition gems](expedition-prices.md). A unique in the price file is searched too when `enableHighRolls()`
-  (`high-rolls.ts`) turns on the filters of its high rolls; with too few listings it keeps the file's price with `isAtLeast`, never `trash`.
+  (`high-rolls.ts`) turns on the filters of its high rolls, not of a property such as DPS; with too few listings it keeps the file's price with `isAtLeast`, never `trash`.
 - `countDone()` in `price-counts.ts` counts the items with a result, and `barText()` in `pricing-text.ts` writes the
   bar's text: "N of M priced", once there is an item, and why the searches wait.
 

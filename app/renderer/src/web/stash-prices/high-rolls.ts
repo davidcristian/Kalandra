@@ -1,6 +1,9 @@
 /** Finds the uniques whose rolls make them worth more than the price of their name in the price file. */
 
-import type { StatFilter } from "@/web/price-check/filters/interfaces";
+import {
+  FilterTag,
+  type StatFilter,
+} from "@/web/price-check/filters/interfaces";
 
 /** The place in its range from which a roll is high, where 0 is the worst roll and 1 the best. */
 const HIGH_ROLL = 0.9;
@@ -8,9 +11,12 @@ const HIGH_ROLL = 0.9;
 const HIGH_SHARE = 0.4;
 const ROUNDING = 1e-6;
 
-/** Returns the place of a filter's roll in its range, or null for a filter whose roll has no better end. */
-function rollQuality({ roll, hidden }: StatFilter): number | null {
-  if (hidden || !roll?.bounds) return null;
+/**
+ * Returns the place of a filter's roll in its range, or null for a filter whose roll has no better end and for a
+ * property such as DPS, which only sums up rolls that have filters of their own.
+ */
+function rollQuality({ roll, hidden, tag }: StatFilter): number | null {
+  if (hidden || tag === FilterTag.Property || !roll?.bounds) return null;
   const { min, max } = roll.bounds;
   const hasMin = roll.min !== undefined;
   const hasMax = roll.max !== undefined;
