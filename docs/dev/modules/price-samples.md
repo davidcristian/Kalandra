@@ -13,10 +13,10 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 | `listing-fields.ts` | which fields of the trade site's answer are kept |
 | `pick-fields.ts` | `pickFields()`, which copies the kept fields and collects the names of new ones |
 | `../trade/raw-answers.ts` | what the trade site sent for each row, and when |
-| `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: the text to agree to, the number of stored price checks and their deletion |
+| `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: a checkbox, the text that ticking it agrees to, and an example |
 | `example.json` | what **Show example** shows |
-| `app/ipc/price-sharing.ts` | `PriceSharing`, what main tells the setting, and the two paths |
-| `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoutes()` |
+| `app/ipc/price-sharing.ts` | `PriceSharing`, what main tells the setting, and its path |
+| `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoute()` |
 
 ## Public contract
 
@@ -32,8 +32,9 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 - `sendPriceChecks()` sends each one once. After a 429, an error of the website or no answer, it sends nothing for 10 minutes. A 403 makes main ask
   for the account again, which ends the sharing here when it ended on the website.
 - `GET /price-sharing?language=<language>` answers with `PriceSharing`, `PUT /price-sharing?version=<version>` agrees to the text with that version,
-  `DELETE /price-sharing` stops, and `DELETE /price-sharing/stored` deletes the stored ones. A refusal has the website's own status: 409 when the
-  text is another one now, which the setting then shows.
+  and `DELETE /price-sharing` stops. A refusal has the website's own status: 409 when the text is another one now, which the setting then shows.
+- The text comes from the website. The app's own `agreement` in `app_i18n.json` shows only while there is none from the website, as before the
+  sign-in, when the checkbox is disabled. A change of the website's text needs the same change there.
 
 ## The format
 
@@ -70,7 +71,7 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 computes the estimate again from the sample alone, puts a marker in every private field and looks for it, and checks that each field
 of the saved answers in `specs/docs/` is listed. `example.test.ts` compares `example.json` with what the code sends.
 `app/main/specs/price-sharing.test.ts` runs the sending and the routes with a stand-in for the website. On 2026-12-29, the setting, main's code and the
-website's own server ran together: agree, share three price checks, delete them and stop.
+website's own server ran together: agree, share three price checks and stop.
 
 **Dependencies.** `useTradeApi()` and `suggestPrice()` of [renderer-price-check.md](renderer-price-check.md), the parser's `ParsedItem`, and
 the sign-in of [account.md](account.md).

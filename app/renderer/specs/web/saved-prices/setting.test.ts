@@ -46,12 +46,14 @@ async function render() {
   return { html: await renderToString(app), setting: present(setting) };
 }
 
-it("is off, and says that turning it on does not agree to sharing", async () => {
+it("is off, and says what it leaves out and does not agree to", async () => {
   Host.account.value = { status: "signed-in", account: null };
   const { html, setting } = await render();
-  expect(html).toContain("Reuse my prices from Kalandra&#39;s website");
   expect(html).toContain(
-    "Turning this on does not agree to sharing price checks.",
+    "Cache the price overlay&#39;s estimated values for my items",
+  );
+  expect(html).toContain(
+    "This intentionally does not apply to the price check hotkeys from the Hotkeys page. Turning this on does not agree to sharing price checks.",
   );
   expect(html).not.toContain("disabled");
   expect([setting.savedPrices, setting.hours]).toEqual([false, 6]);

@@ -20,18 +20,15 @@
     "open_website": "Website öffnen"
   },
   "saved_prices": {
-    "use": "Meine Preise von Kalandras Website wiederverwenden",
-    "hours": "Höchstens so viele Stunden alt",
-    "no_consent": "Damit stimmst du nicht zu, Preisprüfungen zu teilen."
+    "use": "Geschätzte Werte des Preis-Overlays für meine Gegenstände zwischenspeichern",
+    "note": "Das gilt absichtlich nicht für die Tasten der Preisprüfung auf der Seite Tastenkombinationen. Wenn du das einschaltest, stimmst du nicht zu, Preisprüfungen zu teilen.",
+    "hours": "So viele Stunden zwischenspeichern"
   },
   "price_sharing": {
     "use": "Preisprüfungen teilen, um Schätzungen zu verbessern",
     "note": "Führt keine Aktion im Spiel oder mit deinem Path-of-Exile-Konto aus und startet keine zusätzlichen Suchen.",
-    "agree": "Teilen",
-    "cancel": "Abbrechen",
+    "agreement": "Teile die Marktdaten aus deinen Preisprüfungen, um ein statistisches Modell zu trainieren, das in Zukunft Gegenstände bepreist, ohne deine Suchen zu verbrauchen. Der Inhalt ist anonym, ohne Namen von Spielern oder Konten. Er ist mit deinem Konto verknüpft, damit du ihn jederzeit auf der Website löschen kannst. Du kannst jederzeit aufhören.",
     "privacy": "Datenschutzerklärung",
-    "stored": "Gespeicherte Preisprüfungen: {0}",
-    "delete": "Löschen",
     "show_example": "Beispiel anzeigen",
     "hide_example": "Beispiel ausblenden",
     "failed": "Kalandras Website antwortet nicht. Versuche es später erneut.",

@@ -2,11 +2,7 @@
 
 import type { ServerResponse } from "http";
 import type { PriceSample } from "../../../ipc/price-sample";
-import {
-  isPriceSharingRoute,
-  PRICE_SHARING_ROUTE,
-  SHARED_PRICE_CHECKS_ROUTE,
-} from "../../../ipc/price-sharing";
+import { PRICE_SHARING_ROUTE } from "../../../ipc/price-sharing";
 import type { Logger } from "../RemoteLogger";
 import type { HttpRoutes, ServerEvents } from "../server";
 import type { AccountLink } from "./AccountLink";
@@ -56,29 +52,26 @@ type Work = (
   query: URLSearchParams,
 ) => Promise<unknown>;
 
-/** What each method and path asks the website. */
-const ROUTES: Record<string, Work> = {
-  [`GET ${PRICE_SHARING_ROUTE}`]: async (website, key, query) =>
+/** What each method asks the website. */
+const WORK: Record<string, Work> = {
+  GET: async (website, key, query) =>
     await website.priceSharing(key, query.get("language") ?? "en"),
-  [`PUT ${PRICE_SHARING_ROUTE}`]: async (website, key, query) => {
+  PUT: async (website, key, query) => {
     await website.agreeToSharing(key, Number(query.get("version")));
   },
-  [`DELETE ${PRICE_SHARING_ROUTE}`]: async (website, key) => {
+  DELETE: async (website, key) => {
     await website.stopSharing(key);
-  },
-  [`DELETE ${SHARED_PRICE_CHECKS_ROUTE}`]: async (website, key) => {
-    await website.deletePriceChecks(key);
   },
 };
 
-/** Adds the routes of the setting. They answer with the website's own status when it refuses, and with a 502 without one. */
-export function addPriceSharingRoutes(
+/** Adds the route of the setting. It answers with the website's own status when it refuses, and with a 502 without one. */
+export function addPriceSharingRoute(
   routes: HttpRoutes,
   account: Link,
   logger: Log,
 ): void {
   async function answer(res: ServerResponse, url: URL, method: string) {
-    const work = ROUTES[`${method} ${url.pathname}`];
+    const work = WORK[method];
     if (!work) {
       res.statusCode = 405;
       res.end();
@@ -103,7 +96,7 @@ export function addPriceSharingRoutes(
 
   routes.addListener("request", (req, res) => {
     const url = URL.parse(req.url ?? "", "http://127.0.0.1");
-    if (!url || !isPriceSharingRoute(url.pathname)) return;
+    if (url?.pathname !== PRICE_SHARING_ROUTE) return;
     void answer(res, url, req.method ?? ""); // It turns every failure into a status
   });
 }

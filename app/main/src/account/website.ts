@@ -77,14 +77,10 @@ function readPrice(value: unknown): SavedPrice | null {
 const BLOCKED = ["closed", "role"] as const;
 
 function readSharing(value: unknown, privacyPolicy: string): PriceSharing {
-  const { isOn, blocked, stored, agreement } = (value ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const { isOn, blocked, agreement } = (value ?? {}) as Record<string, unknown>;
   const { version, text } = (agreement ?? {}) as Record<string, unknown>;
   if (
     typeof isOn !== "boolean" ||
-    typeof stored !== "number" ||
     typeof version !== "number" ||
     typeof text !== "string"
   ) {
@@ -93,7 +89,6 @@ function readSharing(value: unknown, privacyPolicy: string): PriceSharing {
   return {
     isOn,
     blocked: BLOCKED.find((reason) => reason === blocked) ?? null,
-    stored,
     agreement: { version, text },
     privacyPolicy,
   };
@@ -188,11 +183,6 @@ export class Website {
   async sharePriceCheck(key: string, sample: PriceSample): Promise<void> {
     const body = JSON.stringify(sample);
     await this.send("POST", "price-checks", { key, body });
-  }
-
-  /** Deletes the stored price checks of the account. */
-  async deletePriceChecks(key: string): Promise<void> {
-    await this.send("DELETE", "price-checks", { key });
   }
 
   /** Sends a request whose answer has nothing in it. */

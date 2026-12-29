@@ -17,12 +17,11 @@ import type { PriceSample } from "../../ipc/price-sample";
 import {
   PRICE_SHARING_ROUTE,
   type PriceSharing,
-  SHARED_PRICE_CHECKS_ROUTE,
 } from "../../ipc/price-sharing";
 import { AccountLink } from "../src/account/AccountLink";
 import type { KeyStore } from "../src/account/key-store";
 import {
-  addPriceSharingRoutes,
+  addPriceSharingRoute,
   sendPriceChecks,
 } from "../src/account/price-sharing";
 import { Website } from "../src/account/website";
@@ -78,7 +77,7 @@ beforeEach(async () => {
     keys as KeyStore,
   );
   routes = new EventEmitter<{ request: [IncomingMessage, ServerResponse] }>();
-  addPriceSharingRoutes(routes, link, logger);
+  addPriceSharingRoute(routes, link, logger);
   sendPriceChecks(events, link, logger);
 });
 afterEach(() => {
@@ -109,16 +108,14 @@ describe("the setting", () => {
     expect(await view()).toEqual({
       isOn: false,
       blocked: null,
-      stored: 0,
       agreement: { version: 5, text: "I agree (de)" },
       privacyPolicy: "https://site.example/privacy",
     });
     expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=5`)).toBe(200);
     expect(isSharing()).toBe(true);
+    expect(await view()).toMatchObject({ isOn: true });
     await finish();
-    expect(await view()).toMatchObject({ isOn: true, stored: 1 });
-    expect(await status("DELETE", SHARED_PRICE_CHECKS_ROUTE)).toBe(200);
-    expect(await view()).toMatchObject({ isOn: true, stored: 0 });
+    expect(site.shared).toEqual([SAMPLE]);
     expect(await status("DELETE")).toBe(200);
     expect(isSharing()).toBe(false);
   });
@@ -136,11 +133,7 @@ describe("the setting", () => {
     site.failure = 503;
     expect(await status("GET")).toBe(503);
     site.failure = null;
-    for (const body of [
-      "null",
-      "{}",
-      '{"isOn":true,"stored":1,"agreement":{}}',
-    ]) {
+    for (const body of ["null", "{}", '{"isOn":true,"agreement":{}}']) {
       site.body = body;
       expect(await status("GET")).toBe(502);
     }
@@ -155,9 +148,8 @@ describe("the setting", () => {
     expect(site.requests).toEqual([]);
   });
 
-  it("has no other route", async () => {
+  it("answers no other method", async () => {
     expect(await status("POST")).toBe(405);
-    expect(await status("GET", SHARED_PRICE_CHECKS_ROUTE)).toBe(405);
   });
 });
 

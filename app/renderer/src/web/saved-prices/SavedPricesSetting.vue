@@ -3,6 +3,7 @@
     <ui-checkbox :disabled="!isSignedIn" v-model="savedPrices">{{
       t(":use")
     }}</ui-checkbox>
+    <div class="italic text-gray-500">{{ t(":note") }}</div>
     <label class="mt-1 flex items-center gap-x-2">
       {{ t(":hours") }}
       <input
@@ -12,7 +13,6 @@
         class="rounded bg-gray-900 px-1 block w-16 font-poe text-center"
       />
     </label>
-    <div class="italic text-gray-500">{{ t(":no_consent") }}</div>
   </div>
 </template>
 
@@ -29,7 +29,7 @@ import {
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { clampHours } from "./saved-prices";
 
-/** The setting that reuses the prices of the user's account, which needs a sign-in to Kalandra's website. */
+/** The setting that caches the price overlay's values in the user's account, which needs a sign-in to Kalandra's website. */
 export default defineComponent({
   components: { UiCheckbox },
   props: configProp(),

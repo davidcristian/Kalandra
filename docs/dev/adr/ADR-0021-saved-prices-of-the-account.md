@@ -15,7 +15,7 @@ they are stored, in its ADR-0012.
 **2. It is off until the user turns it on, and needs the sign-in.** The user chooses how old a price can be: 6 hours by default, and 24 at most.
 Reason: in the price files of 23 to 29 December 2026, half of the prices moved by 7% or more in 6 hours, and by 19% in 24.
 
-**3. Turning it on is not consent to share price checks.** The setting says so, and the two have separate switches. Reason: the
+**3. Turning it on is not consent to share price checks.** The setting says so, and the two have separate checkboxes. Reason: the
 maintainer decided it.
 
 **4. Only the appraiser uses it.** A price check and a click on an item always search, and their prices are not saved.

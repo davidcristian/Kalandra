@@ -20,18 +20,15 @@
     "open_website": "Open website"
   },
   "saved_prices": {
-    "use": "Reuse my prices from Kalandra's website",
-    "hours": "Up to this many hours old",
-    "no_consent": "Turning this on does not agree to sharing price checks."
+    "use": "Cache the price overlay's estimated values for my items",
+    "note": "This intentionally does not apply to the price check hotkeys from the Hotkeys page. Turning this on does not agree to sharing price checks.",
+    "hours": "Cache for this many hours"
   },
   "price_sharing": {
     "use": "Share price checks to improve estimates",
     "note": "Takes no action in the game or on your Path of Exile account, and makes no extra searches.",
-    "agree": "Share",
-    "cancel": "Cancel",
+    "agreement": "Share the market data from your price checks to train a statistical model that will price items in the future without using up your searches. The content is anonymous, without any player or account name. It is linked to your account so that you can delete it at any time on the website. You can stop at any time.",
     "privacy": "Privacy policy",
-    "stored": "Stored price checks: {0}",
-    "delete": "Delete them",
     "show_example": "Show example",
     "hide_example": "Hide example",
     "failed": "Kalandra's website does not answer. Try again later.",

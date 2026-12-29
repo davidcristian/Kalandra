@@ -1,11 +1,7 @@
 /** What the user's account shares, and how the user changes it. The website has the state, and main asks for it. */
 
 import { computed, ref, shallowRef, watch } from "vue";
-import {
-  PRICE_SHARING_ROUTE,
-  type PriceSharing,
-  SHARED_PRICE_CHECKS_ROUTE,
-} from "@ipc/price-sharing";
+import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 
@@ -17,8 +13,6 @@ export type Problem = "failed" | "closed" | "role" | "new-account";
 
 export function usePriceSharing() {
   const state = shallowRef<PriceSharing | null>(null);
-  /** Whether the user is reading the text that they have to agree to. */
-  const isAsking = ref(false);
   const failed = ref(false);
   const isBusy = ref(false);
   let loads = 0;
@@ -59,9 +53,9 @@ export function usePriceSharing() {
 
   async function change(method: "PUT" | "DELETE", path: string) {
     const { ok, status } = await window.fetch(path, { method });
+    // It also gets the new text, which the user can then agree to
     await load();
     if (!ok && status !== OTHER_TEXT) failed.value = true;
-    return ok;
   }
 
   watch(
@@ -73,7 +67,6 @@ export function usePriceSharing() {
       }
       loads += 1;
       state.value = null;
-      isAsking.value = false;
       failed.value = false;
     },
     { immediate: true },
@@ -89,7 +82,6 @@ export function usePriceSharing() {
 
   return {
     state,
-    isAsking,
     isSignedIn: computed(() => signedIn.value !== null),
     canChange,
     /** Why the user cannot share now, or null. */
@@ -99,27 +91,20 @@ export function usePriceSharing() {
       const isNew = signedIn.value?.account?.role === "Unverified";
       return blocked === "role" && isNew ? "new-account" : blocked;
     }),
-    /** Stops the sharing, or shows the text that the user has to agree to first. */
+    /** Agrees to the text that the setting shows, or stops the sharing. */
     async toggle(): Promise<void> {
       await run(async () => {
         if (!canChange.value) return;
-        if (state.value === null) await load();
-        else if (state.value.isOn) await change("DELETE", PRICE_SHARING_ROUTE);
-        else isAsking.value = !isAsking.value;
-      });
-    },
-    async agree(): Promise<void> {
-      await run(async () => {
-        const version = state.value?.agreement.version;
-        if (version === undefined) return;
-        const path = `${PRICE_SHARING_ROUTE}?version=${version}`;
-        // Another text stays open, so that the user can read the new one
-        if (await change("PUT", path)) isAsking.value = false;
-      });
-    },
-    async deleteStored(): Promise<void> {
-      await run(async () => {
-        await change("DELETE", SHARED_PRICE_CHECKS_ROUTE);
+        if (state.value === null) {
+          await load();
+          return;
+        }
+        const { isOn, agreement } = state.value;
+        if (isOn) await change("DELETE", PRICE_SHARING_ROUTE);
+        else {
+          const path = `${PRICE_SHARING_ROUTE}?version=${agreement.version}`;
+          await change("PUT", path);
+        }
       });
     },
   };

@@ -28,10 +28,7 @@ import { SettingsWindow } from "./windowing/SettingsWindow";
 import { Shortcuts } from "./shortcuts/Shortcuts";
 import { XboxControllers } from "./shortcuts/XboxControllers";
 import { AccountLink } from "./account/AccountLink";
-import {
-  addPriceSharingRoutes,
-  sendPriceChecks,
-} from "./account/price-sharing";
+import { addPriceSharingRoute, sendPriceChecks } from "./account/price-sharing";
 import { addSavedPriceRoutes } from "./account/saved-prices";
 import { AppUpdater } from "./AppUpdater";
 import { AppTray } from "./AppTray";
@@ -98,7 +95,7 @@ void startWhenReady(
     const account = new AccountLink(eventPipe, logger);
     void account.start(); // It logs its own failure
     addSavedPriceRoutes(httpRoutes, account, logger);
-    addPriceSharingRoutes(httpRoutes, account, logger);
+    addPriceSharingRoute(httpRoutes, account, logger);
     sendPriceChecks(eventPipe, account, logger);
     // eslint-disable-next-line no-new -- the proxy adds its route to the emitter it receives
     new HttpProxy(httpRoutes, logger, browserLink);

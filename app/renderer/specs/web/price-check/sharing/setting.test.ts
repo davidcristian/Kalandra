@@ -13,13 +13,10 @@ import { settle } from "../../held-requests";
 import { FakePriceSharing } from "./fake-price-sharing";
 import { signIn } from "./fake-trade-site";
 
-type Setting = ComponentPublicInstance & {
-  toggle(): Promise<void>;
-  toggleExample(): Promise<void>;
-};
+type Setting = ComponentPublicInstance & { toggleExample(): Promise<void> };
 
-const NOTE =
-  "Takes no action in the game or on your Path of Exile account, and makes no extra searches.";
+const TOP =
+  "Share price checks to improve estimates Takes no action in the game or on your Path of Exile account, and makes no extra searches.";
 let plugin: Awaited<ReturnType<typeof init>>;
 
 beforeAll(async () => {
@@ -35,7 +32,7 @@ afterAll(() => {
   vi.unstubAllGlobals();
 });
 
-/** Returns the text of the setting and the number of its disabled buttons, after `use` changed it. */
+/** Returns the setting once main has answered and `use` changed it, its text and the number of its disabled parts. */
 async function render(
   changes: Partial<PriceSharing> = {},
   use = async (setting: Setting) => {
@@ -66,13 +63,18 @@ async function render(
   return { html, text, disabled: html.match(/ disabled/g)?.length ?? 0 };
 }
 
-it("is grayed out without a sign-in, and still shows an example", async () => {
+it("is a grayed out checkbox with its text without a sign-in", async () => {
   const { html, text, disabled } = await render();
-  expect(text).toBe(
-    `Share price checks to improve estimates ${NOTE} Show example`,
+  expect(text).toMatch(
+    new RegExp(
+      `^${TOP} Share the market data .* You can stop at any time\\. Show example$`,
+    ),
   );
   expect(disabled).toBe(1);
   expect(html).toContain("opacity-50");
+});
+
+it("shows and hides the example, also without a sign-in", async () => {
   const shown = await render({}, async (setting) => {
     await setting.toggleExample();
   });
@@ -80,27 +82,33 @@ it("is grayed out without a sign-in, and still shows an example", async () => {
   expect(JSON.parse(shown.text.slice(shown.text.indexOf("{")))).toEqual(
     example,
   );
+  const hidden = await render({}, async (setting) => {
+    await setting.toggleExample();
+    await setting.toggleExample();
+  });
+  expect(hidden.text).toMatch(/Show example$/);
 });
 
-it("shows the website's text with its two buttons before it shares anything", async () => {
+it("is a checkbox with the website's text and the privacy policy", async () => {
   signIn(Host, false);
-  const { html, text, disabled } = await render({}, async (setting) => {
-    await setting.toggle();
-  });
+  const { html, text, disabled } = await render();
   expect(text).toBe(
-    `Share price checks to improve estimates ${NOTE} I agree that Kalandra stores them. Share Cancel Privacy policy Show example`,
+    `${TOP} I agree that Kalandra stores them. Privacy policy Show example`,
   );
   expect(html).toContain('href="https://site.example/privacy"');
+  expect(html.match(/<button/g)).toHaveLength(2);
   expect(disabled).toBe(0);
   expect(html).not.toContain("opacity-50");
   expect(html).toContain("fa-square");
 });
 
-it("shows how many are stored, with a button that deletes them", async () => {
+it("is ticked while the account shares, with the same text", async () => {
   signIn();
-  const { html, text } = await render({ isOn: true, stored: 3 });
-  expect(text).toContain("Stored price checks: 3 Delete them");
+  const { html, text } = await render({ isOn: true });
   expect(html).toContain("fa-check-square");
+  expect(text).toBe(
+    `${TOP} I agree that Kalandra stores them. Privacy policy Show example`,
+  );
 });
 
 it("says why the user cannot share", async () => {

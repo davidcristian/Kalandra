@@ -1,15 +1,10 @@
-import {
-  PRICE_SHARING_ROUTE,
-  type PriceSharing,
-  SHARED_PRICE_CHECKS_ROUTE,
-} from "@ipc/price-sharing";
+import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
 
 /** Stands in for main and the website behind it. */
 export class FakePriceSharing {
   state: PriceSharing = {
     isOn: false,
     blocked: null,
-    stored: 0,
     agreement: { version: 5, text: "I agree that Kalandra stores them." },
     privacyPolicy: "https://site.example/privacy",
   };
@@ -30,19 +25,15 @@ export class FakePriceSharing {
     if (this.failure !== null) {
       return new Response(null, { status: this.failure });
     }
-    const [path, query] = url.split("?");
     if (method === "GET") return Response.json(this.state);
-    if (path === SHARED_PRICE_CHECKS_ROUTE) {
-      this.state = { ...this.state, stored: 0 };
-    } else if (path === PRICE_SHARING_ROUTE && method === "PUT") {
-      const { version } = this.state.agreement;
-      if (query !== `version=${version}`) {
-        return new Response(null, { status: 409 });
-      }
-      this.state = { ...this.state, isOn: true };
-    } else {
-      this.state = { ...this.state, isOn: false };
+    const { version } = this.state.agreement;
+    if (
+      method === "PUT" &&
+      url !== `${PRICE_SHARING_ROUTE}?version=${version}`
+    ) {
+      return new Response(null, { status: 409 });
     }
+    this.state = { ...this.state, isOn: method === "PUT" };
     return Response.json(null);
   };
 }

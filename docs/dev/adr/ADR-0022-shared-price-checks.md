@@ -20,9 +20,12 @@ league. Reason: the maintainer decided it.
 **4. A sample names nobody.** The code lists each field that is kept, so a new field of the trade site is never sent by itself. The
 website links the sample to the account, so that the user can delete it. The texts call the content anonymous, and always say that link too.
 
-**5. The user can see what is sent.** **Show example** shows a sample that the same code made, also without a sign-in.
+**5. The setting is a checkbox with the text below it.** Ticking it agrees, and unticking it stops, without a button for either. The stored
+price checks are deleted on the website's account page. Reason: the maintainer decided it.
 
-**6. Sharing asks the trade site for nothing**, and sends each price check once. One that fails is lost.
+**6. The user can see what is sent.** **Show example** shows a sample that the same code made, also without a sign-in.
+
+**7. Sharing asks the trade site for nothing**, and sends each price check once. One that fails is lost.
 
 ## Consequences
 

@@ -8,27 +8,16 @@
         >{{ t(":use") }}</ui-checkbox
       >
       <div class="italic text-gray-500">{{ t(":note") }}</div>
-    </div>
-    <div v-if="problem" class="mt-1">{{ t(PROBLEMS[problem]) }}</div>
-    <div v-if="state && isAsking" class="mt-2 rounded bg-gray-900 p-2">
-      <div>{{ state.agreement.text }}</div>
-      <div class="mt-2 flex items-center gap-x-2">
-        <button class="btn" @click="agree">{{ t(":agree") }}</button>
-        <button class="btn" @click="isAsking = false">
-          {{ t(":cancel") }}
-        </button>
-        <a class="border-b" :href="state.privacyPolicy" target="_blank">{{
-          t(":privacy")
-        }}</a>
+      <div class="mt-2 rounded bg-gray-900 p-2">
+        <div>{{ state?.agreement.text ?? t(":agreement") }}</div>
+        <div v-if="state" class="mt-2">
+          <a class="border-b" :href="state.privacyPolicy" target="_blank">{{
+            t(":privacy")
+          }}</a>
+        </div>
       </div>
     </div>
-    <div
-      v-if="state && state.stored > 0"
-      class="mt-2 flex items-center gap-x-2"
-    >
-      <div>{{ t(":stored", [state.stored]) }}</div>
-      <button class="btn" @click="deleteStored">{{ t(":delete") }}</button>
-    </div>
+    <div v-if="problem" class="mt-1">{{ t(PROBLEMS[problem]) }}</div>
     <button class="btn mt-2" @click="toggleExample">
       {{ t(example === null ? ":show_example" : ":hide_example") }}
     </button>
@@ -53,7 +42,7 @@ const PROBLEMS: Record<Problem, string> = {
   "new-account": ":new_account",
 };
 
-/** The setting that shares price checks with Kalandra. It needs a sign-in to the website and a yes to the website's text. */
+/** The setting that shares price checks with Kalandra. Ticking it is the yes to the text below it, and needs a sign-in. */
 export default defineComponent({
   components: { UiCheckbox },
   setup() {

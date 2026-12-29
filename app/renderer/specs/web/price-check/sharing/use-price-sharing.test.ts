@@ -45,49 +45,31 @@ describe("usePriceSharing", () => {
     expect(problem.value).toBeNull();
   });
 
-  it("shows the text first, and shares only after the yes to it", async () => {
+  it("agrees to the shown text with one click, and stops with the next", async () => {
     signIn(Host, false);
     const setting = await open();
     expect(setting.canChange.value).toBe(true);
-    await setting.toggle();
-    expect(setting.isAsking.value).toBe(true);
     expect(main.asked).toEqual(["GET /price-sharing?language=en"]);
-
-    await setting.agree();
+    await setting.toggle();
     expect(main.asked[1]).toBe("PUT /price-sharing?version=5");
-    expect([setting.isAsking.value, setting.state.value?.isOn]).toEqual([
-      false,
-      true,
-    ]);
+    expect(setting.state.value?.isOn).toBe(true);
+    await setting.toggle();
+    expect(main.asked[3]).toBe("DELETE /price-sharing");
+    expect(setting.state.value?.isOn).toBe(false);
   });
 
   it("shows the new text when it changed since, and shares nothing", async () => {
     signIn(Host, false);
     const setting = await open();
-    await setting.toggle();
     main.state = { ...main.state, agreement: { version: 6, text: "New" } };
-    await setting.agree();
+    await setting.toggle();
     expect(setting.state.value).toMatchObject({
       isOn: false,
       agreement: { text: "New" },
     });
-    expect([setting.isAsking.value, setting.problem.value]).toEqual([
-      true,
-      null,
-    ]);
-    await setting.agree();
-    expect(setting.state.value?.isOn).toBe(true);
-  });
-
-  it("stops with one click, and deletes the stored ones", async () => {
-    signIn();
-    main.state = { ...main.state, isOn: true, stored: 3 };
-    const setting = await open();
+    expect(setting.problem.value).toBeNull();
     await setting.toggle();
-    expect(setting.state.value).toMatchObject({ isOn: false, stored: 3 });
-    expect(setting.isAsking.value).toBe(false);
-    await setting.deleteStored();
-    expect(setting.state.value?.stored).toBe(0);
+    expect(setting.state.value?.isOn).toBe(true);
   });
 
   it("asks again when the state of the account changes", async () => {
@@ -131,7 +113,7 @@ describe("usePriceSharing", () => {
       false,
     ]);
     main.failure = 502;
-    await setting.deleteStored();
+    await setting.toggle();
     expect(setting.problem.value).toBe("failed");
   });
 

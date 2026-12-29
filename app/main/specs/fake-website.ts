@@ -96,9 +96,6 @@ export class FakeWebsite {
         if (!this.account.sharing) return Response.json({}, { status: 403 });
         this.shared.push(JSON.parse(init.body as string));
         return new Response(null, { status: 204 });
-      case "DELETE /api/app/price-checks":
-        this.shared = [];
-        return new Response(null, { status: 204 });
       default:
         return new Response("", { status: 404 });
     }
@@ -108,7 +105,6 @@ export class FakeWebsite {
     return {
       isOn: this.account.sharing,
       blocked: null,
-      stored: this.shared.length,
       agreement: { version: this.agreement, text: `I agree (${language})` },
     };
   }
