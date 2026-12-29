@@ -32,6 +32,12 @@ On a ring, Strength, Dexterity or Intelligence turns on when one modifier of tie
 On boots, gloves and body armours with Energy Shield, the total Mana turns on when they have a Mana modifier of tier 1.
 If no filter would be on, it turns on the modifiers of tier 1, so a rare item is not compared with all others of its kind.
 
+A rare item with a fractured modifier can sell as a base to craft on too. The price check starts on the
+**Base item** tab when the item has at most three modifiers, item level 79 or more (78 for a wand or a staff), and a fractured modifier of tier 1
+that is one of the stats above, while the other modifiers are of tier 3 or worse and none of these stats. A jewel always starts on **Pseudo**. The search then compares it with
+items of the same base that have that fractured modifier and as many empty modifiers. Few of these are for sale, so it can find too few
+listings. Click **Pseudo**, then **Search**, to compare it as any other rare item. [Stash prices](/stash-prices) search such an item the same way.
+
 A magic item with a high item level or a modifier of tier 1 sells as a base to craft on. For one you can still modify, at item
 level 79 or more (78 for a wand or a staff) or with a tier 1 modifier that it searches for, it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
 rare items. Turn that filter off to search every rarity. If an item of a high level has none of these stats, it turns on the item level

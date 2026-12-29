@@ -44,6 +44,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   with a trial count (`item.trials.numberOfTrials`) get one exact preset (`filters.preset_exact`). A unique in
   `PRESET_UNIQUES` gets `createUniquePresets`. Every other item gets "Pseudo" (`filters.preset_pseudo`), plus
   "Base item" (`filters.preset_base_item`) when `hasCraftingValue` is true and `likelyFinishedItem` is false.
+  With `valuableSelected`, "Base item" is active for an item that `isFracturedBase` (`filters/fractured-base.ts`) returns true for: a rare of a high item level with at most three modifiers, whose only good one is a fractured one of tier 1 in `VALUABLE_STATS`. "Pseudo" is active for the rest.
   `hasCraftingValue` (`filters/common.ts`) skips the item level test for a category whose `maxUsefulItemLevel`
   is 1: tablets, jewels and waystones. `totalResistanceOfBase` (`filters/base-item-resistance.ts`) puts the total elemental resistance in place of a magic item's explicit ones in "Base item", but not of one with a chaos part.
 - `createFilters` (`create-item-filters.ts`) returns the `ItemFilters`: name, base type, rarity, sockets,

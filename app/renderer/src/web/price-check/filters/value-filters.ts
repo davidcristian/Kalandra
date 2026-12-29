@@ -5,7 +5,7 @@ import {
   ItemRarity,
   ParsedItem,
 } from "@/parser";
-import { maxUsefulItemLevel } from "./common";
+import { hasHighItemLevel, maxUsefulItemLevel } from "./common";
 import { FilterTag, ItemFilters, StatFilter } from "./interfaces";
 import { VALUABLE_JEWEL_STATS } from "./jewel-stats";
 import { mismatchedStats } from "./mismatched-stats";
@@ -37,7 +37,7 @@ const MANA_SETS_PRICE = new Set([
 ]);
 
 // The stats that set most of the price of a rare item or a magic crafting base, at any tier
-const VALUABLE_STATS = new Set([
+export const VALUABLE_STATS = new Set([
   stat("# to Level of all Skills"),
   stat("# to Level of all Attack Skills"),
   stat("# to Level of all Spell Skills"),
@@ -173,10 +173,7 @@ function isMagicBase(item: ParsedItem): boolean {
 
 /** Returns true for a magic item whose item level lets it roll nearly every modifier. */
 function isHighLevelBase(item: ParsedItem): boolean {
-  return (
-    isMagicBase(item) &&
-    (item.itemLevel ?? 0) >= maxUsefulItemLevel(item.category) - 3
-  );
+  return isMagicBase(item) && hasHighItemLevel(item);
 }
 
 /** Returns true for a magic item with a high item level or a searched modifier of the best tier, which buyers craft on. */

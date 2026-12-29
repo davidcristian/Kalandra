@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { RareItem } from "@specs/Parser/items";
+import { FracturedSpiritAmulet, RareItem } from "@specs/Parser/items";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
 import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
@@ -45,9 +45,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("searches a copied item once and prices it from the listings", async () => {
+/** Copies an item for the pricer, and returns its price and the trade site with one listing per amount. */
+async function price(text: string, amounts: number[]) {
   const site = new FakeTradeSite();
-  site.offers = [10, 12, 14].map((amount, at) => {
+  site.offers = amounts.map((amount, at) => {
     const offer = copyOf(SAVED[0], `offer-${at}`, "Shop");
     offer.listing.account = { name: `Offer${at}#000${at}`, online: null };
     offer.listing.price = { type: "~b/o", amount, currency: "exalted" };
@@ -79,9 +80,27 @@ it("searches a copied item once and prices it from the listings", async () => {
   const pricer = usePicturePricer();
 
   pricer.startCopy("a");
-  pricer.copied("a", RareItem.rawText);
+  pricer.copied("a", text);
   await vi.advanceTimersByTimeAsync(10_000);
+  return { status: pricer.prices.value.get("a")?.status, site };
+}
 
-  expect(pricer.prices.value.get("a")?.status).toBe("priced");
+it("searches a copied item once and prices it from the listings", async () => {
+  const { status, site } = await price(RareItem.rawText, [10, 12, 14]);
+
+  expect(status).toBe("priced");
   expect([site.searches.length, site.fetches.length]).toEqual([1, 1]);
+});
+
+it("searches a fractured crafting base once, as its Base item tab, and gives it no price from two sellers", async () => {
+  const { status, site } = await price(FracturedSpiritAmulet.rawText, [10, 12]);
+
+  expect(status).toBe("too-few");
+  expect(site.searches).toHaveLength(1);
+  expect(site.searches[0].body).toMatchObject({
+    query: {
+      type: "Solar Amulet",
+      filters: { type_filters: { filters: { ilvl: { min: 81 } } } },
+    },
+  });
 });

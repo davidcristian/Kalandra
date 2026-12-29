@@ -29,6 +29,13 @@ export function maxUsefulItemLevel(category: ItemCategory | undefined) {
   return maxUsefulItemLevel;
 }
 
+/** Returns true for an item whose item level matters and lets it roll nearly every modifier. */
+export function hasHighItemLevel(item: ParsedItem): boolean {
+  const cap = maxUsefulItemLevel(item.category);
+  // A cap of 1 marks a category whose item level does not matter
+  return cap !== 1 && (item.itemLevel ?? 0) >= cap - 3;
+}
+
 export function likelyFinishedItem(item: ParsedItem) {
   return (
     item.rarity === ItemRarity.Unique ||

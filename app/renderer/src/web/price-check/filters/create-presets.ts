@@ -8,6 +8,7 @@ import type { FilterPreset } from "./interfaces";
 import { hasCraftingValue, likelyFinishedItem } from "./common";
 import { createUniquePresets, PRESET_UNIQUES } from "./create-unique-filters";
 import { totalResistanceOfBase } from "./base-item-resistance";
+import { isFracturedBase } from "./fractured-base";
 import { enableBaseItemLevel } from "./value-filters";
 
 export function createPresets(
@@ -81,8 +82,10 @@ export function createPresets(
     ),
   };
 
+  const sellsAsBase =
+    opts.valuableSelected && isFracturedBase(item, baseItemPreset.stats);
   return {
-    active: pseudoPreset.id,
+    active: sellsAsBase ? baseItemPreset.id : pseudoPreset.id,
     presets: [pseudoPreset, baseItemPreset],
   };
 }
