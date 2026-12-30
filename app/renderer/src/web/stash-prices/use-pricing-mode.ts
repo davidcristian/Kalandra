@@ -14,6 +14,7 @@ import {
 import { itemRect } from "./highlight-marks";
 import { CLOSE_BUTTON, itemId, MODE_BUTTON } from "./pricing-mode";
 import { createRitualClicks } from "./ritual-clicks";
+import { isIn } from "./ritual-items";
 import { usePicturePricer } from "./use-picture-pricer";
 import { useSpotPrices } from "./use-spot-prices";
 import { useStashDetector } from "./use-stash-detector";
@@ -97,12 +98,12 @@ export const usePricingMode = createGlobalState(() => {
     }
   }
 
-  /** Returns the cell at a place in CSS pixels of the overlay. */
+  /** Returns the cell that has the middle of a pixel of the overlay, as Chromium draws the boxes. */
   function cellAt(x: number, y: number) {
     const { left, top, cell } = detector.state.grid;
     return {
-      x: Math.floor((x - left) / cell),
-      y: Math.floor((y - top) / cell),
+      x: Math.floor((x + 0.5 - left) / cell),
+      y: Math.floor((y + 0.5 - top) / cell),
     };
   }
 
@@ -112,7 +113,11 @@ export const usePricingMode = createGlobalState(() => {
     if (!canCapture()) {
       if (!isCopying()) copy(spots.click(x, y));
     } else if (detector.state.ritual) {
-      press(ritualClicks.add(cellAt(x, y)));
+      const cell = cellAt(x, y);
+      const { columns, rows } = detector.state.size;
+      if (isIn(cell, { x: 0, y: 0, w: columns, h: rows })) {
+        press(ritualClicks.add(cell));
+      }
     }
   }
 

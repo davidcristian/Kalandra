@@ -750,6 +750,39 @@ describe("the pricing mode after the player changed the tab", () => {
     expect(marks.items).toBe(items);
   });
 
+  it.each([
+    ["the first column", -0.01, 5.5, "item-0-5"],
+    ["the first row", 5.5, -0.01, "item-5-0"],
+    ["another column", 7.99, 5.5, "item-8-5"],
+    ["another row", 5.5, 7.99, "item-5-8"],
+  ])(
+    "copies the item of a Ritual whose first pixel has a click, which starts before its cell: %s",
+    async (_, right, down, id) => {
+      const { marks, mode } = await openRitual();
+      const { left, top, cell } = marks.grid;
+      mode.pressAt(left + right * cell, top + down * cell);
+      expect(sent).toEqual([
+        { name: "OVERLAY->MAIN::copy-item", payload: { id, at: null } },
+      ]);
+    },
+  );
+
+  it.each([
+    [-0.1, 5.5],
+    [5.5, -0.1],
+    [12.1, 5.5],
+    [5.5, 10.1],
+  ])(
+    "copies nothing outside the window of a Ritual: %d, %d",
+    async (right, down) => {
+      const { marks, mode } = await openRitual();
+      const { left, top, cell } = marks.grid;
+      const { items } = marks;
+      mode.pressAt(left + right * cell, top + down * cell);
+      expect([sent, marks.items]).toEqual([[], items]);
+    },
+  );
+
   it("copies nothing at a cell of a stash tab without a box", async () => {
     const { marks } = await open();
     await click();
