@@ -53,8 +53,14 @@ On macOS, Kalandra presses `Cmd` in place of `Ctrl`. After a command, the clipbo
 example while it loads an area, would paste text put back before then in place of the command, and the `Enter` of
 step 4 would send it to chat.
 
-Kalandra skips a chat command or a stash search that comes less than 120 ms after the previous one. This limits how
-fast it sends actions to the game, which disconnects a player who sends too many.
+On Linux, the chat box of the game opens a moment after the `Enter`, so Kalandra waits 150 ms before it types the
+rest. It then types only while the game has the focus: when you switch to another program or open the overlay during
+the wait, the chat box stays open and empty. After a command that starts with `/`, it stops after the `Enter` of
+step 4, since the keys that follow would meet the loading screen of a command such as `/hideout`.
+
+Kalandra skips a chat command or a stash search that comes less than 120 ms after the previous one, on Linux less than
+120 ms after the paste of the previous one. This limits how fast it sends actions to the game, which disconnects a
+player who sends too many.
 
 ## The @last placeholder
 

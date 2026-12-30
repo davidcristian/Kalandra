@@ -166,6 +166,9 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 - **Keys main presses:** the keys for a command with and without `@last` are listed under
   `text-box.ts` in [main.md](../modules/main.md#public-contract). Main drops a second command
   pressed within 120 ms of the first.
+- **On Linux**, through Proton, press F5 ten times, also with the inventory and the passive tree open.
+  Each press sends `/hideout`, and the chat is closed in the hideout. Press F5 and switch to a text
+  editor at once: nothing is typed there.
 - **Restore clipboard:** with it ticked, copy a word in another program and press F5, once in an
   area and once during a loading screen. The chat never shows the word, and a paste in another
   program afterwards gives `/hideout`.

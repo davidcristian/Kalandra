@@ -126,15 +126,15 @@ The entry, the server and the app services, in `app/main/src/`:
   clipboard, also with Restore clipboard on, since main cannot see when the game pastes. An error in `cb`, such as a
   failed clipboard write, logs `error [Clipboard] <message>`. `LANGUAGE_DETECTOR` holds the first line of item text
   and an uncut gem's rarity line per language as literals ([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)).
-- `text-box.ts`: `typeInChat(text, send, clipboard)` runs inside `throttle()`. After its clipboard write ends, it
-  presses `Enter`, then `Ctrl + A` unless the text starts with a channel prefix (`#`, `%`, `@`, `$`, `&` or `/`), and
-  pastes the text. When the text is `@last` alone or starts with `@last` and a space, it removes `@last ` and presses
-  `Ctrl + Enter` in place of `Enter` and `Ctrl + A`; `@lasthope hi` stays a whisper to `lasthope`. When the text ends
-  with `@last`, it removes `@last`, presses `Ctrl + Enter`, `Home` twice and `Delete`, and then pastes. With `send` it
-  presses `Enter`, then `Enter`, `ArrowUp` twice and `Escape` to bring back the last chat line.
-  `stashSearch(text, clipboard, overlay)` runs inside `throttle()`, calls `overlay.focusGameFor()` and, when the game
-  window has the focus, presses `Ctrl + F`, pastes the text and presses `Enter`. macOS uses `Meta` for `Ctrl` in
-  `Ctrl + A`, `Ctrl + Enter` and the paste.
+- `text-box.ts`: `typeInChat(text, send, clipboard, overlay)` runs inside `throttle()`. After its clipboard write ends, it presses `Enter`,
+  then `Ctrl + A` unless the text starts with a channel prefix (`#`, `%`, `@`, `$`, `&` or `/`), and pastes the text. For `@last` alone or
+  with a space and text after it, it removes `@last ` and presses `Ctrl + Enter` in place of both; `@lasthope hi` stays a whisper to
+  `lasthope`. For `@last` at the end, it removes `@last` and presses `Ctrl + Enter`, `Home` twice and `Delete` before the paste. With `send`
+  it presses `Enter`, then `Enter`, `ArrowUp` twice and `Escape` to bring back the last chat line. On Linux it waits 150 ms
+  (`LINUX_CHAT_FOCUS_MS`) after it opens the chat, and once more when the copy of an item replaced the text on the clipboard. It then types
+  only while `hasGameFocusFor()` returns true, and presses nothing after it sends a text that starts with `/`. `stashSearch(text, clipboard,
+  overlay)` runs inside `throttle()`, calls `overlay.focusGameFor()` and, when the game window has the focus, presses `Ctrl + F`, pastes the
+  text and presses `Enter`. macOS uses `Meta` for `Ctrl` in `Ctrl + A`, `Ctrl + Enter` and the paste.
 - `key-log.ts`: `logKeyPresses(logger, gameWindow, isOn)` logs `debug [Shortcuts] Keydown <keys>` and
   `debug [Shortcuts] Keyup <key>` for each key the `uiohook-napi` global hook reports while `isOn()` returns true
   and the game window is active. It leaves out the keys typed in other programs, which the global hook also reports.
@@ -153,7 +153,7 @@ The entry, the server and the app services, in `app/main/src/`:
   development, through `loadOwnPage()` in `own-page.ts`, which gives its requests the key of the run, or with `--no-overlay` opens a link to `pageUrl()` in the browser. A load or a link that fails logs
   `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()` and `toggleActiveState()` move the focus
   between the overlay and the game, and `isInteractable` is true while the overlay has it, also while the user is in another program: when the game then gets the focus, `OverlayFocus.takeBack()` gives it to the overlay again, at most once a second. `focusGameFor(action)` calls
-  `assertGameActive()`, returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
+  `assertGameActive()` and then `hasGameFocusFor(action)`, which returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
   While the overlay has focus the hotkeys are not registered, so the window's `before-input-event` handler checks each
   key press with `overlayKeyCommand()`: `Escape` and `Ctrl + W` return to the game, and the overlay key toggles the
   focus. `updateOpts(settings)` reads `overlayKey`, `windowTitle`, `alwaysShowOverlay` and `hideOverlayOnBlur` by name

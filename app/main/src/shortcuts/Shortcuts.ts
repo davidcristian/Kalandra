@@ -176,7 +176,7 @@ export class Shortcuts {
       this.overlay.toggleActiveState();
     } else if (action.type === "paste-in-chat") {
       const { text, send } = action;
-      void typeInChat(text, send, this.clipboard);
+      void typeInChat(text, send, this.clipboard, this.overlay);
     } else if (action.type === "trigger-event") {
       if (!this.onTrigger(action.target)) return;
       this.server.sendEventTo("broadcast", {

@@ -1,6 +1,7 @@
 import { uIOhook, UiohookKey as Key } from "uiohook-napi";
 import process from "process";
-import type { HostClipboard } from "./HostClipboard";
+import type { Clipboard } from "electron";
+import { type HostClipboard, wait } from "./HostClipboard";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 
 const PLACEHOLDER_LAST = "@last";
@@ -13,15 +14,23 @@ const AUTO_CLEAR = [
   "/", // Command
 ];
 
+// Under Proton the game's chat box gets the focus some time after Enter: 150 ms was the shortest wait that always worked
+// for the player who measured it
+const LINUX_CHAT_FOCUS_MS = 150;
+
 export async function typeInChat(
   text: string,
   send: boolean,
   clipboard: HostClipboard,
+  overlay: Pick<OverlayWindow, "hasGameFocusFor">,
 ) {
   // No restore: main cannot see when the game pastes, and a game that pastes after a restore
   // pastes the previous text, which an Enter then sends to chat
   await clipboard.throttle(async (clipboard) => {
     const modifiers = process.platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
+    const isLinux = process.platform === "linux";
+    const isCommand = text.startsWith("/");
+    let editChat = () => {};
 
     if (text === PLACEHOLDER_LAST || text.startsWith(`${PLACEHOLDER_LAST} `)) {
       text = text.slice(`${PLACEHOLDER_LAST} `.length);
@@ -31,29 +40,52 @@ export async function typeInChat(
       text = text.slice(0, -PLACEHOLDER_LAST.length);
       await clipboard.writeText(text);
       uIOhook.keyTap(Key.Enter, modifiers);
-      uIOhook.keyTap(Key.Home);
-      // press twice to focus input when using controller
-      uIOhook.keyTap(Key.Home);
-      uIOhook.keyTap(Key.Delete);
+      editChat = () => {
+        uIOhook.keyTap(Key.Home);
+        // press twice to focus input when using controller
+        uIOhook.keyTap(Key.Home);
+        uIOhook.keyTap(Key.Delete);
+      };
     } else {
       await clipboard.writeText(text);
       uIOhook.keyTap(Key.Enter);
       if (!AUTO_CLEAR.includes(text[0])) {
-        uIOhook.keyTap(Key.A, modifiers);
+        editChat = () => {
+          uIOhook.keyTap(Key.A, modifiers);
+        };
       }
     }
 
-    uIOhook.keyTap(Key.V, modifiers);
-
-    if (send) {
-      uIOhook.keyTap(Key.Enter);
-      // restore the last chat
-      uIOhook.keyTap(Key.Enter);
-      uIOhook.keyTap(Key.ArrowUp);
-      uIOhook.keyTap(Key.ArrowUp);
-      uIOhook.keyTap(Key.Escape);
+    if (isLinux) {
+      await waitForChat(clipboard, text);
+      if (!overlay.hasGameFocusFor("the rest of a chat command")) return;
     }
+
+    editChat();
+    uIOhook.keyTap(Key.V, modifiers);
+    if (!send) return;
+
+    uIOhook.keyTap(Key.Enter);
+    // The loading screen after a command such as /hideout takes some of the next keys and leaves the chat open
+    if (isLinux && isCommand) return;
+    // restore the last chat
+    uIOhook.keyTap(Key.Enter);
+    uIOhook.keyTap(Key.ArrowUp);
+    uIOhook.keyTap(Key.ArrowUp);
+    uIOhook.keyTap(Key.Escape);
   });
+}
+
+/** Waits until the chat box has the focus, with `text` on the clipboard also when the copy of an item replaced it. */
+async function waitForChat(clipboard: Clipboard, text: string) {
+  await wait(LINUX_CHAT_FOCUS_MS);
+  if ((await clipboard.readText()) === text) return;
+  await clipboard.writeText(text);
+  // A paste right after a write can still paste the text from before it, which can be a password
+  await wait(LINUX_CHAT_FOCUS_MS);
+  if ((await clipboard.readText()) !== text) {
+    throw new Error("Another text replaced a chat command before its paste");
+  }
 }
 
 export async function stashSearch(

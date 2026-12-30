@@ -65,11 +65,14 @@ replaces it with `vi.mock("electron", ...)`.
 - `HostClipboard.test.ts` reads item text on each platform from a fake clipboard, whose writes end a tick after the
   call as the operating system's do, and checks that the copy keys are pressed after item text copied before is
   cleared.
-- `text-box.test.ts` types chat commands into the fake clipboard and chat box of `fake-chat.ts`, which applies each
+- `text-box.test.ts` types chat commands on each platform into the fake clipboard and chat box of `fake-chat.ts`, which applies each
   key press to the text in the box, or keeps the presses while the game stalls and applies them when it resumes. Its
   clipboard writes end a tick late too, and a test can make a read or a write fail. The tests check that a game that
   stalls pastes the command with Restore clipboard on, that a command during the last one is dropped, and the log
   line and the next command after a failed write.
+- `text-box-linux.test.ts` reads the time of each key press of every kind of command, on Linux from a chat box that opens
+  late and on Windows and macOS, where all are pressed at once. During the wait on Linux, it presses another hotkey, copies an
+  item, ends the copy of one, gives the focus to another program and opens the overlay.
 - `stash-search.test.ts` runs stash searches through `OverlayWindow` and `GameWindow` with a fake desktop that
   records the window each key press reaches and the text each paste reaches it with, or keeps the presses while the
   game stalls and handles them when it resumes. The tests check that a game that stalls pastes the search with
