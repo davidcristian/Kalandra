@@ -713,6 +713,43 @@ describe("the pricing mode after the player changed the tab", () => {
     expect(prices.value.size).toBe(0);
   });
 
+  /** Turns the pricing mode on in a Ritual with an item of 2 x 3 cells in its first corner. */
+  async function openRitual() {
+    const { marks } = await open();
+    (await import("@/web/parser-settings")).connectParserSettings();
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await enter("MapWharf");
+    await press(RITUAL);
+    await click();
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    sent = [];
+    return { marks, mode: usePricingMode() };
+  }
+
+  it("keeps the boxes of a new picture of a Ritual when the copy of an earlier click ends late", async () => {
+    const { marks, mode } = await openRitual();
+    mode.press("item-0-0");
+    await press(RITUAL);
+    await press(RITUAL);
+    const { items } = marks;
+    expect(items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+
+    const { left, top, cell } = marks.grid;
+    const [x, y] = [
+      window.screenX + left + cell / 2,
+      window.screenY + top + cell / 2,
+    ];
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: RareItem.rawText,
+      area: { left: x, top: y, right: x, bottom: y },
+    });
+    expect(marks.items).toBe(items);
+  });
+
   it("copies nothing at a cell of a stash tab without a box", async () => {
     const { marks } = await open();
     await click();
