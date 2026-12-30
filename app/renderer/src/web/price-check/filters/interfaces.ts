@@ -19,9 +19,10 @@ interface SearchFilter {
 export interface ItemFilters {
   searchExact: SearchFilter;
   searchRelaxed?: SearchFilter & { disabled: boolean };
-  rarity?: {
-    value: "normal" | "magic" | "nonunique";
-  };
+  rarity?:
+    | { value: "normal" | "nonunique" }
+    /** Turned off, it searches every rarity but unique. */
+    | { value: "magic"; disabled: boolean };
   socketNumber?: FilterNumeric;
   augmentSockets?: FilterNumeric;
   corrupted?: {
@@ -147,7 +148,6 @@ export const _INTERNAL_TRADE_IDS = [
   "item.has_elemental_cold_affix",
   "item.has_elemental_lightning_affix",
   "item.reload_time",
-  "item.rarity_magic",
   "item.map_revives",
   "item.map_pack_size",
   "item.map_drop_chance",

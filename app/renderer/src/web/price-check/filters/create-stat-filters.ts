@@ -26,9 +26,9 @@ import { applyRules as applyMissingFracturedRules } from "./pseudo/missing-fract
 import { addPropertyFilters } from "./pseudo/unique-properties";
 import { decodeOils, applyAnointmentRules } from "./pseudo/anointments";
 import { StatBetter, CLIENT_STRINGS, CATALYST_TYPES } from "@/assets/data";
-import { explicitModifierCount, maxUsefulItemLevel } from "./common";
+import { explicitModifierCount } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
-import { enableValuableFilters, magicRarityFilter } from "./value-filters";
+import { enableValuableFilters } from "./value-filters";
 import { notCannonFilter } from "./not-cannon";
 import { manyModifiersFilter } from "./waystone-modifiers";
 
@@ -593,13 +593,15 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
 
   const hasEmptyModifier = showHasEmptyModifier(ctx);
   if (hasEmptyModifier !== false) {
+    const isMagic = item.rarity === ItemRarity.Magic;
     const roll = hasEmptyModifier.counts[hasEmptyModifier.empty];
     ctx.filters.push({
       tradeId: ["item.has_empty_modifier"],
       text: "# Empty Modifier",
       statRef: "# Empty Modifier",
-      disabled: true,
-      hidden: "filters.hide_empty_mod",
+      // Buyers pay for the empty prefix or suffix of a magic item, to craft on it
+      disabled: !isMagic,
+      hidden: isMagic ? undefined : "filters.hide_empty_mod",
       tag: FilterTag.Pseudo,
       sources: [],
       option: {
@@ -680,19 +682,6 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
     ) {
       filter.editorAdded = possibleCatalyst;
     }
-  }
-
-  if (
-    item.rarity === ItemRarity.Magic &&
-    itemIsModifiable(item) &&
-    item.itemLevel &&
-    maxUsefulItemLevel(item.category) - 3 > item.itemLevel
-  ) {
-    ctx.filters.push({
-      ...magicRarityFilter(),
-      disabled: true,
-      hidden: "filters.hide_low_ilvl",
-    });
   }
 
   if (

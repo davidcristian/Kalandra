@@ -24,8 +24,7 @@
         />
         <filter-btn-logical
           v-if="filters.rarity?.value === 'magic'"
-          readonly
-          :filter="{ disabled: false }"
+          :filter="filters.rarity"
           text="Magic"
         />
         <filter-btn-logical

@@ -7,9 +7,7 @@ import { createTestCreateOptions } from "@specs/helper";
 import {
   HypnoticKnuckle,
   MagicEmerald,
-  MagicFineBelt,
   MagicGoldRing,
-  MagicJewel,
   MagicWarlordCuirass,
   Map8ModDropChance,
   RareBleedingRuby,
@@ -32,7 +30,6 @@ import { setupTests } from "@specs/vitest.setup";
 const PHYSICAL = "Adds # to # Physical Damage to Attacks";
 const CRIT_BONUS = "#% increased Critical Damage Bonus";
 const MANA_ON_KILL = "Gain # Mana per enemy killed";
-const MAGIC = "Rarity: Magic";
 const ARMOUR_FOR_ELEMENTAL = "#% of Armour also applies to Elemental Damage";
 
 function parsed(text: string): ParsedItem {
@@ -108,16 +105,16 @@ describe("enableValuableFilters", () => {
     ]);
   });
 
-  it("searches a magic crafting base among magic items, with its valuable stats", () => {
+  it("searches a magic crafting base by its valuable stats", () => {
     const ring = parsed(MagicGoldRing.rawText);
 
     expect(defaultSearch(ring, true)).toEqual({
-      ticked: ["#% total Elemental Resistance", PHYSICAL, MAGIC],
+      ticked: ["#% total Elemental Resistance", PHYSICAL],
       rarity: "magic",
     });
     expect(defaultSearch(ring, false)).toEqual({
       ticked: ["#% total Elemental Resistance"],
-      rarity: "nonunique",
+      rarity: "magic",
     });
   });
 
@@ -128,7 +125,6 @@ describe("enableValuableFilters", () => {
     expect(ticked.map(({ statRef, tag }) => [statRef, tag])).toEqual([
       ["Armour: #", "property"],
       [ARMOUR_FOR_ELEMENTAL, "explicit"],
-      [MAGIC, "pseudo"],
     ]);
     expect(defaultSearch(armour, true).itemLevel).toBeUndefined();
   });
@@ -142,7 +138,7 @@ describe("enableValuableFilters", () => {
       );
 
     expect(defaultSearch(thornsOnly(81), true)).toEqual({
-      ticked: ["Armour: #", MAGIC],
+      ticked: ["Armour: #", "# Empty Modifier"],
       rarity: "magic",
       itemLevel: 81,
     });
@@ -152,53 +148,67 @@ describe("enableValuableFilters", () => {
 
   it("takes a magic item as a crafting base from 3 levels below the highest useful item level", () => {
     const atLevel = (level: number) =>
-      defaultSearch(
+      tickedExplicits(
         parsed(
           MagicGoldRing.rawText
             .replace("Item Level: 82", `Item Level: ${level}`)
             .replace("(Tier: 1)", "(Tier: 2)"),
         ),
         true,
-      ).rarity;
+      );
 
-    expect([atLevel(79), atLevel(78)]).toEqual(["magic", "nonunique"]);
+    expect([atLevel(79), atLevel(78)]).toEqual([[PHYSICAL], []]);
   });
 
   describe("a magic item of a low item level", () => {
-    const search = (text: string) => {
-      const { rarity, itemLevel } = defaultSearch(parsed(text), true);
-      return [rarity, itemLevel];
-    };
-    const belt = MagicFineBelt.rawText;
+    const ring = MagicGoldRing.rawText.replace("Level: 82", "Level: 60");
+    const ticked = (text: string) => tickedExplicits(parsed(text), true);
 
-    it("is searched among magic items of any level with a modifier of tier 1", () => {
-      expect(search(belt)).toEqual(["magic", undefined]);
-      expect(
-        activeStats(parsed(belt), true).filter(
-          ({ statRef }) => statRef === MAGIC,
-        ),
-      ).toEqual([
-        expect.objectContaining({ disabled: false, hidden: undefined }),
-      ]);
-      expect(defaultSearch(parsed(belt), false).rarity).toBe("nonunique");
+    it("is a crafting base with a searched modifier of tier 1, at any item level", () => {
+      expect(ticked(ring)).toEqual([PHYSICAL]);
+      expect(defaultSearch(parsed(ring), true).itemLevel).toBeUndefined();
+      expect(tickedExplicits(parsed(ring), false)).toEqual([]);
     });
 
-    it("is searched among all items without one, or when nobody can craft on it", () => {
+    it("is none without one, or when nobody can craft on it", () => {
       const texts = [
-        belt.replace("(Tier: 1)", "(Tier: 2)"),
-        `${belt}--------\nCorrupted\n`,
+        ring.replace("(Tier: 1)", "(Tier: 2)"),
+        `${ring}--------\nCorrupted\n`,
       ];
-      expect(texts.map((text) => search(text)[0])).toEqual([
-        "nonunique",
-        "nonunique",
-      ]);
+      expect(texts.map(ticked)).toEqual([[], []]);
     });
 
-    it("is searched among all items when the modifier of tier 1 is not searched", () => {
-      const thorns = MagicWarlordCuirass.rawText
-        .replace("Item Level: 81", "Item Level: 60")
-        .replace(/\{ Suffix[^]*$/, "");
-      expect(search(thorns)[0]).toBe("nonunique");
+    it("is none when the modifier of tier 1 is not searched", () => {
+      const armour = (tier: number) =>
+        MagicWarlordCuirass.rawText
+          .replace("Item Level: 81", "Item Level: 60")
+          .replace(
+            '"of Thermokryptance" (Tier: 1)',
+            `"of Thermokryptance" (Tier: ${tier})`,
+          );
+      expect(ticked(armour(1))).toEqual([ARMOUR_FOR_ELEMENTAL]);
+      expect(ticked(armour(2))).toEqual([]);
+    });
+  });
+
+  it("leaves the modifiers of a magic crafting base off when none of them is valuable", () => {
+    const ring = parsed(
+      MagicGoldRing.rawText
+        .replace("Razor-sharp Gold Ring of Haast", "Precise Gold Ring")
+        .replace(
+          /\{ Prefix[^]*$/,
+          `{ Prefix Modifier "Precise" (Tier: 1) }
++205(195-235) to Accuracy Rating
+{ Suffix Modifier "of the Phantom" (Tier: 1) }
++33(31-33) to Dexterity
+`,
+        ),
+    );
+
+    expect(defaultSearch(ring, true)).toEqual({
+      ticked: [],
+      rarity: "magic",
+      itemLevel: 82,
     });
   });
 
@@ -218,7 +228,7 @@ describe("enableValuableFilters", () => {
 
     expect(corrupted.isCorrupted).toBe(true);
     expect(tickedExplicits(corrupted, true)).toEqual([]);
-    expect(defaultSearch(corrupted, true).rarity).toBe("nonunique");
+    expect(defaultSearch(corrupted, true).rarity).toBe("magic");
   });
 
   it("searches a magic jewel by all its modifiers, also those that are not valuable on other items", () => {
@@ -577,12 +587,6 @@ describe("enableValuableFilters", () => {
       "#% increased Mana Regeneration Rate",
       "#% increased Light Radius",
     ]);
-  });
-
-  it("adds no rarity filter to a magic jewel, whose item level does not matter", () => {
-    expect(
-      activeStats(parsed(MagicJewel.rawText), true).map((stat) => stat.statRef),
-    ).not.toContain(MAGIC);
   });
 
   it("leaves the stats of a veiled rare off", () => {

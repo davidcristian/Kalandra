@@ -71,13 +71,13 @@ The filters set what the trade search looks for. Kalandra turns some on by defau
 
 - The item name button shows what the search matches: a unique's name, a base type, or a category such as
   **Category: Boots**. When it shows a category, click it to search by the base type instead, as a charm
-  starts, and click again to go back. **Corrupted** or **Not Corrupted** next to it switches the corrupted filter.
-- Property buttons such as **Item Level:**, **Sockets:** (without those of a bound augment), **Quality:** and **Stock:** turn on or off when you click
-  the name. Type a value in the field, or right-click the field to clear it.
+  starts, and click again to go back. **Corrupted** or **Not Corrupted** next to it switches the corrupted filter. A magic
+  item is searched among magic items only: click **Magic** to search every rarity but unique. Its **Empty Modifier** filter limits the search to those with the same empty prefix or suffix.
+- Property buttons such as **Item Level:**, **Sockets:** (without those of a bound augment), **Quality:** and **Stock:** turn on or off when you click the name. Type a value in the field, or right-click the field to clear it.
 - The stats button (for example **4 of 8, stats**) counts the stat filters that are on and hides or shows the stat
   list. It reads **Stats ignored** when none is on. A Waystone with eight or more modifiers has a filter for their number.
 - **Pseudo** and **Base item** tabs appear above the stats for an item that has value as a crafting base, for
-  example a magic jewel, or one with extra sockets, more than 20% quality or a high item level (not for a jewel or waystone). **Pseudo** is the default, except for some [fractured items](/suggested-price#turn-it-off). **Base item** searches for the exact base type and its modifiers,
+  example a magic jewel, or one with extra sockets, more than 20% quality or a high item level (not for a jewel or waystone). The price check opens on **Base item** for a magic item and some [fractured items](/suggested-price#turn-it-off), and on **Pseudo** for the rest. **Base item** searches for the exact base type and its modifiers,
   and for a magic item's total Elemental Resistance in place of a single one, which moves to **Hidden**.
 
 Each stat row has:

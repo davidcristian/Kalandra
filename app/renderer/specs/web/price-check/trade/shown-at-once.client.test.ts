@@ -14,7 +14,7 @@ import {
   fakeNode,
   type FakeNode,
 } from "@specs/fake-page";
-import { RareDagger, RareGoldAmulet } from "@specs/Parser/items";
+import { MagicGoldRing, RareDagger, RareGoldAmulet } from "@specs/Parser/items";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { init as loadGameData } from "@/assets/data";
@@ -197,6 +197,14 @@ describe("CheckedItem.vue when the trade site answers", () => {
     await answer(listings);
     expect(shown()).toMatch(/Estimated value: ~ [\d.]+ /);
     expect(shown()).toContain("AtOnce0");
+  });
+
+  it("opens a magic item with its base, and a rare one with its category", async () => {
+    await open(parsed(MagicGoldRing.rawText));
+    expect(shown()).toContain("Gold Ring");
+
+    await show(parsed(RareDagger.rawText));
+    expect(shown()).toContain("Category: Dagger");
   });
 
   it("shows the exchange offers as soon as they arrive", async () => {

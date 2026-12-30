@@ -387,10 +387,11 @@ export function createTradeRequest(
   if (filters.foil && !filters.foil.disabled) {
     propSet(query.filters, "type_filters.filters.rarity.option", "uniquefoil");
   } else if (filters.rarity) {
+    const { rarity } = filters;
     propSet(
       query.filters,
       "type_filters.filters.rarity.option",
-      filters.rarity.value,
+      rarity.value === "magic" && rarity.disabled ? "nonunique" : rarity.value,
     );
   }
 
@@ -724,9 +725,6 @@ export function createTradeRequest(
           "equipment_filters.filters.reload_time.max",
           rollMax,
         );
-        break;
-      case "item.rarity_magic":
-        propSet(query.filters, "type_filters.filters.rarity.option", "magic");
         break;
 
       case "item.map_revives":

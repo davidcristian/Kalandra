@@ -69,7 +69,10 @@ function fileEstimate(
   };
 }
 
-/** Returns the price check's default filters with its list of valuable stats, or undefined for a bulk exchange item. */
+/**
+ * Returns the price check's filters with its list of valuable stats, or undefined for a bulk exchange item. A magic item
+ * gets those of the Pseudo tab, and not of the Base item tab that the price check window opens.
+ */
 function searchPreset(item: ParsedItem, league: string) {
   const { presets, active } = createPresets(item, {
     ...presetOptions({ league, currency: undefined, listingType: undefined }),

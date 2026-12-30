@@ -115,7 +115,9 @@ Values in **% of screen height** stay right when you change the resolution.
   without a search.
 - A unique gets a search when at least 2 in 5 of its rolls are in the best tenth of their range, since the price estimate does not look at
   rolls. When too few such items are for sale, it keeps the price estimate and is never marked as trash.
-- Every other item gets one trade search and its [estimated value](/suggested-price): at most one every 3 seconds.
+- Every other item gets one trade search and its [estimated value](/suggested-price): at most one every 3 seconds. A magic
+  item is compared only with magic items, and only with those that have the same empty prefix or suffix if it has one. Its
+  filters are those of the price check's **Pseudo** tab, also when the price check opens on **Base item**.
 
 Kalandra searches the trade site only after you click an item, except for [the appraiser](#price-a-whole-tab), which **Use alternative Stash / Expedition price checking** turns off. Your price checks go first: no item is searched while the price
 check is open, and a few searches always stay free for you. The bar says when the searches wait.

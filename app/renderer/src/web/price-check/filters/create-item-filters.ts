@@ -220,9 +220,11 @@ export function createFilters(
     };
   }
 
-  if (forAdornedJewel) {
+  if (item.rarity === ItemRarity.Magic) {
+    // The Magic button turns it off, which adds normal and rare items to the search
     filters.rarity = {
       value: "magic",
+      disabled: false,
     };
   } else if (
     item.rarity === ItemRarity.Normal &&
@@ -233,13 +235,8 @@ export function createFilters(
     filters.rarity = {
       value: "normal",
     };
-  } else if (item.rarity === ItemRarity.Magic && opts.exact) {
-    filters.rarity = {
-      value: "magic",
-    };
   } else if (
     item.rarity === ItemRarity.Normal ||
-    item.rarity === ItemRarity.Magic ||
     item.rarity === ItemRarity.Rare
   ) {
     filters.rarity = {

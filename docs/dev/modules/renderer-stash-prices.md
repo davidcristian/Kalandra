@@ -17,7 +17,7 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   the price file (`getDetailsId` and `findPriceByQuery`, times the stack size), or `cannot-read` with
   `stash_prices.no_estimate` for an item the price check would search in bulk.
 - `searchPrice()` builds the price
-  check's default filters with `createPresets`, `presetOptions()` and the list of valuable stats on, sends
+  check's filters with `createPresets`, `presetOptions()` and the list of valuable stats on, a magic item with "Pseudo", sends
   `createTradeRequest` through `requestTradeResultList`, fetches the 20 cheapest ids with `requestResults` (two
   fetches), and returns `suggestPrice()` of them, or `too-few`. When no listing of the second fetch can be read, it uses those of the first. It passes the finished search to `onFinished`, from which
   a click makes a [sample](price-samples.md) when the user shares price checks. It is also the search of the

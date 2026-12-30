@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { RareItem } from "@specs/Parser/items";
+import { MagicGoldRing, RareItem } from "@specs/Parser/items";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard, type ParsedItem } from "@/parser";
@@ -99,6 +99,39 @@ describe("a second fetch without a readable listing", () => {
     makeUnreadable(listings.slice(10));
 
     expect(await price(listings)).toEqual({ status: "too-few" });
+  });
+});
+
+it("prices a magic item from listings of its category and rarity with the same empty suffix", async () => {
+  item = parseClipboard(
+    MagicGoldRing.rawText.replace(/\{ Suffix[^]*$/, ""),
+  )._unsafeUnwrap();
+  let site: ReturnType<typeof openTradeSite> | undefined;
+
+  const priced = await price(savedListings().slice(0, 20), (opened) => {
+    site = opened;
+  });
+
+  expect(priced).toMatchObject({ status: "priced", source: "listings" });
+  const typeFilters = {
+    category: { option: "accessory.ring" },
+    rarity: { option: "magic" },
+  };
+  const emptySuffix = {
+    type: "count",
+    disabled: false,
+    filters: [
+      expect.objectContaining({
+        id: "pseudo.pseudo_number_of_empty_suffix_mods",
+        value: { min: 1 },
+      }),
+    ],
+  };
+  expect(site?.searched).toMatchObject({
+    query: {
+      filters: { type_filters: { filters: typeFilters } },
+      stats: expect.arrayContaining([expect.objectContaining(emptySuffix)]),
+    },
   });
 });
 
