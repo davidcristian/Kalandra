@@ -6,7 +6,7 @@
 
 **A Path of Exile 2 overlay for price checking items, with widgets for maps, stash search, XP tracking and more.**
 
-[![Downloads of the latest stable release](https://img.shields.io/github/downloads/davidcristian/Kalandra/latest/Kalandra-Setup-0.28.0.exe)](https://tooomm.github.io/github-release-stats/?username=davidcristian&repository=Kalandra)
+[![Downloads of the latest stable release](https://img.shields.io/github/downloads/davidcristian/Kalandra/latest/Kalandra-Setup-1.0.0.exe)](https://tooomm.github.io/github-release-stats/?username=davidcristian&repository=Kalandra)
 [![Latest stable release](https://img.shields.io/github/v/release/davidcristian/Kalandra?label=latest%20version)](https://github.com/davidcristian/Kalandra/releases/latest)
 [![Commits since the latest stable release](https://img.shields.io/github/commits-since/davidcristian/Kalandra/latest/master)](https://github.com/davidcristian/Kalandra/commits/master/)
 [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3b82f6)](LICENSE)
