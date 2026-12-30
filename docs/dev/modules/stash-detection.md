@@ -165,8 +165,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 ## Invariants
 
 - **No reading without a key press, and one per press.** Main denies a request that no press allows.
-- Main grants a capture and never reads a frame. The page keeps the picture while the press is handled, and stores, logs and
-  sends none of it but the image of the reward names.
+- Main grants a capture and never reads a frame. The page keeps the picture while the press is handled, and that of a Ritual in memory
+  until its boxes hide or the next picture, since each click finds the items in it again. It stores, logs and sends none of it but the
+  image of the reward names.
 - Window capture shows the game window's own content, so the overlay window over it is not in the picture.
 
 **Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi` and the client log.

@@ -40,7 +40,7 @@ export const usePicturePricer = createGlobalState(() => {
     queue,
   });
   watch(
-    () => detector.state.items,
+    () => detector.state.reads,
     () => {
       pricer.clear();
     },

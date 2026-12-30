@@ -1,149 +1,128 @@
-/** Finds the items in the Favours window of a Ritual, whose corners the game marks. */
+/** Finds the items in the Favours window of a Ritual, by the division of its cells that fits the picture best. */
 
 import { classifyCells, type PixelImage } from "./cell-classifier";
-import {
-  colorAt,
-  type ItemPlace,
-  itemsIn,
-  MAX_HEIGHTS,
-  onTheLines,
-} from "./picture-items";
+import { divideCells } from "./divide-cells";
+import { findFramedItems, isFrameColor } from "./framed-items";
+import { type ItemPlace, onTheLines } from "./picture-items";
+import { createPlaceCost } from "./place-cost";
 import { RITUAL_SIZE } from "./ritual-grid";
 import type { Grid } from "./stash-grid";
 
 /** Where the background of an item inside the frame of the selected one is read, in cells. */
 const INSIDE_FRAME = 0.14;
 
-/** The part of a cell that an ornament is in, from its corner, and the samples on each side of that part. */
-const NEAREST = 0.03;
-const FARTHEST = 0.33;
-const SAMPLES = 8;
-const AROUND = [-0.008, 0.008];
+/** The frames of deferred items moved the grid 2.5 pixels off its lines without these. */
+const LINE_OPTIONS = { isFrame: isFrameColor, farCost: 0.1 };
+
+/** More than all other costs of a division together, for a place that a click showed to be wrong. */
+const DISPROVED = 1000;
+/** The cost of a clicked item none of whose cells show in the picture, as under the description of another one. */
+const HIDDEN_ITEM = 1.5;
+/** What each cell that shows costs a clicked item with others that do not, since it is more likely one of a neighbor. */
+const PARTLY_SHOWN = 12;
+
+/** An item whose text the game copied: the cell that the mouse was in, and its size from the game data. */
+export interface ClickedItem extends ItemPlace {
+  text: string;
+}
+export type Cell = Pick<ItemPlace, "x" | "y">;
+
+/** Returns whether a cell is one of those of a place. */
+export function isIn({ x, y }: Cell, place: ItemPlace): boolean {
+  return (
+    x >= place.x &&
+    x < place.x + place.w &&
+    y >= place.y &&
+    y < place.y + place.h
+  );
+}
+
+/** Returns whether a place has another size than an item that was clicked in it, or two different items. */
+function isDisproved(place: ItemPlace, clicked: readonly ClickedItem[]) {
+  const inside = clicked.filter((item) => isIn(item, place));
+  return inside.some(
+    ({ w, h, text }) =>
+      w !== place.w || h !== place.h || text !== inside[0].text,
+  );
+}
+
+/** Returns the places in the window that an item of this size can have around the clicked cell. */
+function placesAround({ x, y, w, h }: ClickedItem): ItemPlace[] {
+  return Array.from({ length: w * h }, (_, at) => ({
+    x: x - (at % w),
+    y: y - Math.floor(at / w),
+    w,
+    h,
+  })).filter(
+    (place) =>
+      place.x >= 0 &&
+      place.y >= 0 &&
+      place.x + w <= RITUAL_SIZE.columns &&
+      place.y + h <= RITUAL_SIZE.rows,
+  );
+}
 
 /**
- * The ornaments that the game draws in the top left and the bottom right corner of an item larger than one cell, as
- * the mean of 12 items in four screenshots, one of them with HDR on. Each is read from its corner inwards.
+ * Returns the items in a picture of the window, row by row: the deferred ones by their frame, then the others. Each
+ * clicked item gets a place of its own size around its cell, also where the picture shows no item.
  */
-// prettier-ignore
-const ORNAMENTS = {
-  topLeft: [
-    43, 35, 27, 26, 14, 3, -2, 0,
-    24, 18, 19, 17, 14, -9, -10, -9,
-    13, 9, 1, 17, 6, -9, -10, -10,
-    2, 9, 8, 7, 5, -10, -11, -10,
-    -1, -6, -4, -1, -2, -9, -10, -10,
-    -1, -9, -9, -8, -7, -10, -9, -9,
-    -4, -9, -10, -9, -9, -8, -8, -8,
-    -5, -10, -9, -9, -8, -6, -4, -5,
-  ],
-  bottomRight: [
-    2, 3, 14, 0, 1, 0, -3, -5,
-    5, -5, 16, 5, -7, -11, -11, -11,
-    19, 12, 19, 17, -3, -12, -12, -12,
-    21, 31, 28, 28, 2, -11, -13, -12,
-    23, 3, 13, 13, -2, -10, -10, -9,
-    13, -11, -14, -10, -9, -9, -10, -4,
-    16, -12, -14, -11, -9, -7, -3, -4,
-    26, -8, -14, -9, -8, -5, 0, -3,
-  ],
-};
-/** The least likeness of a top left corner, up to 1: those items had 0.95 or more there, and their other cells 0.45 or less. */
-const LIKE_TOP_LEFT = 0.7;
-
-/** Returns how alike two pictures are, from -1 to 1, whatever their brightness and contrast. */
-function likeness(one: readonly number[], other: readonly number[]): number {
-  const centered = (values: readonly number[]) => {
-    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-    return values.map((value) => value - mean);
-  };
-  const [a, b] = [centered(one), centered(other)];
-  const product = (x: number[], y: number[]) =>
-    x.reduce((sum, value, i) => sum + value * y[i], 0);
-  const size = Math.sqrt(product(a, a) * product(b, b));
-  return size === 0 ? 0 : product(a, b) / size;
-}
-
-/** Returns the red or green, whichever is stronger, of the part of a cell that an ornament can be in. */
-function readCorner(
+export function findRitualItems(
   image: PixelImage,
-  grid: Grid,
-  { x, y }: { x: number; y: number },
-  isBottomRight: boolean,
-): number[] {
-  const step = (FARTHEST - NEAREST) / SAMPLES;
-  const inCell = (sample: number, offset: number) => {
-    const from = NEAREST + (sample + 0.5) * step;
-    return (isBottomRight ? 1 - from : from) + offset;
-  };
-  return Array.from({ length: SAMPLES * SAMPLES }, (_, at) => {
-    let sum = 0;
-    for (const right of AROUND) {
-      for (const down of AROUND) {
-        const [red, green] = colorAt(
-          image,
-          grid.left + (x + inCell(at % SAMPLES, right)) * grid.cell,
-          grid.top + (y + inCell(Math.floor(at / SAMPLES), down)) * grid.cell,
-        );
-        sum += Math.max(red, green);
-      }
-    }
-    return sum;
-  });
-}
-
-/** Returns the items in a picture of the window, row by row: the marked ones by their corners, and the others by their art. */
-export function findRitualItems(image: PixelImage, placed: Grid): ItemPlace[] {
+  placed: Grid,
+  clicked: readonly ClickedItem[] = [],
+): ItemPlace[] {
   const { columns, rows } = RITUAL_SIZE;
-  const grid = onTheLines(image, placed, RITUAL_SIZE);
+  const grid = onTheLines(image, placed, RITUAL_SIZE, LINE_OPTIONS);
   const inside = classifyCells(image, grid, columns, rows, INSIDE_FRAME);
   const states = classifyCells(image, grid, columns, rows).map(
     (state, index) => (state === "unknown" ? inside[index] : state),
   );
-  const cells = states.map((state, index) => {
-    const cell = { x: index % columns, y: Math.floor(index / columns) };
-    const isItem = state !== "empty";
-    const like = (corner: keyof typeof ORNAMENTS) =>
-      isItem
-        ? likeness(
-            readCorner(image, grid, cell, corner === "bottomRight"),
-            ORNAMENTS[corner],
-          )
-        : 0;
-    return {
-      ...cell,
-      isItem,
-      isStart: like("topLeft") >= LIKE_TOP_LEFT,
-      end: like("bottomRight"),
-    };
-  });
+  const cellsOf = ({ x, y, w, h }: ItemPlace) =>
+    Array.from(
+      { length: w * h },
+      (_, at) => (y + Math.floor(at / w)) * columns + x + (at % w),
+    );
+  const pictureCost = createPlaceCost(image, grid, states, RITUAL_SIZE);
 
-  const marked = cells
-    .filter((cell) => cell.isStart)
-    .map(({ x, y }): ItemPlace => {
-      let best = { place: { x, y, w: 1, h: 1 }, end: 0 };
-      for (let w = 1; w < MAX_HEIGHTS.length; w++) {
-        for (let h = 1; h <= MAX_HEIGHTS[w]; h++) {
-          if (x + w > columns || y + h > rows) continue;
-          const held = cells.filter(
-            (cell) =>
-              cell.x >= x && cell.x < x + w && cell.y >= y && cell.y < y + h,
-          );
-          const isWhole = held.every(
-            (cell) =>
-              cell.isItem && (!cell.isStart || (cell.x === x && cell.y === y)),
-          );
-          const { end } = held[held.length - 1];
-          if (isWhole && end > best.end) best = { place: { x, y, w, h }, end };
-        }
-      }
-      return best.place;
-    });
-  for (const { x, y, w, h } of marked) {
-    for (let index = 0; index < w * h; index++) {
-      states[(y + Math.floor(index / w)) * columns + x + (index % w)] = "empty";
-    }
-  }
-  return [...marked, ...itemsIn(image, grid, states, RITUAL_SIZE)].sort(
-    (a, b) => a.y - b.y || a.x - b.x,
+  const framed = findFramedItems(image, grid, RITUAL_SIZE).filter(
+    (place) => !isDisproved(place, clicked),
   );
+  const unframed = clicked.filter(
+    (item) => !framed.some((place) => isIn(item, place)),
+  );
+  const inFrame = new Set(framed.flatMap(cellsOf));
+  const isUsed = (index: number) =>
+    (states[index] !== "empty" && !inFrame.has(index)) ||
+    unframed.some(({ x, y }) => y * columns + x === index);
+  const around = new Set(unframed.flatMap(placesAround).flatMap(cellsOf));
+
+  const others = divideCells(
+    (x, y) => isUsed(y * columns + x),
+    RITUAL_SIZE,
+    (place) => {
+      if (isDisproved(place, clicked)) return DISPROVED + pictureCost(place);
+      const cells = cellsOf(place);
+      const isClicked = clicked.some((item) => isIn(item, place));
+      // Only a clicked item can be where the picture shows none, or a frame of another one
+      if (!isClicked && !cells.every(isUsed)) return Infinity;
+      const shown = cells.filter((index) => states[index] !== "empty").length;
+      if (shown === 0) return HIDDEN_ITEM;
+      return (
+        pictureCost(place) + (shown < cells.length ? PARTLY_SHOWN * shown : 0)
+      );
+    },
+    (x, y) => around.has(y * columns + x),
+  );
+  const covered = new Set(others.flatMap(cellsOf));
+  const kept = others.filter(
+    // Something over the window, such as an item's description, has no background of an item. A dimmed deferred item has none either
+    (place) =>
+      place.w * place.h === 1 ||
+      clicked.some((item) => isIn(item, place)) ||
+      cellsOf(place).some((index) => states[index] === "filled"),
+  );
+  const uncovered = framed.filter(
+    (place) => !cellsOf(place).some((index) => covered.has(index)),
+  );
+  return [...uncovered, ...kept].sort((a, b) => a.y - b.y || a.x - b.x);
 }
