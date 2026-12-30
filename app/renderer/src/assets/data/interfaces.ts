@@ -26,6 +26,8 @@ export interface Stat {
   trade: {
     inverted?: true;
     option?: true;
+    /** The trade site has one id for all options and searches the option's number as the stat's value. */
+    byValue?: true;
     count?: true;
     ids: {
       [type: string]: string[];

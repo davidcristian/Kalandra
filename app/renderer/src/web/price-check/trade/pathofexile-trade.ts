@@ -35,6 +35,7 @@ import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import { madeFrom, received } from "./raw-answers";
 import { inDivines } from "./suggested-price";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
+import { optionValueQueries } from "../filters/stat-option";
 
 export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Map, "map"],
@@ -795,14 +796,17 @@ export function createTradeRequest(
       continue;
     }
 
-    if (stat.tradeId.length === 1) {
-      qAnd.filters.push(tradeIdToQuery(stat.tradeId[0], stat));
+    const queries =
+      optionValueQueries(stat) ??
+      stat.tradeId.map((id) => tradeIdToQuery(id, stat));
+    if (queries.length === 1) {
+      qAnd.filters.push(queries[0]);
     } else {
       query.stats.push({
         type: "count",
         value: { min: 1 },
         disabled: stat.disabled,
-        filters: stat.tradeId.map((id) => tradeIdToQuery(id, stat)),
+        filters: queries,
       });
     }
   }

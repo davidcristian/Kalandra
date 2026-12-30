@@ -57,7 +57,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   value, or of a unique's roll range. `createExactStatFilters` and the Mageblood preset take at most 2, and 0 for a
   tablet. `calculatedStatToFilter` takes 0 for the Charm Slots stat, a magic item that `itemIsModifiable` returns
   false for, and a unique's stat at its best roll. `notCannonFilter` adds a filter with `not` to a crossbow, which the
-  search sends in a `not` group. The filter of the empty modifiers (`showHasEmptyModifier`) is on for a magic item in both presets, and off and hidden for a rare one in "Pseudo". `manyModifiersFilter` adds the modifier count of a waystone with eight or more. `pseudo/` adds filters for the trade site's pseudo stats, each
+  search sends in a `not` group. The filter of the empty modifiers (`showHasEmptyModifier`) is on for a magic item in both presets, and off and hidden for a rare one in "Pseudo". `manyModifiersFilter` adds the modifier count of a waystone with eight or more. The option of a stat, such as the notable of `Allocates #`, ends the trade id, and for a stat with `trade.byValue` it is searched as the stat's value (`stat-option.ts`). `pseudo/` adds filters for the trade site's pseudo stats, each
   the sum of several item stats, such as total fire resistance (`filterPseudo` and its `PSEUDO_RULES`), and the item
   property filters (`filterItemProp`). `addPropertyFilters` (`pseudo/unique-properties.ts`) turns those of a unique off and keeps its modifier filters beside them. The types are in `filters/interfaces.ts`.
 - `text-keys.ts` builds the `app_i18n.json` key that names a modifier type (`item.mod_added_rune`) or a trade

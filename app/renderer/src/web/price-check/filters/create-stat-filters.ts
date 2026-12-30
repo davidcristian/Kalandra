@@ -30,6 +30,7 @@ import { explicitModifierCount } from "./common";
 import { getMaxSockets } from "@/parser/Parser";
 import { enableValuableFilters } from "./value-filters";
 import { notCannonFilter } from "./not-cannon";
+import { statOption } from "./stat-option";
 import { manyModifiersFilter } from "./waystone-modifiers";
 
 export interface FiltersCreationContext {
@@ -354,7 +355,7 @@ export function calculatedStatToFilter(
         type === ModifierType.Enchant ? FilterTag.Enchant : FilterTag.Variant,
       oils: decodeOils(calc),
       sources,
-      option: option === undefined ? undefined : { value: option },
+      option: option === undefined ? undefined : statOption(stat, option),
       disabled: false,
     };
   }
