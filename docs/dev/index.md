@@ -40,6 +40,7 @@ the rules for writing, numbering and editing one, including the row each new rec
 | [ADR-0020: The app signs in to Kalandra's website through the browser](adr/ADR-0020-sign-in-through-the-website.md) | The user confirms in their browser, which brings a one-time code to a port of this computer; main alone has the key, encrypted by the system; no request without a sign-in |
 | [ADR-0021: The appraiser can reuse the prices that the user's account has](adr/ADR-0021-saved-prices-of-the-account.md) | Off by default; only for prices without a click; the website gets a code of the item; it is not consent to share price checks. |
 | [ADR-0022: Price checks are shared only after the user agreed, and never those without a click](adr/ADR-0022-shared-price-checks.md) | The website has the text and the answer, which counts for the account; the code lists each field that is sent; the user sees an example; a failed one is lost. |
+| [ADR-0023: Opt-in native Linux Wayland support on KDE Plasma 6](adr/ADR-0023-linux-wayland-native.md) | X11 stays the Linux default; `--ozone-platform=wayland` opts into native KDE Plasma 6.0+ Wayland via narrow backend interfaces, a zero-dependency D-Bus client, silent XDG GlobalShortcuts and keyboard-only RemoteDesktop approved from Settings with an encrypted restore token and strict key allowlist, a transient KWin script with `NextCommand` long-poll and `OverlayLayer` rule cleaned up on exit or next start, and `wl-clipboard`. |
 
 ## Contracts
 
