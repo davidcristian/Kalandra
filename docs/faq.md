@@ -43,7 +43,7 @@ Grinding Gear Games, the developer of Path of Exile 2, does not approve communit
 change the game's memory and does not change the game's files. It reads the item text that the game copies to the
 clipboard. With **Allow reading of Client.txt file** on, it also reads the game's log file. With
 [Stash prices](/stash-prices), [Expedition prices](/expedition-prices), [Ritual prices](/ritual-prices) or the [currency flip](/currency-flip) on, on Windows, it takes one picture of the game
-window each time you press their hotkey, and keeps none. The
+window each time you press their hotkey, and stores none. The picture of a Ritual stays in memory while its boxes show. The
 [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen per
 key press.
 
@@ -51,6 +51,9 @@ Kalandra sends key presses to the game only after you press a key, click or turn
 presses `Ctrl + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
 step when stash tab scrolling is on. Read the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
 to decide.
+
+Grinding Gear Games has not approved Kalandra and alone decides what it does about your game account. In this
+respect you use Kalandra at your own risk.
 
 If your account is banned, contact [Path of Exile support](https://www.pathofexile.com/support).
 
