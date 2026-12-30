@@ -1,6 +1,6 @@
-# ADR-0013: Kalandra reads the game window once per key press, and keeps no picture
+# ADR-0013: Kalandra reads the game window once per key press, and stores no picture
 
-**Status:** Accepted (2026-12-28)
+**Status:** Accepted (2026-12-30)
 
 ## Context
 
@@ -42,8 +42,11 @@ grants it only to the main frame of the overlay window's page, and only while th
 `HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
 
 **4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, the places of the
-items, and the rewards. No picture is stored or logged, and main gets only the image of the reward names
-([ADR-0014](ADR-0014-expedition-capture.md)). Reason: the pixels can show other players' names.
+items, and the rewards. It drops each picture once it has read it, except that of a Ritual, which stays in
+memory while its boxes show, since each click finds the items in it again. It goes when they hide or with the next picture.
+No picture is stored, logged or sent, and main gets only the image of the reward names
+([ADR-0014](ADR-0014-expedition-capture.md)). Reason: the pixels can show other players' names, and a click in a Ritual
+already uses its one reading for the copied text.
 
 **5. It reads, and never acts.** Kalandra presses no key and clicks nothing to open the stash, to change tabs or to check
 what it read. Reason: an input that the user did not make could break the game's rules on automation.
@@ -81,7 +84,7 @@ selection of the game would need more pictures. `SetCursorPos` of Windows moves 
 
 ## Consequences
 
-- The user pages say what is captured, when, and that nothing is kept.
+- The user pages say what is captured, when, and that no picture is saved or sent.
 - Prices do not follow a list that scrolls or a stash that closes with a controller, of which Kalandra uses only the set
   buttons.
 - After the user moves items, the boxes are at the old places until the next press.
