@@ -665,6 +665,7 @@
     "name": "Schätzer",
     "interval": "Aktualisiere höchstens alle (Minuten)",
     "max_items": "Maximale Anzahl zu bepreisender Gegenstände",
+    "pace": "Maximale Handelssuchen je 5 Minuten",
     "budget": "Maximale Handelssuchen je 6 Stunden",
     "quad_tab": "Quad-Tab",
     "folder_tab": "Tab in einem Ordner",

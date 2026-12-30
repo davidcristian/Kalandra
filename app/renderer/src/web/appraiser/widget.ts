@@ -2,6 +2,7 @@ import type { Anchor, Widget } from "@/web/overlay/widgets";
 import {
   DEFAULT_INTERVAL_MINUTES,
   DEFAULT_SEARCH_BUDGET,
+  DEFAULT_SEARCH_PACE,
   type ReaderSettings,
   TAB_SLOTS,
 } from "./reader-settings";
@@ -29,6 +30,7 @@ export function appraiserDefault(): AppraiserWidget {
     enabled: true,
     tabName: "kalandra",
     intervalMinutes: DEFAULT_INTERVAL_MINUTES,
+    searchPace: DEFAULT_SEARCH_PACE,
     searchBudget: DEFAULT_SEARCH_BUDGET,
     maxItems: TAB_SLOTS,
     quadTab: false,

@@ -50,6 +50,7 @@ import {
   addHighlightSettings,
   addMaxItems,
   addQuadTab,
+  addSearchPace,
   addTabPlace,
   resetUnusedFolder,
   removeListingSettings,
@@ -191,7 +192,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 82,
+  configVersion: 83,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -974,6 +975,11 @@ export function upgradeConfig(_config: Config): Config {
   if (config.configVersion < 82) {
     addFlipKey(config);
     config.configVersion = 82;
+  }
+
+  if (config.configVersion < 83) {
+    addSearchPace(config.widgets);
+    config.configVersion = 83;
   }
 
   return config as Config;

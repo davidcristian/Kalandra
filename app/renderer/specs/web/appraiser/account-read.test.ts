@@ -55,6 +55,7 @@ describe("reading more listings than one search returns", () => {
       enabled: true,
       tabName: TAB,
       intervalMinutes: 10,
+      searchPace: 40,
       searchBudget: 400,
       maxItems: 0,
     };

@@ -41,6 +41,7 @@ it("reads a tab through the browser when the site answers only a sign-in", async
       enabled: true,
       tabName,
       intervalMinutes: 10,
+      searchPace: 40,
       searchBudget: 400,
       maxItems: 0,
     }),

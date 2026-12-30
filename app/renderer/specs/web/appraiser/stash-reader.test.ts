@@ -57,6 +57,7 @@ describe("the stash tab reader", () => {
         enabled: true,
         tabName: TAB,
         intervalMinutes: 10,
+        searchPace: 40,
         searchBudget: 400,
         maxItems: 0,
       },

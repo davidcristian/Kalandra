@@ -3,7 +3,11 @@ import { TradeResponseError } from "@/web/price-check/trade/trade-response";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { readListing, readSearch } from "@/web/appraiser/stash-listings";
 import { longSearchCount } from "@/web/appraiser/stash-requests";
-import { clampBudget, clampInterval } from "@/web/appraiser/reader-settings";
+import {
+  clampBudget,
+  clampInterval,
+  clampPace,
+} from "@/web/appraiser/reader-settings";
 import { SAVED, type SavedResult } from "./fake-trade-site";
 
 describe("readSearch", () => {
@@ -87,6 +91,9 @@ describe("the interval and budget settings", () => {
   });
 
   it("keeps the budget between 0 and 600, and uses 400 for a value that is not a number", () => {
+    expect([-5, 0, 12.6, 90, Number.NaN].map(clampPace)).toEqual([
+      1, 1, 13, 60, 40,
+    ]);
     expect([-5, 0, 250.6, 900, Number.NaN].map(clampBudget)).toEqual([
       0, 0, 251, 600, 400,
     ]);

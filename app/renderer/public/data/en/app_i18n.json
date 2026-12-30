@@ -703,6 +703,7 @@
     "name": "Appraiser",
     "interval": "Refresh at most every (minutes)",
     "max_items": "Max items to price",
+    "pace": "Max trade searches per 5 minutes",
     "budget": "Max trade searches per 6 hours",
     "quad_tab": "Quad tab",
     "folder_tab": "Tab in a folder",

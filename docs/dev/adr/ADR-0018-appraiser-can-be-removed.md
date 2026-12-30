@@ -25,7 +25,7 @@ reached. Reason: the maintainer can stop it in every installed app without a rel
 Grinding Gear Games can block them alone.
 
 **4. It is part of the price overlay, which is off by default, and has a budget.** One checkbox turns it off. It stops at 400 searches in 6 hours by default, of the 600 that the site allowed on
-2026-12-22, sends at most one item search every 15 seconds, and waits while the price check is open or a request waits in the limiters. Reason: the
+2026-12-22. It spreads its item searches evenly, at most 40 in 5 minutes by default together with those of the user, and leaves 10 of what the site allows. It waits while the price check is open or a request waits in the limiters. Reason: the
 searches of the user come first.
 
 ## Consequences

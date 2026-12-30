@@ -13,7 +13,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - `queue-block.ts`: `queueBlocks` counts the searches that the trade site refused with a `403`, for the note that `use-screen-reader.ts` shows.
 - `WidgetAppraiser.vue` is the widget `appraiser`: the panel with the status, the searches used, the 8 most valuable items,
   **Refresh** and **Load all**. Its config entry (`widget.ts`) holds the settings: `enabled` (true), `tabName` (`kalandra`), `intervalMinutes` (10, read as 5 to 1440),
-  `searchBudget` (400), `maxItems` (144), and `quadTab`, `folderTab` and `controllerLayout` (false), which only a system without a picture
+  `searchPace` (40, read as 1 to 60), `searchBudget` (400), `maxItems` (144), and `quadTab`, `folderTab` and `controllerLayout` (false), which only a system without a picture
   shows. The `< 75` step fills them from the settings that the stash prices had.
 - `PricingChoice.vue` is the checkbox on the Appraiser Overlay page: checked for `enabled` false, and checked and gray while the server does not allow the appraiser.
   `AppraiserTabSettings.vue` has the other settings on the Stash prices page while `enabled` is true and the server allows it. `WidgetMenu.vue` shows the
@@ -33,7 +33,8 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   trade site marks an answer as `inexact`, its newest listings are missing, so the reader searches the items with an item level instead. That happens on an account with
   hundreds of listings. **Load all** then also finds the gems and the currency.
 - **The pricer** (`stash-pricer.ts`): turns a listing into the text the game copies (`item-text.ts`, `mod-text.ts`), prices it from the price file, or
-  with one search of `searchPrice()` every 15 seconds at most. It leaves the searches that the reader needs in 6 hours.
+  with one search of `searchPrice()`. `paceWait()` (`search-pace.ts`) spreads the searches evenly over 5 minutes: at most `searchPace`, with all others that the limiter of that way
+  counts, and 10 fewer than the site allows. So 40 means one in 7.5 seconds with a sign-in and one in 15 without one. It leaves the searches that the reader needs in 6 hours.
 - **The prices of the account** (`saved-tab-prices.ts`): when the user reuses them ([ADR-0021](../adr/ADR-0021-saved-prices-of-the-account.md)), the pricer asks
   once for all listings that need a search, before the first one and also while the searches wait. It saves each price that a search
   finds. The gems do the same.

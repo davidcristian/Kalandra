@@ -73,12 +73,22 @@ describe("the settings of the appraiser", () => {
     expect((await render("Linux")).html).toContain("Quad tab");
   });
 
+  it("shows the searches in 5 minutes above those in 6 hours", async () => {
+    await useServerSwitch().check();
+    appraiserWidget().enabled = true;
+    const { html } = await render();
+    expect(html).toMatch(
+      /Max trade searches per 5 minutes[^]*Max trade searches per 6 hours/,
+    );
+  });
+
   it("limits the numbers", async () => {
     const { page } = await render();
     for (const { model } of page.numbers) model.value = -1;
     expect(appraiserWidget()).toMatchObject({
       intervalMinutes: 5,
       maxItems: 144,
+      searchPace: 1,
       searchBudget: 0,
     });
   });

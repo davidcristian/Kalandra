@@ -90,6 +90,13 @@ export function addAppraiser(config: {
   });
 }
 
+/** Adds the most searches in 5 minutes of version 83 to the appraiser of a saved config. */
+export function addSearchPace(widgets: Array<Record<string, unknown>>): void {
+  for (const widget of widgets) {
+    if (widget.wmType === "appraiser") widget.searchPace ??= 40;
+  }
+}
+
 /** The settings of the searches that started by themselves, and of the picture, which is always taken now. */
 const LISTING_SETTINGS = [
   "intervalMinutes",

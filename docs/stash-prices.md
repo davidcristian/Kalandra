@@ -39,7 +39,7 @@ runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-
 3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
 4. Sign in to `pathofexile.com`: in your own browser with Kalandra's browser extension, or in the
    [built-in browser](/price-check#built-in-browser). The trade site doesn't show an account's items without a sign-in.
-5. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
+5. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 8 seconds with a [sign-in to the trade site](/price-check#settings), or 15 without one.
 
 Items without a price yet, and the items of your other tabs, still get one with a click. On Linux and macOS the prices show over any open tab,
 so press `F6` only in that one.
@@ -64,6 +64,7 @@ These settings are on the **Stash prices** page while the checkbox is off:
 | **Stash tab name** | `kalandra` | The tab to price. |
 | **Refresh at most every (minutes)** | 10 | The least time between two refreshes when you enter a hideout. The lowest is 5. |
 | **Max items to price** | 144 | The newest items in the tab. A regular tab has 144 slots and a quad tab 576. 0 means no limit. |
+| **Max trade searches per 5 minutes** | 40 | The appraiser spreads its searches evenly and counts your own price checks too. It always leaves you 10 of those that the trade site allows, which are 60 with a sign-in and 30 without one. |
 | **Max trade searches per 6 hours** | 400 | The appraiser stops at this number, which includes your own price checks. The Expedition gems count too. The trade site allows 600. |
 | **Quad tab**, **Tab in a folder**, **Controller layout** | Off | Only on Linux and macOS: what your tab is like. |
 

@@ -44,7 +44,12 @@ import { useI18nNs } from "@/web/i18n";
 import { canCapture } from "@/web/screen-reading/can-capture";
 import { configModelValue, configProp } from "@/web/settings/utils";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
-import { clampBudget, clampInterval, clampMaxItems } from "./reader-settings";
+import {
+  clampBudget,
+  clampInterval,
+  clampMaxItems,
+  clampPace,
+} from "./reader-settings";
 import { appraiserWidget } from "./settings";
 import { isAvailable, useServerSwitch } from "./use-stash-reader";
 
@@ -60,7 +65,7 @@ export default defineComponent({
       if (!isAvailable()) void useServerSwitch().check(); // logs its own failure
     });
     const limited = (
-      key: "intervalMinutes" | "maxItems" | "searchBudget",
+      key: "intervalMinutes" | "maxItems" | "searchPace" | "searchBudget",
       clamp: (value: number) => number,
     ) =>
       computed({
@@ -80,6 +85,7 @@ export default defineComponent({
           model: limited("intervalMinutes", clampInterval),
         },
         { label: ":max_items", model: limited("maxItems", clampMaxItems) },
+        { label: ":pace", model: limited("searchPace", clampPace) },
         { label: ":budget", model: limited("searchBudget", clampBudget) },
       ],
       quadTab: configModelValue(widget, "quadTab"),

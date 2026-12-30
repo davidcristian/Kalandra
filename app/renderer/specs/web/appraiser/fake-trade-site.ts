@@ -103,6 +103,8 @@ export const PAGE = 50;
  * first 50 ids, as the trade site does.
  */
 export class FakeTradeSite {
+  /** What it allows for searches, by default without a sign-in. */
+  searchLimits = SEARCH_LIMITS;
   listings: SavedResult[] = SAVED.map((saved) => structuredClone(saved));
   offers: SavedResult[] = [];
   /** The account's listings with a price, newest first. */
@@ -183,7 +185,7 @@ export class FakeTradeSite {
           ...(isInexact && { inexact: true }),
         }),
         headers: headers(
-          SEARCH_LIMITS,
+          this.searchLimits,
           `1:10:0,1:60:0,1:300:0,${this.searchesIn6Hours}:21600:0`,
           "3:5:60",
           "1:5:0",

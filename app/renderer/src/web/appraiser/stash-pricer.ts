@@ -17,11 +17,12 @@ import {
   searchPause,
 } from "./pricer-state";
 import { clampInterval, type ReaderSettings } from "./reader-settings";
+import { paceWait } from "./search-pace";
 import type { StashListing } from "./stash-listings";
 import { holdForFetch, RETRY_MS } from "./stash-requests";
 
-// At most one pricing search in this time, from the start of one to the start of the next
-export const PACE_MS = 15_000;
+/** The longest wait between a search and its fetches. */
+const HOLD_MS = 45_000;
 
 /** Creates the pricer that prices the reader's listings, newest first, within the search budget. */
 export function createStashPricer(sources: PricerSources) {
@@ -165,7 +166,7 @@ export function createStashPricer(sources: PricerSources) {
         holdFetch: () =>
           holdForFetch({
             priceCheckShown: sources.priceCheckShown,
-            deadline: Date.now() + PACE_MS + RETRY_MS,
+            deadline: Date.now() + HOLD_MS,
             stopped: () => id !== runId,
             onPause: (reason) => {
               state.status = reason;
@@ -229,7 +230,7 @@ export function createStashPricer(sources: PricerSources) {
       state.status = "done";
       return;
     }
-    const wait = lastSearchAt + PACE_MS - Date.now();
+    const wait = paceWait(settings, lastSearchAt);
     if (wait > 0) {
       state.status = "waiting";
       return schedule(wait, true);

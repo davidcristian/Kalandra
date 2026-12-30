@@ -181,6 +181,7 @@ describe("the stash pricer", () => {
         enabled: true,
         tabName: TAB,
         intervalMinutes: 10,
+        searchPace: 40,
         searchBudget: 400,
         maxItems: 0,
       },
@@ -516,6 +517,24 @@ describe("the stash pricer", () => {
     await vi.advanceTimersByTimeAsync(PACE);
     expect(site.searches).toHaveLength(3);
     expect(pricer.state.status).toBe("done");
+  });
+
+  it("sends one search in 7.5 seconds with the limits of a sign-in, and fewer at a lower setting", async () => {
+    site.searchLimits = "8:10:60,15:60:120,60:300:1800,600:21600:3600";
+    site.offers = offers([10, 10, 10, 10]);
+    await show(
+      [listing("a", HAMMER), listing("b", MAUL), listing("c", CROSSBOW)],
+      7499,
+    );
+    expect(site.searches).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.searches).toHaveLength(2);
+
+    app.settings.searchPace = 5;
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(site.searches).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.searches).toHaveLength(3);
   });
 
   it("marks too few listings, an unreadable item, and an item sold only in bulk that the price file does not price", async () => {
