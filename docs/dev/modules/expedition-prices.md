@@ -42,7 +42,9 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   `{1} ({0})` in Russian. The game's own texts write 5,000 in English and the East Asian languages, 5.000 in German and Portuguese,
   5 000 in French and Russian, and 5000 in Spanish, so a dot, a comma, a space or nothing can be before each three digits, in
   every language. At the start of a row, `1 500` and `1500` give no quantity, since the edge of a rune can read as the 1, and `1 000` does,
-  since no quantity starts with 0. `1.5x` gives none. Brackets without a number stay in the name, as in the Japanese `カオスオーブ (上級)`. A name matches with equal letters first, then the one name with at least 84% equal letters. Two equally close names,
+  since no quantity starts with 0. `1.5x` gives none. The edge can also read as a word of up to three signs, but not when the next word can
+  start a name: `3x Ox Idol` is three of an Ox Idol, and not an edge and `Ox` as the quantity 0. Brackets without a number stay in the name, as in the Japanese `カオスオーブ (上級)`. A row with a colon names a gem, as `Skill Level 20: Rain of Blades` does,
+  unless its whole text matches one of the names with a colon (`RewardIndex.withColon`), such as `Zarokh's Reliquary Key: Temporalis`. A name matches with equal letters first, then the one name with at least 84% equal letters. Two equally close names,
   an unread level, another level, or a word of the game that the close name lacks give none, and so does a name of two items.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
@@ -88,7 +90,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 **Tests.** `app/renderer/specs/web/expedition-prices/`: `captures.ts` reads six gray captures of the panel from the game,
 at 998, 1124 and 1440 (both with a controller), 1124 (in German), 1125 and 2160 lines, and draws them into a game window of random dark pixels. `panel-rows.test.ts` finds their rows
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
-`reward-price.test.ts` uses the real game data, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
+`reward-price.test.ts` uses the real game data and reads every name of each language with seven quantities, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
 main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. The tests of main are in [main-tests.md](main-tests.md). CI runs them on Linux with a fake Windows, so run them on
 Windows after a change of `winrt.ts` or `text-recognizer.ts`: one test there reads a capture with the real recognition.

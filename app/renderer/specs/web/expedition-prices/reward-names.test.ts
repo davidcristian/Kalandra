@@ -19,9 +19,13 @@ const NAMES = {
     "Thaumaturgic Flux (Level 19)",
     "Lesser Aaaa Rune",
     "Lesser Bbaa Rune",
+    "Ox Idol",
+    "Zarokh's Reliquary Key: Blessed Bonds",
+    "Zarokh's Reliquary Key: Temporalis",
+    "Legacy: Refutation",
   ],
-  UNIQUE: ["Kolr's Hunt"],
-  GEM: ["Healing Runes", "Refutation"],
+  UNIQUE: ["Kolr's Hunt", "Temporalis"],
+  GEM: ["Healing Runes", "Ixchel's Torment", "Refutation"],
 };
 const index = buildRewardIndex((namespace) => NAMES[namespace]);
 
@@ -52,6 +56,38 @@ describe("reading a reward", () => {
     expect(read(line)).toEqual([quantity, name]);
   });
 
+  // Ox and Ix can be a quantity that was read wrong, and 3x the edge of a rune
+  it.each([
+    ["3x Ox Idol", 3, "Ox Idol"],
+    ["IX Ox Idol", 1, "Ox Idol"],
+    ["12x OX Idol", 12, "Ox Idol"],
+    ["II 3x Ox Idol", 3, "Ox Idol"],
+    ["DIX Ox Idol", null, "Ox Idol"],
+    ["3x Ixchel's Torment", 3, "Ixchel's Torment"],
+    ["lx lxchel's Torment", 1, "Ixchel's Torment"],
+    ["Ix 3x Chaos Orb", 3, "Chaos Orb"],
+    ["'x lx Chaos Orb", 1, "Chaos Orb"],
+    ["D Ox Chaos Orb", null, "Chaos Orb"],
+  ])("tells the quantity from the name in %s", (line, quantity, name) => {
+    expect(read(line)).toEqual([quantity, name]);
+  });
+
+  it.each([
+    ["1x Zarokh's Reliquary Key: Temporalis", "Temporalis"],
+    ["1x Zarokh's Reliquary Key : Temporalis", "Temporalis"],
+    ["1x Zarokh's Reliquary Key; Temporalis", "Temporalis"],
+    ["1x Zarokh's Reliquary Key Temporalis", "Temporalis"],
+    ["1x Zarokh•s Reliquaty Key: Temporaiis", "Temporalis"],
+    ["1x Zarokh's Reliquary Key: Blessed Bonds", "Blessed Bonds"],
+  ])("reads the name with a colon in %s", (line, key) => {
+    expect(read(line)).toEqual([1, `Zarokh's Reliquary Key: ${key}`]);
+  });
+
+  it("reads a gem after a colon only when no name has that colon", () => {
+    expect(read("1x Legacy: Refutation")).toEqual([1, "Legacy: Refutation"]);
+    expect(read("Support: Refutation")).toEqual([null, "Refutation"]);
+  });
+
   it.each([
     ["a level that no item has", "1x Thaumaturgic Flux (Level 17)"],
     ["a level that cannot be read", "1x Thaumaturgic Flux (Level ?)"],
@@ -60,6 +96,10 @@ describe("reading a reward", () => {
     ["a name as close to two items", "1x Lesser Baaa Rune"],
     ["a name of fewer letters than a guess needs", "1x Orc"],
     ["an item after the colon of a gem", "Skill: Chaos Orb"],
+    ["a gem with a level that cannot be read", "Skill Level ??: Refutation"],
+    ["a gem with no word before the colon", "??: Refutation"],
+    ["a key that no item is", "1x Zarokh's Reliquary Key: Chaos Orb"],
+    ["a unique after the colon of a key", "1x Zar Rel Key: Temporalis"],
     ["an empty line", ""],
   ])("finds no name for %s", (_, line) => {
     expect(read(line)[1]).toBeNull();

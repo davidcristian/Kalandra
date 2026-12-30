@@ -47,9 +47,11 @@ export function rewardQuery(
       variant: item.unique.base,
     };
   }
-  // The price file has an uncut gem once per level, and the game data once for all levels
+  // The price file has an uncut gem once per level, and the game data once for all levels. A number before a colon is
+  // the level of a gem, and part of the name of an item
   const name =
     found.namespace === "ITEM" &&
+    !reward.gem &&
     typeof reward.level === "number" &&
     !item.refName.endsWith(")")
       ? `${item.refName} (Level ${reward.level})`

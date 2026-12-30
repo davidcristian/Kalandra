@@ -154,6 +154,14 @@ describe("the hotkey that checks a currency flip", () => {
     expect(flips.value[0].margin).toBeCloseTo(0.06);
   });
 
+  it("reads an item with a colon in its name", async () => {
+    const { read, item, problem } = await start();
+    await read("Zarokh's Reliquary Key: Temporalis", "Divine Orb", "1:2");
+
+    expect(problem.value).toBeNull();
+    expect(item.value).toBe("Zarokh's Reliquary Key: Temporalis");
+  });
+
   it("keeps the item when the rate between two currencies is read", async () => {
     const { read, item, flips } = await start();
     await read(ALCHEMY, "Chaos Orb", "2:1");
