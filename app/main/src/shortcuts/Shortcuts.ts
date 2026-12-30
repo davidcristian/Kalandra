@@ -106,6 +106,8 @@ export class Shortcuts {
     this.taken = this.taken.filter((shortcut) =>
       this.actions.some((action) => action.shortcut === shortcut),
     );
+    // The settings that the overlay saves while it closes arrive after the game got the focus
+    if (this.poeWindow.isActive) this.register();
     // Each page sends update-host-config when it loads, so this also gives the list to a page that connects later
     this.sendUnregistered();
   }
@@ -121,7 +123,9 @@ export class Shortcuts {
     });
   }
 
+  /** Registers the current hotkeys in place of those from before. */
   private register() {
+    this.unregister();
     const taken: string[] = [];
     for (const entry of this.actions) {
       const isOk = registerHotkey(

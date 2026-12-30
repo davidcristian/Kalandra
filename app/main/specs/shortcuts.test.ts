@@ -165,6 +165,17 @@ describe("a trigger-event hotkey", () => {
 });
 
 describe("updateActions", () => {
+  it("registers a changed hotkey at once when it arrives after the game got the focus", async () => {
+    await registerOnFocus([trigger("Shift + Space"), trigger("F5")]);
+    shortcuts.updateActions(settings([trigger("Shift + X"), trigger("F5")]));
+    expect(registered()).toEqual(["Shift+X", "F5"]);
+    expect(unregisteredLists().at(-1)).toEqual([]);
+
+    await setGameActive(false);
+    shortcuts.updateActions(settings([trigger("F6")]));
+    expect(registered()).toEqual([]);
+  });
+
   it("leaves out and logs each hotkey the game uses", async () => {
     await registerOnFocus([
       trigger("Ctrl + F"),

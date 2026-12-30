@@ -100,7 +100,7 @@ The entry, the server and the app services, in `app/main/src/`:
 - `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server)` holds the hotkeys.
   `updateActions(settings)` replaces them with the `shortcuts` field and reads `stashScroll`, `logKeys` and
   `restoreClipboard` by name (`ShortcutSettings`), and `updateDelay(delay)` sets the clipboard's first poll delay. Each
-  hotkey is registered with Electron's `globalShortcut` only while the game window is active. `registrableActions()` in
+  hotkey is registered with Electron's `globalShortcut` only while the game window is active, and again when new settings arrive then. `registrableActions()` in
   `registrable-actions.ts` drops, with an `error [Shortcuts]` log line, a hotkey with only modifier keys or a key name that
   `KeyToElectron` lacks (`accelerator.ts`), one the game uses ([settings.md](../../settings.md#hotkeys) lists them) and one
   given to two actions, except that a `toggle-overlay` action keeps it. It broadcasts `MAIN->CLIENT::unregistered-hotkeys`

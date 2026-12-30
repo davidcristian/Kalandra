@@ -24,7 +24,7 @@ built on, and thanks Kvan7, the maintainer of Exiled Exchange 2. Move the mouse 
 ## Hotkeys
 
 A hotkey works only while the Path of Exile 2 window is active, so Kalandra does not take keys from other programs.
-To set a hotkey, click its field and press the keys. Press Backspace in a hotkey field to clear it. **Overlay** is
+To set a hotkey, click its field, press the keys together and let go. The field shows the keys that you hold. Press Backspace in a hotkey field to clear it. **Overlay** is
 marked with `*` because it is required, and it cannot be cleared. A cleared hotkey shows "Not Set". A hotkey field
 does not accept a key combination that contains `F12`, which Windows reserves for debuggers.
 

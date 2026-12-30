@@ -113,8 +113,8 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 - `KeyToCode` maps a key name to its numeric key code (`Backspace` is 8, `Enter` is 13), and `KeyToElectron`
   to Electron's accelerator name. `hotkeyToString(keys, ctrl, shift, alt)` writes a hotkey string, and
-  `isModKey(key)` is true for `Ctrl`, `Shift` and `Alt`. `HotkeyInput.vue` in the renderer records a hotkey with
-  `KeyToCode` and `hotkeyToString()`.
+  `isModKey(key)` is true for `Ctrl`, `Shift` and `Alt`. `settings/hotkey-recorder.ts` in the renderer records
+  a hotkey with `KeyToCode` and `hotkeyToString()`, from the keys that are down when the first one comes up.
 
 `library.ts`:
 
