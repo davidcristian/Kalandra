@@ -1,6 +1,7 @@
 import { type BrowserWindow, type Rectangle, screen } from "electron";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
+import { toDips } from "./screen-units";
 
 // Converting between pixels and DIPs at a scale such as 175% rounds each edge outward
 const ROUNDING_DIPS = 2;
@@ -9,8 +10,9 @@ const SETTLE_MS = 100;
 const MAX_CORRECTIONS = 3;
 
 /**
- * Keeps the overlay window over the game window on Windows. `electron-overlay-window` places it only when the game
- * window attaches, moves or resizes, but a display scale change resizes the overlay alone.
+ * Keeps the overlay window over the game window on Windows and Linux. `electron-overlay-window` places it only when the
+ * game window attaches, moves or resizes, but a display scale change on Windows resizes the overlay alone. On Linux the
+ * library gives Electron the pixels of the game as DIPs, which is too large at any scale but 1.
  */
 export class OverlayPlacement {
   private timer?: NodeJS.Timeout;
@@ -23,7 +25,7 @@ export class OverlayPlacement {
     private logger: Logger,
     private poeWindow: GameWindow,
   ) {
-    if (process.platform !== "win32") return;
+    if (!hasCheck()) return;
     screen.on("display-metrics-changed", () => {
       this.corrections = 0;
       this.checkSoon();
@@ -34,7 +36,7 @@ export class OverlayPlacement {
 
   /** Moves the overlay back over the game window when it is somewhere else or has another size. */
   coverGame() {
-    if (process.platform !== "win32") return;
+    if (!hasCheck()) return;
     this.corrections = 0;
     this.check();
   }
@@ -43,6 +45,10 @@ export class OverlayPlacement {
   private check = () => {
     const game = this.poeWindow.bounds;
     if (!isOnScreen(game)) return;
+    // The library is right here, and a window manager can have its own reason to place the overlay elsewhere
+    if (process.platform === "linux" && isSamePlace(game, this.gameInDips())) {
+      return;
+    }
 
     const found = this.window.getBounds();
     if (isSamePlace(found, this.gameInDips())) {
@@ -80,14 +86,19 @@ export class OverlayPlacement {
   };
 
   private gameInDips(): Rectangle {
-    return screen.screenToDipRect(this.window, this.poeWindow.bounds);
+    return toDips(this.window, this.poeWindow.bounds);
   }
+}
+
+/** Returns whether this system has the check. On macOS the library's bounds have other units. */
+function hasCheck(): boolean {
+  return process.platform === "win32" || process.platform === "linux";
 }
 
 /** Returns whether a window is on a display: Windows gives a minimized one no size and the place -32000, -32000. */
 function isOnScreen(pixels: Rectangle): boolean {
   if (pixels.width === 0 || pixels.height === 0) return false;
-  const window = screen.screenToDipRect(null, pixels);
+  const window = toDips(null, pixels);
   const display = screen.getDisplayMatching(window).bounds;
   return (
     window.x < display.x + display.width &&

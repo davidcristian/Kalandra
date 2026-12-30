@@ -72,6 +72,20 @@ export class FakeScreen extends EventEmitter {
     return largestOverlap(this.displays, inPixels, pixels);
   }
 
+  screenToDipPoint = ({ x, y }: Point): Point => {
+    const { dips, pixels, scale } = this.displayOf({
+      ...{ x, y },
+      ...{ width: 1, height: 1 },
+    });
+    return {
+      x: dips.x + (x - pixels.x) / scale,
+      y: dips.y + (y - pixels.y) / scale,
+    };
+  };
+
+  getDisplayNearestPoint = ({ x, y }: Point) =>
+    this.getDisplayMatching({ x, y, width: 1, height: 1 });
+
   screenToDipRect = (window: FakePlacedWindow | null, pixels: Rectangle) =>
     this.toDips(this.displayOf(window ? window.pixels : pixels), pixels);
 }

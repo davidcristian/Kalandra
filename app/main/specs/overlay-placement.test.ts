@@ -338,9 +338,12 @@ describe("the overlay's place on Windows", () => {
     expect(desktop.overlay.pixels).toEqual(target);
   });
 
-  it("leaves the place to the library outside Windows", () => {
-    onPlatform("linux");
-    showGame(5120, 2160, 1);
+  it.each<[NodeJS.Platform, number]>([
+    ["linux", 1],
+    ["darwin", 2],
+  ])("leaves the place to the library on %s at scale %d", (platform, scale) => {
+    onPlatform(platform);
+    showGame(5120, 2160, scale);
     const overlay = createOverlay();
 
     scaleOverlay(1.5);
@@ -348,5 +351,56 @@ describe("the overlay's place on Windows", () => {
     vi.advanceTimersByTime(1000);
 
     expect(desktop.overlay.pixels).toMatchObject({ width: 1200, height: 900 });
+  });
+});
+
+describe("the overlay's place on Linux, where the library gives the pixels of the game as DIPs", () => {
+  const placeAsDips = () => {
+    desktop.overlay.setBounds(OverlayController.targetBounds);
+  };
+
+  beforeEach(() => {
+    onPlatform("linux");
+  });
+
+  it.each([
+    [3840, 2160, 2],
+    [3840, 2160, 1.5],
+    [2560, 1440, 1.25],
+  ])(
+    "covers a game window of %d x %d pixels at scale %d",
+    (width, height, scale) => {
+      const target = showGame(width, height, scale);
+      createOverlay();
+      placeAsDips();
+      expect(desktop.overlay.pixels.width).toBe(width * scale);
+
+      vi.advanceTimersByTime(100);
+
+      expectOverGame(target);
+    },
+  );
+
+  it("covers a game window that does not start at the edge, on the second display", () => {
+    const target = { x: 2660, y: 50, width: 3000, height: 2000 };
+    desktop.screen.displays = [
+      {
+        pixels: { x: 0, y: 0, width: 2560, height: 1440 },
+        dips: { x: 0, y: 0 },
+        scale: 2,
+      },
+      {
+        pixels: { x: 2560, y: 0, width: 3840, height: 2160 },
+        dips: { x: 1280, y: 0 },
+        scale: 2,
+      },
+    ];
+    OverlayController.targetBounds = target;
+    createOverlay();
+    placeAsDips();
+
+    vi.advanceTimersByTime(100);
+
+    expectOverGame(target);
   });
 });

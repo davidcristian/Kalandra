@@ -40,12 +40,13 @@ Try these steps in order when Kalandra does not work. The sections after them co
 
 ### The price check window is cut off or in the wrong place
 
-Kalandra 0.20.0 and older could draw the overlay with the wrong size after a change of the display scale in Windows,
-and show only a part of the price check window. Newer versions correct the overlay by themselves on Windows, at the
-latest at the next price check. When the window is still in the wrong place, restart Kalandra while the game runs, then
+Older versions could draw the overlay with the wrong size and show only a part of the price check window: Kalandra
+0.20.0 and older after a change of the display scale in Windows, and Kalandra 1.1.2 and older on Linux at any display
+scale but 100%. Newer versions correct the overlay by themselves on both, at the latest at the next price check. When the
+window is still in the wrong place, restart Kalandra while the game runs, then
 [open an issue](https://github.com/davidcristian/Kalandra/issues) with a screenshot of the whole screen and:
 
-- the resolution and the scale of each display, from Windows Settings, System, Display, and which one shows the game,
+- the resolution and the scale of each display, from the display settings of your system, and which one shows the game,
 - the display mode and the resolution in the game's options,
 - the **Font size** on the **General** settings page,
 - the lines from the **Debug** settings page, copied before you quit Kalandra. A line with `Moved the overlay from`
