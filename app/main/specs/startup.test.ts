@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { describe, expect, it } from "vitest";
-import { startWhenReady } from "../src/startup";
+import { runInputHook, startWhenReady } from "../src/startup";
 
 // Emits `ready` once, like Electron's app: a listener added later never runs,
 // while whenReady() resolves before and after the event.
@@ -98,4 +98,17 @@ describe("startWhenReady", () => {
       expect(app.quitRequested).toBe(false);
     },
   );
+});
+
+it("runs the hook of the keys and the mouse until the app quits", () => {
+  const app = new FakeApp();
+  const calls: string[] = [];
+  runInputHook(app, {
+    start: () => calls.push("start"),
+    stop: () => calls.push("stop"),
+  });
+  app.emit("ready");
+  expect(calls).toEqual(["start"]);
+  app.emit("will-quit");
+  expect(calls).toEqual(["start", "stop"]);
 });

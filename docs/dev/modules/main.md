@@ -19,7 +19,7 @@ The entry, the server and the app services, in `app/main/src/`:
   `/uploads/` routes. After a timer, 1 second on Linux, where the window is black instead of transparent otherwise, and
   0 elsewhere, it creates `OverlayWindow`, `OverlayVisibility`, `Shortcuts`, `TextReader` ([expedition-prices.md](expedition-prices.md)), `GameCapture`, which
   handles the page's `getDisplayMedia()` requests, and `ReadingInput` ([stash-detection.md](stash-detection.md)). It passes the services to
-  `passHostConfig()`, then starts `uIOhook`, calls `startServer()` and loads the page. When `startServer()` rejects,
+  `passHostConfig()`, then starts `uIOhook`, which `runInputHook()` stops when Electron quits, calls `startServer()` and loads the page. When `startServer()` rejects,
   it shows the error box `Kalandra cannot start` and quits, and any other failure there logs
   `error [main] Cannot start the overlay:` with the stack. In development it also installs Vue Devtools.
   `uncaught-errors.ts` logs every uncaught error and unhandled rejection, of any type.

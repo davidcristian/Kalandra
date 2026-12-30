@@ -39,7 +39,7 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { addFileUploadRoutes } from "./host-files/file-uploads";
 import { FileWriter } from "./host-files/FileWriter";
-import { startWhenReady } from "./startup";
+import { runInputHook, startWhenReady } from "./startup";
 import { nameUserAgent } from "./user-agent";
 import { errorText, logUncaughtErrors } from "./uncaught-errors";
 
@@ -160,7 +160,7 @@ void startWhenReady(
         browserLink,
         logger,
       });
-      uIOhook.start();
+      runInputHook(app, uIOhook);
       let address: ListenAddress;
       try {
         address = await startServer(
