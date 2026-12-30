@@ -1563,9 +1563,7 @@ function buildMageBloodNotFilter(
     (m) => `${tradeId}|${m.value}`,
   );
 
-  countFilter.value = {
-    min: 1,
-  };
+  countFilter.value = { min: 1 };
   if (dupCount === 1) {
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
@@ -1576,10 +1574,12 @@ function buildMageBloodNotFilter(
     return countFilter;
   }
   if (dupCount === 2) {
+    // Four lines with two duplicates have exactly two kinds
+    countFilter.value = { min: 2, max: 2 };
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
         id,
-        value: { min: 1 },
+        value: { min: 1, max: 3 },
       })),
     );
   }

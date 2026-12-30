@@ -74,6 +74,20 @@ function andLegacies(stats: ReturnType<typeof search>) {
     .map((filter) => [filter.id, filter.value]);
 }
 
+/** Returns whether the trade site's count group matches a listed belt with these Legacy lines. */
+function matchesCount(
+  group: ReturnType<typeof search>[number],
+  listed: Kind[],
+): boolean {
+  const isWithin = (value: number, range?: { min?: number; max?: number }) =>
+    value >= (range?.min ?? 0) && value <= (range?.max ?? Infinity);
+  const matched = group.filters.filter(({ id, value }) => {
+    const times = listed.filter((kind) => legacyIds([kind])[0] === id).length;
+    return times > 0 && isWithin(times, value);
+  });
+  return isWithin(matched.length, group.value);
+}
+
 describe("the price check of a Mageblood", () => {
   beforeEach(async () => {
     setupTests();
@@ -252,19 +266,30 @@ describe("the price check of a Mageblood", () => {
     );
   });
 
-  it("searches any kind once for one checked kind and two duplicates", () => {
-    const [, count] = search(["Topaz", "Topaz", "Gold", "Topaz"], (filters) => {
-      legacyFilter(filters, "Gold").disabled = true;
-    });
+  it.each<["finds" | "leaves out", Kind[]]>([
+    ["finds", ["Topaz", "Topaz", "Topaz", "Gold"]],
+    ["finds", ["Topaz", "Topaz", "Gold", "Gold"]],
+    ["finds", ["Topaz", "Gold", "Gold", "Gold"]],
+    ["leaves out", ["Topaz", "Topaz", "Topaz", "Topaz"]],
+    ["leaves out", ["Topaz", "Topaz", "Gold", "Jade"]],
+    ["leaves out", ["Topaz", "Gold", "Jade", "Ruby"]],
+  ])(
+    "%s a listed belt of %j for one checked kind and two duplicates",
+    (result, listed) => {
+      const belt: Kind[] = ["Topaz", "Topaz", "Gold", "Topaz"];
+      const [, count] = search(belt, (filters) => {
+        legacyFilter(filters, "Gold").disabled = true;
+      });
 
-    expect(count.value).toEqual({ min: 1 });
-    expect(count.filters).toEqual(
-      ALL_OPTIONS.map((option) => ({
-        id: `${LEGACY}|${option}`,
-        value: { min: 1 },
-      })),
-    );
-  });
+      expect(count.filters).toEqual(
+        ALL_OPTIONS.map((option) => ({
+          id: `${LEGACY}|${option}`,
+          value: { min: 1, max: 3 },
+        })),
+      );
+      expect(matchesCount(count, listed)).toBe(result === "finds");
+    },
+  );
 
   it("fails a search whose duplicates and checked kinds add up to more than four", () => {
     expect(() =>
