@@ -1,7 +1,9 @@
+import { app } from "electron";
 import { autoUpdater } from "electron-updater";
 import type { ServerEvents } from "./server";
 import type { Logger } from "./RemoteLogger";
 import type { UpdateInfo } from "../../ipc/types";
+import { deleteUpdateId, shareUpdateId } from "./update-id";
 
 export class AppUpdater {
   private _info: UpdateInfo = { state: "initial" };
@@ -71,6 +73,13 @@ export class AppUpdater {
       this.info = { state: "update-downloaded", version: info.version };
     });
     // on('download-progress') https://github.com/electron-userland/electron-builder/issues/2521
+
+    shareUpdateId(autoUpdater);
+    deleteUpdateId(app.getPath("userData")).catch((error: unknown) => {
+      this.logger.write(
+        `error [AppUpdater] Cannot delete the stored update number: ${String(error)}`,
+      );
+    });
 
     // After autoDownload is set above, so the first check follows --no-updates
     void this.check(); // check() logs a failed check

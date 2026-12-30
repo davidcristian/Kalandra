@@ -89,7 +89,7 @@ The entry, the server and the app services, in `app/main/src/`:
   no zip file for `MacUpdater`, and otherwise `disabled-by-flag` with `--no-updates`. Automatic download is off
   whenever it is set. The constructor's optional `platform` defaults to `process.platform`, so a test can pass one. An
   `error` event logs `error [AppUpdater] Update failed:` and the first line of the error's message, since the next lines
-  are response headers, which can contain cookies. A check that fails without an `error` event logs the same line.
+  are response headers, which can contain cookies. A check that fails without an `error` event logs the same line. `update-id.ts` replaces the random number that electron-updater makes for each copy and sends with each check by one that is the same in every copy, and deletes the stored one.
 - `AppTray.ts`: `AppTray` shows the tray icon (tooltip `Kalandra v<version>`) and its menu: Settings, which opens the
   [settings window](settings-window.md); Open in Browser, which opens a new link to the page (`openOwnPage()`), and Copy Link, which copies one (`copyPageLink()`), with a submenu when the page has several addresses. Both do nothing until `main.ts` calls `setAddresses()` after the server
   listens; Open config folder (`apt-data`); and Quit. The addresses are those of the moment the menu opens: `right-click` builds it on Windows, `mouse-enter` and `mouse-down` do on macOS, and on Linux, where Electron has no event for it, a timer checks them every 10 seconds. A page or folder that fails to open, or a link that is not copied, logs
