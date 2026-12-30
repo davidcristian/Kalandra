@@ -3,6 +3,10 @@ import { init, Stat, StatBetter } from "@/assets/data";
 import { ItemCategory } from "@/parser";
 import { groupsOfOneAugment } from "@/parser/augment-groups";
 import { ParsedModifier } from "@/parser/advanced-mod-desc";
+import {
+  __testExports as searchExports,
+  determineAugments,
+} from "@/parser/augment-search";
 import { ModifierType, StatCalculated } from "@/parser/modifiers";
 import { __testExports } from "@/parser/Parser";
 import { ParsedStat } from "@/parser/stat-translations";
@@ -25,7 +29,7 @@ describe("determineAugments", () => {
   it("should return correct baseTypes", () => {
     const expectedRef = ["Greater Iron Rune", "Greater Iron Rune"];
 
-    const result = __testExports.determineAugments(
+    const result = determineAugments(
       { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
       [makeCalcStat("#% increased Physical Damage", 36, ModifierType.Augment)],
     );
@@ -36,7 +40,7 @@ describe("determineAugments", () => {
   it("Works for one item", () => {
     const expectedRef = ["Lesser Storm Rune"];
 
-    const result = __testExports.determineAugments(
+    const result = determineAugments(
       { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
       [makeCalcStat("#% to Lightning Resistance", 10, ModifierType.Augment)],
     );
@@ -100,7 +104,7 @@ describe("determineAugments", () => {
         ],
       },
     ];
-    const result = __testExports.determineAugments(mod, statCalcs);
+    const result = determineAugments(mod, statCalcs);
 
     expect(result).toHaveLength(1);
     expect(result[0].refName).toEqual("Greater Storm Rune");
@@ -109,7 +113,7 @@ describe("determineAugments", () => {
   it("works for bonded augments", () => {
     const expectedRef = ["Fox Idol"];
 
-    const result = __testExports.determineAugments(
+    const result = determineAugments(
       { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
       [
         makeCalcStat(
@@ -123,7 +127,7 @@ describe("determineAugments", () => {
   });
 
   it("finds no augment for a stat without a rune trade id", () => {
-    const result = __testExports.determineAugments(
+    const result = determineAugments(
       { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
       [makeCalcStat("#% increased Light Radius", 15, ModifierType.Augment)],
     );
@@ -139,7 +143,7 @@ describe("BFS", () => {
   });
 
   it("should return valid combination", () => {
-    const result = __testExports.modifiedBfs(36, [], [14, 16, 18, 20]);
+    const result = searchExports.modifiedBfs(36, [], [14, 16, 18, 20]);
 
     expect(result).toEqual([18, 18]);
   });
@@ -158,7 +162,7 @@ describe("BFS", () => {
   ])(
     "%#. should return valid combination for %o and %o",
     (target, options, expected) => {
-      const result = __testExports.modifiedBfs(target, [], options);
+      const result = searchExports.modifiedBfs(target, [], options);
 
       expect(result).toEqual(expected);
     },
@@ -179,7 +183,7 @@ describe("BFS", () => {
 
   it("searches nothing when there are more than 8 options", () => {
     const combo = budgetedCombo(0);
-    const result = __testExports.modifiedBfs(100, combo, Array(100).fill(0));
+    const result = searchExports.modifiedBfs(100, combo, Array(100).fill(0));
 
     expect(result).toHaveLength(0);
   });
@@ -188,7 +192,7 @@ describe("BFS", () => {
     "searches nothing when 7 of the smallest of %o stay below the target",
     (options) => {
       const combo = budgetedCombo(0);
-      const result = __testExports.modifiedBfs(15.5, combo, options);
+      const result = searchExports.modifiedBfs(15.5, combo, options);
 
       expect(result).toHaveLength(0);
     },

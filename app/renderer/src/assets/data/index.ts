@@ -10,6 +10,7 @@ import type {
   CatalystGroup,
 } from "./interfaces";
 import { loadClientStrings } from "../client-string-loader";
+import { augmentsToLookupTradeId } from "./augment-lookup";
 import { fetchData } from "./fetch-data";
 import { lineStartsByHash } from "./hash-index";
 import { markItemDataLoaded } from "./loads";
@@ -298,31 +299,6 @@ export function loadUltraLateItems() {
     attribute_catalyst: [CLIENT_STRINGS.ATTRIBUTE_TAG],
     minion_catalyst: [CLIENT_STRINGS.MINION_TAG],
   };
-}
-
-function augmentsToLookupTradeId(
-  augmentList: BaseType[],
-): AugmentDataByTradeId {
-  const augmentDataByAugment: AugmentDataByTradeId = {};
-
-  for (const augment of augmentList) {
-    if (!augment.augment) continue;
-    for (const augmentStat of augment.augment) {
-      const { categories, string: text, values, tradeId } = augmentStat;
-      if (!tradeId) continue;
-      (augmentDataByAugment[tradeId[0]] ??= []).push({
-        refName: augment.refName,
-        augment: augment.name,
-        baseStat: text,
-        values,
-        id: tradeId[0],
-        categories,
-        icon: augment.icon,
-      });
-    }
-  }
-
-  return augmentDataByAugment;
 }
 
 function groupAugments(augmentList: BaseType[]): AugmentGroup<BaseType> {

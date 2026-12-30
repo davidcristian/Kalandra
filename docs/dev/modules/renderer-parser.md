@@ -60,11 +60,12 @@ The other files, each called from `Parser.ts` or from the price check:
 | `augment-builder.ts` | `buildEditorItems` turns rune and soul core records into item editor entries with the effect for the item's category. Each effect line takes its numbers from its own `values` array, because the data scales a number, such as Life regeneration per minute to per second, only for the line that shows it; `getSavedAugments` reads the augments saved per item category in the price check's `savedAugments` setting; `useAugment` puts an entry in a socket and recomputes the item's stats and properties, for the item editor and for the saved augments |
 | `item-text-limits.ts` | how much of an item text the parser reads, listed under [Invariants](#invariants) |
 | `augment-groups.ts` | `groupsOfOneAugment` returns the groups of augment stats that one augment can have together, the largest first. `applyAugmentSockets` in `Parser.ts` looks for the augment of each group in that order |
-| `utils.ts` | `combinations`, used by `augment-groups.ts`, and `avg`, used by `Parser.ts` |
+| `augment-search.ts` | `determineAugments` returns the augments that give the stats of one group, as few of them as add up to the value of a line |
+| `utils.ts` | `combinations`, used by `augment-groups.ts`, and `avg`, used by `augment-search.ts` |
 | `settings.ts` | `parserSettings` returns the user settings the parser reads, the language and the saved augments, from the object the app passes to `setParserSettings` |
 
-A module exports the internal functions its tests call as `__testExports` (`Parser.ts` and
-`stat-translations.ts`).
+A module exports the internal functions its tests call as `__testExports` (`Parser.ts`,
+`augment-search.ts` and `stat-translations.ts`).
 
 ## The game data
 
@@ -83,7 +84,7 @@ for a key a language lacks, and the `:` keys of `useI18nNs(name)`, which read `n
   whole number of months and a `style` from 1 to 5, the tiers the Settings window shows.
 - `loadForLang(lang)` loads `CLIENT_STRINGS` from `data/<lang>/client_strings.js` (through
   `client-string-loader.ts`), the items and the stats, builds the rune, soul core and catalyst lookups
-  (`loadUltraLateItems`), and downloads the trade site's item and stat lists through `tradeLists()` in
+  (`loadUltraLateItems`, and `augment-lookup.ts` for the augment lines by trade id), and downloads the trade site's item and stat lists through `tradeLists()` in
   `trade-lists.ts`. A failed download is logged with `console.error` and keeps the trade lookups as they were.
   After the lookups it calls `markItemDataLoaded()` from `loads.ts`. The module variables are not reactive, so code
   that builds lists from them uses `cachePerDataLoad(build)` from `loads.ts`: it builds each key's value once per
@@ -185,7 +186,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   Logbook: the area name, a faction line that matches a stat, then the area's modifiers, which it takes without
   reading them. Adding or moving an entry changes which parser reads which section, so the change comes with parser
   cases for the item kinds it affects.
-- **`Parser.ts` is 1768 lines** (2026-10-27, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
+- **`Parser.ts` is 1596 lines** (2026-12-30, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
   a new file under `app/renderer/src/parser/` and is called from it (AGENTS.md, rule 6).
 
 **Dependencies.** neverthrow for `Result`, `@sindresorhus/fnv1a` for the index hash, and the game data from
