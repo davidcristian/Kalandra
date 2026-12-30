@@ -14,6 +14,8 @@ let main: FakeMain;
 let browser: FakeBrowser;
 /** Each WebSocket that a page opened. */
 let sockets: Array<{ url: string; protocols: string | string[] }> = [];
+/** Ends the WebSocket that a page opened last, as the browser does. */
+let endSocket: (code: number) => void = () => {};
 
 /** Opens an address in a tab and starts the page as main.ts does. Resolves its modules, its window and what it shows. */
 async function start(address: string) {
@@ -31,8 +33,12 @@ async function start(address: string) {
     "WebSocket",
     class {
       onopen: (e: Event) => void = () => {};
+      onclose: (e: { code: number }) => void = () => {};
       constructor(url: string, protocols: string | string[]) {
         sockets.push({ url, protocols });
+        endSocket = (code) => {
+          this.onclose({ code });
+        };
         if (!main.accepts(url, protocols)) return;
         queueMicrotask(() => {
           this.onopen(new Event("open"));
@@ -63,6 +69,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -113,6 +120,79 @@ describe("a page in a browser", () => {
     expect((await start("/#code=code-1")).shown).toEqual([]);
     expect((await start("/")).shown).toEqual([NO_ACCESS]);
   });
+});
+
+describe("an open page in a browser", () => {
+  /** Restarts Kalandra, whose new run accepts only its own key. */
+  function restart() {
+    main = new FakeMain("key-of-the-second-run");
+    main.codes.add("code-2");
+    browser.main = main;
+  }
+
+  it("loads again when another tab stores the key of a new link, and for nothing else", async () => {
+    const { tab } = await start("/#code=code-1");
+    const { localStorage } = browser.openTab("/");
+    localStorage.setItem("kalandra-run", main.key);
+    localStorage.setItem("other", "key-of-the-second-run");
+    expect(tab.reloads).toBe(0);
+    localStorage.setItem("kalandra-run", "key-of-the-second-run");
+    expect(tab.reloads).toBe(1);
+  });
+
+  /** Opens the page with a connection, and returns how many more it opens in each of the next seconds. */
+  async function connect() {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { ownServer, tab } = await start("/#code=code-1");
+    const ended = vi.fn();
+    ownServer.ownSocket("/events", { onclose: ended });
+    const inSeconds = async (count: number) => {
+      const before = sockets.length;
+      for (let second = 0; second < count; second++) {
+        vi.advanceTimersByTime(1000);
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      return sockets.length - before;
+    };
+    return { tab, ended, inSeconds };
+  }
+
+  it("loads again when its connection ends and main no longer accepts its key", async () => {
+    const { tab, ended, inSeconds } = await connect();
+    restart();
+    endSocket(1006);
+    expect(ended).toHaveBeenCalledOnce();
+    expect(await inSeconds(1)).toBe(0);
+    expect(tab.reloads).toBe(1);
+  });
+
+  it("opens no connection while Kalandra does not run, and one when it answers again", async () => {
+    const { tab, inSeconds } = await connect();
+    const failed = vi
+      .spyOn(tab, "fetch")
+      .mockRejectedValue(new TypeError("Failed to fetch"));
+    endSocket(1006);
+    expect(await inSeconds(3)).toBe(0);
+    expect(failed).toHaveBeenCalledTimes(3);
+    failed.mockResolvedValue(new Response(null, { status: 500 }));
+    expect(await inSeconds(2)).toBe(0);
+    failed.mockRestore();
+    expect(await inSeconds(3)).toBe(1);
+    expect(sockets.at(-1)).toEqual(sockets[0]);
+    endSocket(1006);
+    expect(await inSeconds(3)).toBe(1);
+    expect(tab.reloads).toBe(0);
+  });
+
+  it.each([1000, 1001, 1005])(
+    "stays closed after main ended the connection with %d",
+    async (code) => {
+      const { tab, inSeconds } = await connect();
+      endSocket(code);
+      expect(await inSeconds(3)).toBe(0);
+      expect(tab.reloads).toBe(0);
+    },
+  );
 });
 
 describe("the page of one of main's windows", () => {

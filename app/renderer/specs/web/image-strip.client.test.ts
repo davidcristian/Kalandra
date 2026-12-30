@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { defineComponent, h, reactive } from "vue";
+import { defineComponent, h, nextTick, reactive, shallowReactive } from "vue";
 import { FakeDocument, FakeInput } from "@specs/fake-input";
 import { createApp, descendants, fakeNode } from "@specs/fake-page";
 import { present } from "@specs/present";
@@ -46,17 +46,40 @@ function strip(wmId: number): ImageStripWidget {
   };
 }
 
-it("adds a picked image to the strip whose button was clicked, with two strips in edit mode", async () => {
+/** Shows the strips, which a test can replace, and returns the page. */
+async function show(strips: ImageStripWidget[]) {
   vi.stubGlobal("document", new FakeDocument());
   setupTests();
-  const strips = [reactive(strip(4)), reactive(strip(7))];
   const app = createApp(() =>
-    strips.map((config) => h(WidgetImageStrip, { config })),
+    strips.map((config) => h(WidgetImageStrip, { config, key: config.wmId })),
   );
   app.use(await init("en"));
   app.provide<Partial<WidgetManager>>("wm", {});
   const body = fakeNode("body");
   app.mount(body);
+  return { app, body };
+}
+
+it("adds a picked image to the strip of the settings that another page saved meanwhile", async () => {
+  const first = reactive(strip(4));
+  const strips = shallowReactive([first]);
+  const { app, body } = await show(strips);
+  strips[0] = reactive(strip(4));
+  await nextTick();
+
+  const field = descendants(body).find(({ props }) => props.type === "file");
+  await (present(field) as FakeInput).pick(new File(["image"], "map.png"));
+
+  await vi.waitFor(() => {
+    expect(strips[0].images).toEqual([{ id: 1, url: "map.png" }]);
+  });
+  expect(first.images).toEqual([]);
+  app.unmount();
+});
+
+it("adds a picked image to the strip whose button was clicked, with two strips in edit mode", async () => {
+  const strips = [reactive(strip(4)), reactive(strip(7))];
+  const { app, body } = await show(strips);
 
   const labels = descendants(body).filter((node) => node.tag === "label");
   expect(labels).toHaveLength(2);

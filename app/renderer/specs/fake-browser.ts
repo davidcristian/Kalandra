@@ -39,8 +39,13 @@ export class FakeMain {
   }
 }
 
+type StorageListener = (event: { key: string; newValue: string }) => void;
+
 /** Stands in for a browser at the address of `main`, which a test can replace as a new run of Kalandra does. */
 export class FakeBrowser {
+  /** What each tab does when another one stores something. */
+  private readonly listeners = new Map<object, StorageListener>();
+
   /** What the browser stores for the address, or null when it stores nothing and throws. */
   storage: Map<string, string> | null = new Map();
 
@@ -48,16 +53,28 @@ export class FakeBrowser {
 
   /** Returns the window of a new tab, or of one that loads again, with the entries of its history. */
   openTab(address: string) {
-    const history = [new URL(address, "http://127.0.0.1:4321")];
+    const load = (to: string, base: URL | string | undefined) =>
+      Object.assign(new URL(to, base), {
+        reload: () => {
+          tab.reloads += 1;
+        },
+      });
+    const history = [load(address, "http://127.0.0.1:4321")];
     const storageNow = () => this.storage;
-    return {
+    const { listeners } = this;
+    const tab = {
+      /** How often the page loaded itself again, which this tab only counts. */
+      reloads: 0,
       entries: history,
+      addEventListener: (_name: "storage", listener: StorageListener) => {
+        listeners.set(tab, listener);
+      },
       get location() {
         return history[history.length - 1];
       },
       history: {
         replaceState: (_state: unknown, _title: string, path: string) => {
-          history.push(new URL(path, history.pop()));
+          history.push(load(path, history.pop()));
         },
       },
       get localStorage() {
@@ -65,11 +82,17 @@ export class FakeBrowser {
         if (!storage) throw new Error("The storage is off");
         return {
           getItem: (name: string) => storage.get(name) ?? null,
-          setItem: (name: string, text: string) => storage.set(name, text),
+          setItem: (name: string, text: string) => {
+            storage.set(name, text);
+            for (const [other, listener] of listeners) {
+              if (other !== tab) listener({ key: name, newValue: text });
+            }
+          },
         };
       },
       fetch: async (path: string, init?: RequestInit) =>
         await this.main.answer(path, init),
     };
+    return tab;
   }
 }

@@ -119,8 +119,9 @@ if (props.config.wmFlags[0] === "uninitialized") {
   }); // Nothing waits for the widget to show
 }
 
-const { failed, addImage } = useImageImport(props.config, (file) =>
-  Host.importFile(file),
+const { failed, addImage } = useImageImport(
+  () => props.config,
+  (file) => Host.importFile(file),
 );
 
 async function handleFile(e: Event) {

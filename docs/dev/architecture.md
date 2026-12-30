@@ -186,7 +186,7 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    (`loadForLang()`). A file that the server does not return fails the start with the file's name and status.
 4. `app/renderer/src/main.ts` runs the start steps through `startApp()` in `app/renderer/src/web/startup.ts`: the key of a browser (`takeKey()`); the config;
    `connectParserSettings()` and `connectTradeLists()`, which pass the parser its settings and the data loader the
-   trade site's lists, since neither imports `src/web/`; the UI text; the game data; and the `/events` socket. When
+   trade site's lists, since neither imports `src/web/`; the UI text; the game data; and the `/events` socket, whose connection the page does not wait for. When
    one fails, the page logs the error to the console and shows `Kalandra cannot start` with the error and what to
    do in place of the app, or after a 403 on `/config` how to get access. The text is English only, because `app_i18n.json` is one of the files whose load can
    fail. Only a browser tab shows it: main attaches the overlay window to the game when the page sends

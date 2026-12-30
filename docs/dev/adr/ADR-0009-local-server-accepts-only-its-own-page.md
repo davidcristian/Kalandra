@@ -71,7 +71,8 @@ cookie to every port of a host, and a header only with the request that names it
 - **The page in a browser** keeps the key in `localStorage`, which a browser separates by host and port. `own-server.ts`
   sends every request to main and adds the header. A page can set no header on a WebSocket, so `ownSocket()` names the
   protocol `kalandra-run` and then the key, and main's answer names only the first. An `<img>` cannot send a header
-  either, so `ownImage()` fetches an uploaded image and gives the `<img>` a `blob:` address. ESLint fails on another
+  either, so `ownImage()` fetches an uploaded image and gives the `<img>` a `blob:` address. An open page loads again when
+  another tab stores a new key, and when its WebSocket closes and main returns 403 for its key, so it never shows old settings. ESLint fails on another
   `fetch` or WebSocket in `app/renderer/src/`.
 
 ## Consequences

@@ -13,6 +13,7 @@ describe("startApp", () => {
     vi.stubGlobal("window", {
       location: { hash: "", pathname: "/" },
       localStorage: { getItem: () => null },
+      addEventListener: () => undefined,
     });
     shown = [];
     logged = [];

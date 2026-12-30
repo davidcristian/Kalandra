@@ -16,7 +16,10 @@ afterEach(() => {
 });
 
 function addTo(config: { images: Array<{ id: number; url: string }> }) {
-  return useImageImport(config, (file) => Host.importFile(file));
+  return useImageImport(
+    () => config,
+    (file) => Host.importFile(file),
+  );
 }
 
 const strip = () => ({ images: [{ id: 1, url: "9b1c.png" }] });

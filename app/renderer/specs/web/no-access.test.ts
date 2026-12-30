@@ -13,6 +13,7 @@ async function startWith(status: number): Promise<string> {
   vi.stubGlobal("window", {
     location: { hash: "", pathname: "/" },
     localStorage: { getItem: () => null },
+    addEventListener: () => undefined,
     fetch: async () => new Response(null, { status }),
   });
   const shown: string[] = [];

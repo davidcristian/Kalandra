@@ -26,7 +26,7 @@ async function start() {
   const i18nPlugin = await I18n.init(AppConfig().language);
   await Data.init(AppConfig().language);
   convertMapCheckMarks();
-  await Host.init();
+  void Host.init(); // It never rejects, and Host keeps what the page sends until the connection opens
 
   watch(
     () => AppConfig().language,

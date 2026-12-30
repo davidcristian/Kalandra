@@ -163,7 +163,9 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
   1005, and main treats the reopened socket as a new client and the last active one. The page does not send its
   `HostConfig` again: main keeps it for its whole run, and a main that starts again opens a new page, which sends
   its own. The page clears `Host.logs` when the socket opens, so the history main sends to the new client replaces
-  the page's copy rather than repeating it.
+  the page's copy rather than repeating it. `Host` also reads the config again then, and passes it on as `config-changed` when another page saved one meanwhile. A page in a
+  browser loads again when main no longer accepts its key, or when another tab of that browser opened a new link. It asks main with a `HEAD` of `/config` before each new
+  connection, since Firefox lets a new WebSocket to the same host wait up to a minute after failed ones, also in other tabs.
 - `Host.sendEvent()` keeps the events sent before `init()` or after the socket's close event, and sends them in
   order when the socket opens. It keeps at most `QUEUED_EVENTS` (100) and drops the oldest past that with a console
   warning. After a close with code 1000, 1001 or 1005, which Sockette does not reopen, no event reaches main. An
