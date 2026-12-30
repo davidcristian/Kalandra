@@ -49,8 +49,9 @@ that a buyer can still fill, the search finds only items with the same one empty
 to leave that out.
 
 The price check opens on the **Base item** tab for a magic item that has one. The estimated value then comes from magic
-items of the same base and of your item level or more, by the modifiers of tier 1 and 2. A modifier of a worse tier does not
-count there. If it should, or if the line shows too few listings, click **Pseudo**, then **Search**, to compare the item on
+items of the same base and of your item level or more, by the modifiers of tier 1 and 2 and by each modifier that Kalandra also
+turns on in **Pseudo** as one of the stats above, at any tier. Another modifier of a worse tier does not count there, such as Life, a
+resistance or a weapon's damage. If it should, or if the line shows too few listings, click **Pseudo**, then **Search**, to compare the item on
 any base. [Stash prices](/stash-prices#how-the-items-are-priced) always use the **Pseudo** filters, so their price can differ.
 
 On the **Pseudo** tab, a magic jewel is searched with all its modifiers on, since they are all that sets its price.

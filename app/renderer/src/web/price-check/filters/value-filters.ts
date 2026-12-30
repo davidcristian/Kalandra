@@ -154,6 +154,11 @@ function isBestArmourMana(filter: StatFilter, item: ParsedItem): boolean {
   );
 }
 
+/** Searches Spirit from the item's roll up: skills reserve fixed amounts, so an item with a point less sells for much less. */
+function searchWholeSpirit({ statRef, roll }: StatFilter): void {
+  if (statRef === SPIRIT && roll) roll.min = roll.default.min = roll.value;
+}
+
 /** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
 function isMagicJewel(item: ParsedItem): boolean {
   return (
@@ -221,10 +226,7 @@ export function enableValuableFilters(
     ) {
       filter.disabled = false;
     }
-    // Skills reserve fixed amounts of Spirit, so an item with a point less sells for much less
-    if (filter.statRef === SPIRIT && filter.roll) {
-      filter.roll.min = filter.roll.default.min = filter.roll.value;
-    }
+    searchWholeSpirit(filter);
   }
   // The skill that a wand or staff grants names its base and says nothing about its modifiers
   if (
@@ -238,6 +240,28 @@ export function enableValuableFilters(
   // After the check above, since an attribute alone says too little about a ring
   for (const filter of filters) {
     if (isBestRingAttribute(filter, item)) filter.disabled = false;
+  }
+}
+
+/**
+ * Turns on, in the Base item tab of a magic item, the modifiers that `enableValuableFilters` turned on in its Pseudo tab.
+ * Not those of a jewel: its search on that tab turns on every modifier.
+ */
+export function enableValuableOfBase(
+  baseItem: StatFilter[],
+  pseudo: StatFilter[],
+  item: ParsedItem,
+): void {
+  if (item.rarity !== ItemRarity.Magic || isMagicJewel(item)) return;
+  const valuable = new Set(
+    pseudo
+      .filter((filter) => !filter.disabled && isValuable(filter, item))
+      .map(({ statRef }) => statRef),
+  );
+  for (const filter of baseItem) {
+    if (!isShownExplicit(filter) || !valuable.has(filter.statRef)) continue;
+    filter.disabled = false;
+    searchWholeSpirit(filter);
   }
 }
 

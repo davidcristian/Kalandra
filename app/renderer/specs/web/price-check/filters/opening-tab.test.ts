@@ -61,7 +61,7 @@ describe("the tab that the price check window opens with", () => {
     expect(opened(text).active).toBe(tab);
   });
 
-  it("searches a magic ring by its base, item level, rarity and empty suffix", () => {
+  it("searches a magic ring by its base, item level, rarity, attack damage of tier 3 and empty suffix", () => {
     const { item, preset } = opened(
       MagicGoldRing.rawText.replace(/\{ Suffix[^]*$/, ""),
     );
@@ -79,6 +79,7 @@ describe("the tab that the price check window opens with", () => {
         .map(({ id }) => id),
     ).toEqual([
       "implicit.stat_3917489142",
+      "explicit.stat_3032590688",
       "pseudo.pseudo_number_of_empty_suffix_mods",
     ]);
   });

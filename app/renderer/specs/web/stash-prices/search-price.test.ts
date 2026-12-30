@@ -102,7 +102,7 @@ describe("a second fetch without a readable listing", () => {
   });
 });
 
-it("prices a magic item from listings of its category and rarity with the same empty suffix", async () => {
+it("prices a magic item from listings of its category and rarity with its valuable modifier and the same empty suffix", async () => {
   item = parseClipboard(
     MagicGoldRing.rawText.replace(/\{ Suffix[^]*$/, ""),
   )._unsafeUnwrap();
@@ -127,12 +127,28 @@ it("prices a magic item from listings of its category and rarity with the same e
       }),
     ],
   };
+  const attackDamage = {
+    type: "and",
+    filters: expect.arrayContaining([
+      expect.objectContaining({
+        id: "explicit.stat_3032590688",
+        disabled: false,
+      }),
+    ]),
+  };
   expect(site?.searched).toMatchObject({
     query: {
       filters: { type_filters: { filters: typeFilters } },
-      stats: expect.arrayContaining([expect.objectContaining(emptySuffix)]),
+      stats: expect.arrayContaining([
+        expect.objectContaining(attackDamage),
+        expect.objectContaining(emptySuffix),
+      ]),
     },
   });
+  expect(site?.searched).not.toHaveProperty("query.type");
+  expect(site?.searched).not.toHaveProperty(
+    "query.filters.type_filters.filters.ilvl",
+  );
 });
 
 describe("the search fails", () => {

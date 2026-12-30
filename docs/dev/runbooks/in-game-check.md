@@ -134,7 +134,7 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
   The file's categories are in `app/renderer/public/data/namespaceMap.json`. With "Show an estimated
   value (experimental)" on in Settings, Price check, as it is by default, a normal, magic or
   rare item searches at once, a rare with its valuable stats such as crit ticked, a magic one
-  with **Magic** on and on its **Base item** tab if it has one, and the
+  with **Magic** on and on its **Base item** tab if it has one, such stats ticked there too, and the
   line "Estimated value:" over the listings shows a price, a range and a reliability, or "too few
   listings" ([suggested-price.md](../../suggested-price.md)). Keep Ctrl held and move
   the cursor into the window: it takes focus, and Ctrl can be released. Release Ctrl and move the

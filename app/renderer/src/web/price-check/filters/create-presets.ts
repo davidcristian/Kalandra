@@ -9,7 +9,7 @@ import { hasCraftingValue, likelyFinishedItem } from "./common";
 import { createUniquePresets, PRESET_UNIQUES } from "./create-unique-filters";
 import { totalResistanceOfBase } from "./base-item-resistance";
 import { isFracturedBase } from "./fractured-base";
-import { enableBaseItemLevel } from "./value-filters";
+import { enableBaseItemLevel, enableValuableOfBase } from "./value-filters";
 
 export function createPresets(
   item: ParsedItem,
@@ -81,6 +81,9 @@ export function createPresets(
       opts.searchStatRange,
     ),
   };
+  if (opts.valuableSelected) {
+    enableValuableOfBase(baseItemPreset.stats, pseudoPreset.stats, item);
+  }
 
   const sellsAsBase =
     opts.valuableSelected && isFracturedBase(item, baseItemPreset.stats);
