@@ -51,16 +51,22 @@ export function useTradeApi() {
     return out;
   });
 
+  /** Drops the shown results and those of a search that still runs. */
+  function clear() {
+    searchId += 1;
+    error.value = null;
+    searchResult.value = null;
+    fetchResults.value = [];
+  }
+
   async function search(
     filters: ItemFilters,
     stats: StatFilter[],
     item: ParsedItem,
   ) {
-    searchId += 1;
+    clear();
     const _searchId = searchId;
     try {
-      error.value = null;
-      searchResult.value = null;
       const _fetchResults: PricingResult[] = shallowReactive([]);
       fetchResults.value = _fetchResults;
 
@@ -133,5 +139,5 @@ export function useTradeApi() {
     }
   }
 
-  return { error, searchResult, groupedResults, search };
+  return { error, searchResult, groupedResults, search, clear };
 }

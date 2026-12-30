@@ -28,13 +28,17 @@ export function useBulkApi() {
   const error = shallowRef<string | null>(null);
   const result = shallowRef<BulkSearchExtended | null>(null);
 
-  async function search(item: ParsedItem, filters: ItemFilters) {
+  /** Drops the shown result and that of a search that still runs. */
+  function clear() {
     searchId += 1;
+    error.value = null;
+    result.value = null;
+  }
+
+  async function search(item: ParsedItem, filters: ItemFilters) {
+    clear();
     const _searchId = searchId;
     try {
-      error.value = null;
-      result.value = null;
-
       // override, because at league start many players set wrong price, and this breaks optimistic search
       let have;
       switch (item.info.refName) {
@@ -126,20 +130,22 @@ export function useBulkApi() {
     return { listed: _result, load };
   }
 
-  return { error, result, search };
+  return { error, result, search, clear };
 }
 
-/** Returns the rows of the shown tab, and loads the tab when the first search left it out. */
+/** Returns the rows of the shown tab. Once `canLoad` is true, a shown tab that the first search left out loads. */
 export function useShownRows(
   result: Readonly<Ref<BulkSearchExtended | null>>,
   selected: Readonly<Ref<keyof BulkSearchExtended>>,
-  ready: Readonly<Ref<boolean>>,
+  canLoad: Readonly<Ref<boolean>>,
 ) {
-  const shown = computed(() =>
-    ready.value ? result.value?.[selected.value] : undefined,
-  );
+  const shown = computed(() => result.value?.[selected.value]);
   // Runs after the window updates, so a new result's tab is selected before it loads
-  watch(shown, (tab) => tab?.load(), { flush: "post" });
+  watch(
+    () => (canLoad.value ? shown.value : undefined),
+    (tab) => tab?.load(),
+    { flush: "post" },
+  );
 
   return computed(() => {
     const rows = new Array<PricingResult | undefined>(SHOWN_ROWS);

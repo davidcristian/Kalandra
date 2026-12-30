@@ -103,6 +103,26 @@ describe("useBulkApi", () => {
     expect(bulk.result.value?.xchgStable.listed.value?.total).toBe(30);
   });
 
+  it("shows neither the result nor the error of a search that was cleared", async () => {
+    const shown = search(bulk, "shown");
+    held[0].resolve(withoutExalted());
+    await shown;
+    bulk.clear();
+    expect(bulk.result.value).toBeNull();
+
+    const answered = search(bulk, "answered");
+    bulk.clear();
+    held[1].resolve(withoutExalted());
+    await answered;
+    expect(bulk.result.value).toBeNull();
+
+    const failed = search(bulk, "failed");
+    bulk.clear();
+    held[2].reject(new Error("Rate limit exceeded"));
+    await failed;
+    expect(bulk.error.value).toBeNull();
+  });
+
   it("subtracts the total of a tab loaded later from the Divine Orb tab", async () => {
     const current = search(bulk, "league");
     held[0].resolve(withoutExalted());
@@ -231,7 +251,7 @@ describe("useShownRows", () => {
   let bulk: ReturnType<typeof useBulkApi>;
   let held: Answer[];
   let selected: ShallowRef<keyof BulkSearchExtended>;
-  let ready: ShallowRef<boolean>;
+  let canLoad: ShallowRef<boolean>;
   let rows: ComputedRef<Array<PricingResult | undefined>>;
 
   beforeEach(() => {
@@ -239,8 +259,8 @@ describe("useShownRows", () => {
     held = holdSearches();
     bulk = useBulkApi();
     selected = shallowRef("xchgChaos");
-    ready = shallowRef(true);
-    rows = useShownRows(bulk.result, selected, ready);
+    canLoad = shallowRef(true);
+    rows = useShownRows(bulk.result, selected, canLoad);
   });
 
   it("loads a tab that the first search left out when it is shown", async () => {
@@ -256,22 +276,27 @@ describe("useShownRows", () => {
     expect(rows.value[0]).toEqual(LISTING);
   });
 
-  it("loads the shown tab only once the results show", async () => {
-    ready.value = false;
-    selected.value = "xchgExalted";
+  it("shows the rows at once, and loads a tab that the first search left out only once it may", async () => {
+    canLoad.value = false;
     const current = search(bulk, "league");
-    held[0].resolve(withoutExalted());
+    held[0].resolve([
+      offers("divine", 30),
+      null,
+      offers("chaos", 7, [LISTING]),
+    ]);
     await current;
     await settle();
+    expect(rows.value[0]).toEqual(LISTING);
 
+    selected.value = "xchgExalted";
+    await settle();
     expect(held).toHaveLength(1);
     expect(rows.value[0]).toBeUndefined();
 
-    ready.value = true;
+    canLoad.value = true;
     await settle();
     held[1].resolve([offers("exalted", 12, [LISTING])]);
     await settle();
-
     expect(rows.value[0]).toEqual(LISTING);
   });
 

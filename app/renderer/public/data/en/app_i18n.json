@@ -385,8 +385,6 @@
     "gem_sockets": "Gem Sockets",
     "quality": "Quality",
     "graph_7d": "Last 7 days",
-    "getting_price": "Getting price {0}",
-    "getting_price_from": "from poe.ninja …",
     "you_have": "You have",
     "stack": "Stack",
     "fix_complex_query": "Click Browser to sign in to the trade site in the built-in browser, then click Retry",

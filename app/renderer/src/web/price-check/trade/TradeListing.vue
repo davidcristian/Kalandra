@@ -121,7 +121,6 @@ import { builtInBrowserLink, searchPage } from "./trade-page";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
-import { artificialSlowdown } from "./artificial-slowdown";
 import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import TradeItem from "./TradeItem.vue";
@@ -129,8 +128,6 @@ import { useTradeApi } from "./trade-api";
 import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ExtractionValue from "./ExtractionValue.vue";
 import SuggestedPrice from "./SuggestedPrice.vue";
-
-const slowdown = artificialSlowdown(900);
 
 // Empty rows keep the height while a search loads, and as many as this fit in .trade-results without scrolling
 const MIN_ROWS = 17;
@@ -160,15 +157,9 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => priceCheckConfig());
-    watch(
-      () => props.item,
-      (item) => {
-        slowdown.reset(item);
-      },
-      { immediate: true },
-    );
-
-    const { error, searchResult, groupedResults, search } = useTradeApi();
+    const { error, searchResult, groupedResults, search, clear } =
+      useTradeApi();
+    watch(() => props.item, clear);
 
     const showBrowser = injectShowBrowser();
 
@@ -189,13 +180,12 @@ export default defineComponent({
       listings: groupedResults,
       listingsLoading: computed(
         () =>
-          !slowdown.isReady.value ||
           !searchResult.value ||
           (searchResult.value.result.length > 0 &&
             groupedResults.value.length === 0),
       ),
       groupedResults: computed(() => {
-        const rows = slowdown.isReady.value ? groupedResults.value : [];
+        const rows = groupedResults.value;
         const empty = Math.max(0, MIN_ROWS - rows.length);
         return [...rows, ...Array<undefined>(empty)];
       }),

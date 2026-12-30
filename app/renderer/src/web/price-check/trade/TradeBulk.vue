@@ -171,7 +171,8 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import { useBulkApi, useShownRows } from "./bulk-api";
 
-const slowdown = artificialSlowdown(900);
+// How long an item shows before a tab sends a request of its own, so items passed quickly send one each
+const itemWait = artificialSlowdown(900);
 
 export default defineComponent({
   components: { OnlineFilter, TradeLinks, UiErrorBox },
@@ -187,7 +188,7 @@ export default defineComponent({
   },
   setup(props) {
     const widget = computed(() => priceCheckConfig());
-    const { error, result, search } = useBulkApi();
+    const { error, result, search, clear } = useBulkApi();
 
     const showBrowser = injectShowBrowser();
 
@@ -201,7 +202,8 @@ export default defineComponent({
     watch(
       () => props.item,
       (item) => {
-        slowdown.reset(item);
+        clear();
+        itemWait.reset(item);
       },
       { immediate: true },
     );
@@ -209,7 +211,7 @@ export default defineComponent({
     const selectedResults = useShownRows(
       result,
       selectedCurr,
-      slowdown.isReady,
+      itemWait.isReady,
     );
 
     watch(result, () => {

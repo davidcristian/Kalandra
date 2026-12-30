@@ -181,6 +181,26 @@ describe("useTradeApi", () => {
     expect(rows()).toEqual([["newer-listing", 1]]);
   });
 
+  it("drops the rows, the total and a search that still runs when it is cleared", async () => {
+    const heldListings = Promise.withResolvers<PricingResult[]>();
+    saveSearch("shown", [listingOf("shown-listing")]);
+    saveSearch("held", [listingOf("held-listing")]);
+    site.held.set("held", heldListings.promise);
+
+    await search("shown");
+    expect(rows()).toHaveLength(1);
+    api.clear();
+    expect(api.searchResult.value).toBeNull();
+    expect(rows()).toEqual([]);
+
+    const running = search("held");
+    api.clear();
+    heldListings.resolve([listingOf("held-listing")]);
+    await running;
+    expect(api.searchResult.value).toBeNull();
+    expect(rows()).toEqual([]);
+  });
+
   describe("with the answers of the trade site", () => {
     beforeEach(async () => {
       await init("en");

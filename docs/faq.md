@@ -80,9 +80,8 @@ harmful code.
 
 The price estimate comes from Kalandra's own price service at `kalandra.ashoal.com`. Once an hour, the service reads
 poe.ninja's economy data and builds one price file per league. Kalandra downloads that file and never contacts
-poe.ninja itself, so an estimate can be more than an hour old. The price check shows "Getting price from poe.ninja …"
-before the estimate appears, because the numbers are poe.ninja's. [Price check](/price-check) describes the estimate
-and lists when none shows.
+poe.ninja itself, so an estimate can be more than an hour old. [Price check](/price-check) describes the estimate and
+lists when none shows.
 
 ## Price check
 

@@ -256,8 +256,6 @@
     "gem_level": "レベル",
     "quality": "品質",
     "graph_7d": "過去7日間",
-    "getting_price": "価格取得中 {0}",
-    "getting_price_from": "poe.ninjaから…",
     "you_have": "既に所持しています",
     "stack": "スタック"
   },
