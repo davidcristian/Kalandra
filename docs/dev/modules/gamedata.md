@@ -56,7 +56,7 @@ Git has only `data/vendor/config.json` and the `.gitkeep` files that keep the em
 
 **The game export.** The export tool is the npm package `pathofexile-dat` from
 [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Version 16.1.1 exported the current game on
-23 Dec 2026. Run it from `data/vendor/`:
+30 Dec 2026. Run it from `data/vendor/`:
 
 ```sh
 npx -y pathofexile-dat@16.1.1

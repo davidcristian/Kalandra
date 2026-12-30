@@ -17,6 +17,7 @@ export default {
   TALISMAN_TIER: 'Talisman Tier: ',
   GEM_LEVEL: 'Level: ',
   STACK_SIZE: 'Stack Size: ',
+  EXPEDITION_REWARD: 'x ',
   SOCKETS: 'Sockets: ',
   QUALITY: 'Quality: ',
   PHYSICAL_DAMAGE: 'Physical Damage: ',

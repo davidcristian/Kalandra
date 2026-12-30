@@ -17,6 +17,7 @@ export default {
   TALISMAN_TIER: 'タリスマンティア: ',
   GEM_LEVEL: 'レベル: ',
   STACK_SIZE: 'スタック数: ',
+  EXPEDITION_REWARD: 'x ',
   SOCKETS: 'ソケット: ',
   QUALITY: '品質: ',
   PHYSICAL_DAMAGE: '物理ダメージ: ',

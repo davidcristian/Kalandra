@@ -24,7 +24,7 @@ On Linux and macOS, create it with `python3.12 -m venv .venv` and use `.venv/bin
 
 The build reads an export of the game's files in `data/vendor/`. The export tool is the npm package `pathofexile-dat`
 from [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer), and version 16.1.1 exported the current game
-on 23 Dec 2026. From `data/vendor/`:
+on 30 Dec 2026. From `data/vendor/`:
 
 ```bash
 npx -y pathofexile-dat@16.1.1

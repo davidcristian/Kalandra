@@ -2201,6 +2201,16 @@ RareWand.rarity = ItemRarity.Rare;
 RareWand.itemLevel = 81;
 // #endregion RareWand
 
+// #region WandOfTheSanguar
+// No copied text exists here: this is RareWand with a suffix replaced by the one
+// that Essence of the Sanguar adds, whose name and text are in the game data.
+export const WandOfTheSanguar = itemWithLine(
+  RareWand,
+  '{ Suffix Modifier "of Rot" (Tier: 2) }\n33(31-37)% increased Decay inflicted',
+  '{ Suffix Modifier "of the Sanguar" (Tier: 1) }\nEmpowered Spells are Corrupting',
+);
+// #endregion WandOfTheSanguar
+
 // #region RareRubyRing
 export const RareRubyRing = new TestItem(`Item Class: Rings
 Rarity: Rare
@@ -2407,6 +2417,64 @@ Place this item into the belt womb on the Genesis Tree. Right click to retrieve 
 Wombgift.category = ItemCategory.Wombgift;
 Wombgift.itemLevel = 65;
 // #endregion Wombgift
+
+// #region Headhunter
+// Copied by a player for a bug report
+export const Headhunter = new TestItem(`Item Class: Belts
+Rarity: Unique
+Headhunter
+Heavy Belt
+--------
+Requires: Level 50
+--------
+Item Level: 83
+--------
+{ Enhancement }
+When stealing Slow Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds
+--------
+{ Implicit Modifier }
+21(20-30)% increased Stun Threshold
+{ Implicit Modifier — Charm }
+Has 2(1-2) Charm Slots
+--------
+{ Unique Modifier — Life }
++52(40-60) to maximum Life
+{ Unique Modifier — Attribute }
++11(10-20) to Strength
+{ Unique Modifier — Attribute }
++20(10-20) to Dexterity
+{ Unique Modifier }
+When you kill a Rare monster, you gain its Modifiers for 60 seconds
+--------
+"A man's soul rules from a cavern of bone, learns and
+judges through flesh-born windows. The heart is meat.
+The head is where the Man is."
+- Lavianga, Advisor to Kaom
+--------
+Corrupted
+--------
+Note: ~b/o 390 divine
+`);
+Headhunter.category = ItemCategory.Belt;
+Headhunter.rarity = ItemRarity.Unique;
+Headhunter.itemLevel = 83;
+// #endregion Headhunter
+
+// #region EssenceOfTheSanguar
+// No copied text exists here: this is written by hand in the format of other stackable currency.
+export const EssenceOfTheSanguar = new TestItem(`Item Class: Stackable Currency
+Rarity: Currency
+Essence of the Sanguar
+--------
+Stack Size: 1/10
+--------
+Right click this item then left click a valid item to apply it.
+`);
+EssenceOfTheSanguar.category = ItemCategory.Currency;
+EssenceOfTheSanguar.rarity = undefined;
+EssenceOfTheSanguar.info.refName = "Essence of the Sanguar";
+EssenceOfTheSanguar.stackSize = { value: 1, max: 10 };
+// #endregion EssenceOfTheSanguar
 
 // #region RareMinionAmulet
 export const RareMinionAmulet = new TestItem(`Item Class: Amulets

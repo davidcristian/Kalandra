@@ -3,7 +3,7 @@
 **Status:** never attempted
 **Needs:** Path of Exile 2 on Windows
 **Origin:** [app/AGENTS.md](../../../../app/AGENTS.md#checks)
-**Verified:** 2026-10-27
+**Verified:** 2026-12-30
 
 The parser case rule in app/AGENTS.md says a parser case is the item text copied from the game. Neither
 `app/renderer/specs/` nor the git history holds a copy of the items below, so their cases in
@@ -21,6 +21,7 @@ copies, and one copy serves both tasks.
 | A rare jewel and a magic jewel | `RareJewel`, `MagicJewel` |
 | A crossbow with an increased Reload Speed modifier | `ReloadSpeedCrossbow` |
 | A Temple Tablet | `TempleTablet` |
+| An Essence of the Sanguar, and a wand with the modifier it adds, `Empowered Spells are Corrupting` | `EssenceOfTheSanguar`, `WandOfTheSanguar` |
 | A life flask and a mana flask | nothing: a new case each, which the poedb flask case in `specs/web/item-check.test.ts` then reads in place of the bases of the item data |
 | The boots or helmet with a keystone rune, and the Flesh Crucible, of [019](019-keystone-lines.md) | `KeystoneRuneLine`, `RandomKeystoneLine` |
 | In Russian: a rare and a normal Irradiated Tablet | `RuIrradiatedTablet`, `RuNormalIrradiatedTablet` |
@@ -59,3 +60,4 @@ by hand. Each runs through `parseClipboard` in the suite that read the case it r
   report to Exiled Exchange 2, so the table no longer lists it.
 - 2026-10-27: Added the life and mana flask. No copied flask text exists, so the poedb flask case
   reads the flask bases of the item data.
+- 2026-12-30: Added the Essence of the Sanguar and its wand, which came with the game data of that day.

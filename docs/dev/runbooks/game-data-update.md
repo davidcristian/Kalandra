@@ -20,7 +20,7 @@ This repo installs nothing below; each item names the file that expects it.
   value is a Steam install folder on Windows.
 - The export tool, the npm package `pathofexile-dat` from
   [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Step 1 runs version 16.1.1, which exported the
-  current game on 23 Dec 2026, through `npx`, which downloads it.
+  current game on 30 Dec 2026, through `npx`, which downloads it.
 - Node.js on the PATH, for `npx` in step 1 and for `cloudscraper` in `src/providers/trade_api.py`.
 - Python 3.12 and the packages in `tools/gamedata/requirements.txt`, installed into `tools/gamedata/.venv` as
   [gamedata.md](../modules/gamedata.md#setup) says. The steps below write `python` for that Python.
@@ -38,7 +38,7 @@ grep -c '%NOT_FOUND%' app/renderer/public/data/en/items.ndjson
 grep -c '"map"' app/renderer/public/data/en/items.ndjson
 ```
 
-On 23 Dec 2026 the last two print 975 and 16.
+On 30 Dec 2026 the last two print 627 and 16.
 
 ## Steps
 
@@ -145,11 +145,12 @@ On 23 Dec 2026 the last two print 975 and 16.
 | `FileNotFoundError` for `data/vendor/tables/<Language>/<Table>.json` | the export did not write that table | read the export's own output in step 1, and check the table and `translations` in `config.json` |
 | `FileNotFoundError` for `data/vendor/files/data@StatDescriptions@<name>.csd` | the export did not write that stat description file | check `files` in `config.json` against `STAT_DESCRIPTION_FILES` in `src/constants/filenames.py` |
 | `Rate limited 4 times, gave up on: <url>` during step 2 | the trade site returned 429 for the request and its three retries; that file kept its old copy | run step 2 again only after the seconds in the last `Waiting <seconds> seconds for the rate limit of: <url>` line have passed, and never in a loop |
+| `No base item for the exchange entry <name>` during a build | the trade site lists an item that the export does not have, so the data gets no such item | run step 1 on the current game; if the line stays, name the item in the summary of the update |
 | `FileNotFoundError` for `data/json/<lang>/<name>.json` during a build | the trade data was never pulled for that language | run step 2 |
 | `KeyError` from `use_game_store` in `src/services/client_strings_builder.py` | the patch renamed or removed a `ClientStrings` id the tool reads | find the entry with that id in `src/constants/client_string_data.py` and change it to the new id |
 | `ValueError: No data found for <file>` or `No descriptions found for <file>` | a stat description file is empty or has no `description` block | run the export again; if the file stays empty, stop and ask the maintainer |
 | `Unexpected status code` or `Retry limit exceeded` during step 3 | a lookup got a status other than 200 or 429, or got 429 three times; the error ends the run, and the cache is saved only at the end of the English build, so the lookups before the error are lost | stop; check that the trade site still lists the `--league` value, and do not retry in a loop, since the trade site bans clients that exceed its limits |
-| `<file> (<n> KB) exceeds 2048 KB.` from `check for added large files` when committing | a data file grew past the limit of that pre-commit hook, which checks every new or changed file; the largest, `ru/items.ndjson`, was 1738 KB on 26 Oct 2026 | stop and ask the maintainer whether to raise `--maxkb` in `.pre-commit-config.yaml` |
+| `<file> (<n> KB) exceeds 2048 KB.` from `check for added large files` when committing | a data file grew past the limit of that pre-commit hook, which checks every new or changed file; the largest, `ru/items.ndjson`, was 1911 KB on 30 Dec 2026 | stop and ask the maintainer whether to raise `--maxkb` in `.pre-commit-config.yaml` |
 | a parser test fails in step 7 | the new data changed a line the parser reads | fix the generator, or add the client string the parser needs; never edit the generated file |
 
 Each build shows a progress bar over the items. In an image mode other than `noLookup`, each lookup waits for the

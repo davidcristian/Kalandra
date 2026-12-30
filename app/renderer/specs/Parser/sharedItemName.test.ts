@@ -42,6 +42,17 @@ describe("item lookup by a translated name that items share", () => {
     ]);
   });
 
+  it("returns a unique on each of its bases", async () => {
+    await loadLanguage("en");
+
+    const records = ITEM_BY_TRANSLATED("UNIQUE", "Daresso's Defiance");
+
+    expect(records?.map((record) => record.unique?.base).toSorted()).toEqual([
+      "Gladiator Armour",
+      "Runemastered Gladiator Armour",
+    ]);
+  });
+
   it("returns each variant of the uniques with the name once", async () => {
     await loadLanguage("ja");
 

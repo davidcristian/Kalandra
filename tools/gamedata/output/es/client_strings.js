@@ -17,6 +17,7 @@ export default {
   TALISMAN_TIER: 'Grado de talismán: ',
   GEM_LEVEL: 'Nivel: ',
   STACK_SIZE: 'Tamaño de la pila: ',
+  EXPEDITION_REWARD: ' x ',
   SOCKETS: 'Engarces: ',
   QUALITY: 'Calidad: ',
   PHYSICAL_DAMAGE: 'Daño físico: ',
