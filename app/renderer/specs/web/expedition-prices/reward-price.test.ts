@@ -66,6 +66,8 @@ describe("rewardValue", () => {
 
   it.each([
     ["3x Divine Orb", { value: 3, each: false }],
+    ["1,500x Divine Orb", { value: 1500, each: false }],
+    ["1.5x Divine Orb", { value: 1, each: true }],
     ["DIX Divine Orb", { value: 1, each: true }],
     ["Redbeak", { value: 4, each: false }],
     ["1x Chaos Orb", null],
@@ -86,6 +88,7 @@ describe("priceText", () => {
     ({ "Chaos Orb": 0.04, "Exalted Orb": 0.004 })[name];
 
   it.each([
+    [1500, "1500 div"],
     [60, "60 div"],
     [0.95, "1 div"],
     [0.945, "24 c"],
@@ -137,6 +140,28 @@ describe("a reward in each language of the app", () => {
       expect(found).toEqual(REWARDS.map((name) => ({ quantity: 3, name })));
     },
   );
+
+  // As the game's own texts write 5,000 or 65,000 in each language
+  it.each([
+    ["de", "1.000"],
+    ["fr", "1 000"],
+    ["es", "1000"],
+    ["pt", "1.000"],
+    ["ru", "1 000"],
+    ["ja", "1,000"],
+    ["ko", "1,000"],
+    ["cmn-Hant", "1,000"],
+    ["en", "1,000"],
+  ])("has the value of a thousand in %s", async (language, thousand) => {
+    await loadForLang(language);
+    const name = ITEM_BY_REF("ITEM", "Divine Orb")?.[0].name ?? "";
+    const format = CLIENT_STRINGS.EXPEDITION_REWARD;
+    const line = format.replace("{0}", thousand).replace("{1}", name);
+
+    expect(
+      rewardValue(gameDataIndex(), parseReward(line, format), () => 0.004),
+    ).toEqual({ value: 4, each: false });
+  });
 
   it("has no price when two items have its name, as two runes in Korean", async () => {
     await loadForLang("ko");

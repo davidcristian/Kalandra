@@ -118,6 +118,82 @@ describe("the quantity of a reward in another language", () => {
   });
 });
 
+describe("a quantity of a thousand or more", () => {
+  const FIRST = "{0}x {1}";
+  const FIRST_ALONE = "{0} {1}";
+  const LAST = "{1} x{0} ";
+  const BRACKETS = "{1} ({0})";
+
+  function quantityOf(format: string, quantity: string) {
+    const line = format.replace("{0}", quantity).replace("{1}", "Chaos Orb");
+    const { quantity: read, name } = parseReward(line, format);
+    expect(name).toBe("Chaos Orb");
+    return read;
+  }
+
+  describe.each([FIRST, FIRST_ALONE, LAST, BRACKETS])("by %s", (format) => {
+    it.each([
+      ["1.000", 1000],
+      ["1,000", 1000],
+      ["1 000", 1000],
+      ["1\u202F000", 1000],
+      ["1\u00A0000", 1000],
+      ["1000", 1000],
+      ["l.OOO", 1000],
+      ["1. 000", 1000],
+      ["1, 500", 1500],
+      ["12.345", 12345],
+      ["1.234.567", 1234567],
+    ])("reads %j", (written, quantity) => {
+      expect(quantityOf(format, written)).toBe(quantity);
+    });
+
+    it.each(["1.5", "1.50", "12.34", "1.0000", "1.5000", "0.500", "1.000,5"])(
+      "does not read %j, which is no whole number",
+      (written) => {
+        expect(quantityOf(format, written)).toBeNull();
+      },
+    );
+  });
+
+  it.each([
+    [LAST, "1 500"],
+    [LAST, "1500"],
+    [BRACKETS, "1 500"],
+    [BRACKETS, "1500"],
+  ])("reads by %s %j, where no rune is beside it", (format, written) => {
+    expect(quantityOf(format, written)).toBe(1500);
+  });
+
+  // The first digit can be the edge of a rune, and the quantity 500
+  it.each([
+    [FIRST, "1 500"],
+    [FIRST, "I 500"],
+    [FIRST, "DI 500"],
+    [FIRST, "1500"],
+    [FIRST_ALONE, "1 500"],
+    [FIRST_ALONE, "1 IOO"],
+    [FIRST_ALONE, "1500"],
+  ])("does not read by %s %j, which can be 500", (format, written) => {
+    expect(quantityOf(format, written)).toBeNull();
+  });
+
+  it.each(["1. 5", "1.2 50", "1 .500"])(
+    "does not take the end of %j for the quantity",
+    (written) => {
+      expect(quantityOf(FIRST, written)).toBeNull();
+    },
+  );
+
+  it.each([
+    ["' 500", 500],
+    ["II 1.500", 1500],
+    ["II 5000", 5000],
+  ])("leaves out the edge of a rune in %j", (written, quantity) => {
+    expect(quantityOf(FIRST, written)).toBe(quantity);
+  });
+});
+
 describe("the level of a gem", () => {
   it.each([
     ["Skill Level 20: Refutation", 20],

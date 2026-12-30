@@ -38,7 +38,10 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `read-text.ts` encodes the image and waits up to 20 seconds for main's answer.
 - `reward-names.ts` splits a line into quantity, name and level, and finds the name among the items, uniques and gems
   of the game data. The quantity is where the client string `EXPEDITION_REWARD` has `{0}`, such as `{0}x {1}` in English and
-  `{1} ({0})` in Russian. Brackets without a number stay in the name, as in the Japanese `カオスオーブ (上級)`. A name matches with equal letters first, then the one name with at least 84% equal letters. Two equally close names,
+  `{1} ({0})` in Russian. The game's own texts write 5,000 in English and the East Asian languages, 5.000 in German and Portuguese,
+  5 000 in French and Russian, and 5000 in Spanish, so a dot, a comma, a space or nothing can be before each three digits, in
+  every language. At the start of a row, `1 500` and `1500` give no quantity, since the edge of a rune can read as the 1, and `1 000` does,
+  since no quantity starts with 0. `1.5x` gives none. Brackets without a number stay in the name, as in the Japanese `カオスオーブ (上級)`. A name matches with equal letters first, then the one name with at least 84% equal letters. Two equally close names,
   an unread level, another level, or a word of the game that the close name lacks give none, and so does a name of two items.
 - `reward-price.ts` asks the price file ([renderer-price-check.md](renderer-price-check.md)) with the English name, a
   unique's base as its variant, and `(Level N)` for an uncut gem, and multiplies by the quantity.
