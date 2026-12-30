@@ -16,7 +16,8 @@
     "cancel": "Cancel",
     "signed_in": "Signed in with Discord.",
     "sign_out": "Sign out",
-    "must_answer": "A legal text has changed. Read it on the website to go on.",
+    "must_answer": "Kalandra's terms or privacy policy have changed. Read them on the website to go on.",
+    "texts_changed": "Kalandra's terms or privacy policy have changed. The price cache and sharing are paused until you accept them under Settings, Estimated value.",
     "open_website": "Open website"
   },
   "saved_prices": {

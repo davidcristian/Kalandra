@@ -16,7 +16,8 @@
     "cancel": "Abbrechen",
     "signed_in": "Mit Discord angemeldet.",
     "sign_out": "Abmelden",
-    "must_answer": "Ein rechtlicher Text hat sich geändert. Lies ihn auf der Website, um weiterzumachen.",
+    "must_answer": "Kalandras Nutzungsbedingungen oder Datenschutzerklärung haben sich geändert. Lies sie auf der Website, um weiterzumachen.",
+    "texts_changed": "Kalandras Nutzungsbedingungen oder Datenschutzerklärung haben sich geändert. Der Preis-Zwischenspeicher und das Teilen sind pausiert, bis du sie unter Einstellungen, Geschätzter Wert akzeptierst.",
     "open_website": "Website öffnen"
   },
   "saved_prices": {

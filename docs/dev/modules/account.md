@@ -14,6 +14,7 @@
 | `app/ipc/account.ts`, `app/ipc/saved-prices.ts` | `AccountState` and its two messages, and the prices |
 | `app/renderer/src/web/saved-prices/` | `findSavedPrices()`, `savePrice()` and `itemName()` for the [appraiser](appraiser.md), and the setting |
 | `app/renderer/src/web/account/AccountBox.vue` | the box on the settings page **Estimated value** |
+| `app/renderer/src/web/account/changed-texts.ts` | `waitsForChangedTexts()`: whether changed terms or a changed privacy policy pause the cache or the sharing, which the message at the start says |
 
 ## Public contract
 

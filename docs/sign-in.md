@@ -23,7 +23,8 @@ once. It is off by default.
 - Kalandra sends a code made from the item and its league, and not the item. Your account page says for how many days a value is kept.
 - **Turning this on does not agree to sharing price checks.**
 
-When the box says that a legal text has changed, click **Open website** and read it there. Until then, Kalandra searches as before.
+When the box says that the terms or the privacy policy have changed, click **Open website** and read them there. Until then, the cache and the sharing are
+paused, and Kalandra searches as before. The [start message](/settings#general) says so too when you use one of the two.
 
 ## Share your price checks
 

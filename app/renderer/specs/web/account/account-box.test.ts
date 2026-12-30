@@ -62,7 +62,7 @@ it.each<[AccountState, string, string]>([
   ],
   [
     { status: "signed-in", account: { ...account, mustAnswer: true } },
-    "A legal text has changed. Read it on the website to go on. Open website",
+    "Kalandra's terms or privacy policy have changed. Read them on the website to go on. Open website",
     "open-website",
   ],
 ])("shows %j as %s, with its button", async (state, expected, action) => {
@@ -77,6 +77,7 @@ it.each<[AccountState, string, string]>([
   const html = await renderToString(app.use(plugin));
   const text = html
     .replace(/<[^>]*>/g, " ")
+    .replaceAll("&#39;", "'")
     .replace(/\s+/g, " ")
     .trim();
   expect(text).toBe(expected);
