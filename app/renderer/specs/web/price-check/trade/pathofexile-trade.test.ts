@@ -8,8 +8,11 @@ import {
   __testExports,
   DisplayItemLine,
   requestResults,
+  requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { TradeResponseError } from "@/web/price-check/trade/trade-response";
 import { setupTests } from "@specs/vitest.setup";
+import { answerTradeRequests, mainLog } from "./fake-trade-api";
 
 type FetchResult = Parameters<typeof __testExports.parseFetchResult>[0];
 
@@ -242,5 +245,96 @@ describe("requestResults with a listing it cannot read", () => {
     ]);
     expect(errors).toHaveLength(1);
     expect(errors[0]).toBeInstanceOf(TypeError);
+  });
+});
+
+describe("an answer of another form", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("fails the search and asks again the next time", async () => {
+    const answer = { id: "query", result: ["a"], total: 1 };
+    const asked = answerTradeRequests({}, answer);
+    const search = () =>
+      requestTradeResultList(
+        {
+          query: { status: { option: "online" }, stats: [], filters: {} },
+          sort: { price: "asc" },
+        },
+        "Another form",
+      );
+
+    await expect(search()).rejects.toBeInstanceOf(TradeResponseError);
+    expect(mainLog()).toHaveLength(1);
+
+    expect(await search()).toEqual(answer);
+    expect(await search()).toEqual(answer);
+    expect(asked).toEqual(["search", "search"]);
+  });
+
+  it("fails the fetch and asks again the next time", async () => {
+    const listing = { ...savedListing("00d17082eb"), id: "asked twice" };
+    const asked = answerTradeRequests({}, { result: [listing] });
+    const fetchIt = () =>
+      requestResults("query", [listing.id], { accountName: "" });
+
+    await expect(fetchIt()).rejects.toBeInstanceOf(TradeResponseError);
+    expect(mainLog()).toHaveLength(1);
+
+    expect((await fetchIt()).map(({ id }) => id)).toEqual([listing.id]);
+    expect(await fetchIt()).toHaveLength(1);
+    expect(asked).toEqual(["fetch", "fetch"]);
+  });
+
+  it("fails a fetch in which no listing can be read, and asks again the next time", async () => {
+    const listing = { ...savedListing("00d17082eb"), id: "unreadable once" };
+    const asked = answerTradeRequests(
+      { result: [null, { id: listing.id, item: listing.item }] },
+      { result: [null, listing] },
+    );
+    const fetchIt = () =>
+      requestResults("query", ["gone", listing.id], { accountName: "" });
+
+    await expect(fetchIt()).rejects.toBeInstanceOf(TradeResponseError);
+
+    expect((await fetchIt()).map(({ id }) => id)).toEqual([listing.id]);
+    expect(asked).toEqual(["fetch", "fetch"]);
+  });
+
+  it("keeps an answer in which every listing is gone, without an error", async () => {
+    const asked = answerTradeRequests({ result: [null, null] });
+    const fetchIt = () =>
+      requestResults("query", ["gone 1", "gone 2"], { accountName: "" });
+
+    expect(await fetchIt()).toEqual([]);
+    expect(await fetchIt()).toEqual([]);
+    expect(asked).toEqual(["fetch"]);
+    expect(mainLog()).toEqual([]);
+  });
+
+  it("leaves out one listing it cannot read and shows a quality without a value as none", async () => {
+    const good = { ...savedListing("00d17082eb"), id: "good" };
+    const noQuality = { ...savedListing("2fa2f1ee"), id: "no quality" };
+    noQuality.item.properties = [
+      { name: "[Quality]", type: 6, values: [], displayMode: 0 },
+    ];
+    const unreadable = { id: "unreadable", item: good.item };
+    answerTradeRequests({ result: [unreadable, noQuality, good] });
+
+    const results = await requestResults(
+      "query",
+      [unreadable.id, noQuality.id, good.id],
+      { accountName: "" },
+    );
+
+    expect(results.map(({ id, quality }) => [id, quality])).toEqual([
+      ["no quality", undefined],
+      ["good", undefined],
+    ]);
+    expect(mainLog()).toEqual([
+      "warn Left out 1 of 3 listings of the trade site, missing or of another form: listing.indexed",
+    ]);
   });
 });

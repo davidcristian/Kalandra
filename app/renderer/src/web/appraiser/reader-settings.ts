@@ -1,5 +1,6 @@
 export const DEFAULT_INTERVAL_MINUTES = 10;
 export const MIN_INTERVAL_MINUTES = 5;
+export const MAX_INTERVAL_MINUTES = 24 * 60;
 export const DEFAULT_SEARCH_BUDGET = 400;
 // The trade site allows 600 searches per IP in 6 hours (x-rate-limit-ip of a search on 2026-12-22)
 export const MAX_SEARCH_BUDGET = 600;
@@ -18,10 +19,13 @@ export interface ReaderSettings {
   maxItems: number;
 }
 
-/** Returns the interval in minutes: at least 5, and the default for a value that is not a number. */
+/** Returns the interval in minutes: 5 to a day, and the default for a value that is not a number. */
 export function clampInterval(minutes: number): number {
   if (!Number.isFinite(minutes)) return DEFAULT_INTERVAL_MINUTES;
-  return Math.max(MIN_INTERVAL_MINUTES, Math.round(minutes));
+  return Math.min(
+    MAX_INTERVAL_MINUTES,
+    Math.max(MIN_INTERVAL_MINUTES, Math.round(minutes)),
+  );
 }
 
 /** Returns the search budget: 0 to 600, and the default for a value that is not a number. */

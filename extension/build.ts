@@ -1,4 +1,4 @@
-/** Builds the extension into dist/, the folder that a browser loads. */
+/** Builds the extension into dist/, the folder that a browser loads, or with --dev the development build into dist-dev/. */
 
 import {
   cpSync,
@@ -12,10 +12,12 @@ import path from "node:path";
 import { build, type Plugin } from "vite";
 import { alias } from "./aliases.ts";
 import { licenseFile } from "./licenses.ts";
+import { buildFor, type Manifest, manifestOf } from "./manifest.ts";
 
 const HERE = import.meta.dirname;
 const ROOT = path.resolve(HERE, "..");
-const DIST = path.resolve(HERE, "dist");
+const BUILD = buildFor(process.argv.slice(2));
+const DIST = path.resolve(HERE, BUILD.folder);
 const DATA = path.resolve(ROOT, "app/renderer/public/data");
 /** The files of the game data that the app's code loads for English. */
 const DATA_FILES = [
@@ -123,9 +125,9 @@ const { version } = JSON.parse(
 ) as { version: string };
 const manifest = JSON.parse(
   readFileSync(path.join(HERE, "manifest.json"), "utf8"),
-) as Record<string, unknown>;
+) as Manifest;
 writeFileSync(
   path.join(DIST, "manifest.json"),
-  `${JSON.stringify({ ...manifest, version }, null, 2)}\n`,
+  `${JSON.stringify(manifestOf(BUILD, manifest, version), null, 2)}\n`,
 );
 console.warn(`Built version ${version} into ${DIST}`);

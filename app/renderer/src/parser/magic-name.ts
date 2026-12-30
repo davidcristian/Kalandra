@@ -3,6 +3,7 @@ import {
   ITEM_BY_TRANSLATED,
   TRADE_ITEM_BY_REF,
 } from "@/assets/data";
+import { LONGEST_MAGIC_NAME } from "./item-text-limits";
 import { parserSettings } from "./settings";
 
 export function magicBasetype(name: string) {
@@ -10,7 +11,7 @@ export function magicBasetype(name: string) {
   if (parserSettings().language === "cmn-Hant") {
     separator = /[\u4e00-\u9fa5]/.test(name) ? "" : " ";
   }
-  const words = name.split(separator);
+  const words = name.slice(0, LONGEST_MAGIC_NAME).split(separator);
 
   const perm: string[] = words.flatMap((_, start) =>
     Array(words.length - start)

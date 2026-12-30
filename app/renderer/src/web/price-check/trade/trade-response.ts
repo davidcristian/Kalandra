@@ -1,3 +1,4 @@
+import type { NotSentReason } from "@ipc/request-sender";
 import type { TradeResponse } from "./common";
 
 /** A trade site response that holds no data, with the HTTP status the site answered. */
@@ -23,6 +24,41 @@ function notData(status: number, options?: ErrorOptions) {
   );
 }
 
+const failedText = (status: number) =>
+  `The trade site request failed (status ${status}).`;
+
+/** Returns the error for a request that failed without a message of the site. */
+export function requestFailed(status: number): TradeResponseError {
+  return new TradeResponseError(failedText(status), status);
+}
+
+/** An answer of another form, or one whose listings all have another form. */
+export class UnreadableAnswerError extends TradeResponseError {
+  constructor(status: number) {
+    super(failedText(status), status);
+    this.name = "UnreadableAnswerError";
+  }
+}
+
+/** Main did not send the request, so no trade site answered it. The text is that of any failed request. */
+export class NotSentError extends Error {
+  constructor(
+    readonly reason: NotSentReason,
+    status: number,
+  ) {
+    super(failedText(status));
+    this.name = "NotSentError";
+  }
+}
+
+/** Returns the text of an error that the site sent, or an empty text when it has none. */
+function errorText(error: unknown): string {
+  if (typeof error !== "object" || error === null) return "";
+  return "message" in error && typeof error.message === "string"
+    ? error.message
+    : "";
+}
+
 /** Returns the JSON data of a trade site response, or throws a TradeResponseError with the site's error or the status. */
 export async function readTradeData<T>(
   response: Pick<Response, "ok" | "status" | "text">,
@@ -45,14 +81,12 @@ export async function readTradeData<T>(
     );
   }
   const data = body as TradeResponse<T>;
-  if (data.error) {
-    throw new TradeResponseError(data.error.message, response.status);
+  if (data.error != null) {
+    const message = errorText(data.error);
+    throw message
+      ? new TradeResponseError(message, response.status)
+      : requestFailed(response.status);
   }
-  if (!response.ok) {
-    throw new TradeResponseError(
-      `The trade site request failed (status ${response.status}).`,
-      response.status,
-    );
-  }
+  if (!response.ok) throw requestFailed(response.status);
   return data;
 }

@@ -13,6 +13,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { ACCOUNT_HEADER } from "../../ipc/account";
 import type { PriceSample } from "../../ipc/price-sample";
 import {
   PRICE_SHARING_ROUTE,
@@ -84,8 +85,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const send = async (method: string, path = PRICE_SHARING_ROUTE) =>
-  await fetch(`http://127.0.0.1:${port}${path}`, { method });
+const FROM_PAGE: Record<string, string> = { [ACCOUNT_HEADER]: "1" };
+const send = async (
+  method: string,
+  path = PRICE_SHARING_ROUTE,
+  headers = FROM_PAGE,
+) => await fetch(`http://127.0.0.1:${port}${path}`, { method, headers });
 const status = async (...request: Parameters<typeof send>) =>
   (await send(...request)).status;
 const view = async () =>
@@ -120,6 +125,53 @@ describe("the setting", () => {
     expect(isSharing()).toBe(false);
   });
 
+  it.each([
+    "",
+    "?version=",
+    "?version=abc",
+    "?version=1.5",
+    "?version=-5",
+    "?version=0x10",
+    "?version=1234567890",
+  ])(
+    "answers a yes with %j with a 400, and tells the website nothing",
+    async (query) => {
+      await link.start();
+      site.requests.length = 0;
+      expect(await status("PUT", `${PRICE_SHARING_ROUTE}${query}`)).toBe(400);
+      expect(site.requests).toEqual([]);
+      expect(isSharing()).toBe(false);
+    },
+  );
+
+  it.each([
+    "",
+    "?language=",
+    "?language=x",
+    `?language=${"e".repeat(21)}`,
+    "?language=en%0Ax",
+    "?language=de%26a%3Db",
+  ])(
+    "asks for the English text when the page names the language with %j",
+    async (query) => {
+      await link.start();
+      const response = await send("GET", `${PRICE_SHARING_ROUTE}${query}`);
+      const { agreement } = (await response.json()) as PriceSharing;
+      expect(agreement.text).toBe("I agree (en)");
+    },
+  );
+
+  it("asks for the text in the language of the page", async () => {
+    await link.start();
+    expect((await view())?.agreement.text).toBe("I agree (de)");
+    const response = await send(
+      "GET",
+      `${PRICE_SHARING_ROUTE}?language=cmn-Hant`,
+    );
+    const { agreement } = (await response.json()) as PriceSharing;
+    expect(agreement.text).toBe("I agree (cmn-Hant)");
+  });
+
   it("says that the text is another one now", async () => {
     await link.start();
     expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=4`)).toBe(409);
@@ -133,7 +185,13 @@ describe("the setting", () => {
     site.failure = 503;
     expect(await status("GET")).toBe(503);
     site.failure = null;
-    for (const body of ["null", "{}", '{"isOn":true,"agreement":{}}']) {
+    for (const body of [
+      "null",
+      "{}",
+      '{"isOn":true,"agreement":{}}',
+      '{"isOn":true,"agreement":{"version":1.5,"text":"x"}}',
+      `{"isOn":true,"agreement":{"version":5,"text":"${"x".repeat(20_001)}"}}`,
+    ]) {
       site.body = body;
       expect(await status("GET")).toBe(502);
     }
@@ -150,6 +208,21 @@ describe("the setting", () => {
 
   it("answers no other method", async () => {
     expect(await status("POST")).toBe(405);
+  });
+
+  it("answers no request without the header of the page, as an image on another site sends it", async () => {
+    await link.start();
+    site.requests.length = 0;
+    const path = `${PRICE_SHARING_ROUTE}?language=de`;
+
+    expect(await status("GET", path, {})).toBe(403);
+    expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=5`, {})).toBe(
+      403,
+    );
+    expect(await status("DELETE", PRICE_SHARING_ROUTE, {})).toBe(403);
+
+    expect(site.requests).toEqual([]);
+    expect(await status("GET", path)).toBe(200);
   });
 });
 

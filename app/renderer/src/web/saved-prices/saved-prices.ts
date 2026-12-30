@@ -1,5 +1,6 @@
 /** The prices that the user's account has on Kalandra's website, for items that are priced without a click. */
 
+import { ACCOUNT_HEADER } from "@ipc/account";
 import {
   type PriceToSave,
   SAVED_PRICES_ROUTE,
@@ -9,6 +10,7 @@ import {
 } from "@ipc/saved-prices";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
+import { ownFetch } from "@/web/background/own-server";
 import { priceCheckDefault } from "@/web/price-check/default-settings";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
@@ -84,8 +86,9 @@ async function send(
   method: "POST" | "PUT",
   body: SavedPricesQuestion | PriceToSave,
 ): Promise<Response> {
-  const response = await window.fetch(SAVED_PRICES_ROUTE, {
+  const response = await ownFetch(SAVED_PRICES_ROUTE, {
     method,
+    headers: { [ACCOUNT_HEADER]: "1" },
     body: JSON.stringify(body),
   });
   // Main has logged the reason

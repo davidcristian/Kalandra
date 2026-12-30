@@ -28,7 +28,7 @@
         <div class="flex gap-x-2 mb-4">
           <div class="text-gray-500">{{ t("settings.private_league") }}</div>
           <input
-            v-model="customLeagueId"
+            v-model.trim="customLeagueId"
             :placeholder="t('settings.private_league_example')"
             class="rounded bg-gray-900 px-1 mb-1 flex-1"
           />
@@ -45,7 +45,7 @@
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t("settings.account_name") }}</div>
       <input
-        v-model="accountName"
+        v-model.trim="accountName"
         placeholder="Name#1234"
         class="rounded bg-gray-900 px-1 block w-full mb-4 font-poe"
       />
@@ -194,7 +194,8 @@
         <div class="flex">
           <div class="flex mr-6">
             <input
-              v-model.number="apiLatencySeconds"
+              :value="apiLatencySeconds"
+              @change="setApiLatencySeconds"
               class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
             />
             <span class="ml-2">{{ t("seconds") }}</span>
@@ -211,7 +212,8 @@
         <div class="flex">
           <div class="flex mr-6">
             <input
-              v-model.number="initialDelay"
+              :value="initialDelay"
+              @change="setInitialDelay"
               class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
             />
             <span class="ml-2">{{ t("milliseconds") }}</span>
@@ -236,6 +238,7 @@ import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
 import SearchDefaults from "./SearchDefaults.vue";
 import BrowserLinkSetting from "./BrowserLinkSetting.vue";
+import { numberSetter } from "../typed-values";
 
 export default defineComponent({
   name: "price_check.name",
@@ -318,19 +321,12 @@ export default defineComponent({
           }
         },
       }),
-      apiLatencySeconds: computed<number>({
-        get() {
-          return configWidget.value.apiLatencySeconds;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.apiLatencySeconds = Math.min(
-            Math.max(value, 0.5),
-            10,
-          );
-        },
-      }),
+      apiLatencySeconds: computed(() => configWidget.value.apiLatencySeconds),
+      setApiLatencySeconds: numberSetter(
+        () => configWidget.value,
+        "apiLatencySeconds",
+        { min: 0.5, max: 10 },
+      ),
       defaultAllSelected: configModelValue(
         () => configWidget.value,
         "defaultAllSelected",
@@ -349,15 +345,10 @@ export default defineComponent({
         () => configWidget.value,
         "alwaysShowTier",
       ),
-      initialDelay: computed<number>({
-        get() {
-          return configWidget.value.initialDelay;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.initialDelay = Math.min(Math.max(value, 5), 400);
-        },
+      initialDelay: computed(() => configWidget.value.initialDelay),
+      setInitialDelay: numberSetter(() => configWidget.value, "initialDelay", {
+        min: 5,
+        max: 400,
       }),
     };
   },

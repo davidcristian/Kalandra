@@ -33,10 +33,11 @@ export function parseModInfoLine(
   line: string,
   type: ModifierType,
 ): ModifierInfo {
+  // MODIFIER_LINE takes long on a run of spaces, so one space of each run is left
   const [modText, xText2, xText3] = line
     .slice(1, -1)
     .split("\u2014")
-    .map((_) => _.trim());
+    .map((part) => part.trim().replace(/(\s)\s+/g, "$1"));
 
   let generation: ModifierInfo["generation"];
   let name: ModifierInfo["name"];

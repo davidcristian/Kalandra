@@ -46,12 +46,14 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
   - `Kalandra cannot start` is not sent: the page shows it before it connects to main.
 - **The config folder** opens from the tray item Open config folder.
 
-Four lines from `app/main/src/shortcuts/` apply to every key below:
+Six lines from `app/main/src/shortcuts/` apply to every key below:
 
 - `error [Shortcuts] Failed to register a shortcut "<key>". It is already registered by another application.`
+- `error [Shortcuts] Cannot register the hotkey "<key>": <message>`, when Electron throws for it.
 - `error [Shortcuts] Hotkey "<key>" reserved by the game will not be registered.`
 - `error [Shortcuts] It is not possible to use the same hotkey "<key>" for multiple actions.`
 - `error [Shortcuts] Hotkey "<key>" has an unknown key name and will not be registered.`
+- `error [Shortcuts] Hotkey "<key>" has only modifier keys and will not be registered.`
 
 ## 1. The overlay attaches to the game
 
@@ -59,7 +61,7 @@ Four lines from `app/main/src/shortcuts/` apply to every key below:
 - **See:** a banner with `Kalandra` and `Is ready and running in background` for 2.5 seconds
   (`app/renderer/src/web/overlay/LoadingAnimation.vue`). It shows when "Show a notification when the
   Overlay detects a PoE window" in Settings, General is ticked, as it is by default. When main
-  could not read `config.json` at start, or moved it aside because it was not JSON, the banner also names the file and the reason for 20
+  could not read `config.json` at start, or moved it aside because it was no config, the banner also names the file and the reason for 20
   seconds, even with that setting off.
 - **Logs:** when the game runs as administrator and Kalandra does not, main logs
   `error [Overlay] PoE2 is running with administrator rights` and shows a dialog titled

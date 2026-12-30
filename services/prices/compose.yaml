@@ -1,11 +1,21 @@
 name: kalandra-prices
 
+# Every service has a read-only file system, no capability and no way to get one, and a limit on its memory and its
+# tasks, so a service that someone took over reaches no more than its own mounts. tests/test_compose.py reads this file
 services:
   prices:
     build:
       context: ../..
       dockerfile: services/prices/Dockerfile
     restart: unless-stopped
+    # It writes only its two volumes
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Not measured on the running service: compare with `docker stats` before a deploy. A limit that is too low
+    # restarts it in a loop, and each start sends a full cycle to poe.ninja
+    mem_limit: 512m
+    pids_limit: 64
     environment:
       PRICE_CONTACT: ${PRICE_CONTACT:-}
       PRICE_HISTORY_DIR: /srv/history
@@ -21,6 +31,17 @@ services:
     image: nginx:1.30.6-alpine3.24
     restart: unless-stopped
     depends_on: [prices]
+    # The image's own user for the whole of nginx, so no process of it is root. Docker lets it listen on port 80
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 64
+    # The two folders that nginx writes: its temporary files and its pid file
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101
+      - /run:uid=101,gid=101
     volumes:
       - prices:/usr/share/nginx/html/prices:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
@@ -35,6 +56,11 @@ services:
     restart: unless-stopped
     depends_on: [web]
     command: tunnel --no-autoupdate run
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 256
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
 

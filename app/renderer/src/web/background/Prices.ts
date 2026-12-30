@@ -8,8 +8,10 @@ import {
   ITEM_BY_REF,
   ITEM_DROP as BUNDLED_ITEM_DROP,
 } from "@/assets/data";
+import { fetchData } from "@/assets/data/fetch-data";
 import { priceFileUrl } from "./price-source";
 import { logToMain } from "./log-to-main";
+import { readPriceLine } from "./price-line";
 
 export type NinjaSchema = NinjaSchemaV1;
 type NinjaSchemaV1 = {
@@ -184,9 +186,7 @@ export const usePoeninja = createGlobalState(() => {
       }
 
       const ninjaSchema: NinjaSchema = await (
-        await fetch(`${import.meta.env.BASE_URL}data/namespaceMap.json`, {
-          signal: controller.signal,
-        })
+        await fetchData("namespaceMap.json", { signal: controller.signal })
       ).json();
       const response = await Host.proxy(priceFileUrl(league.id), {
         signal: controller.signal,
@@ -442,19 +442,17 @@ function findInDatabase(database: PriceDatabase, query: DbQuery) {
     variant: query.variant,
     primaryValue: 0,
   }).replace(":0}", ":");
-  const endSearchString = "}}";
 
   for (const { ns, cx, url, lines } of database) {
     if (ns !== query.ns) continue;
 
     const startPos = lines.indexOf(searchString);
     if (startPos === -1) continue;
-    const endPos = lines.indexOf(endSearchString, startPos);
-
-    const info: NinjaDenseExchangeInfo | NinjaDenseStashInfo = JSON.parse(
-      lines.slice(startPos, endPos + endSearchString.length),
+    const info = readPriceLine<NinjaDenseExchangeInfo | NinjaDenseStashInfo>(
+      lines,
+      startPos,
     );
-    return { info, cx, url };
+    return info && { info, cx, url };
   }
   return null;
 }

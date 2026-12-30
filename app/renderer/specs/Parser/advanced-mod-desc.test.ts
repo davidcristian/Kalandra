@@ -70,4 +70,16 @@ describe("parseModInfoLine", () => {
 
     expect(modInfo.tier).toBe(mod.tier);
   });
+
+  it("reads a run of spaces as one space", () => {
+    const line =
+      '{ Prefix  Modifier   "Razor-sharp"  (Tier: 3) \u2014  Damage,  Attack }';
+
+    expect(parseModInfoLine(line, ModifierType.Explicit)).toMatchObject({
+      generation: "prefix",
+      name: "Razor-sharp",
+      tier: 3,
+      tags: ["Damage", "Attack"],
+    });
+  });
 });

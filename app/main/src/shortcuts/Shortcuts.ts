@@ -3,7 +3,7 @@ import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import { wideWindowBar } from "../../../ipc/black-bar";
 import { isModKey } from "../../../ipc/KeyToCode";
 import { typeInChat, stashSearch } from "./text-box";
-import { shortcutToElectron } from "./accelerator";
+import { registerHotkey } from "./register-hotkey";
 import { registrableActions } from "./registrable-actions";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard, NoItemTextError } from "./HostClipboard";
@@ -124,8 +124,8 @@ export class Shortcuts {
   private register() {
     const taken: string[] = [];
     for (const entry of this.actions) {
-      const isOk = globalShortcut.register(
-        shortcutToElectron(entry.shortcut),
+      const isOk = registerHotkey(
+        entry.shortcut,
         () => {
           if (this.logKeys) {
             this.logger.write(
@@ -154,14 +154,10 @@ export class Shortcuts {
               : [],
           );
         },
+        this.logger,
       );
 
-      if (!isOk) {
-        this.logger.write(
-          `error [Shortcuts] Failed to register a shortcut "${entry.shortcut}". It is already registered by another application.`,
-        );
-        taken.push(entry.shortcut);
-      }
+      if (!isOk) taken.push(entry.shortcut);
     }
     if (taken.join("\n") !== this.taken.join("\n")) {
       this.taken = taken;

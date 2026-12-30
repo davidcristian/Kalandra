@@ -2,7 +2,6 @@
 
 import argparse
 import logging
-import math
 import os
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -16,6 +15,8 @@ from .service import run_cycle, run_schedule
 from .transform import load_categories
 
 DEFAULT_CONTACT = "https://github.com/davidcristian/Kalandra/issues"
+MAX_INTERVAL_MINUTES = 7 * 24 * 60
+MAX_DELAY_SECONDS = 60 * 60
 
 log = logging.getLogger(__name__)
 
@@ -38,16 +39,17 @@ class Settings:
     log_level: str
 
 
-def read_number(environ: Mapping[str, str], name: str, default: str, *, zero_allowed: bool) -> float:
-    """Reads a finite number from an environment variable that must be above 0, or 0 too with zero_allowed."""
+def read_number(environ: Mapping[str, str], name: str, default: str, *, largest: int, zero_allowed: bool) -> float:
+    """Reads a number from an environment variable, above 0 or, with zero_allowed, from 0, and at most largest."""
     text = environ.get(name, default)
-    msg = f"{name} must be {'a number of 0 or more' if zero_allowed else 'a number above 0'}, not {text!r}"
+    rule = "a number of 0 or more" if zero_allowed else "a number above 0"
+    msg = f"{name} must be {rule} and at most {largest}, not {text!r}"
     try:
         value = float(text)
     except ValueError as error:
         raise SettingsError(msg) from error
-    # A zero, negative or NaN interval makes each wait between cycles 0, and sleep raises on an infinite number
-    if not math.isfinite(value) or value < 0 or (value == 0 and not zero_allowed):
+    # A zero, negative or NaN interval makes each wait between cycles 0, and sleep raises on a number like 1e300
+    if not 0 <= value <= largest or (value == 0 and not zero_allowed):
         raise SettingsError(msg)
     return value
 
@@ -63,8 +65,11 @@ def read_settings(environ: Mapping[str, str]) -> Settings:
         history=Path(history) if history else None,
         namespace_map=Path(environ.get("PRICE_NAMESPACE_MAP", "/app/namespaceMap.json")),
         item_data=Path(item_data) if item_data else None,
-        interval_seconds=read_number(environ, "PRICE_INTERVAL_MINUTES", "60", zero_allowed=False) * 60,
-        delay_seconds=read_number(environ, "PRICE_REQUEST_DELAY_SECONDS", "1", zero_allowed=True),
+        interval_seconds=60
+        * read_number(environ, "PRICE_INTERVAL_MINUTES", "60", largest=MAX_INTERVAL_MINUTES, zero_allowed=False),
+        delay_seconds=read_number(
+            environ, "PRICE_REQUEST_DELAY_SECONDS", "1", largest=MAX_DELAY_SECONDS, zero_allowed=True
+        ),
         user_agent=f"kalandra-price-service/1 (+{contact})",
         log_level=environ.get("PRICE_LOG_LEVEL", "INFO"),
     )

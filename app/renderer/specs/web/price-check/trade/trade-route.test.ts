@@ -30,6 +30,8 @@ let unsent: RequestSender[];
 let needsSignIn: boolean;
 /** When the trade site got each request from this address. */
 let counted: number[];
+/** Whether the requests end without an answer of the trade site. */
+let fails: boolean;
 
 /** Answers as the trade site does, with the limits that it sent on 2026-12-25 and, signed in, on 2026-10-28. */
 async function proxy(
@@ -38,13 +40,26 @@ async function proxy(
   sender: RequestSender = "main",
 ): Promise<Response> {
   sent.push([url, sender]);
+  if (/%2f|%5c/i.test(url)) {
+    return new Response(null, {
+      status: 403,
+      headers: { "x-kalandra-not-sent": "refused" },
+    });
+  }
   if (unsent.includes(sender)) {
     return new Response(null, {
       status: 503,
-      headers: { "x-kalandra-not-sent": "1" },
+      headers: { "x-kalandra-not-sent": "no-browser" },
+    });
+  }
+  if (sender === "browser" && url.includes("%23")) {
+    return new Response(null, {
+      status: 503,
+      headers: { "x-kalandra-not-sent": "browser-refused" },
     });
   }
   counted.push(Date.now());
+  if (fails) return Response.json({}, { status: 502 });
   if (needsSignIn && !signedIn.includes(sender)) {
     const error = { code: 8, message: "Unauthorized" };
     return Response.json({ error }, { status: 401 });
@@ -90,6 +105,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   [sent, signedIn, unsent, counted] = [[], ["browser"], [], []];
   needsSignIn = false;
+  fails = false;
   site = "www.pathofexile.com";
   newTradeSite = false;
   Host.browserLink.value = CONNECTED;
@@ -209,6 +225,13 @@ describe("a search that the trade site answers only with a sign-in", () => {
     expect(senders()).toEqual(["appraiser", "main"]);
   });
 
+  it("stays refused when the browser closed just before", async () => {
+    unsent = ["browser"];
+    expect(await exchange()).toBe(401);
+    expect(senders()).toEqual(["main", "browser"]);
+    expect(Host.browserLink.value).toEqual(NO_LINK);
+  });
+
   it("goes out once from each when neither is signed in, and finds a new sign-in of the app", async () => {
     signedIn = [];
     expect(await exchange()).toBe(401);
@@ -227,6 +250,96 @@ describe("a search that the trade site answers only with a sign-in", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(await exchange()).toBe(200);
     expect(senders()).toEqual(["main", "browser", "browser"]);
+  });
+});
+
+describe("a league that the extension does not request", () => {
+  const send = async (kind: "SEARCH" | "EXCHANGE") => {
+    const path = `${kind.toLowerCase()}/Team%20%231`;
+    const answer = route.sendTradeRequest(kind, path);
+    await vi.advanceTimersByTimeAsync(20_000);
+    return (await answer).status;
+  };
+
+  it("gets each search once from the app, and the browser stays in use for the others", async () => {
+    await search();
+    expect(await send("SEARCH")).toBe(200);
+    expect(await send("SEARCH")).toBe(200);
+    await search();
+    expect(senders()).toEqual([
+      "main",
+      ...["browser", "main"],
+      ...["browser", "main"],
+      "browser",
+    ]);
+    expect(counted).toHaveLength(4);
+    expect(Host.browserLink.value).toEqual(CONNECTED);
+    expect(inFiveMinutes(route.tradeLimits("SEARCH"))).toEqual([4, 60]);
+  });
+
+  it("waits for the app's own limits, which 30 searches through the browser used up", async () => {
+    for (let count = 0; count < 30; count++) {
+      await route.sendTradeRequest("SEARCH", "search/Standard");
+      await vi.advanceTimersByTimeAsync(5000);
+    }
+    await expect(
+      route.sendTradeRequest("SEARCH", "search/Team%20%231"),
+    ).rejects.toThrow(/^Retry after \d+ seconds$/);
+    expect(counted).toHaveLength(30);
+  });
+
+  it("sends the app's own search once when the site asks for a sign-in", async () => {
+    needsSignIn = true;
+    expect(await send("EXCHANGE")).toBe(401);
+    expect(senders()).toEqual(["main", "browser"]);
+    expect(await send("EXCHANGE")).toBe(401);
+    expect(senders().slice(2)).toEqual(["browser", "main"]);
+    expect(counted).toHaveLength(2);
+  });
+});
+
+it("sends a search once that ends without an answer of the trade site", async () => {
+  await search();
+  fails = true;
+  const { readTradeData } = await import(
+    "@/web/price-check/trade/trade-response"
+  );
+  const answer = await route.sendTradeRequest("SEARCH", "search/Standard");
+  await expect(readTradeData(answer)).rejects.toThrow(
+    "The trade site request failed (status 502).",
+  );
+  expect(senders()).toEqual(["main", "browser"]);
+  expect(inFiveMinutes(route.tradeLimits("SEARCH", "appraiser"))[0]).toBe(2);
+});
+
+describe("a request that main does not forward", () => {
+  const refused = async (sender?: Route.TradeSender) => {
+    await route.sendTradeRequest("SEARCH", "search/One%2FTwo", {}, sender);
+  };
+  const FAILED = "The trade site request failed (status 403).";
+
+  it.each<Route.TradeSender>(["main", "appraiser"])(
+    "fails at once and is no answer of the trade site, sent by %s",
+    async (sender) => {
+      const { TradeResponseError } = await import(
+        "@/web/price-check/trade/trade-response"
+      );
+      for (let count = 0; count < 3; count++) {
+        const error: unknown = await refused(sender).catch((e: unknown) => e);
+        expect(error).toHaveProperty("message", FAILED);
+        expect(error).not.toBeInstanceOf(TradeResponseError);
+      }
+      expect(senders()).toEqual([sender, sender, sender]);
+      expect(inFiveMinutes(route.tradeLimits("SEARCH", sender))[0]).toBe(0);
+    },
+  );
+
+  it("goes out once when it would go through the browser, which stays in use", async () => {
+    await search();
+    await expect(refused()).rejects.toThrow(FAILED);
+    await search();
+    expect(senders()).toEqual(["main", "browser", "browser"]);
+    expect(inFiveMinutes(route.tradeLimits("SEARCH"))).toEqual([2, 60]);
   });
 });
 

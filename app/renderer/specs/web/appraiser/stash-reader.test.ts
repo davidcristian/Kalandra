@@ -499,6 +499,20 @@ describe("the stash tab reader", () => {
     expect(reader.state.status).toBe("rate-limited");
   });
 
+  it("names the status when the trade site's error has no text", async () => {
+    site.failure = { status: 400, body: '{"error":{"code":2}}' };
+
+    await checkNow();
+
+    expect(reader.state).toMatchObject({
+      status: "error",
+      error: "The trade site request failed (status 400).",
+    });
+    expect(mainLog).toEqual([
+      "warn [appraiser] The stash tab check failed: The trade site request failed (status 400).",
+    ]);
+  });
+
   it("sends a repeated error to main's log once, and again after a check that worked", async () => {
     site.failure = { status: 503, body: "<html></html>" };
 
@@ -532,6 +546,21 @@ describe("the stash tab reader", () => {
       expect(queueBlocks.value).toBe(blocks);
     },
   );
+
+  it("counts no block for a search that main did not forward", async () => {
+    const { queueBlocks } = await import("@/web/appraiser/queue-block");
+    site.failure = {
+      status: 403,
+      body: "",
+      headers: { "x-kalandra-not-sent": "refused" },
+    };
+    await checkNow();
+
+    expect(reader.state.error).toBe(
+      "The trade site request failed (status 403).",
+    );
+    expect(queueBlocks.value).toBe(0);
+  });
 
   it("ends the check with a fetch error and keeps the listings it read", async () => {
     site.afterFetch = () => {

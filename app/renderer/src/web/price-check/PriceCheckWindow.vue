@@ -80,9 +80,7 @@
               }}
             </p>
           </ui-error-box>
-          <pre class="bg-gray-900 rounded m-4 overflow-x-hidden p-2">{{
-            item.error.rawText
-          }}</pre>
+          <failed-item-text :text="item.error.rawText" />
         </template>
         <template v-else-if="item?.isOk()">
           <unidentified-resolver
@@ -170,6 +168,7 @@ import {
   translateBy,
   withinReach,
 } from "@/web/ui/drag-title-bar";
+import FailedItemText from "./fallback/FailedItemText.vue";
 import ReloadTradeData from "./fallback/ReloadTradeData.vue";
 
 type ParseError = {
@@ -197,6 +196,7 @@ export default defineComponent({
     ItemQuickPrice,
     UiErrorBox,
     UiPopover,
+    FailedItemText,
     ReloadTradeData,
   },
   props: {

@@ -671,6 +671,19 @@ describe("the stash pricer", () => {
     expect(pricer.state.error).toBeNull();
   });
 
+  it("tries again after a day when the saved interval is longer than a timer can wait", async () => {
+    app.settings.intervalMinutes = 35_792;
+    site.failure = { status: 500, body: "{}" };
+    const day = 24 * 60 * 60_000;
+
+    await show([listing("a", HAMMER)], day - 1);
+    expect(priceOf("a")?.status).toBe("failed");
+    expect(site.searches).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.searches).toHaveLength(2);
+  });
+
   it("takes a refused search as a block of these searches", async () => {
     const { queueBlocks } = await import("@/web/appraiser/queue-block");
     site.failure = { status: 403, body: "<html></html>" };
@@ -678,6 +691,22 @@ describe("the stash pricer", () => {
 
     expect(priceOf("a")?.status).toBe("failed");
     expect(queueBlocks.value).toBe(1);
+  });
+
+  it("takes a search that main did not forward as no block", async () => {
+    const { queueBlocks } = await import("@/web/appraiser/queue-block");
+    site.failure = {
+      status: 403,
+      body: "",
+      headers: { "x-kalandra-not-sent": "refused" },
+    };
+    await show([listing("a", HAMMER)], PACE);
+
+    expect(priceOf("a")).toEqual({
+      status: "failed",
+      message: "The trade site request failed (status 403).",
+    });
+    expect(queueBlocks.value).toBe(0);
   });
 
   it("puts a listing back when the price check holds its fetches too long, and fetches it later", async () => {

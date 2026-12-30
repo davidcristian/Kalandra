@@ -7,7 +7,7 @@
 | --- | --- |
 | `app/main/src/account/AccountLink.ts` | `AccountLink`: the sign-in, the sign-out, the check at the start, and the state that the pages get |
 | `app/main/src/account/browser-answer.ts` | `BrowserAnswer`: waits on a free port of `127.0.0.1` for the one-time code |
-| `app/main/src/account/website.ts` | `Website`: the three requests, and `websiteUrl()` |
+| `app/main/src/account/website.ts` | `Website`: the requests, the checks of each answer, and `websiteUrl()` |
 | `app/main/src/account/key-store.ts` | `KeyStore`: the encrypted key in `apt-data/account.key`, or `account.dev.key` in a dev run |
 | `app/main/src/account/saved-prices.ts` | `addSavedPriceRoutes()`: the route for the prices of the account; `codeOf()`: the code of an item |
 | `app/main/src/account/price-sharing.ts` | sends the price checks that the user shares, and the routes of that setting ([price-samples.md](price-samples.md)) |
@@ -24,7 +24,11 @@
 - `request(work)` runs `work` with the website and the key, and returns null without a sign-in. After a 401 or a 403, and after an answer to an
   account that was closed, main asks for the account again.
 - `POST /saved-prices` with `items` and `hours` answers with `prices`, one for each item or null. `PUT /saved-prices` with `item` and `price` saves
-  one. An item is the text of `itemName()`. Both answer with a 502 when the website does not help, which the log names once.
+  one. An item is the text of `itemName()`. Both answer with a 502 when the website does not help, which the log names once, and with a 400 to a body
+  of another form: at most 5000 items of text, more than 0 and at most 24 hours, and a price that `readPrice()` accepts, of which main passes on only the
+  known fields. `PUT /price-sharing` answers 400 without a whole number as `version`, and `GET` asks for English when `language` is no language tag. They and
+  `/price-sharing` answer 403 to a request without the header `x-kalandra-account`, which a page of another site cannot send
+  ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
 - The website gets `/connect?app=<port>.<state>.<challenge>` from the browser, and `POST /api/app/keys`, `GET /api/app/account` and
   `DELETE /api/app/key` from main, and `POST /api/app/prices/find` and `PUT /api/app/prices` for the prices. `/api/app/sharing` and `/api/app/price-checks` are for the
   [shared price checks](price-samples.md).
@@ -33,8 +37,14 @@
 
 - For a saved price, the website gets a code of the item, and not the item ([ADR-0021](../adr/ADR-0021-saved-prices-of-the-account.md)). It gets items only
   in the price checks that the user agreed to share ([ADR-0022](../adr/ADR-0022-shared-price-checks.md)).
-- The key, the code and the `verifier` are in no message to a page, in no log line and not in the config.
-- The port is open only during a sign-in. Every request but the right answer gets a 404.
+- The key, the code and the `verifier` are in no message to a page, in no log line and not in the config. An answer that is no JSON is logged
+  as `the website's answer is not JSON`, since the parser's own error quotes the answer.
+- Main uses no answer of the website unchecked. A key is 1 to 200 letters, digits, `-` and `_` (`isKey()`), also the one read from the file. An
+  account has a whole number, a role of at most 50 characters and a boolean. A price has amounts from 0 to 1e12 (`readPrice()`), and an entry
+  that is no price is left out. The text to agree to has at most 20,000 characters and a whole number as its version.
+- The port is open only during a sign-in. The right answer has the `Host` `127.0.0.1:<port>`, to which the website sends the browser, and the
+  `state` of this sign-in. Every other request gets a 404 and leaves the sign-in as it is. One that was open when the sign-in
+  ended and is finished later gets a 404 too.
 - A failure of any kind ends in a state with a button: the user can always sign in or cancel.
 
 ## Tests

@@ -19,7 +19,7 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
 - `searchPrice()` builds the price
   check's default filters with `createPresets`, `presetOptions()` and the list of valuable stats on, sends
   `createTradeRequest` through `requestTradeResultList`, fetches the 20 cheapest ids with `requestResults` (two
-  fetches), and returns `suggestPrice()` of them, or `too-few`. It passes the finished search to `onFinished`, from which
+  fetches), and returns `suggestPrice()` of them, or `too-few`. When no listing of the second fetch can be read, it uses those of the first. It passes the finished search to `onFinished`, from which
   a click makes a [sample](price-samples.md) when the user shares price checks. It is also the search of the
   [Expedition gems](expedition-prices.md). A unique in the price file is searched too when `enableHighRolls()`
   (`high-rolls.ts`) turns on the filters of its high rolls, not of a property such as DPS or armour; with too few listings it keeps the file's price with `isAtLeast`, never `trash`.
@@ -90,6 +90,6 @@ The website's [browser extension](extension.md) prices items with `price-item.ts
 
 **Tests.** `npx vitest run specs/web/stash-prices` in `app/renderer/`. `use-spot-prices.test.ts` clicks items without a picture, with a fake trade site and the real price
 file, `highlight-marks.test.ts` places the marks, the bar and the cells,
-`stash-highlights.test.ts` renders the layer with prices and a price file, `high-rolls.test.ts` checks the filters of a unique,
+`stash-highlights.test.ts` renders the layer with prices and a price file, `high-rolls.test.ts` checks the filters of a unique, `search-price.test.ts` changes one of the two fetches,
 `use-picture-pricer.test.ts` prices a copied item on the fake trade site of `fake-trade-site.ts`, and `stash-prices-settings.test.ts` and
 `stash-prices-option.test.ts` change the settings on their page.

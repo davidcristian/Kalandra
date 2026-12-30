@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { copyOf, SAVED } from "@specs/web/stash-prices/fake-trade-site";
-import type { Answer } from "../src/messages.ts";
+import { type Answer, LONGEST_NEXT } from "../src/messages.ts";
+import { newPlan } from "../src/searches.ts";
 import { listingOf } from "./fake-site.ts";
 import { FakeBrowser, type Page } from "./support.ts";
 
@@ -275,42 +276,118 @@ describe("a click on find", () => {
     expect(new Set((await findAll()).flat()).size).toBe(80);
   });
 
-  it("starts from the beginning when the page sends a wrong plan", async () => {
+  it("goes on with a plan that has the highest numbers", async () => {
     browser.site.listings = helmets(3);
-    // A plan that is used finds nothing new, since it has seen all of them
-    const seen = browser.site.listings.map(({ id }) => id.slice(0, 12));
+    const plan = {
+      steps: [
+        {
+          group: { levels: [1, 100] },
+          rest: {
+            groups: [{ category: "currency", stacks: [1, 5000] }],
+            left: 1_000_000,
+          },
+        },
+      ],
+      seen: browser.site.listings.map(({ id }) => id.slice(0, 12)),
+      counted: 1_000_000,
+      uncounted: 1_000_000,
+    };
+    const from = JSON.stringify(plan);
+    const { ids, total, next } = await page.answer(page.find(from), "found");
+    expect({ ids, total }).toEqual({ ids: [], total: 1_000_003 });
+    expect(browser.site.searches).toMatchObject([
+      { levels: { min: 1, max: 100 } },
+    ]);
+    // The currency is too much for one group, and is split without a search
+    const parts = JSON.parse(next ?? "") as {
+      steps: [{ group: object; rest: { groups: object[] } }];
+    };
+    const [{ group, rest }] = parts.steps;
+    expect(group).toEqual({ category: "currency", stacks: [1, 1] });
+    expect(rest.groups.at(-1)).toEqual({
+      category: "currency",
+      stacks: [101, 5000],
+    });
+  });
+
+  /** Returns a plan of up to `length` characters, with as many found listings as it has room for. */
+  function planOf(length: number): string {
+    // With a second group to count, the search goes on after this one
+    const empty = { ...newPlan(), uncounted: 2 };
+    const left = length - JSON.stringify(empty).length;
+    // An ID has 12 characters, two quotes and a comma, which the last one lacks
+    const seen = Array.from({ length: Math.floor((left + 1) / 15) }, (_, id) =>
+      String(id).padStart(12, "x"),
+    );
+    return JSON.stringify({ ...empty, seen });
+  }
+
+  it("goes on with a plan of 66,000 listings", async () => {
+    browser.site.listings = helmets(130);
+    const from = planOf(66_000 * 15);
+    const { ids, total, next } = await page.answer(page.find(from), "found");
+    expect(ids).toHaveLength(50);
+    expect(total).toBeGreaterThan(66_000);
+    expect(next?.length).toBeGreaterThan(from.length);
+    await page.answer(page.find(next), "found");
+  });
+
+  it("fails when the next plan would be too long for the page", async () => {
+    browser.site.listings = helmets(130);
+    const from = planOf(LONGEST_NEXT);
+    expect(from.length).toBeGreaterThan(LONGEST_NEXT - 15);
+    const failed = await page.answer(page.find(from), "failed");
+    expect(failed).toMatchObject({ reason: "trade-site", until: null });
+    expect(browser.site.searches).toHaveLength(1);
+    await page.answer(page.find(), "found");
+  });
+
+  it("gets no answer and no search with a wrong plan", async () => {
+    browser.site.listings = helmets(3);
     const step = (more: object, counts: object = {}) =>
       JSON.stringify({
-        seen,
+        seen: [],
         counted: 0,
         uncounted: 1,
         ...counts,
         steps: [{ group: {}, ...more }],
       });
-    const right = await page.answer(page.find(step({})), "found");
-    expect(right.ids).toEqual([]);
-    for (const from of [
+    await page.answer(page.find(step({})), "found");
+    const wrong = [
       "no JSON",
       "{}",
       '{"counted":0,"uncounted":1,"steps":[]}',
       '{"counted":0,"uncounted":1,"steps":[5]}',
       step({}, { counted: null }),
+      step({}, { counted: 1_000_001 }),
       step({}, { uncounted: -1 }),
+      step({}, { uncounted: 1_000_001 }),
       step({ group: { category: "account" } }),
       step({ group: { rarity: "any" } }),
       step({ group: { levels: [9, 1] } }),
+      step({ group: { levels: [0, 9] } }),
+      step({ group: { levels: [1, 101] } }),
+      step({ group: { stacks: [1, 5001] } }),
       step({ rest: 5 }),
       step({ rest: { groups: [], left: "all" } }),
+      step({ rest: { groups: [], left: 1_000_001 } }),
       step({ rest: { groups: [{ stacks: [1] }], left: null } }),
-    ]) {
-      const { ids } = await page.answer(page.find(from), "found");
-      expect(ids).toHaveLength(3);
-      expect(browser.site.searches.at(-1)).toMatchObject({
-        levels: undefined,
-        category: undefined,
-        rarity: undefined,
-      });
-    }
+    ].map((from) => ({ from, id: page.find(from) }));
+    await vi.advanceTimersByTimeAsync(120_000);
+    const answered = wrong.filter(({ id }) => page.to(id).length > 0);
+    expect(answered.map(({ from }) => from)).toEqual([]);
+    expect(browser.site.searches).toHaveLength(1);
+  });
+
+  it("fails when the trade site counts more listings than an account has", async () => {
+    const answer = (total: number) =>
+      Response.json({ id: "account-query", result: [], total });
+    browser.site.failure = answer(1_000_001);
+    const { reason } = await page.answer(page.find(), "failed");
+    expect(reason).toBe("trade-site");
+    browser.site.failure = answer(1_000_000);
+    const { total } = await page.answer(page.find(), "found");
+    expect(total).toBe(1_000_000);
   });
 });
 
@@ -439,5 +516,45 @@ describe("the trade site's limits", () => {
     expect(last.listings).toHaveLength(10);
     expect(Date.now() - started).toBeGreaterThan(29_000);
     expect(page.to(asked[2])[0].answer).toBe("waits");
+  });
+
+  describe("of 2026-10-28 for fetches", () => {
+    /** Finds 10 listings, and returns the click that loads their details. */
+    async function detailsClick(): Promise<() => number> {
+      browser.site.listings = helmets(10);
+      browser.site.headers = {
+        "x-rate-limit-rules": "Ip",
+        "x-rate-limit-ip": "12:4:60,16:12:60,100:300:300,1000:10800:1800",
+        "x-rate-limit-ip-state": "1:4:0,1:12:0,1:300:0,1:10800:0",
+      };
+      const { query, ids } = await page.answer(page.find(), "found");
+      return () => page.details(query, ids);
+    }
+
+    it("leave 5 free in each window for the user's own price checks", async () => {
+      const click = await detailsClick();
+      for (let count = 0; count < 120; count++) click();
+      const fetchedAfter = async (seconds: number) => {
+        await vi.advanceTimersByTimeAsync(seconds * 1000);
+        return browser.site.fetched.length;
+      };
+      // Kalandra adds 2 seconds to each window
+      expect(await fetchedAfter(5)).toBe(12 - 5);
+      expect(await fetchedAfter(8)).toBe(16 - 5);
+      expect(await fetchedAfter(280)).toBe(100 - 5);
+      expect(await fetchedAfter(120)).toBe(120);
+    });
+
+    it("let the details of 710 listings load without a wait, with a click every 1.5 seconds", async () => {
+      const click = await detailsClick();
+      const asked: number[] = [];
+      for (let count = 0; count < 71; count++) {
+        asked.push(click());
+        await vi.advanceTimersByTimeAsync(1500);
+      }
+      expect(
+        asked.map((id) => page.to(id).map(({ answer }) => answer)),
+      ).toEqual(asked.map(() => ["listings"]));
+    });
   });
 });

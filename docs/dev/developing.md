@@ -40,7 +40,7 @@ npm run dev
 You should see:
 
 - `npm run dev` in `app/renderer/` starts Vite on `http://localhost:5173`. Vite forwards `/config`,
-  `/uploads`, `/proxy` and the `/events` WebSocket to `127.0.0.1:8584` (`app/renderer/vite.config.mts`).
+  `/uploads`, `/proxy`, the `/events` WebSocket and the other routes of main to `127.0.0.1:8584` (`app/renderer/vite.config.mts`).
   Vite updates the page when a renderer file changes.
 - `npm run dev` in `app/main/` runs `app/main/build/script.mjs`. It bundles `main.ts` and `text-process.ts` of `app/main/src/` with esbuild
   in watch mode and starts Electron, and starts it again after each rebuild. In this mode main
@@ -48,8 +48,9 @@ You should see:
 - Main always loads `http://localhost:5173` (`app/main/build/script.mjs`), so start the renderer
   before any other Vite server, such as `npm run dev` in `docs/`. Vite gives the server started
   second the next free port.
-- The overlay appears only over a window titled `Path of Exile 2`. Without the game, open
-  `http://localhost:5173` in a browser to work on the page against the running main process.
+- The overlay appears only over a window titled `Path of Exile 2`. Without the game, click **Open in Browser** in the
+  tray menu to work on the page against the running main process. It opens `http://localhost:5173` through a link that
+  works once, which the browser needs again after each restart of main.
 
 Four more facts about a dev run:
 
@@ -80,6 +81,13 @@ with `Electron failed to install correctly`; `npx install-electron` in `app/main
 The command-line options the app reads (`--no-overlay`, `--listen` and `--no-updates`) are on the
 user page [docs/cmd-flags.md](../cmd-flags.md). `app/main/build/script.mjs` starts Electron without
 options.
+
+## Build the extension from source
+
+Run `npm ci` and `npm run make-index-files` in `app/renderer/`, then `npm ci` and `npm run build:dev` in `extension/`. This writes the
+development build into `extension/dist-dev/`, which also runs on the test site of the website. A release has the build that
+`npm run build` writes into `extension/dist/`, which runs only on the website itself.
+[extension.md](modules/extension.md#the-build) says how to load one in a browser.
 
 ## Update packages and actions
 

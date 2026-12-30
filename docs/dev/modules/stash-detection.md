@@ -17,14 +17,14 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - It grants the game window only when all of these hold: `process.platform` is `win32`; the last `update()`
   turned it on; the request comes from the main frame of the overlay window's page (`isSameFrame()` with
   `OverlayWindow.pageFrame`), so a web view or a browser tab gets nothing; it asks for video alone; and a press allows
-  it. The game window is the one that `desktopCapturer.getSources()` lists with the name of the `windowTitle` setting. It
-  lists the windows with a thumbnail size of 0, which captures none of them.
+  it. The game window is the one that `desktopCapturer.getSources()` lists with the name in `GameWindow.title`, the title
+  that the overlay follows until a restart. It lists the windows with a thumbnail size of 0, which captures none of them.
 - Every other request gets `null`, which rejects the page's `getDisplayMedia()` promise.
 - It writes each result to the log once, and again only after a different result: `warn [GameCapture] Denied a
   capture: <reason>`, `warn [GameCapture] Found no window named "<title>"`, `error [GameCapture] Cannot list the
   windows: <message>` or `info [GameCapture] Captures the window "<title>"`.
-- `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
-  `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
+- `update(enabled)` takes `stashCapture` or `expeditionPrices` of `CLIENT->MAIN::update-host-config` through
+  `passHostConfig()` ([ipc.md](ipc.md)).
 
 ### The rights of the two programs (`app/main/src/windowing/administrator.ts`)
 

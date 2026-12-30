@@ -1,7 +1,10 @@
 import path from "path";
-import { app, BrowserWindow, shell } from "electron";
+import { app, BrowserWindow } from "electron";
 import { SETTINGS_HASH } from "../../../ipc/settings-window";
 import { type Logger, logRejection } from "../RemoteLogger";
+import type { RunKey } from "../run-key";
+import { loadOwnPage } from "./own-page";
+import { keepOnOwnPage, openWebLink } from "./page-links";
 
 /** The settings in a window of their own, which works without the game. */
 export class SettingsWindow {
@@ -9,7 +12,10 @@ export class SettingsWindow {
   /** The address of the app's page, once the server listens. */
   pageUrl?: string;
 
-  constructor(private readonly logger: Logger) {
+  constructor(
+    private readonly logger: Logger,
+    private readonly runKey: Pick<RunKey, "giveTo">,
+  ) {
     // Electron quits when the last window closes, which is this one with --no-overlay
     app.on("window-all-closed", () => undefined);
   }
@@ -43,14 +49,13 @@ export class SettingsWindow {
     window.on("closed", () => {
       this.window = undefined;
     });
+    keepOnOwnPage(window.webContents, this.logger, "Settings");
     window.webContents.setWindowOpenHandler(({ url }) => {
-      shell
-        .openExternal(url)
-        .catch(logRejection(this.logger, "Settings", "open a link"));
+      openWebLink(url, this.logger, "Settings");
       return { action: "deny" };
     });
-    window
-      .loadURL(`${this.pageUrl}${SETTINGS_HASH}`)
-      .catch(logRejection(this.logger, "Settings", "load the page"));
+    loadOwnPage(window, this.runKey, `${this.pageUrl}${SETTINGS_HASH}`).catch(
+      logRejection(this.logger, "Settings", "load the page"),
+    );
   }
 }

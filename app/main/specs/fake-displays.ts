@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { Point, Rectangle } from "electron";
+import { FakeSession } from "./fake-session";
 
 /** A display with its place in screen pixels and in DIPs, and its scale. */
 export interface FakeDisplay {
@@ -83,6 +84,9 @@ export class FakePlacedWindow extends EventEmitter {
   /** The calls of `setBounds()`. */
   placements = 0;
   readonly webContents = Object.assign(new EventEmitter(), {
+    session: new FakeSession(),
+    getUserAgent: () => "",
+    setUserAgent: () => {},
     setWindowOpenHandler: () => {},
   });
 

@@ -9,7 +9,7 @@ function isLevel(value: unknown): value is RendererLogLevel {
   return value === "error" || value === "warn" || value === "info";
 }
 
-/** Returns the line main writes for a log entry of the page, whose payload main does not check on receipt. */
+/** Returns the line main writes for a log entry of the page. */
 export function rendererLogLine(entry: unknown): string {
   if (
     typeof entry !== "object" ||

@@ -19,10 +19,7 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://kalandra.ashoal.com/stash*",
-        "https://dev-kalandra.ashoal.com/stash*"
-      ],
+      "matches": ["https://kalandra.ashoal.com/stash*"],
       "js": ["page.js"],
       "run_at": "document_start"
     }

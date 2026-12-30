@@ -15,6 +15,12 @@ import { priceItem } from "./price.ts";
 
 type Question = Extract<Ask, { ask: "find" | "details" | "price" }>;
 
+/**
+ * The most questions of one page in the queue. The page waits for each search, but sends `details` for 10 listings with
+ * every click, without a wait. For 20 saved tabs with 576 items each, these are 1152.
+ */
+const MOST_IN_QUEUE = { find: 20, details: 2000, price: 20 } as const;
+
 /** The part of a browser's port that a page's session uses. */
 export interface Port {
   postMessage: (reply: Reply) => void;
@@ -87,6 +93,8 @@ export function serve(port: Port): void {
   let running = new AbortController();
   /** The messages without a last answer. */
   let open = new Set<number>();
+  /** Counts the stopped ones too, which stay in the queue until their turn. */
+  const inQueue = { find: 0, details: 0, price: 0 };
   const send = (id: number, answer: Answer) => {
     try {
       port.postMessage({ ...answer, id });
@@ -111,13 +119,19 @@ export function serve(port: Port): void {
       return;
     }
     const { signal } = running;
-    const { id } = ask;
+    const { id, ask: kind } = ask;
+    if (inQueue[kind] >= MOST_IN_QUEUE[kind]) {
+      send(id, failed("trade-site"));
+      return;
+    }
     open.add(id);
+    inQueue[kind] += 1;
     queue = queue.then(async () => {
       await work(ask, signal, (answer) => {
         if (answer.answer !== "waits") open.delete(id);
         send(id, answer);
       });
+      inQueue[kind] -= 1;
     });
   });
 }

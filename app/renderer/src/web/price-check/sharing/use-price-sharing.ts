@@ -1,10 +1,14 @@
 /** What the user's account shares, and how the user changes it. The website has the state, and main asks for it. */
 
 import { computed, ref, shallowRef, watch } from "vue";
+import { ACCOUNT_HEADER } from "@ipc/account";
 import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
 import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
+import { ownFetch } from "@/web/background/own-server";
 
+/** Main answers these routes only with the header, which a page of another site cannot send. */
+const FROM_PAGE = { [ACCOUNT_HEADER]: "1" };
 /** The website has another text than the one that the user agreed to. */
 const OTHER_TEXT = 409;
 
@@ -26,8 +30,9 @@ export function usePriceSharing() {
     loads += 1;
     const load = loads;
     const query = new URLSearchParams({ language: AppConfig().language });
-    const response = await window.fetch(
+    const response = await ownFetch(
       `${PRICE_SHARING_ROUTE}?${query.toString()}`,
+      { headers: FROM_PAGE },
     );
     const loaded = response.ok
       ? ((await response.json()) as PriceSharing | null)
@@ -51,8 +56,11 @@ export function usePriceSharing() {
     }
   }
 
-  async function change(method: "PUT" | "DELETE", path: string) {
-    const { ok, status } = await window.fetch(path, { method });
+  async function change(method: "PUT" | "DELETE", path: `/${string}`) {
+    const { ok, status } = await ownFetch(path, {
+      method,
+      headers: FROM_PAGE,
+    });
     // It also gets the new text, which the user can then agree to
     await load();
     if (!ok && status !== OTHER_TEXT) failed.value = true;
@@ -102,8 +110,8 @@ export function usePriceSharing() {
         const { isOn, agreement } = state.value;
         if (isOn) await change("DELETE", PRICE_SHARING_ROUTE);
         else {
-          const path = `${PRICE_SHARING_ROUTE}?version=${agreement.version}`;
-          await change("PUT", path);
+          const { version } = agreement;
+          await change("PUT", `${PRICE_SHARING_ROUTE}?version=${version}`);
         }
       });
     },

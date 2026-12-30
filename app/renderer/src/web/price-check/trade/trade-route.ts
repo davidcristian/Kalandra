@@ -5,7 +5,11 @@
 
 import { shallowReactive } from "vue";
 import { isLinkedSite, NO_LINK, signedInFrom } from "@ipc/browser-link";
-import { NOT_SENT_HEADER, type RequestSender } from "@ipc/request-sender";
+import {
+  NOT_SENT_HEADER,
+  type NotSentReason,
+  type RequestSender,
+} from "@ipc/request-sender";
 import { Host } from "@/web/background/IPC";
 import {
   adjustRateLimits,
@@ -15,6 +19,7 @@ import {
 } from "./common";
 import { RateLimiter } from "./RateLimiter";
 import { tradeApi } from "./search-site";
+import { NotSentError } from "./trade-response";
 
 type TradeRequestKind = keyof typeof RATE_LIMIT_RULES;
 /** What asks for a request. Only a request of `main`, which the user started, can go through the browser. */
@@ -81,37 +86,33 @@ function noteRefusal(kind: TradeRequestKind, isBrowser: boolean): void {
   recheckAt = Date.now() + RECHECK_MS;
 }
 
-/** Sends a request to `<path>` of the trade site's API when its limits allow it. */
-export async function sendTradeRequest(
+/** Sends a request when the limits of its sender allow it. Throws a NotSentError when main did not send it. */
+async function sendAs(
+  sender: RequestSender,
   kind: TradeRequestKind,
   path: string,
   init?: RequestInit,
-  sender: TradeSender = "main",
 ): Promise<Response> {
-  const limits = tradeLimits(kind, sender);
-  const isBrowser = limits === BROWSER_LIMITS[kind];
+  const isBrowser = sender === "browser";
+  const limits = isBrowser ? BROWSER_LIMITS[kind] : RATE_LIMIT_RULES[kind];
   const api = tradeApi();
   await RateLimiter.waitMulti(limits);
+  const counted = [...limits];
   const response = await Host.proxy(
     `${api.host}${api.path}/${path}`,
     init,
-    isBrowser ? "browser" : sender,
+    sender,
   );
-  if (isBrowser && response.headers.has(NOT_SENT_HEADER)) {
-    // The browser closed, and main's message about it is still on its way
-    Host.browserLink.value = NO_LINK;
-    preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES[kind] }]);
-    return await sendTradeRequest(kind, path, init, sender);
+  const notSent = response.headers.get(NOT_SENT_HEADER) as NotSentReason | null;
+  if (notSent !== null) {
+    for (const limiter of counted) limiter.removeHit();
+    throw new NotSentError(notSent, response.status);
   }
   countAlso(isBrowser ? RATE_LIMIT_RULES[kind] : BROWSER_LIMITS[kind]);
   adjustRateLimits(limits, response.headers);
   if (response.status === NEEDS_SIGN_IN) {
     noteRefusal(kind, isBrowser);
-    // The site did not search, so the browser can still send the user's request
-    const canRetry = !isBrowser && sender === "main" && usesBrowser(kind);
-    return canRetry
-      ? await sendTradeRequest(kind, path, init, sender)
-      : response;
+    return response;
   }
   const isSignedIn = signedInFrom(response.headers.get("x-rate-limit-rules"));
   if (isSignedIn === null) return response;
@@ -119,4 +120,44 @@ export async function sendTradeRequest(
   if (!isBrowser) isAppSignedIn[kind] = isSignedIn;
   else if (!isSignedIn) recheckAt = Date.now() + RECHECK_MS;
   return response;
+}
+
+/** Sends a request through the browser. Returns null when the trade site did not get it and the app can send it itself. */
+async function sendThroughBrowser(
+  kind: TradeRequestKind,
+  path: string,
+  init?: RequestInit,
+): Promise<Response | null> {
+  try {
+    return await sendAs("browser", kind, path, init);
+  } catch (error) {
+    if (!(error instanceof NotSentError)) throw error;
+    if (error.reason === "refused") throw error;
+    // The browser closed, and main's message about it is still on its way
+    if (error.reason === "no-browser") Host.browserLink.value = NO_LINK;
+    return null;
+  }
+}
+
+/**
+ * Sends a request to `<path>` of the trade site's API when its limits allow it, and returns the site's answer. Throws a
+ * NotSentError when main forwards no such request. The site gets it once, or again after it asked for a sign-in.
+ */
+export async function sendTradeRequest(
+  kind: TradeRequestKind,
+  path: string,
+  init?: RequestInit,
+  sender: TradeSender = "main",
+): Promise<Response> {
+  const canUseBrowser = () => sender === "main" && usesBrowser(kind);
+  if (canUseBrowser()) {
+    const answer = await sendThroughBrowser(kind, path, init);
+    if (answer) return answer;
+    preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES[kind] }]);
+    return await sendAs(sender, kind, path, init);
+  }
+  const response = await sendAs(sender, kind, path, init);
+  if (response.status !== NEEDS_SIGN_IN || !canUseBrowser()) return response;
+  // The site did not search, so the browser can still send the user's request
+  return (await sendThroughBrowser(kind, path, init)) ?? response;
 }

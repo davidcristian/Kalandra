@@ -14,8 +14,8 @@ export class CursorMover {
   /** Moves the mouse, and returns whether it did. */
   readonly move = async (place: Point): Promise<boolean> => {
     if (process.platform !== "win32") return false;
-    const { x, y } = screen.dipToScreenPoint(place);
     try {
+      const { x, y } = screen.dipToScreenPoint(place);
       const { setCursorPos } = await this.open();
       if (setCursorPos(Math.round(x), Math.round(y))) return true;
       throw new Error("Windows did not move it");

@@ -9,7 +9,7 @@ import {
 } from "../../../ipc/settings-import";
 import type { HttpRoutes } from "../server";
 import type { Logger } from "../RemoteLogger";
-import { isJsonObject } from "./ConfigStore";
+import { configFault } from "../payload-checks";
 
 /** Returns the folder that Exiled Exchange 2 keeps its settings and images in. */
 function sourceFolder(): string {
@@ -41,7 +41,8 @@ async function importSettings(
 ): Promise<ImportedSettings> {
   const file = path.join(sourceFolder(), "config.json");
   const contents = await fs.readFile(file, "utf8");
-  if (!isJsonObject(contents)) throw new Error(`${file} is not JSON`);
+  const fault = configFault(contents);
+  if (fault) throw new Error(`${file} is no config, because ${fault}`);
   await backUp();
   await copyImages();
   return { contents };

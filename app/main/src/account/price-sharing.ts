@@ -1,11 +1,13 @@
 /** Sends the user's finished price checks to the website after they agreed, and passes on what the settings page asks. */
 
 import type { ServerResponse } from "http";
+import { ACCOUNT_HEADER } from "../../../ipc/account";
 import type { PriceSample } from "../../../ipc/price-sample";
 import { PRICE_SHARING_ROUTE } from "../../../ipc/price-sharing";
 import type { Logger } from "../RemoteLogger";
 import type { HttpRoutes, ServerEvents } from "../server";
 import type { AccountLink } from "./AccountLink";
+import { BadRequest } from "./page-request";
 import { type Website, WebsiteError } from "./website";
 
 type Link = Pick<AccountLink, "request" | "refresh" | "state">;
@@ -54,17 +56,24 @@ type Work = (
 
 /** What each method asks the website. */
 const WORK: Record<string, Work> = {
-  GET: async (website, key, query) =>
-    await website.priceSharing(key, query.get("language") ?? "en"),
+  GET: async (website, key, query) => {
+    const language = query.get("language") ?? "";
+    const known = /^[A-Za-z-]{2,20}$/.test(language) ? language : "en";
+    return await website.priceSharing(key, known);
+  },
   PUT: async (website, key, query) => {
-    await website.agreeToSharing(key, Number(query.get("version")));
+    const version = query.get("version") ?? "";
+    if (!/^\d{1,9}$/.test(version)) {
+      throw new BadRequest("the page agreed to no version of the text");
+    }
+    await website.agreeToSharing(key, Number(version));
   },
   DELETE: async (website, key) => {
     await website.stopSharing(key);
   },
 };
 
-/** Adds the route of the setting. It answers with the website's own status when it refuses, and with a 502 without one. */
+/** Adds the route of the setting. It answers with the website's own status when it refuses, with a 502 without one, and with a 400 to a yes without the version of the text. */
 export function addPriceSharingRoute(
   routes: HttpRoutes,
   account: Link,
@@ -89,7 +98,8 @@ export function addPriceSharingRoute(
       logger.write(
         `warn [Price sharing] The website did not help: ${(error as Error).message}`,
       );
-      res.statusCode = error instanceof WebsiteError ? error.status : 502;
+      const refused = error instanceof BadRequest ? 400 : 502;
+      res.statusCode = error instanceof WebsiteError ? error.status : refused;
       res.end();
     }
   }
@@ -97,6 +107,11 @@ export function addPriceSharingRoute(
   routes.addListener("request", (req, res) => {
     const url = URL.parse(req.url ?? "", "http://127.0.0.1");
     if (url?.pathname !== PRICE_SHARING_ROUTE) return;
+    if (req.headers[ACCOUNT_HEADER] === undefined) {
+      res.statusCode = 403;
+      res.end();
+      return;
+    }
     void answer(res, url, req.method ?? ""); // It turns every failure into a status
   });
 }

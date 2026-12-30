@@ -7,6 +7,7 @@ import { settingsDraft } from "./draft";
 
 const UNREGISTERED_HINTS: Record<HotkeyFailure, string> = {
   "unknown-key": "settings.hotkey_unknown_key",
+  "only-modifiers": "settings.hotkey_only_modifiers",
   "game-key": "settings.hotkey_game_key",
   "taken": "settings.hotkey_taken",
 };

@@ -12,15 +12,20 @@ import {
 } from "@/web/price-check/trade/trade-response";
 import { Host } from "./app/host.ts";
 import type { Group } from "./groups.ts";
-import { isCount, list, text } from "./json.ts";
+import { list, text } from "./json.ts";
 import { fetchTurn, type Job, searchTurn } from "./limits.ts";
 import { readListing } from "./listing.ts";
-import type { Answer, Ask, Listing } from "./messages.ts";
+import {
+  type Answer,
+  type Ask,
+  type Listing,
+  LONGEST_NEXT,
+} from "./messages.ts";
 import {
   type Found,
+  isListingCount,
   newPlan,
   planAfter,
-  readPlan,
   type Step,
   writePlan,
 } from "./searches.ts";
@@ -65,7 +70,7 @@ async function sendSearch(
 ): Promise<Found & { query: string }> {
   await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
   const response = await Host.proxy(
-    `${getTradeEndpoint()}/api/trade2/search/${league}`,
+    `${getTradeEndpoint()}/api/trade2/search/${encodeURIComponent(league)}`,
     {
       method: "POST",
       headers: {
@@ -79,9 +84,9 @@ async function sendSearch(
   const { id, result, total, inexact } =
     await readTradeData<Record<string, unknown>>(response);
   const ids = list(result).map(text).filter(Boolean);
-  if (!text(id) || !Array.isArray(result) || !isCount(total)) {
+  if (!text(id) || !Array.isArray(result) || !isListingCount(total)) {
     throw new TradeResponseError(
-      "The trade site sent a search result without an ID, listings or a total.",
+      "The trade site sent a search result without an ID, listings or a possible total.",
       response.status,
     );
   }
@@ -93,16 +98,20 @@ export async function findListings(
   ask: Extract<Ask, { ask: "find" }>,
   job: Job,
 ): Promise<Omit<Extract<Answer, { answer: "found" }>, "answer">> {
-  const before = (ask.from === null ? null : readPlan(ask.from)) ?? newPlan();
+  const before = ask.from ?? newPlan();
   await searchTurn(job);
   const found = await sendSearch(ask, before.steps[0]);
   const { plan, ids } = planAfter(before, found);
+  const next = writePlan(plan);
+  if (next !== null && next.length > LONGEST_NEXT) {
+    throw new Error(`The plan has ${next.length} characters`);
+  }
   return {
     query: found.query,
     ids,
     total: Math.max(plan.counted, found.total, plan.seen.length),
     ...(plan.uncounted > 0 && { atLeast: true }),
-    next: writePlan(plan),
+    next,
   };
 }
 

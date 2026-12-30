@@ -745,6 +745,33 @@ function levelUpLine(time: string, level: number) {
   return `2026/04/26 ${time} 1786661875 3ef232c2 [INFO Client 443804] : kvanClientLogTestOne (Mercenary) is now level ${level}`;
 }
 
+function gameLine(text: string) {
+  return `2026/04/26 12:00:00 1786661875 3ef232c2 [INFO Client 443804] ${text}`;
+}
+
+const EVENT_TEXTS = [
+  ["game-start", "[STARTUP] Game Start"],
+  ["game-version", "[HTTP2] User agent: PoE poe2_production/tags/4.4.0j x"],
+  ["alt-tab", "[WINDOW] Lost focus"],
+  ["map-nav", "[SCENE] Set Source [The Riverbank]"],
+  ["load-zone", 'Generating level 79 area "MapWharf" with seed 2'],
+  [
+    "passive-tree",
+    "Successfully allocated passive skill id: projectiles18, name: Projectile Damage",
+  ],
+  [
+    "passive-tree",
+    "Successfully unallocated passive skill id: projectiles18, name: Projectile Damage",
+  ],
+  ["npc", "Renly: Welcome."],
+  ["afk", ': AFK mode is now ON. Autoreply "This player is AFK."'],
+  ["afk", ": AFK mode is now OFF."],
+  ["level-up", ": Some_Exile (Mercenary) is now level 90"],
+  ["permanent-bonus", ": Some_Exile has received +10% to Cold Resistance."],
+  ["skill-point", ": You have received 2 Passive Skill Points."],
+  ["player-death", ": Some_Exile has been slain."],
+];
+
 function isLogEventOfType<T extends ClientLogEvent["type"]>(
   event: ClientLogEvent,
   type: T,
@@ -1142,6 +1169,56 @@ describe("clientLog", () => {
           : [],
       );
     expect(versions).toEqual(["0.4"]);
+  });
+
+  it.each(EVENT_TEXTS)("sends one %s event for: %s", (type, text) => {
+    createClientLog().handleLine(gameLine(text));
+
+    expect(
+      vi
+        .mocked(Host.sendEvent)
+        .mock.calls.flatMap(([event]) =>
+          event.name === "CLIENT->MAIN::write-data" &&
+          event.payload.action === "client-log-event"
+            ? [event.payload.data.type]
+            : [],
+        ),
+    ).toEqual([type]);
+  });
+
+  it.each([
+    ["local", "Another_Exile: "],
+    ["global", "#Another_Exile: "],
+    ["trade", "$Another_Exile: "],
+    ["guild", "&Another_Exile: "],
+    ["party", "%Another_Exile: "],
+    ["received whisper", "@From Another_Exile: "],
+    ["sent whisper", "@To Another_Exile: "],
+  ])("sends nothing for a %s message with a game line", (_, start) => {
+    const { handleLine, area, areaLevel, playerLevel } = createClientLog();
+
+    for (const [, text] of EVENT_TEXTS) {
+      handleLine(gameLine(`${start}${text}`));
+      handleLine(gameLine(`${start}${gameLine(text)}`));
+    }
+
+    expect(vi.mocked(Host.sendEvent).mock.calls).toEqual([]);
+    expect([area.value, areaLevel.value, playerLevel.value]).toEqual([
+      null,
+      1,
+      1,
+    ]);
+  });
+
+  it.each([
+    ': AFK mode is now ON. Autoreply "Some_Exile has been slain."',
+    ': AFK mode is now ON. Autoreply "Some_Exile has received an orb"',
+    ': AFK mode is now ON. Autoreply "You have received 2 Passive Skill Points."',
+    "[SCENE] Loading Set Source [The Riverbank]",
+  ])("sends nothing for a line with a game text further on: %s", (text) => {
+    createClientLog().handleLine(gameLine(text));
+
+    expect(vi.mocked(Host.sendEvent).mock.calls).toEqual([]);
   });
 
   it("logs a line that fails and handles the lines after it", () => {

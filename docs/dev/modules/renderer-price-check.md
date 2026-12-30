@@ -16,7 +16,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
 - [PriceCheckWindow.vue](../../../app/renderer/src/web/price-check/PriceCheckWindow.vue) is the widget: wmType
   `price-check`, one instance, `exclusive` z-order, flags `hide-on-blur` and `menu::skip` ([renderer-widgets.md](renderer-widgets.md)). It handles `MAIN->CLIENT::item-text` with target `price-check`.
   It parses the text with `parseClipboard` unless the event has a ready `item`, as the item search widget sends.
-  When the item is valid, it calls `queuePricesFetch()`. It ends below its content, whose listings scroll after 17.5 rows.
+  When the item is valid, it calls `queuePricesFetch()`, else it shows the first 2,000 characters of the text. It ends below its content, whose listings scroll after 17.5 rows.
 - Its two hotkeys are in `initInstance`: `hotkeyHold` plus `hotkey`, `Ctrl` and `D` by default ("Auto-hide
   Mode"), and `hotkeyLocked`, `Ctrl + Alt + D` by default ("Open without auto-hide"). `shortcutActions()` sends
   both to main as `copy-item` actions with target `price-check`, the second with `focusOverlay: true` ([config.md](config.md)).
@@ -77,11 +77,11 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
 
 | File | What it does |
 | --- | --- |
-| `pathofexile-trade.ts` | The types of what it sends and gets are in `trade-request.ts` and `fetch-result.ts`. `createTradeRequest(filters, stats, item)` builds the search body without changing the filters; `requestTradeResultList(body, leagueId)` posts it to `/api/trade2/search/<league>`; `requestResults(queryId, ids, opts)` gets the listings from `/api/trade2/fetch/<ids>?query=<queryId>`, values each price by its currency's trade tag, also in Divine Orbs (`priceDivines`, from `inDivines`), and returns a short label such as `G. chaos` for a greater or perfect orb (`CONVERT_CURRENCY`) without changing the cached listing |
+| `pathofexile-trade.ts` | The types of what it sends and gets are in `trade-request.ts` and `fetch-result.ts`. `createTradeRequest(filters, stats, item)` builds the search body without changing the filters; `requestTradeResultList(body, leagueId)` posts it to `/api/trade2/search/<league>`, with the league through `encodeURIComponent()` as in each path of the trade site; `requestResults(queryId, ids, opts)` gets the listings from `/api/trade2/fetch/<ids>?query=<queryId>`, values each price by its currency's trade tag, also in Divine Orbs (`priceDivines`, from `inDivines`), and returns a short label such as `G. chaos` for a greater or perfect orb (`CONVERT_CURRENCY`) without changing the cached listing |
 | `prop-set.ts` | `propSet(object, path, value)` sets the value at a dot path, such as `misc_filters.filters.corrupted.option`. Its types accept only a path of the object's type and a value of that path's type, so `createTradeRequest` sets only the filters that its `TradeRequest` type declares |
 | `trade-api.ts` | `useTradeApi()`: one search, then the listings 10 ids per request, the first two requests at once and the rest one by one until the grouped list has 10 rows (`MIN_GROUPED`) with 7 of them listed at most twice (`MIN_NOT_GROUPED`), or until 100 results or all of them are read. A dev run saves each finished search ([price-samples.md](price-samples.md)) |
 | `pathofexile-bulk.ts`, `bulk-api.ts` | `execBulkSearch` posts one exchange request to `/api/trade2/exchange/<league>` and keeps at most 8 offers per currency; `useBulkApi()` searches once with Divine, Exalted and Chaos Orbs as the payment currencies (without the item's own currency). A tab's `load()` searches again for its currency when the first response did not include it. Its total is then subtracted from the estimated total of the Divine Orb tab (of the Exalted Orb tab when the Divine Orb tab loads), if that tab has a result. `useShownRows(result, selected, ready)` returns the 8 rows of the selected tab once the results show, and calls its `load()` after the window updates |
-| `trade-route.ts` | `sendTradeRequest(kind, path, init, sender)` sends every search, fetch and exchange: it waits on the limiter set, and sends a request of the user through the browser extension when only the browser is signed in, also right after the site refused the app's own with a `401` ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)). `tradeLimits(kind, sender)` returns the set that the next one waits on, and `isRateLimited(kind)` whether a request waits there because the site allows no more now, not because its first answer is missing |
+| `trade-route.ts` | `sendTradeRequest(kind, path, init, sender)` sends every search, fetch and exchange: it waits on the limiter set, and sends a request of the user through the browser extension when only the browser is signed in, also right after the site refused the app's own with a `401` ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)). A request that main did not forward, such as one for a league with a slash in its name, throws a `NotSentError` with the text of a failed request, and no limiter counts it. One that only the extension did not send goes out from the app. `tradeLimits(kind, sender)` returns the set that the next one waits on, and `isRateLimited(kind)` whether a request waits there because the site allows no more now, not because its first answer is missing |
 | `common.ts` | `RATE_LIMIT_RULES`, the sets of the app's own requests, `adjustRateLimits`, `preventQueueCreation`, `apiToSatisfySearch`, `searchListingType` and `exchangeListingType`, which return the status each request sends for a listing type the other offers, and `getTradeEndpoint`, which is `poeWebApi()` in `Config.ts`: the trade host for the language and realm settings, or `www.pathofexile.com` when the trade site setting is `www` |
 | `RateLimiter.ts` | `RateLimiter(max, window)`: at most `max` requests in `window` seconds; `wait`, `waitMulti(limiters)`, `estimateTime`, `restrict(seconds)`, which holds every request for that time, `addHits(count)`, which counts requests the server reports without waiting, and `restore(releases)`, which counts those from before a restart of the [browser extension](extension.md). `waitMulti` logs a warning for a limiter destroyed after its wait, which does not count the request |
 | `Cache.ts` | keeps a search, fetch or exchange result for 300 seconds (`CACHE_TTL`) from its last write, keyed by a SHA-1 of the request (`object-hash`); `requestResults` clears its cache and the pending deletions when the core currency changes |
@@ -115,7 +115,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   `fallback/ReloadTradeData.vue` is the "Reload fallback data" button, which loads the trade site's item and stat
   lists again and shows how many of their entries are new. The lists are English, so they help only an English
   item ([renderer-parser.md](renderer-parser.md#the-game-data)). `settings-price-check.vue` is the widget's
-  settings page, with the stash prices switch ([renderer-stash-prices.md](renderer-stash-prices.md)).
+  settings page, with the stash prices switch ([renderer-stash-prices.md](renderer-stash-prices.md)). `numberSetter()` in `typed-values.ts` limits its two delays when the user leaves the field, so each allowed number can be typed.
 
 ### Price estimates (`background/Prices.ts`, `background/price-source.ts`)
 
@@ -135,7 +135,7 @@ that the route needs, `main` or `queue` ([main.md](main.md)).
   minutes (`RETRY_INTERVAL_MS`). A change of league or core currency clears the loaded prices and the converted
   prices that `cachedCurrencyByQuery` keeps for trade listings, and loads the file at once. A load that starts while
   another runs aborts it, and only the newest load clears the loading state that `initialLoading()` reads.
-- `parseXchg`, `splitJsonBlob` and `findInDatabase` search the raw text of the file instead of parsing it
+- `findInDatabase` reads a line through `readPriceLine()` in `price-line.ts`, which returns null, with one line in main's log, for text that is no JSON or has no price of 0 or more, so one such line leaves only its own item without a price. `parseXchg`, `splitJsonBlob` and `findInDatabase` search the raw text of the file instead of parsing it
   ([price-service.md](price-service.md#why-the-key-order-is-a-format)). `parseXchg` returns the `core` object, whose
   `rates` hold the price of one Divine Orb in Exalted Orbs and in Chaos Orbs. Every value in the file is in Divine
   Orbs. `load` sets `xchgRate` to the rate of the core currency ("Primary base currency:", `coreCurrency`, default
@@ -162,8 +162,8 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
   [ADR-0005](../adr/ADR-0005-proxy-hosts-and-trade-rate-limits.md)). `sendTradeRequest()` calls `RateLimiter.waitMulti(set)` before
   and `adjustRateLimits(set, response.headers)` after, and counts the request in the set of the other sign-in. Each set starts as one request per 5 seconds; the headers `x-rate-limit-rules`, `x-rate-limit-<rule>` and
   `x-rate-limit-<rule>-state` replace it with the server's rules, each window longer by `apiLatencySeconds` ("Extra
-  time to prevent spurious Rate limiting", default 2). A rule whose two headers are missing, or that does not give a
-  limit above 0, a window and a hit count for each entry, is skipped with a `console.warn`. The set then keeps its
+  time to prevent spurious Rate limiting", default 2, read as 0.5 to 10 and as 2 when the config holds no number). A rule whose two headers are missing, or that does not give a
+  limit from 1 to 10,000, a window of at most a day and a hit count for each entry, is skipped with a `console.warn`. A block in a state or in `Retry-After` holds a set for a day at most, since a timer of over 24.8 days ends at once. The set then keeps its
   current limiters beside the rules it could read. The third field of a `-state` entry is the seconds left of a
   restriction, and `Retry-After` gives them for every limiter in the set. `RateLimiter.restrict` holds every request
   on the limiter until they are over, and `estimateTime` counts them. A `Retry-After` that is not a number of seconds
@@ -186,7 +186,7 @@ otherwise the first. A failed load is logged with `console.warn` and `logToMain(
   exchange, league, item and stat list responses. A body that is not a JSON object, such as the web page the site
   sends while it is down or checks for bots, a trade site `error` and any other failed status each throw a
   `TradeResponseError` with the HTTP status in `status`. Its message names the status, or is the site's own message
-  for an `error`, and the result lists show it. A listing that `parseFetchResult` cannot read is logged and kept
+  for an `error` that has one, and the result lists show it. `trade/read-answers.ts` checks the fields that the price check reads before it keeps an answer: a search, fetch or exchange answer of another form throws the error of a failed status and is not kept, so Retry asks again. A listing of another form is left out, and an answer whose listings all have another form fails the same way; one whose listings are all gone (`null`) is an empty result. Once a search has a row, a later part that fails this way ends the loading and the rows stay (`trade-api.ts`). An answer or a listing of another form writes one line to main's log, which names the wrong fields. A listing that only `parseFetchResult` cannot read is logged and kept
   without its item tooltip. The item tooltip passes only a key of the English `app_i18n.json` to `t()`
   (`tooltipLineText` in `trade/tooltip-text.ts`), so the message formatter never reads trade site text. Its tags,
   `Unidentified (Tier 2)` from `ITEM_UNIDENTIFIED` and `TIER`, `Corrupted`, `Mirrored` and `Sanctified`, and its
@@ -226,8 +226,8 @@ and `listing-prices.test.ts` beside it gets saved listings from a fake trade sit
 file fixture and suggests a price from them. `suggested-price.test.ts` there checks the estimated value limits.
 Saved listings name their sellers `Seller01#0001` and up, and their `hideout_token` values are fake.
 `specs/web/useTradeApi.test.ts` drives `useTradeApi` with `pathofexile-trade.ts` replaced by a fake trade site that
-returns the saved listings, and checks the grouped rows and how many listings it reads.
-`specs/web/useBulkApi.test.ts` drives `useBulkApi` and `useShownRows` with a fake `execBulkSearch` the test answers.
+returns the saved listings, and checks the grouped rows and how many listings it reads, and with the real module and a fake API what it shows for an answer of another form.
+`specs/web/useBulkApi.test.ts` drives `useBulkApi` and `useShownRows` with a fake `execBulkSearch` the test answers, and with the real one and a fake API.
 `bulk-search.test.ts` in `specs/web/price-check/trade/` runs `execBulkSearch` on hand-written exchange responses
 and checks the order and the totals per currency, the seller states and the cache.
 `bulk-error-browser.test.ts` there checks that the Browser button of `TradeBulk.vue` opens the built-in browser, and `built-in-browser/` in `specs/web/price-check/` that the browser names each reason a page did not load.
@@ -241,7 +241,7 @@ schema version and an overview type that the map does not list. `specs/web/price
 `specs/web/host-proxy.test.ts` checks the URL and header `Host.proxy` sends, and that it takes only a string path.
 `specs/web/price-check/trade/rate-limits.test.ts` reads hand-written rate limit headers into limiter sets with
 `adjustRateLimits`, `trade-route.test.ts` checks which sign-in a request uses, and `RateLimiter.test.ts` the limiter's timing with fake timers. `listing-markers.test.ts` there checks which column shows a listing's markers, and `trade-response.test.ts`
-reads hand-written responses with `readTradeData` and answers each trade site request with a web page.
+reads hand-written responses with `readTradeData` and answers each trade site request with a web page. `read-answers.test.ts` there changes one field at a time of an answer and of a saved listing, and `search-parts.test.ts` changes one part of a search.
 `listing-properties.test.ts` there reads a listing's item level, quality and gem level by property type, and
 `prop-set.test.ts` checks the paths `propSet` accepts with `expectTypeOf`, which `tsc` checks.
 `artificial-slowdown.test.ts` there checks with fake timers when a result list stops waiting after a reset.

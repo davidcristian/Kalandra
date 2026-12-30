@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { passHostConfig } from "../src/host-config";
 import {
   type CaptureRequest,
   GameCapture,
@@ -9,7 +10,21 @@ import {
   REPEAT_MS,
   type WindowSource,
 } from "../src/windowing/GameCapture";
+import { GameWindow } from "../src/windowing/GameWindow";
+import { FakeServer } from "./fake-server";
+import { CONFIG } from "./host-config-fixture";
 
+vi.mock("electron-overlay-window", async () => {
+  const { EventEmitter } = await import("node:events");
+  return {
+    OverlayController: {
+      events: new EventEmitter(),
+      attachByTitle: () => {},
+    },
+  };
+});
+
+const { OverlayController } = await import("electron-overlay-window");
 const PLATFORM = process.platform;
 
 function onPlatform(platform: NodeJS.Platform) {
@@ -23,6 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   onPlatform(PLATFORM);
+  OverlayController.events.removeAllListeners();
 });
 
 const OVERLAY_PAGE: PageFrame = { processId: 7, routingId: 1 };
@@ -65,13 +81,47 @@ function overlayRequest(changes: Partial<CaptureRequest> = {}): CaptureRequest {
   };
 }
 
-function createCapture(pageFrame: PageFrame | null = OVERLAY_PAGE) {
+function createParts(pageFrame: PageFrame | null = OVERLAY_PAGE) {
   const desktop = new FakeDesktop();
   const logger = new FakeLogger();
+  const game = new GameWindow();
   const overlay = { pageFrame: pageFrame ?? undefined };
-  const capture = new GameCapture(logger, overlay, desktop);
-  capture.update(true, "Path of Exile 2");
-  return { desktop, logger, capture };
+  const capture = new GameCapture(logger, overlay, game, desktop);
+  return { desktop, logger, game, capture };
+}
+
+function createCapture(pageFrame?: PageFrame | null) {
+  const parts = createParts(pageFrame);
+  parts.game.attach(undefined, "Path of Exile 2");
+  parts.capture.update(true);
+  return parts;
+}
+
+/** Returns a function that sends the settings of a page, with stash prices on, to the game window and the capture. */
+function connectPage(game: GameWindow, capture: GameCapture) {
+  const server = new FakeServer();
+  passHostConfig(server, {
+    overlay: {
+      updateOpts: (settings) => {
+        game.attach(undefined, settings.windowTitle);
+      },
+    },
+    gameCapture: capture,
+    shortcuts: { updateActions: () => {}, updateDelay: () => {} },
+    gameLogWatcher: { restart: async () => {} },
+    fileWriter: { restart: async () => {} },
+    textReader: { update: () => {} },
+    xboxControllers: { update: () => {} },
+    browserLink: { update: () => {} },
+    logger: new FakeLogger(),
+  });
+  return async (windowTitle: string) => {
+    await server.emit("CLIENT->MAIN::update-host-config", {
+      ...CONFIG,
+      windowTitle,
+      stashCapture: true,
+    });
+  };
 }
 
 /** Presses the hotkey, sends a request and returns the window that the handler passes to its callback. */
@@ -96,7 +146,7 @@ async function send(
 }
 
 describe("GameCapture", () => {
-  it("grants the overlay page the window named as the window title setting, on Windows", async () => {
+  it("grants the overlay page the window that the overlay follows, on Windows", async () => {
     onPlatform("win32");
     const { desktop, logger, capture } = createCapture();
 
@@ -109,20 +159,21 @@ describe("GameCapture", () => {
     ]);
   });
 
-  it("uses the window title of the last update", async () => {
+  it("uses the window title of the first settings also after settings with another title", async () => {
     onPlatform("win32");
-    const { desktop, capture } = createCapture();
-    desktop.windows.push({
-      id: "window:500:0",
-      name: "Path of Exile 2 (DX12)",
-    });
+    const { desktop, logger, game, capture } = createParts();
+    const followed = { id: "window:500:0", name: "Path of Exile 2 (DX12)" };
+    desktop.windows.push(followed);
+    const sendSettings = connectPage(game, capture);
 
-    capture.update(true, "Path of Exile 2 (DX12)");
+    await sendSettings("Path of Exile 2 (DX12)");
+    expect(await ask(capture)).toEqual(followed);
 
-    expect(await ask(capture)).toEqual({
-      id: "window:500:0",
-      name: "Path of Exile 2 (DX12)",
-    });
+    await sendSettings("Path of Exile 2");
+    expect(await ask(capture)).toEqual(followed);
+    expect(logger.lines).toEqual([
+      'info [GameCapture] Captures the window "Path of Exile 2 (DX12)"',
+    ]);
   });
 
   it.each(["linux", "darwin"] as const)(
@@ -142,12 +193,12 @@ describe("GameCapture", () => {
   it("denies while no setting that captures is on, and grants again once it is on", async () => {
     onPlatform("win32");
     const { desktop, logger, capture } = createCapture();
-    capture.update(false, "Path of Exile 2");
+    capture.update(false);
 
     expect(await ask(capture)).toBeNull();
     expect(desktop.requests).toEqual([]);
 
-    capture.update(true, "Path of Exile 2");
+    capture.update(true);
     expect(await ask(capture)).toEqual(GAME);
     expect(logger.lines).toEqual([
       "warn [GameCapture] Denied a capture: no setting that captures is on",

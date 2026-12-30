@@ -1,22 +1,26 @@
 import path from "path";
-import { dialog, shell, Menu } from "electron";
+import { dialog, Menu } from "electron";
 import {
   OverlayController,
   OVERLAY_WINDOW_OPTS,
 } from "electron-overlay-window";
-import { type ListenAddress, pageUrl } from "../listen-option";
-import { isTradeSiteUrl } from "../proxy";
+import { type ListenAddress, loopbackUrl, pageUrl } from "../listen-option";
+import type { RunKey } from "../run-key";
 import type { HostConfig, IpcEventPayload } from "../../../ipc/types";
 import type { ServerEvents } from "../server";
 import { type Logger, logRejection } from "../RemoteLogger";
+import { nameOverlayWindow } from "../user-agent";
 import type { PageFrame } from "./GameCapture";
 import type { GameWindow } from "./GameWindow";
 import { OverlayBrowserWindow } from "./OverlayBrowserWindow";
 import { OverlayFocus } from "./OverlayFocus";
 import { OverlayPlacement } from "./OverlayPlacement";
 import { overlayKeyCommand } from "./overlay-keys";
+import { loadOwnPage, openOwnPage } from "./own-page";
+import { keepOnOwnPage, openWebLink } from "./page-links";
 import { watchPage } from "./page-watch";
 import { showTaskbarBeside } from "./taskbar-flag";
+import { limitWebViews } from "./web-view";
 
 /** The settings that `updateOpts()` reads, by their names in `HostConfig`. */
 export type OverlaySettings = Pick<
@@ -98,9 +102,11 @@ export class OverlayWindow {
       ]),
     );
 
+    nameOverlayWindow(this.window.webContents);
     watchPage(this.window.webContents, this.logger);
+    keepOnOwnPage(this.window.webContents, this.logger, "Overlay");
     this.window.webContents.on("before-input-event", this.handleExtraCommands);
-    this.window.webContents.on("will-attach-webview", this.checkWebview);
+    limitWebViews(this.window.webContents, this.logger);
     this.window.webContents.on(
       "did-attach-webview",
       (_, webviewWebContents) => {
@@ -109,9 +115,7 @@ export class OverlayWindow {
     );
 
     this.window.webContents.setWindowOpenHandler((details) => {
-      shell
-        .openExternal(details.url)
-        .catch(logRejection(this.logger, "Overlay", "open a link"));
+      openWebLink(details.url, this.logger, "Overlay");
       return { action: "deny" };
     });
   }
@@ -126,22 +130,18 @@ export class OverlayWindow {
     return { game: this.poeWindow.isActive, overlay: this.isInteractable };
   }
 
-  loadAppPage(address: ListenAddress) {
+  /** Loads the app's page with the key of the run, or opens it in the browser when there is no overlay window. */
+  loadAppPage(address: ListenAddress, runKey: RunKey) {
     if (!this.window) {
-      const browserUrl =
-        process.env.VITE_DEV_SERVER_URL || `${pageUrl(address)}/index.html`;
-      shell
-        .openExternal(browserUrl)
-        .catch(logRejection(this.logger, "Overlay", `open ${browserUrl}`));
+      openOwnPage(pageUrl(address), runKey, this.logger, "Overlay");
       return;
     }
 
     const url =
-      process.env.VITE_DEV_SERVER_URL ||
-      `http://localhost:${address.port}/index.html`;
+      process.env.VITE_DEV_SERVER_URL || `${loopbackUrl(address)}/index.html`;
     const logFailedLoad = logRejection(this.logger, "Overlay", "load the page");
 
-    this.window.loadURL(url).catch(logFailedLoad);
+    loadOwnPage(this.window, runKey, url).catch(logFailedLoad);
     if (process.env.VITE_DEV_SERVER_URL) {
       this.window.webContents.openDevTools({ mode: "detach", activate: false });
     }
@@ -211,24 +211,6 @@ export class OverlayWindow {
       event.preventDefault();
       process.nextTick(this.toggleActiveState);
     }
-  };
-
-  // The page's <webview> attributes set the guest's preferences, so main resets those that give it more access
-  private checkWebview = (
-    event: Electron.Event,
-    webPreferences: Electron.WebPreferences,
-    params: Record<string, string>,
-  ) => {
-    delete webPreferences.preload;
-    webPreferences.nodeIntegration = false;
-    webPreferences.contextIsolation = true;
-    if (isTradeSiteUrl(params.src)) return;
-
-    event.preventDefault();
-    const blocked = URL.parse(params.src);
-    this.logger.write(
-      `warn [Overlay] Blocked a web view that opens ${blocked ? `${blocked.protocol}//${blocked.host}` : "an address that is not a URL"}`,
-    );
   };
 
   private handleOverlayAttached = (hasAccess?: boolean) => {

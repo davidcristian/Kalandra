@@ -1,6 +1,4 @@
-import { KeyToElectron } from "../../../ipc/KeyToCode";
-import type { ShortcutAction } from "../../../ipc/types";
-import type { Logger } from "../RemoteLogger";
+import { isModKey, KeyToElectron } from "../../../ipc/KeyToCode";
 
 const KEY_NAMES = new Set(Object.keys(KeyToElectron));
 
@@ -12,15 +10,12 @@ export function shortcutToElectron(shortcut: string) {
     .join("+");
 }
 
-/** Leaves out, with a log line, each action whose hotkey has a key name that `KeyToElectron` lacks. */
-export function withKnownKeys(actions: ShortcutAction[], logger: Logger) {
-  return actions.filter((action) => {
-    const keys = action.shortcut.split(" + ");
-    if (keys.every((key) => KEY_NAMES.has(key))) return true;
-
-    logger.write(
-      `error [Shortcuts] Hotkey "${action.shortcut}" has an unknown key name and will not be registered.`,
-    );
-    return false;
-  });
+/**
+ * Returns what is wrong with the keys of a hotkey, or null: only modifier keys, for which Electron 44 throws, or a key
+ * name that `KeyToElectron` lacks.
+ */
+export function keyFailure(shortcut: string) {
+  const keys = shortcut.split(" + ");
+  if (keys.every(isModKey)) return "only-modifiers";
+  return keys.every((key) => KEY_NAMES.has(key)) ? null : "unknown-key";
 }

@@ -1,13 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CursorMover } from "../src/windowing/CursorMover";
 
+const display = vi.hoisted(() => ({ isGone: false }));
 /** A screen at 175 %, whose corner is at 100 real pixels. */
 vi.mock("electron", () => ({
   screen: {
-    dipToScreenPoint: ({ x, y }: { x: number; y: number }) => ({
-      x: 100 + x * 1.75,
-      y: y * 1.75,
-    }),
+    dipToScreenPoint: ({ x, y }: { x: number; y: number }) => {
+      if (display.isGone) throw new Error("no display");
+      return { x: 100 + x * 1.75, y: y * 1.75 };
+    },
   },
 }));
 
@@ -25,6 +26,7 @@ function onPlatform(platform: NodeJS.Platform) {
 beforeEach(() => {
   onPlatform("win32");
   [places, lines, canMove, failure] = [[], [], true, null];
+  display.isGone = false;
   mouse = new CursorMover({ write: (line) => lines.push(line) }, async () => {
     if (failure) throw failure;
     return {
@@ -52,12 +54,15 @@ describe("CursorMover", () => {
     expect(await mouse.move({ x: 1, y: 1 })).toBe(false);
     failure = new Error("not found");
     expect(await mouse.move({ x: 1, y: 1 })).toBe(false);
+    display.isGone = true;
+    expect(await mouse.move({ x: 1, y: 1 })).toBe(false);
     expect(lines).toEqual([
       "warn [CursorMover] Cannot move the mouse: Windows did not move it",
       "warn [CursorMover] Cannot move the mouse: not found",
+      "warn [CursorMover] Cannot move the mouse: no display",
     ]);
 
-    [canMove, failure] = [true, null];
+    [canMove, failure, display.isGone] = [true, null, false];
     expect(await mouse.move({ x: 1, y: 1 })).toBe(true);
   });
 

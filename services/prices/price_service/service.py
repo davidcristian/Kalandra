@@ -11,7 +11,7 @@ from typing import NamedTuple
 from .files import write_atomic
 from .history import PriceHistory
 from .icons import ItemIcons, overview_icons
-from .ninja import NinjaClient, NinjaError, StopCycleError
+from .ninja import LeagueSize, NinjaClient, NinjaError, StopCycleError
 from .transform import (
     ICONS_FILE,
     INDEX_FILE,
@@ -26,6 +26,8 @@ from .transform import (
 )
 
 CORE_CATEGORY = "Currency"
+# About ten times the items of a league on 2026-12-23
+MAX_ICONS = 10_000
 
 log = logging.getLogger(__name__)
 
@@ -58,8 +60,9 @@ def build_league(
     core: Json | None = None
     icons: dict[str, str | None] = {}
     overviews: list[tuple[str, list[Json]]] = []
+    size = LeagueSize()
     for category in categories:
-        response = client.overview(league, category)
+        response = client.overview(league, category, size)
         if category.exchange and category.type == CORE_CATEGORY:
             core = exchange_core(response)
         try:
@@ -67,11 +70,17 @@ def build_league(
         except SnapshotError as error:
             msg = f"{category.type}: {error}"
             raise SnapshotError(msg) from error
+        # Every league has currency prices, so an answer without one would replace a good file with an empty one
+        if category.type == CORE_CATEGORY and not lines:
+            msg = f"{category.type}: the overview has no line with a price"
+            raise SnapshotError(msg)
         overviews.append((category.type, lines))
         icons.update(overview_icons(response, category.namespace, item_icons or {}))
     if core is None:
         msg = f"no {CORE_CATEGORY} category to take exchange rates from"
         raise SnapshotError(msg)
+    # Shows in the log how close a league is to MAX_LEAGUE_BYTES
+    log.info("league %r: its answers have %d bytes", league, size.total)
     return LeagueFile(price_file(core, overviews), icons)
 
 
@@ -106,9 +115,14 @@ def run_cycle(  # noqa: PLR0913 the last three are optional, and main() names ea
             continue
         written.append({"id": league, "file": name})
         # A league can name an image that another one lacks
-        icons.update({item: image or icons.get(item) for item, image in built.icons.items()})
+        if len(icons) < MAX_ICONS:
+            icons.update({item: image or icons.get(item) for item, image in built.icons.items()})
+        else:
+            log.warning("no images from league %r: the leagues before it have %d items", league, len(icons))
         if history is not None:
             history.keep(name, data, now())
+        # Without this, they stay in memory while the next league is built
+        del built, data
     index: Json = {"generatedAt": now().isoformat(timespec="seconds"), "leagues": written, "failed": failed}
     write_atomic(output, INDEX_FILE, json.dumps(index, ensure_ascii=False, indent=2).encode())
     # Written last, since the app and the health check do not need it. A cycle that wrote no league has no icons

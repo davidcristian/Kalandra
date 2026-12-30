@@ -1,8 +1,9 @@
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listenWithFallback,
+  loopbackUrl,
   pageUrl,
   readListenOption,
 } from "../src/listen-option";
@@ -61,16 +62,39 @@ describe("readListenOption", () => {
   });
 });
 
+describe("loopbackUrl", () => {
+  it.each([
+    ["127.0.0.1", "http://127.0.0.1:9001"],
+    ["0.0.0.0", "http://127.0.0.1:9001"],
+    ["192.168.1.20", "http://127.0.0.1:9001"],
+    ["::1", "http://[::1]:9001"],
+    ["::", "http://[::1]:9001"],
+  ])(
+    "names the loopback address of a server on %s by its number, never as localhost",
+    (host, url) => {
+      expect(loopbackUrl({ host, port: 9001 })).toBe(url);
+    },
+  );
+});
+
 describe("pageUrl", () => {
   it.each([
-    ["127.0.0.1", "http://localhost:9001"],
-    ["0.0.0.0", "http://localhost:9001"],
-    ["::", "http://localhost:9001"],
+    ["127.0.0.1", "http://127.0.0.1:9001"],
+    ["0.0.0.0", "http://127.0.0.1:9001"],
+    ["::", "http://[::1]:9001"],
     ["192.168.1.20", "http://192.168.1.20:9001"],
     ["::1", "http://[::1]:9001"],
     ["2001:db8::20", "http://[2001:db8::20]:9001"],
   ])("opens the page of a server on %s at %s", (host, url) => {
     expect(pageUrl({ host, port: 9001 })).toBe(url);
+  });
+
+  it("opens the page of a dev run at the dev server", () => {
+    vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
+    expect(pageUrl({ host: "127.0.0.1", port: 8584 })).toBe(
+      "http://localhost:5173",
+    );
+    vi.unstubAllEnvs();
   });
 });
 

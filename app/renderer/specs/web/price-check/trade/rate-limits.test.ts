@@ -87,6 +87,18 @@ describe("adjustRateLimits", () => {
       { "x-rate-limit-ip-state": "1:10:x,1:60:0,1:300:0" },
     ],
     ["is not a valid header name", { "x-rate-limit-rules": "Account,I p" }],
+    [
+      "allows more requests than a limiter can count",
+      { "x-rate-limit-ip": "10001:10:60,15:60:300,60:300:1800" },
+    ],
+    [
+      "has a window of over a day",
+      { "x-rate-limit-ip": "8:86401:60,15:60:300,60:300:1800" },
+    ],
+    [
+      "has a window that JSON would read as infinity",
+      { "x-rate-limit-ip": "8:1e999:60,15:60:300,60:300:1800" },
+    ],
   ])(
     "keeps the current limits when a rule %s, and adds the readable rules",
     async (_, changes) => {
@@ -200,6 +212,43 @@ describe("adjustRateLimits", () => {
       expect(RateLimiter.estimateTime(1, [limit])).toBe(45_000);
     }
   });
+
+  it("holds a set for a day at most, since a timer of a month ends at once", () => {
+    const byRetry = new Set([new RateLimiter(1, 5)]);
+    const byState = new Set([new RateLimiter(1, 5)]);
+    const day = 24 * 60 * 60 * 1000;
+
+    adjustRateLimits(byRetry, new Headers({ "retry-after": "3000000" }));
+    adjustRateLimits(
+      byState,
+      headersWith({ "x-rate-limit-account-state": "1:5:3000000" }),
+    );
+
+    expect(RateLimiter.estimateTime(1, byRetry)).toBe(day);
+    expect(RateLimiter.estimateTime(1, byState)).toBe(day);
+    vi.advanceTimersByTime(day - 1000);
+    expect(RateLimiter.estimateTime(1, byRetry)).toBe(1000);
+  });
+
+  it.each([
+    [Number.NaN, 2],
+    [1000, 10],
+    [-5, 0.5],
+    [0, 0.5],
+    [3, 3],
+  ])(
+    "adds %d seconds of the settings to each window as %d",
+    (apiLatencySeconds, added) => {
+      setupTests({ widgets: [priceCheckWidgetMock({ apiLatencySeconds })] });
+      const limits = new Set([new RateLimiter(1, 5)]);
+
+      adjustRateLimits(limits, headersWith({}));
+
+      expect(describeLimits(limits).map(({ window }) => window)).toEqual(
+        [5, 10, 60, 300].map((window) => window + added),
+      );
+    },
+  );
 
   it("ignores a Retry-After that is not a number of seconds", () => {
     const limits = new Set([new RateLimiter(1, 5)]);

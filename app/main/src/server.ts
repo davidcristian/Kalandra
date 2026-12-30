@@ -9,6 +9,7 @@ import { EventEmitter } from "events";
 import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
+import { KEY_HEADER, PAGE_LINK_ROUTE } from "../../ipc/page-link";
 import { PRICE_SHARING_ROUTE } from "../../ipc/price-sharing";
 import { SAVED_PRICES_ROUTE } from "../../ipc/saved-prices";
 import { IMPORT_ROUTE } from "../../ipc/settings-import";
@@ -23,7 +24,11 @@ import {
 } from "./listen-option";
 import { sendFile } from "./served-file";
 import { isAllowedRequest } from "./request-origin";
+import { answerNotSent } from "./proxy-answers";
+import { needsKey, RunKey } from "./run-key";
+import { readClientMessage } from "./client-events";
 import { clientLogWriter } from "./client-log-writer";
+import { isOverlayUserAgent } from "./user-agent";
 import { CONTENT_SECURITY_POLICY } from "../../renderer/content-security-policy";
 import type { AccountLink } from "./account/AccountLink";
 import type { AppUpdater } from "./AppUpdater";
@@ -39,12 +44,18 @@ export type HttpRoutes = EventEmitter<HttpRouteEvents>;
 // Every route listens here, so no route runs for a request that fails the check
 export const httpRoutes: HttpRoutes = new EventEmitter<HttpRouteEvents>();
 
+export const runKey = new RunKey();
+runKey.addLinkRoute(httpRoutes);
+
 export const server = createServer((req, res) => {
-  if (!isAllowedRequest(req.headers, false)) {
-    res.statusCode = 403;
-    res.end();
+  const hasAccess = !needsKey(req, hasOwnRoute) || runKey.isIn(req.headers);
+  if (!isAllowedRequest(req.headers, false) || !hasAccess) {
+    // With the header of main's own answers, so the page reads no 403 of a trade site into it
+    answerNotSent(res, "refused");
     return;
   }
+  // No route needs the key, and HttpProxy passes most headers on
+  Reflect.deleteProperty(req.headers, KEY_HEADER);
   res.setHeader("content-security-policy", CONTENT_SECURITY_POLICY);
   httpRoutes.emit("request", req, res);
 });
@@ -53,14 +64,15 @@ let lastActiveClient: WebSocket;
 const overlayClients = new WeakSet<WebSocket>();
 const settingsClients = new WeakSet<WebSocket>();
 
-// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes(), addPriceSharingRoute() and HttpProxy
-// answer these paths
+// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes(), addPriceSharingRoute(), HttpProxy
+// and the links of RunKey answer these paths. needsKey() asks for the key on each one but the links
 function hasOwnRoute(url: string): boolean {
   return (
     url === "/config" ||
     url === IMPORT_ROUTE ||
     url === SAVED_PRICES_ROUTE ||
     url.split("?")[0] === PRICE_SHARING_ROUTE ||
+    url.split("?")[0] === PAGE_LINK_ROUTE ||
     url.startsWith("/uploads/") ||
     url.startsWith("/proxy/")
   );
@@ -127,39 +139,17 @@ export const eventPipe = {
   sendEventTo,
 };
 
-// The overlay window's User-Agent contains "Electron", which Host.isElectron in the renderer also tests,
-// and a page in a browser cannot change the User-Agent of its WebSocket
+// Only OverlayWindow gives its page this User-Agent, and a page in a browser or in a <webview> cannot change the
+// User-Agent of its WebSocket
 function isOverlayWindow(headers: IncomingHttpHeaders): boolean {
-  return headers["user-agent"]?.includes("Electron") ?? false;
-}
-
-type ClientMessage = { event: IpcEvent } | { problem: string };
-
-function readClientMessage(text: string): ClientMessage {
-  let message: unknown;
-  try {
-    message = JSON.parse(text);
-  } catch (error) {
-    return {
-      problem: `a message that is not JSON (${(error as Error).message})`,
-    };
-  }
-  if (
-    typeof message !== "object" ||
-    message === null ||
-    !("name" in message) ||
-    typeof message.name !== "string"
-  ) {
-    return { problem: "a message without an event name" };
-  }
-  return { event: message as IpcEvent };
+  return isOverlayUserAgent(headers["user-agent"]);
 }
 
 server.on("upgrade", (req, socket, head) => {
   if (req.url !== "/events" && req.url !== SETTINGS_EVENTS) {
     return req.destroy();
   }
-  if (!isAllowedRequest(req.headers, true)) {
+  if (!isAllowedRequest(req.headers, true) || !runKey.isIn(req.headers)) {
     socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     return;
   }
@@ -205,7 +195,9 @@ export async function startServer(
     if (isOverlay) overlayClients.add(socket);
     socket.on("message", (bytes) => {
       // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the socket keeps the default nodebuffer binary type, so bytes is a Buffer
-      const message = readClientMessage(bytes.toString("utf-8"));
+      const message = readClientMessage(bytes.toString("utf-8"), (line) => {
+        logger.write(`warn [server] ${line}`);
+      });
       if ("problem" in message) {
         logger.write(`warn [server] Ignored ${message.problem}`);
         return;
@@ -246,6 +238,12 @@ export async function startServer(
           `error [server] Handling ${event.name} failed: ${(error as Error).message}`,
         );
       }
+    });
+    // ws closes a socket that sends a broken frame or too long a message, and emits this first
+    socket.on("error", (error) => {
+      logger.write(
+        `warn [server] A page's connection failed: ${error.message}`,
+      );
     });
     socket.on("close", () => {
       if (isSettings) return;

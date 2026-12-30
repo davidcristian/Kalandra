@@ -5,6 +5,7 @@ import {
   useBulkApi,
   useShownRows,
 } from "@/web/price-check/trade/bulk-api";
+import type * as Bulk from "@/web/price-check/trade/pathofexile-bulk";
 import {
   BulkSearch,
   PricingResult,
@@ -13,6 +14,10 @@ import {
 import { createTestFilters, createTestItemWithInfo } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 import { settle } from "./held-requests";
+import {
+  answerTradeRequests,
+  mainLog,
+} from "./price-check/trade/fake-trade-api";
 
 vi.mock("@/web/price-check/trade/pathofexile-bulk", () => ({
   execBulkSearch: vi.fn(),
@@ -144,6 +149,82 @@ describe("useBulkApi", () => {
       expect(bulk.result.value?.xchgStable.listed.value?.total).toBe(30);
     },
   );
+});
+
+describe("useBulkApi with the answers of the trade site", () => {
+  let bulk: ReturnType<typeof useBulkApi>;
+
+  beforeEach(async () => {
+    setupTests();
+    const real = await vi.importActual<typeof Bulk>(
+      "@/web/price-check/trade/pathofexile-bulk",
+    );
+    vi.mocked(execBulkSearch).mockImplementation(real.execBulkSearch);
+    bulk = useBulkApi();
+  });
+
+  const exchangeListing = (id: string, offers: unknown) => ({
+    id,
+    listing: {
+      indexed: "2026-10-25T18:00:00Z",
+      account: { name: "Seller01#0001", lastCharacterName: "Seller01" },
+      offers,
+    },
+  });
+  const offer = {
+    exchange: { currency: "divine", amount: 3 },
+    item: { amount: 1, stock: 40 },
+  };
+
+  it.each([
+    ["an answer of another form", {}],
+    [
+      "an answer without a readable listing",
+      { id: "query", total: 1, result: { a: exchangeListing("a", undefined) } },
+    ],
+  ])(
+    "shows %s as a failed request, and Retry asks again",
+    async (league, unreadable) => {
+      const answer = {
+        id: "query",
+        total: 1,
+        result: { a: exchangeListing("a", [offer]) },
+      };
+      const asked = answerTradeRequests(unreadable, answer);
+
+      await search(bulk, league);
+      expect(bulk.error.value).toBe(
+        "The trade site request failed (status 200).",
+      );
+      expect(mainLog()).toHaveLength(1);
+
+      await search(bulk, league);
+      expect(bulk.error.value).toBeNull();
+      expect(bulk.result.value?.xchgStable.listed.value?.listed).toHaveLength(
+        1,
+      );
+      expect(asked).toEqual(["exchange", "exchange"]);
+    },
+  );
+
+  it("shows the others when one listing has no offers", async () => {
+    answerTradeRequests({
+      id: "query",
+      total: 2,
+      result: {
+        a: exchangeListing("a", undefined),
+        b: exchangeListing("b", [offer]),
+      },
+    });
+
+    await search(bulk, "One unreadable listing");
+
+    expect(bulk.error.value).toBeNull();
+    expect(
+      bulk.result.value?.xchgStable.listed.value?.listed.map(({ id }) => id),
+    ).toEqual(["b"]);
+    expect(mainLog()).toHaveLength(1);
+  });
 });
 
 describe("useShownRows", () => {

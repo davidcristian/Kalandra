@@ -1,6 +1,7 @@
 import json
 import re
 import unittest
+from typing import cast
 
 from support import FIXTURES, NAMESPACE_MAP, fixture
 
@@ -91,6 +92,30 @@ class ExchangeTest(unittest.TestCase):
         )
         self.assertEqual(lines[1]["detailsId"], "exalted-orb")
 
+    def test_writes_only_checked_values_of_a_line(self) -> None:
+        line = self.response["lines"][0]
+        line.update(
+            volumePrimaryValue={"a": {"b": 1}},
+            maxVolumeCurrency=["divine"],
+            maxVolumeRate="352.8",
+            sparkline={"totalChange": 1, "data": [1], "more": {"type": "UniqueWeapons", "lines": []}},
+        )
+        item = next(item for item in self.response["items"] if item["id"] == line["id"])
+        item["detailsId"] = 5
+        written = exchange_lines(self.response)[0]
+        self.assertEqual(
+            {key: written[key] for key in ("detailsId", "volumePrimaryValue", "maxVolumeCurrency", "maxVolumeRate")},
+            {"detailsId": None, "volumePrimaryValue": None, "maxVolumeCurrency": None, "maxVolumeRate": None},
+        )
+        self.assertEqual(written["sparkline"], {"totalChange": 1, "data": [1]})
+
+    def test_skips_a_line_whose_item_name_would_end_the_apps_search(self) -> None:
+        self.response["items"][0]["name"] = "Orb}}of"
+        with self.assertLogs("price_service.transform", "WARNING"):
+            lines = exchange_lines(self.response)
+        self.assertNotIn("Orb}}of", [line["name"] for line in lines])
+        self.assertEqual(len(lines), len(self.response["lines"]) - 1)
+
     def test_reads_a_null_items_or_lines_as_empty(self) -> None:
         for key in ("items", "lines"):
             response = json.loads(fixture("exchange_currency.json"))
@@ -104,6 +129,11 @@ class ExchangeTest(unittest.TestCase):
         self.response["lines"].append({"id": "alch", "primaryValue": True})
         self.response["lines"].append("not a line")
         self.assertEqual(len(exchange_lines(self.response)), 3)
+
+    def test_gives_one_line_for_an_item_that_several_lines_name(self) -> None:
+        lines = [{"id": "a", "primaryValue": value} for value in (None, 2, 3)]
+        response: Json = {"core": {"primary": "divine"}, "lines": lines, "items": [{"id": "a", "name": "A"}]}
+        self.assertEqual([line["primaryValue"] for line in exchange_lines(response)], [2])
 
     def test_skips_items_and_lines_without_a_string_id(self) -> None:
         pairs: list[tuple[Json, Json]] = [
@@ -141,6 +171,21 @@ class ExchangeTest(unittest.TestCase):
                 text = price_file(core, [])
                 start = text.index('{"rates":')
                 self.assertEqual(json.loads(text[start : text.index('"}', start) + 2]), core)
+
+    def test_core_takes_no_currency_name_that_would_end_the_apps_search(self) -> None:
+        self.response["core"]["rates"]['ex"}'] = 3
+        self.response["core"]["rates"]["Exalted Orb"] = 4
+        with self.assertLogs("price_service.transform", "WARNING") as logs:
+            rates = cast("Json", exchange_core(self.response)["rates"])
+        self.assertNotIn('ex"}', rates)
+        self.assertNotIn("Exalted Orb", rates)
+        self.assertIn("exalted", rates)
+        self.assertIn("are not numbers of a currency id and are left out", logs.output[0])
+        for key in ("primary", "secondary"):
+            response = json.loads(fixture("exchange_currency.json"))
+            response["core"][key] = 'cha"}os'
+            with self.assertRaisesRegex(SnapshotError, "names a currency that is no id"):
+                exchange_core(response)
 
     def test_core_requires_rates_and_currencies(self) -> None:
         responses: list[Json] = [
@@ -230,6 +275,34 @@ class StashTest(unittest.TestCase):
             ]
         )
         self.assertEqual([line["name"] for line in stash_lines(response)], names)
+
+    def test_writes_only_a_checked_sparkline_and_details_id(self) -> None:
+        nested: Json = {"totalChange": 1, "data": [1, None, "2", {"a": {"b": 1}}], "range": {"min": {"x": 1}}}
+        cases: list[tuple[object, Json]] = [
+            (nested, {"totalChange": 1, "data": [1, None, None, None]}),
+            ({"data": [3], "totalChange": 2.5}, {"data": [3], "totalChange": 2.5}),
+            ({"totalChange": "1", "data": []}, EMPTY_SPARKLINE),
+            ({"totalChange": 1, "data": {"a": {"b": 1}}}, EMPTY_SPARKLINE),
+            ("text", EMPTY_SPARKLINE),
+        ]
+        for spark_line, expected in cases:
+            line: Json = {"name": "Rune", "primaryValue": 2, "detailsId": {"a": {"b": 1}}, "sparkLine": spark_line}
+            lines = stash_lines({"core": {"primary": "divine"}, "lines": [line]})
+            self.assertEqual(lines, [{"name": "Rune", "primaryValue": 2, "detailsId": None, "sparkline": expected}])
+            self.assertEqual(list(cast("Json", lines[0]["sparkline"])), list(expected))
+
+    def test_skips_a_line_whose_text_would_end_the_apps_search_of_the_file(self) -> None:
+        good = {"name": "Rune", "primaryValue": 2, "detailsId": "rune"}
+        bad = [
+            {**good, "name": "Red}}beak"},
+            {**good, "variant": "Short}}sword"},
+            {**good, "baseType": "Short}}sword"},
+            {**good, "detailsId": "red}}beak"},
+        ]
+        with self.assertLogs("price_service.transform", "WARNING") as logs:
+            lines = stash_lines({"core": {"primary": "divine"}, "lines": [*bad, good]})
+        self.assertEqual([line["name"] for line in lines], ["Rune"])
+        self.assertIn("4 lines have }} in a text and are left out", logs.output[0])
 
     def test_reads_null_lines_as_empty(self) -> None:
         with self.assertLogs("price_service.transform", "WARNING"):

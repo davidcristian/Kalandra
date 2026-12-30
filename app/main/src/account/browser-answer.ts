@@ -1,9 +1,12 @@
-import { createHash, randomBytes } from "crypto";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { createServer, type IncomingMessage, type Server } from "http";
 import type { AddressInfo } from "net";
 
 /** How long the user has to sign in and confirm in the browser. */
 const WAIT_MS = 10 * 60_000;
+
+/** The address to which the website sends the browser, with the port after it. */
+const ADDRESS = "127.0.0.1";
 
 /** What the browser brings back: the one-time code, and the text that belongs to it. */
 export interface BrowserCode {
@@ -14,14 +17,15 @@ export interface BrowserCode {
 const randomText = () => randomBytes(32).toString("base64url");
 
 /**
- * Waits on a port of this computer for the browser, which the website sends there with a one-time code. Only a request with
- * the same `state` counts, so no other page can connect Kalandra to an account of its own.
+ * Waits on a port of this computer for the browser, which the website sends there with a one-time code. Only a request to
+ * this address and port with the same `state` counts, so no other page can connect Kalandra to an account of its own.
  */
 export class BrowserAnswer {
   private readonly state = randomText();
   private readonly verifier = randomText();
   private readonly server: Server;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private isClosed = false;
 
   /** `onCode` returns the address that the browser goes to next. `onTimeout` runs when nobody confirms in time. */
   constructor(
@@ -29,7 +33,8 @@ export class BrowserAnswer {
     private readonly onTimeout: () => void,
   ) {
     this.server = createServer((req, res) => {
-      const code = this.codeIn(req);
+      // A request that was open when the server closed still arrives here once its last line is sent
+      const code = this.isClosed ? null : this.codeIn(req);
       res.setHeader("connection", "close");
       if (code === null) {
         res.statusCode = 404;
@@ -47,7 +52,7 @@ export class BrowserAnswer {
   async listen(): Promise<string> {
     await new Promise<void>((resolve, reject) => {
       this.server.once("error", reject);
-      this.server.listen(0, "127.0.0.1", resolve);
+      this.server.listen(0, ADDRESS, resolve);
     });
     this.timer = setTimeout(() => {
       this.close();
@@ -60,18 +65,26 @@ export class BrowserAnswer {
     return [port, this.state, challenge].join(".");
   }
 
-  /** Accepts no more requests. An open one still gets its answer. */
+  /** Accepts no more requests and no code. A request that got its code before still gets its answer. */
   close(): void {
+    this.isClosed = true;
     clearTimeout(this.timer);
     this.server.close();
   }
 
-  private codeIn({ method, url = "" }: IncomingMessage): string | null {
-    const address = URL.parse(url, "http://127.0.0.1"); // Null for "//"
+  private codeIn(req: IncomingMessage): string | null {
+    const { method, url = "", headers, socket } = req;
+    if (headers.host !== `${ADDRESS}:${socket.localPort}`) return null;
+    const address = URL.parse(url, `http://${ADDRESS}`); // Null for "//"
     const isAnswer = method === "GET" && address?.pathname === "/signed-in";
-    if (!isAnswer || address.searchParams.get("state") !== this.state) {
+    if (!isAnswer || !this.isState(address.searchParams.get("state") ?? "")) {
       return null;
     }
     return address.searchParams.get("code") || null;
+  }
+
+  private isState(text: string): boolean {
+    const [given, expected] = [Buffer.from(text), Buffer.from(this.state)];
+    return given.length === expected.length && timingSafeEqual(given, expected);
   }
 }

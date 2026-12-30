@@ -139,6 +139,7 @@ import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
 import { settingsDraft } from "./draft";
 import { readLogModel } from "@/web/screen-reading/price-overlay";
 import { tradeHost } from "@/web/trade-host";
+import { pathModel } from "@/web/typed-values";
 
 export default defineComponent({
   name: "settings.general",
@@ -167,7 +168,7 @@ export default defineComponent({
         () => props.config,
         "overlayBackground",
       ),
-      clientLog: configModelValue(() => props.config, "clientLog"),
+      clientLog: pathModel(() => props.config, "clientLog"),
       language: computed<typeof props.config.language>({
         get() {
           return props.config.language;

@@ -8,9 +8,7 @@ import type { StatMatcher, Stat, BaseType } from "@/assets/data";
 import { ModifierType } from "./modifiers";
 import { idsFitType, statFitsModifier, statMatchForLine } from "./match-stats";
 import type { StatLineItem } from "./stat-groups";
-
-// This file is a little messy and scary,
-// but that's how stats translations are parsed :-D
+import { MOST_STAT_LINES } from "./item-text-limits";
 
 const LOCALIZED_PAREN_LEFT = /^\s*(?:\(|（)/;
 const LOCALIZED_PAREN_RIGHT = /(?:\)|）)\s*$/;
@@ -54,7 +52,8 @@ export function* linesToStatStrings(
       continue;
     }
 
-    for (let end = start; end < lines.length; end += 1) {
+    const stop = Math.min(lines.length, start + MOST_STAT_LINES);
+    for (let end = start; end < stop; end += 1) {
       let str = lines.slice(start, end + 1).join("\n");
 
       const unscalable = str.endsWith(_$.UNSCALABLE_VALUE);

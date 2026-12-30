@@ -7,16 +7,21 @@ replaces it with `vi.mock("electron", ...)`.
 ## The server and the app services
 
 - `listen-option.test.ts` covers the `--listen` parsing, the fallback with real servers on a port in use and on a
-  host address no computer has, and the `pageUrl()` of each kind of host.
+  host address no computer has, and the `pageUrl()` of each kind of host and of a dev run.
 - `served-file.test.ts` covers the path check, and `request-origin.test.ts` the header check.
+- `run-key.test.ts` opens the links of `RunKey` through a server of its own, once, twice and without their code, and reads
+  which requests of a window and a web view get the key. `own-page.test.ts` opens the links of the tray and the printed one before and after their 10 minutes, with a
+  clock that the test sets. `network-link.test.ts` reads what is printed for a loopback and a network address, on a
+  computer with several adapters, and the addresses of the tray menu.
 - `startup.test.ts` covers the startup order on each platform, with a fake `app` that emits `ready` once.
 - `linux-start.test.mjs` packs a fake program on each platform, and on Linux starts it through a link in another folder,
   with and without an X server.
 - `AppTray.test.ts` builds the tray through a fake Electron on each platform, clicks each menu entry, Open in Browser
-  also before the server listens and with a desktop that fails to open each one, and sends `CLIENT->MAIN::user-action`
-  messages.
+  and Copy Link also before the server listens and with a desktop that fails to open or copy each one, reads the entries
+  of Copy Link for one and for several addresses, also after they change, and sends `CLIENT->MAIN::user-action` messages.
 - `settings-window.test.ts` opens the [settings window](settings-window.md) on a fake desktop, twice, after a close,
-  before the server listens and with a page that does not load.
+  before the server listens and with a page that does not load. `fake-headers.ts` stands in for the request headers of
+  Electron's session there and in `overlay-window.test.ts`, and gives those that each load sends.
 - `AppUpdater.test.ts` creates the updater with a fake electron-updater whose check finds a new version, finds none or
   fails, with or without an `error` event. It sends each user action and checks again after 16 hours of fake time.
   The fake downloads only while `autoDownload` is on, and the test passes each platform in, with and without
@@ -31,7 +36,9 @@ replaces it with `vi.mock("electron", ...)`.
   main reports for a browser and the overlay window. It also checks that the settings window never becomes that client.
 - `client-log-writer.test.ts` picks the writer from lists of fake clients.
 - `server.test.ts` starts the server and sends `..` paths, foreign origins and host names to the HTTP routes and to
-  `/events`, paths and methods that no route serves, and an upgrade request to another path. It reads each directive
+  `/events`, paths and methods that no route serves, and an upgrade request to another path. It sends each route that
+  needs the key of the run a request with and without it, also as a page of the dev server, and reads
+  an uploaded image as a window that `loadOwnPage()` loaded. It reads each directive
   of the `Content-Security-Policy` header on the page, a static file and an upload.
 - `user-agent.test.ts` names the User-Agent that Electron 44 returned on Windows.
 - `proxy.test.ts` sends `/proxy` requests through the server's request check, with and without the `x-kalandra-proxy`
@@ -43,6 +50,10 @@ replaces it with `vi.mock("electron", ...)`.
   `logRejection()`.
 - `renderer-log.test.ts` sends `CLIENT->MAIN::log-entry` payloads through `FakeServer` and reads the lines main's log
   broadcasts: one with line breaks, one over the length limit, and payloads without a known level or a text message.
+- `client-events.test.ts` has payloads in the form of its type and payloads of other forms for every event of a page,
+  compares its list with the event names in `app/ipc/`, and reads messages that are no JSON, have no name or an
+  unknown one. `host-config-check.test.ts` passes settings with a switch, a path, a key, a title, a delay, a language,
+  a hotkey or a controller action of the wrong form, and reads what main uses and notes.
 - `host-config.test.ts` sends `CLIENT->MAIN::update-host-config` through `FakeServer` to fake services that keep
   the settings they are given. Every text in its config differs, and each switch is turned on alone, so a field
   passed to the wrong service fails. It also sends empty paths and a log watcher restart that fails.
@@ -66,7 +77,8 @@ replaces it with `vi.mock("electron", ...)`.
 - `key-log.test.ts` sends key events through the fake global hook of `fake-hook.ts` and reads the log lines.
 - `shortcuts.test.ts` registers hotkeys through `fake-global-shortcut.ts` while the game window is active and checks
   the hotkeys `updateActions()` leaves out. It reads each `MAIN->CLIENT::unregistered-hotkeys` list main sends, as
-  the config changes and as other applications take and release keys in `fake-global-shortcut.ts`. It presses a
+  the config changes and as other applications take and release keys in `fake-global-shortcut.ts`, which throws for
+  only modifier keys, as Electron 44 did in a run on 2026-12-30, and for a hotkey that a test names. It presses a
   hotkey and reads the keys it releases from `fake-hook.ts`, which keeps each key main presses, and turns the mouse
   wheel with `Ctrl` at the edges of the stash area.
 - `hotkey-actions.test.ts` presses the copy item hotkey on Windows and macOS with a fake clipboard that the game
@@ -84,14 +96,27 @@ replaces it with `vi.mock("electron", ...)`.
 - `overlay-window.test.ts` creates `OverlayWindow` with a fake `BrowserWindow` and a fake `OverlayController`. It checks
   the window options on each platform, the menu with and without a dev run, the page it loads, a load and a link that
   fail, the attach to the game window, the focus changes and the focus it names, the overlay key and Escape in the
-  window and in a web view, and Hide overlay on blur, and the page frame it names. It sends `will-attach-webview` with a
-  preload and Node.js on, for the trade site and for addresses the check blocks.
+  window and in a web view, and Hide overlay on blur, and the page frame it names. It sends `will-navigate` to the page itself, another site, a file and text that is no URL, and `will-attach-webview` with a
+  preload, a partition and Node.js on, for the trade site and for addresses the check blocks.
+- `web-view.test.ts` checks web views with no attribute and with every one, and requests pages, frames, images and WebSockets through
+  `fake-session.ts`, as a web view and as Kalandra's own window. It opens addresses in `fake-web-view.ts` as the page and
+  as its element do, and stops web views more often than the log names. `stop-log.test.ts` sets the clock of that limit.
+- `web-view-electron.test.ts` runs `web-view-in-electron.ts` in the real Electron, with a hidden window, made-up pages and
+  the server of `server.ts`: pages that the web view keeps out, a sign-in through a second site, `blob:` workers and
+  frames, and what an `about:blank` page gets from the server. It runs only where Electron's program starts: `npm run dev`
+  downloads it, or the folder in `ELECTRON_OVERRIDE_DIST_PATH` has it, and on Linux it needs GTK and a display. CI has
+  neither of the two, so CI skips it.
+- `page-links.test.ts` passes web addresses, files, paths and other schemes to `isWebLink()` and `openWebLink()`, with a
+  fake desktop that keeps what it was asked to open or fails.
+- `page-permissions.test.ts` asks the two handlers of `limitPermissions()` through a fake session, as Kalandra's own
+  page, as a page in a web view and as another site in one of Kalandra's windows, with and without an address.
 - `overlay-placement.test.ts` places the overlay over a game window on the displays of `fake-displays.ts`, a `screen`
   with a scale per display. It changes the scale, drags an edge, moves the overlay to another display and presses the
   price check hotkey, and checks that a correctly placed overlay stays. It also minimizes the game window, limits the
   overlay's size and moves the overlay away after each correction, and counts the corrections and the log lines.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
-  each platform, and reads the window it grants and the log lines. `reading-input.test.ts` and `button-shield.test.ts` test
+  each platform, and reads the window it grants and the log lines. It also sends settings with a second window title through
+  `passHostConfig()`. `reading-input.test.ts` and `button-shield.test.ts` test
   the input over what it showed ([stash-detection.md](stash-detection.md)).
 - `administrator.test.ts` reads the rights from a fake Windows, and on Windows once from the real one, and sends them to pages
   that load.
@@ -119,7 +144,8 @@ replaces it with `vi.mock("electron", ...)`.
 - `ConfigStore.test.ts` saves configs in a temporary folder through fakes that write slowly, stop partway through a
   write or fail the rename as Windows does for a file another program has open, with a fake wait between rename
   retries that returns at once and adds up the delays. It also saves in development,
-  reads a `config.json` that is a folder or is not a JSON object, and fails a read with `EBUSY`.
+  reads a `config.json` that is a folder or is no config, fails a read with `EBUSY`, and copies the file before the
+  first save after a repair.
 - `GameLogWatcher.test.ts` and `FileWriter.test.ts` read and write real files in a temporary
   folder, and the first one passes its own default paths, of which `unreadable-files.ts` makes some fail with EACCES.
   It also checks the default paths of each platform, and on macOS a read without a path.

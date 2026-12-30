@@ -1,3 +1,4 @@
+import { ACCOUNT_HEADER } from "@ipc/account";
 import {
   type PriceToSave,
   SAVED_PRICES_ROUTE,
@@ -20,6 +21,10 @@ export class FakeSavedPrices {
     init?: RequestInit,
   ): Promise<Response> => {
     if (url !== SAVED_PRICES_ROUTE) return new Response("", { status: 404 });
+    // Main answers only a request with the header, which a page of another site cannot send
+    if (!new Headers(init?.headers).has(ACCOUNT_HEADER)) {
+      return new Response("", { status: 403 });
+    }
     const body: unknown = JSON.parse(init?.body as string);
     if (init?.method === "POST") this.asked.push(body as SavedPricesQuestion);
     await this.hold;

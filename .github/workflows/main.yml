@@ -57,8 +57,6 @@ jobs:
   extension:
     needs: tests
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -77,23 +75,16 @@ jobs:
       working-directory: ./extension
     - run: zip -r -X ../Kalandra-Extension.zip .
       working-directory: ./extension/dist
-    # The website links the file of the latest release by this name, so the name has no version
-    - name: Upload into the draft release of this version
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        GH_REPO: ${{ github.repository }}
-      run: |
-        tag="v$(jq --raw-output .version app/main/package.json)"
-        if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = "true" ]; then
-          gh release upload "$tag" extension/Kalandra-Extension.zip --clobber
-        else
-          echo "$tag has no draft release, so nothing is uploaded"
-        fi
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: extension-zip
+        path: ./extension/Kalandra-Extension.zip
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
 
   package:
     needs: [tests, renderer]
-    permissions:
-      contents: write
     strategy:
       matrix:
         os: [windows-2025, ubuntu-22.04]
@@ -113,10 +104,8 @@ jobs:
       working-directory: ./app/main
     - run: npm run build
       working-directory: ./app/main
-    - run: npm run package "--" -p onTagOrDraft
+    - run: npm run package "--" -p never
       working-directory: ./app/main
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Hash
       if: ${{ startsWith(matrix.os, 'windows') }}
       # pwsh is the Windows default; naming it stops actionlint from reading the command as bash.
@@ -125,3 +114,66 @@ jobs:
     - name: Hash
       if: ${{ startsWith(matrix.os, 'ubuntu') }}
       run: cat ./app/main/dist/latest-linux.yml
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: package-${{ matrix.os }}
+        path: |
+          ./app/main/dist/*.exe
+          ./app/main/dist/*.exe.blockmap
+          ./app/main/dist/*.AppImage
+          ./app/main/dist/latest*.yml
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+
+  # The only job here whose token can change a release, so it runs no npm code.
+  upload:
+    needs: [extension, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: package-windows-2025
+        path: ./release/windows
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: package-ubuntu-22.04
+        path: ./release/linux
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: extension-zip
+        path: ./release/extension
+    # electron-builder writes the Windows files with spaces in their names, but latest.yml, which the updater reads,
+    # names them with dashes. The website links the zip of the latest release by its name, so that has no version.
+    - name: Give the files their names in the release
+      working-directory: ./release
+      run: |
+        version="$(jq --raw-output .version ../app/main/package.json)"
+        mkdir files
+        mv "windows/Kalandra Setup $version.exe" "files/Kalandra-Setup-$version.exe"
+        mv "windows/Kalandra Setup $version.exe.blockmap" "files/Kalandra-Setup-$version.exe.blockmap"
+        mv "windows/Kalandra $version.exe" "files/Kalandra-$version.exe"
+        mv windows/latest.yml files/latest.yml
+        mv "linux/Kalandra-$version.AppImage" "files/Kalandra-$version.AppImage"
+        mv linux/latest-linux.yml files/latest-linux.yml
+        mv extension/Kalandra-Extension.zip files/Kalandra-Extension.zip
+    - name: Upload into the draft release of this version
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        tag="v$(jq --raw-output .version app/main/package.json)"
+        # Prints true for a draft and false for a published release
+        found="$(gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$tag\") | .draft")"
+        if [ "$found" = "true" ]; then
+          gh release upload "$tag" release/files/* --clobber
+          echo "Uploaded into the draft release $tag:"
+          ls -l release/files
+        else
+          echo "$tag has no draft release, so nothing is uploaded"
+        fi

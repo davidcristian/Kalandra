@@ -19,6 +19,7 @@ import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
 import * as savedLibrary from "./library/saved-mod-options";
 import { addKeysWithoutStep, repairSavedConfig } from "./config-repair";
+import { readableConfig } from "./readable-config";
 import { addMissingWidgets, addNewWidget } from "./missing-widgets";
 import { warnIfNewerConfig } from "./newer-config";
 import * as removed from "./removed-widgets";
@@ -36,7 +37,7 @@ import {
 import { moveMartialWeaponAugments } from "./price-check/saved-augments";
 import { ENGLISH_DEFAULTS_40, namePresetEntries } from "./stash-search/presets";
 import { addPriceOverlay, overlayPrices } from "./screen-reading/price-overlay";
-import { DEFAULT_FONT_SIZE, validFontSize } from "./settings/font-size";
+import { DEFAULT_FONT_SIZE } from "./settings/font-size";
 import { stashPricesDefault } from "./stash-prices/widget";
 import {
   addAppraiser,
@@ -51,6 +52,7 @@ import {
 } from "./stash-prices/saved-settings";
 import { addSavedPrices } from "@/web/saved-prices/settings";
 import { tradeHost } from "./trade-host";
+import { withUsableValues } from "./typed-values";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -66,9 +68,8 @@ export function AppConfig(type?: string) {
 }
 
 export function updateConfig(updates: Config) {
-  const config: Config = deepReactive(JSON.parse(JSON.stringify(updates)));
+  const config: Config = deepReactive(withUsableValues(updates));
   _config.value = config;
-  config.fontSize = validFontSize(config.fontSize);
   document.documentElement.style.fontSize = `${config.fontSize}px`;
 }
 
@@ -114,8 +115,7 @@ export async function initConfig() {
     return;
   }
 
-  // main sends only a JSON object, and moves a file that is not one aside
-  const config: Config = JSON.parse(contents);
+  const config = readableConfig(contents, defaultConfig());
   warnIfNewerConfig(config.configVersion, defaultConfig().configVersion);
   addMissingWidgets(config, defaultConfig().widgets);
   updateConfig(upgradeConfig(config));

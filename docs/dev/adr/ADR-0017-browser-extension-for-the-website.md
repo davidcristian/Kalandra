@@ -1,6 +1,6 @@
 # ADR-0017: A browser extension sends the trade requests of the website's stash page
 
-**Status:** Accepted (2026-12-29)
+**Status:** Accepted (2026-12-30)
 
 ## Context
 
@@ -28,9 +28,10 @@ the items in a picture of the tab. A browser has no such picture, and the listin
 checks and waits 3 seconds between two searches. It keeps the limits while the browser has stopped it. Reason: the trade site
 counts by address, and the app and the extension often share one.
 
-**5. It can do little.** Its script runs only on the stash page of the website and of its test site. It requests only the trade
-site's search and Kalandra's price files. The page names a league, an account and an item's text, and never an address. The
-[app](ADR-0019-searches-through-the-browser.md) names an address, which the extension checks.
+**5. It can do little.** Its script runs only on the stash page of the website. A development build, which is in no release, also
+runs on that of the website's test site. The extension requests only the trade site's search and Kalandra's price files. The page
+names a league, an account and an item's text, and never an address. The [app](ADR-0019-searches-through-the-browser.md) names an
+address, which the extension checks.
 
 **6. A request to the trade site uses the browser's sign-in there.** The site allows a signed-in account more searches, and the
 browser adds the cookies, which the extension cannot read.

@@ -63,6 +63,16 @@ time. These lines name a problem and its fix:
   hand. Kalandra still registers the other hotkeys. Choose this hotkey again in the settings, where its field has a
   red outline.
 
+- `error [Shortcuts] Hotkey "<keys>" has only modifier keys and will not be registered.`
+
+  A hotkey needs a key besides `Ctrl`, `Shift` and `Alt`. Choose this hotkey again in the settings, where its field
+  has a red outline.
+
+- `error [Shortcuts] Cannot register the hotkey "<keys>": <message>`
+
+  Kalandra could not register the hotkey, and `<message>` names the error. Choose another hotkey in the settings,
+  where its field has a red outline.
+
 - `error [Overlay] PoE2 is running with administrator rights`
 
   Kalandra cannot reach the game. [Run both without administrator rights](/issues#the-stash-ritual-or-expedition-prices-cannot-read-the-screen).

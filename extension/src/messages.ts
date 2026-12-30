@@ -1,6 +1,7 @@
 /** The messages between the website's stash page and the extension. docs/dev/modules/extension.md describes them. */
 
 import { isRecord, list } from "./json.ts";
+import { type Plan, readPlan } from "./searches.ts";
 
 /** The newest version of the messages that this extension reads. */
 export const PROTOCOL = 2;
@@ -8,15 +9,18 @@ export const TO_EXTENSION = "kalandra-extension";
 export const TO_PAGE = "kalandra-page";
 
 const LONGEST_ACCOUNT = 60;
-const LONGEST_TEXT = 10_000;
-const LONGEST_NEXT = 100_000;
+export const LONGEST_TEXT = 10_000;
+/** The longest plan, which has room for about 66,000 listings. The website has the same number. */
+export const LONGEST_NEXT = 1_000_000;
 /** The most listings whose details the trade site returns for one request. */
 const MOST_DETAILS = 10;
 /** The IDs of listings and of searches. They become a part of an address too. */
 const LISTING_ID = /^[\w-]{1,100}$/;
 const QUERY_ID = /^[\w=-]{1,2000}$/;
-/** The league becomes a part of an address, so it has no character with a meaning there. */
-const LEAGUE = /^[\p{L}\p{N}][\p{L}\p{N} '()-]{0,99}$/u;
+const LONGEST_LEAGUE = 100;
+/** What no part of an address can be or contain, also when it is encoded. */
+const NOT_ONE_PART = /[/\\]|^\.\.?$/;
+const ASCII_CODE = /%([0-7][\da-f])/gi;
 
 export type Ask =
   | {
@@ -24,8 +28,8 @@ export type Ask =
       id: number;
       account: string;
       league: string;
-      /** The `next` of the answer before, or null for the first search. */
-      from: string | null;
+      /** The plan in the `next` of the answer before, or null for the first search. */
+      from: Plan | null;
     }
   | {
       ask: "details";
@@ -126,6 +130,16 @@ const isLine = (value: unknown, longest: number): value is string =>
   value.length <= longest &&
   !/\p{Cc}/u.test(value);
 
+/** Returns whether a league's name can be one part of an address, also for a site that decodes the address more than once. */
+export function isLeague(name: string): boolean {
+  if (!isLine(name, LONGEST_LEAGUE) || !name.isWellFormed()) return false;
+  if (NOT_ONE_PART.test(name)) return false;
+  const decoded = name.replace(ASCII_CODE, (_, code: string) =>
+    String.fromCharCode(parseInt(code, 16)),
+  );
+  return decoded === name || isLeague(decoded);
+}
+
 /** Returns the IDs of a question for details, or null when one is wrong or the trade site would not answer for so many. */
 function readIds(value: unknown): string[] | null {
   const ids = list(value).filter(
@@ -141,13 +155,12 @@ export function readAsk(message: unknown): Ask | null {
   const { ask, id, account, league, from, query, text, again } = message;
   if (ask === "stop" || ask === "alive") return { ask };
   if (typeof id !== "number" || !isLine(account, LONGEST_ACCOUNT)) return null;
-  if (typeof league !== "string" || !LEAGUE.test(league)) return null;
+  if (typeof league !== "string" || !isLeague(league)) return null;
   if (ask === "find") {
-    const isStart = from === null;
-    if (!isStart && (typeof from !== "string" || from.length > LONGEST_NEXT)) {
-      return null;
-    }
-    return { ask, id, account, league, from };
+    if (from === null) return { ask, id, account, league, from };
+    if (typeof from !== "string" || from.length > LONGEST_NEXT) return null;
+    const plan = readPlan(from);
+    return plan && { ask, id, account, league, from: plan };
   }
   if (ask === "details") {
     const ids = readIds(message.ids);

@@ -21,6 +21,12 @@ export type AccountState =
 
 export const SIGNED_OUT: AccountState = { status: "signed-out", failed: false };
 
+/**
+ * The header of a page's request to a route of main that asks the website with the key of the account. A page of
+ * another site cannot send it: a fetch that sets it first sends a preflight, which main's Origin check rejects.
+ */
+export const ACCOUNT_HEADER = "x-kalandra-account";
+
 export type IpcAccountEvent =
   /** Sent to each page that connects, and to all of them when the state changes. */
   | { name: "MAIN->CLIENT::account"; payload: AccountState }

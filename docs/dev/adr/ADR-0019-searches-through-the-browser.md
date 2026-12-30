@@ -35,8 +35,10 @@ which the `key` in its manifest sets. Reason: the app's server has another port 
 **6. The extension requests only the site's search, exchange and listing addresses.** It checks each address again, so another
 program on that port gets no other page of the account.
 
-**7. A request is never sent twice.** When no browser is connected, main says that it sent nothing, and the page sends the request
-itself. When the browser closes before the answer, the user gets the error. The one exception is a `401`: the site did not search
+**7. A request is never sent twice.** When no browser is connected, or the extension does not request the address, main says that it
+sent nothing, and the page sends the request itself, once. After any other failure, such as a browser that closes before the answer, the
+user gets the error, since the site may have got the request. That includes a request that the extension held back for the limits, since the
+site counts the app's own by the same address. The one exception is a `401`: the site did not search
 then, so the browser sends the user's request once. The currency exchange refused the app's own requests on 2026-12-29.
 
 **8. It is on by default, with a setting that closes the port.** The maintainer wants the higher limit without a step for the user.

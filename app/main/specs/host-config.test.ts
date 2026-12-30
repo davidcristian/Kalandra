@@ -63,11 +63,9 @@ class FakeFileWriter {
 
 class FakeGameCapture {
   enabled = false;
-  windowTitle = "";
 
-  update(enabled: boolean, windowTitle: string) {
+  update(enabled: boolean) {
     this.enabled = enabled;
-    this.windowTitle = windowTitle;
   }
 }
 
@@ -165,7 +163,6 @@ describe("passHostConfig", () => {
 
     expect(sent.overlay.overlayKey).toBe("Alt + Q");
     expect(sent.overlay.windowTitle).toBe("Path of Exile 2");
-    expect(sent.gameCapture.windowTitle).toBe("Path of Exile 2");
     expect(sent.textReader.language).toBe("ko");
     expect(sent.shortcuts.actions).toEqual(CONFIG.shortcuts);
     expect(sent.shortcuts.delay).toBe(120);

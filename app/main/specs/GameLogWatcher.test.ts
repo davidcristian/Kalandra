@@ -9,6 +9,7 @@ import {
   type FileWatch,
 } from "../src/host-files/GameLogWatcher";
 import { MAX_LINE_BYTES } from "../src/host-files/LineSplitter";
+import { MAX_BYTES } from "../src/host-files/last-area";
 import { Logger } from "../src/RemoteLogger";
 import { FakeServer } from "./fake-server";
 import { unreadableFiles } from "./unreadable-files";
@@ -160,6 +161,47 @@ describe("the last area of the log", () => {
         : [{ name: "MAIN->CLIENT::last-area", payload: { line: area } }],
     );
     expect(server.gameLogLines()).toEqual([]);
+  });
+
+  it.each([
+    ["local", "Some_Exile: "],
+    ["global", "#Some_Exile: "],
+    ["trade", "$Some_Exile: "],
+    ["guild", "&Some_Exile: "],
+    ["party", "%Some_Exile: "],
+    ["received whisper", "@From Some_Exile: "],
+    ["sent whisper", "@To Some_Exile: "],
+  ])("takes no area from a %s message with a game line", async (_, start) => {
+    const messages = [MAP, START].flatMap((text) => [
+      line(`${start}${text}`),
+      line(`${start}] ${text.slice(text.indexOf("] ") + 2)}`),
+    ]);
+    await fs.writeFile(file, [HIDEOUT, ...messages, ""].join("\n"));
+
+    await watcher.restart(file, true);
+
+    expect(
+      server.sent.filter(({ name }) => name.endsWith("last-area")),
+    ).toEqual([
+      { name: "MAIN->CLIENT::last-area", payload: { line: HIDEOUT } },
+    ]);
+  });
+
+  it.each([
+    ["a line of the game that it reads whole", "x\n", [MAP]],
+    ["no line that it reads from the middle on", "", []],
+  ])("takes from the end of a long log %s", async (_, before, areas) => {
+    const start = `${before}${MAP}\n`;
+    const end = start + "x".repeat(MAX_BYTES - start.length);
+    await fs.writeFile(file, line(`#Some_Exile: ${end}`));
+
+    await watcher.restart(file, true);
+
+    expect(
+      server.sent.flatMap((event) =>
+        event.name === "MAIN->CLIENT::last-area" ? [event.payload.line] : [],
+      ),
+    ).toEqual(areas);
   });
 
   it.each([
