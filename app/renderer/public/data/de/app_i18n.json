@@ -17,7 +17,7 @@
     "signed_in": "Mit Discord angemeldet.",
     "sign_out": "Abmelden",
     "must_answer": "Kalandras Nutzungsbedingungen oder Datenschutzerklärung haben sich geändert. Lies sie auf der Website, um weiterzumachen.",
-    "texts_changed": "Kalandras Nutzungsbedingungen oder Datenschutzerklärung haben sich geändert. Der Preis-Zwischenspeicher und das Teilen sind pausiert, bis du sie unter Einstellungen, Geschätzter Wert akzeptierst.",
+    "texts_changed": "Kalandras Nutzungsbedingungen oder Datenschutzerklärung haben sich geändert. Der Preis-Zwischenspeicher ist pausiert, bis du sie unter Einstellungen, Geschätzter Wert akzeptierst.",
     "open_website": "Website öffnen"
   },
   "saved_prices": {
@@ -27,8 +27,9 @@
   },
   "price_sharing": {
     "use": "Preisprüfungen teilen, um Schätzungen zu verbessern",
+    "coming_soon": "Kommt bald",
     "note": "Führt keine Aktion im Spiel oder mit deinem Path-of-Exile-Konto aus und startet keine zusätzlichen Suchen.",
-    "agreement": "Teile die Marktdaten aus deinen Preisprüfungen, um ein statistisches Modell zu trainieren, das in Zukunft Gegenstände bepreist, ohne deine Suchen zu verbrauchen. Der Inhalt ist anonym, ohne Namen von Spielern oder Konten. Er ist mit deinem Konto verknüpft, damit du ihn jederzeit auf der Website löschen kannst. Du kannst jederzeit aufhören.",
+    "agreement": "Teile die Marktdaten aus deinen Preisprüfungen, um ein statistisches Modell zu trainieren, das in Zukunft Gegenstände bepreist, ohne deine Suchen zu verbrauchen. Der Inhalt enthält keine Namen von Spielern oder Konten, und Kalandra speichert ihn ohne dein Konto. Deshalb kann er dir später nicht gezeigt und nicht gelöscht werden, und er bleibt gespeichert, solange Kalandra das Modell trainiert. Kalandra verkauft das Modell und die Marktdaten niemals. Es darf sie später veröffentlichen, kostenlos für alle. Du kannst jederzeit aufhören.",
     "privacy": "Datenschutzerklärung",
     "show_example": "Beispiel anzeigen",
     "hide_example": "Beispiel ausblenden",

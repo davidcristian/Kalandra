@@ -119,6 +119,12 @@ describe("the sign-in", () => {
     expect(init).toMatchObject({ credentials: "omit", redirect: "error" });
   });
 
+  it("says that an account shares nothing until sharing opens, also after a yes on the website", async () => {
+    site.account.sharing = true;
+    await signIn();
+    expect(link.state).toEqual(SIGNED_IN);
+  });
+
   it("shows the key and the code to no page and in no log line", async () => {
     await signIn();
     site.failure = 500;

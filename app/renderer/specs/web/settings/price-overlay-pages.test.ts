@@ -15,6 +15,7 @@ import {
   createSSRApp,
 } from "vue";
 import { renderToString } from "vue/server-renderer";
+import { SIGNED_OUT } from "@ipc/account";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
@@ -27,6 +28,7 @@ import StashPrices from "@/web/stash-prices/settings-stash-prices.vue";
 import ExpeditionPrices from "@/web/expedition-prices/settings-expedition-prices.vue";
 import RitualPrices from "@/web/stash-prices/settings-ritual-prices.vue";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
+import { signIn } from "../price-check/sharing/fake-trade-site";
 
 type Shared = ComponentPublicInstance & {
   key: string | null;
@@ -403,5 +405,16 @@ describe("the Estimated value page", () => {
       priceOverlay: false,
       widgets: [{ suggestedPrice: false }, { enabled: true }],
     });
+  });
+
+  it("says that sharing price checks is coming soon, also to a user who is signed in", async () => {
+    signIn();
+    const { html } = await render<Estimate>(EstimatedValue, "suggestedPrice");
+    Host.account.value = SIGNED_OUT;
+
+    const [above, below] = html.split("Share price checks to improve");
+    expect(below).toContain("Coming soon");
+    expect(below).not.toContain("<button");
+    expect(above.match(/<button/g)).toHaveLength(3);
   });
 });

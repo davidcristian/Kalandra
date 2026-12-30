@@ -14,14 +14,14 @@
 | `app/ipc/account.ts`, `app/ipc/saved-prices.ts` | `AccountState` and its two messages, and the prices |
 | `app/renderer/src/web/saved-prices/` | `findSavedPrices()`, `savePrice()` and `itemName()` for the [appraiser](appraiser.md), and the setting |
 | `app/renderer/src/web/account/AccountBox.vue` | the box on the settings page **Estimated value** |
-| `app/renderer/src/web/account/changed-texts.ts` | `waitsForChangedTexts()`: whether changed terms or a changed privacy policy pause the cache or the sharing, which the message at the start says |
+| `app/renderer/src/web/account/changed-texts.ts` | `waitsForChangedTexts()`: whether changed terms or a changed privacy policy pause the cache, which the message at the start says |
 
 ## Public contract
 
 - `new AccountLink(server, logger)` listens to `CLIENT->MAIN::account-action`, whose `action` is `sign-in`, `cancel`, `sign-out`,
   `open-website` or `refresh`. `start()` signs in with the stored key. `state` is the last `AccountState`, which `MAIN->CLIENT::account` broadcasts at each change.
 - `AccountState` is `signed-out`, `waiting` while the website is open in the browser, or `signed-in`. A signed-in state has the
-  `account`, null until the website answers, with its `number`, `role`, `mustAnswer` and `sharing`, which is true while the website takes its price checks.
+  `account`, null until the website answers, with its `number`, `role`, `mustAnswer` and `sharing`, which is true while the website takes its price checks and `SHARING_IS_OPEN` is on.
 - `request(work)` runs `work` with the website and the key, and returns null without a sign-in. After a 401 or a 403, and after an answer to an
   account that was closed, main asks for the account again.
 - `POST /saved-prices` with `items` and `hours` answers with `prices`, one for each item or null. `PUT /saved-prices` with `item` and `price` saves

@@ -17,7 +17,7 @@
     "signed_in": "Signed in with Discord.",
     "sign_out": "Sign out",
     "must_answer": "Kalandra's terms or privacy policy have changed. Read them on the website to go on.",
-    "texts_changed": "Kalandra's terms or privacy policy have changed. The price cache and sharing are paused until you accept them under Settings, Estimated value.",
+    "texts_changed": "Kalandra's terms or privacy policy have changed. The price cache is paused until you accept them under Settings, Estimated value.",
     "open_website": "Open website"
   },
   "saved_prices": {
@@ -27,8 +27,9 @@
   },
   "price_sharing": {
     "use": "Share price checks to improve estimates",
+    "coming_soon": "Coming soon",
     "note": "Takes no action in the game or on your Path of Exile account, and makes no extra searches.",
-    "agreement": "Share the market data from your price checks to train a statistical model that will price items in the future without using up your searches. The content is anonymous, without any player or account name. It is linked to your account so that you can delete it at any time on the website. You can stop at any time.",
+    "agreement": "Share the market data from your price checks to train a statistical model that will price items in the future without using up your searches. The content has no player or account name, and Kalandra stores it without your account. So it cannot be shown to you or deleted afterwards, and it is kept for as long as Kalandra trains the model. Kalandra never sells the model or the market data. It may publish them later, free of charge for everyone. You can stop at any time.",
     "privacy": "Privacy policy",
     "show_example": "Show example",
     "hide_example": "Hide example",

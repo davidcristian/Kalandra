@@ -14,12 +14,16 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 | `pick-fields.ts` | `pickFields()`, which copies the kept fields and collects the names of new ones |
 | `../trade/raw-answers.ts` | what the trade site sent for each row, and when |
 | `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: a checkbox, the text that ticking it agrees to, and an example |
+| `SharingSoon.vue` | the row with **Coming soon** in place of that setting |
 | `example.json` | what **Show example** shows |
 | `app/ipc/price-sharing.ts` | `PriceSharing`, what main tells the setting, and its path |
 | `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoute()` |
 
 ## Public contract
 
+- **Sharing is not open yet.** While `SHARING_IS_OPEN` in `app/ipc/price-sharing.ts` is false, main says of every account that it shares nothing, so no
+  sample is built or sent, and `SharingSoon.vue` stands in for the setting. The commit that opens it also lets `waitsForChangedTexts()` of
+  [account.md](account.md) and its text name the sharing again.
 - `startSample(item, request, league, origin)` is called when a search starts and reads the item then, because the user can change it
   while the site answers. It returns a function for the answers, or undefined for a search that does not become a sample.
   `useTradeApi()` calls that function once all listings are there and no newer search replaced this one.

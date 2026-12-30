@@ -1,6 +1,6 @@
 # ADR-0022: Price checks are shared only after the user agreed, and never those without a click
 
-**Status:** Accepted (2026-12-29)
+**Status:** Accepted (2026-12-30)
 
 ## Context
 
@@ -18,14 +18,18 @@ answer. Reason: a new text needs no new version of the app, and the user can als
 league. Reason: the maintainer decided it.
 
 **4. A sample names nobody.** The code lists each field that is kept, so a new field of the trade site is never sent by itself. The
-website links the sample to the account, so that the user can delete it. The texts call the content anonymous, and always say that link too.
+website checks the account when a sample arrives and stores the sample without it. So nothing can show a user their samples or delete
+them afterwards, and the text says that before the user agrees. Reason: the maintainer decided it, so that no stored sample leads to an account.
 
-**5. The setting is a checkbox with the text below it.** Ticking it agrees, and unticking it stops, without a button for either. The stored
-price checks are deleted on the website's account page. Reason: the maintainer decided it.
+**5. The setting is a checkbox with the text below it.** Ticking it agrees, and unticking it stops, without a button for either.
+Reason: the maintainer decided it.
 
 **6. The user can see what is sent.** **Show example** shows a sample that the same code made, also without a sign-in.
 
 **7. Sharing asks the trade site for nothing**, and sends each price check once. One that fails is lost.
+
+**8. Version 1 comes without it.** The setting says **Coming soon**, and nobody can turn it on. The switch is a constant in the code, and not only
+the website's setting, so an installed version never starts to share by itself. Reason: the maintainer decided it.
 
 ## Consequences
 

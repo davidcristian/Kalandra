@@ -1,7 +1,7 @@
 import { net } from "electron";
 import type { Account } from "../../../ipc/account";
 import type { PriceSample } from "../../../ipc/price-sample";
-import type { PriceSharing } from "../../../ipc/price-sharing";
+import { type PriceSharing, SHARING_IS_OPEN } from "../../../ipc/price-sharing";
 import type { SavedPrice } from "../../../ipc/saved-prices";
 import { isNumber, isRecord, isText, isWhole } from "../payload-checks";
 
@@ -53,7 +53,8 @@ function readAccount(value: unknown): Account {
   ) {
     throw new Error("the website's answer has no account");
   }
-  return { number, role, mustAnswer, sharing: sharing === true };
+  const shares = SHARING_IS_OPEN && sharing === true;
+  return { number, role, mustAnswer, sharing: shares };
 }
 
 /** A saved price, and the code of the item that has it. */
