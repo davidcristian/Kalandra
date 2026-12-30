@@ -7,7 +7,7 @@ import type { PixelImage } from "@/web/stash-prices/cell-classifier";
 // panel-1124.png, panel-1125.png, panel-1440.png and panel-german.png are the maintainer's. The other panel captures are by Endre Sølvberg Tønnessen, under the notice in LICENSES/MIT.txt, turned to gray here.
 
 /** Reads a gray PNG whose lines all have the filter that stores the difference to the line above. */
-function readGrayPng(file: string): PixelImage {
+export function readGrayPng(file: string): PixelImage {
   const png = fs.readFileSync(path.join(__dirname, file));
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
@@ -167,5 +167,11 @@ export function recognize(
   // The torn edge of a row can leave a dark line or two, which are no text
   return bands
     .filter(({ top, bottom }) => bottom - top >= 6)
-    .map((band, i) => ({ ...band, text: texts[i] ?? "" }));
+    .map((band, i) => ({
+      ...band,
+      left: 0,
+      right: image.width,
+      words: [],
+      text: texts[i] ?? "",
+    }));
 }

@@ -191,6 +191,40 @@ describe("the hotkeys the renderer sends to main", () => {
   );
 });
 
+describe("the hotkey that checks a currency flip", () => {
+  it("is sent while the price overlay is on, whichever prices are", () => {
+    const config = hotkeyConfig();
+    expect(shortcutActions(config)).toHaveLength(3);
+
+    config.screenReading.flipKey = "F8";
+    expect(shortcutActions(config).slice(3)).toEqual([
+      {
+        shortcut: "F8",
+        keepModKeys: true,
+        action: { type: "trigger-event", target: "read-exchange" },
+      },
+    ]);
+
+    config.controller = {
+      enabled: true,
+      bindings: { "read-exchange": [4, 5] },
+    };
+    config.screenReading.flipKey = null;
+    expect(shortcutActions(config)).toHaveLength(3);
+    expect(hotkeyActions(config).controller).toEqual([
+      {
+        buttons: [4, 5],
+        action: { type: "trigger-event", target: "read-exchange" },
+      },
+    ]);
+
+    config.screenReading.flipKey = "F8";
+    config.priceOverlay = false;
+    expect(shortcutActions(config)).toHaveLength(3);
+    expect(hotkeyActions(config).controller).toEqual([]);
+  });
+});
+
 describe("the controller buttons the renderer sends to main", () => {
   /** A config with buttons on a hotkey without a key, one with a key, and each kind the user adds. */
   function withButtons(enabled: boolean) {

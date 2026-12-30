@@ -71,6 +71,7 @@ describe("readHostConfig", () => {
     "hideOverlayOnBlur",
     "stashCapture",
     "expeditionPrices",
+    "currencyFlip",
     "browserLink",
   ] as const)("counts the switch %s as off when it is no boolean", (name) => {
     for (const value of ["true", 1, null, undefined, {}]) {

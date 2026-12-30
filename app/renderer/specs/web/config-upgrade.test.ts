@@ -12,6 +12,7 @@ import { registry } from "@/web/overlay/widget-registry";
 import type { ItemCheckWidget } from "@/web/item-check/widget";
 import type { MapCheckStat } from "@/web/map-check/common";
 import { present } from "@specs/present";
+import { findWidget } from "@/web/settings/utils";
 import type { StashSearchWidget } from "@/web/stash-search/widget";
 import type { ColumnOpts, LibraryWidget } from "@/web/library/widget";
 import type { LibraryWidgetWithModOptions } from "@/web/library/saved-mod-options";
@@ -736,6 +737,7 @@ describe("upgradeConfig", () => {
 
       expect(upgraded.screenReading).toEqual({
         key,
+        flipKey: "F7",
         hideStashNote: false,
         hideRemnantNote: false,
         showButton: true,
@@ -798,6 +800,7 @@ describe("upgradeConfig", () => {
     });
     expect(upgraded.screenReading).toEqual({
       key: "F9",
+      flipKey: "F7",
       hideStashNote: true,
       hideRemnantNote: false,
       showButton: true,
@@ -818,6 +821,64 @@ describe("upgradeConfig", () => {
       expect(upgrade(config).screenReading.showButton).toBe(now);
     },
   );
+
+  it.each<[string, (config: Config) => void, string | null]>([
+    ["F7", () => {}, "F7"],
+    [
+      "none when a chat command has F7",
+      (config) => {
+        config.commands[0].hotkey = "F7";
+      },
+      null,
+    ],
+    [
+      "none when the prices have F7",
+      (config) => {
+        config.screenReading.key = "F7";
+      },
+      null,
+    ],
+    [
+      "none when a widget has F7",
+      (config) => {
+        const itemCheck = findWidget<ItemCheckWidget>("item-check", config);
+        Object.assign(present(itemCheck), { hotkey: "F7" });
+      },
+      null,
+    ],
+    [
+      "F7 beside a key that only contains it",
+      (config) => {
+        config.commands[0].hotkey = "Ctrl + F7";
+      },
+      "F7",
+    ],
+    [
+      "the one it has",
+      (config) => {
+        config.screenReading.flipKey = "F10";
+      },
+      "F10",
+    ],
+  ])(
+    "gives a version 81 config the hotkey of a currency flip: %s",
+    (_, change, flipKey) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 81;
+      Reflect.deleteProperty(config.screenReading, "flipKey");
+      change(config);
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.screenReading.flipKey).toBe(flipKey);
+      expect(upgraded.configVersion).toBe(actual.defaultConfig().configVersion);
+    },
+  );
+
+  it("uses F7 for nothing else in a new config", () => {
+    const text = JSON.stringify(actual.defaultConfig());
+    expect(text.split('"F7"')).toHaveLength(2);
+  });
 
   it("removes the hotkey that searched every gem, with its buttons, from a version 57 config", () => {
     const expected = asSaved(actual.defaultConfig());

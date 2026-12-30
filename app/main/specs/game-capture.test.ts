@@ -316,6 +316,25 @@ describe("allowOnce", () => {
     expect(await send(capture)).toBeNull();
   });
 
+  it("grants one capture for each hotkey that reads the window, and runs the other hotkeys without one", async () => {
+    onPlatform("win32");
+    const { capture } = createCapture();
+    expect(capture.takeTrigger("stopwatch-reset:7")).toBe(true);
+    expect(await send(capture)).toBeNull();
+
+    for (const target of ["read-screen", "read-exchange"]) {
+      vi.advanceTimersByTime(REPEAT_MS);
+      expect(capture.takeTrigger(target)).toBe(true);
+      expect(await send(capture)).toEqual(GAME);
+      expect(await send(capture)).toBeNull();
+    }
+    // Held down, or the other hotkey right after it
+    expect(capture.takeTrigger("read-exchange")).toBe(false);
+    expect(capture.takeTrigger("read-screen")).toBe(false);
+    expect(await send(capture)).toBeNull();
+    expect(capture.takeTrigger("stopwatch-reset:7")).toBe(true);
+  });
+
   it("grants nothing a while after the press", async () => {
     onPlatform("win32");
     const { capture } = createCapture();

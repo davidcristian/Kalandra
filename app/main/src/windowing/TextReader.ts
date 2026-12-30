@@ -8,11 +8,11 @@ import {
 } from "./text-process-client";
 
 const TIMEOUT_MS = 15_000;
-const OFF = "the Expedition prices are off";
+const OFF = "no setting that reads text is on";
 
 /**
- * Reads the text of the images the overlay page sends, on Windows while the Expedition prices are on, and keeps none.
- * The process that reads them runs as long as the setting is on, since its start takes about 100 ms and a reading about 10.
+ * Reads the text of the images the overlay page sends, on Windows while a setting that reads text is on, and keeps none.
+ * The process that reads them stays until the setting is off, since its start takes about 100 ms and a reading about 10.
  */
 export class TextReader {
   private enabled = false;
@@ -35,13 +35,14 @@ export class TextReader {
     });
   }
 
-  /** Turns the reader on or off, for a game in the app's `language`. */
-  update(enabled: boolean, language: string): void {
+  /** Turns the reader on or off, for a game in the app's `language`. Without `startsNow`, the first image starts its process. */
+  update(enabled: boolean, language: string, startsNow = enabled): void {
     this.enabled = enabled;
     if (!enabled || language !== this.language) this.stopProcess();
     this.language = language;
-    if (!enabled) return;
-    if (process.platform === "win32") this.runningProcess();
+    if (enabled && startsNow && process.platform === "win32") {
+      this.runningProcess();
+    }
   }
 
   private stopProcess() {

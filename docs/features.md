@@ -67,6 +67,13 @@ It is off until you turn it on in Settings, Appraiser Overlay.
 
 Details: [Ritual prices](/ritual-prices).
 
+## Currency flip
+
+Works out whether you gain by buying an item with one currency on the Currency Exchange and selling it for another. Press a hotkey at the
+open exchange for the purchase, and again for the sale. It works on Windows while **Enable price overlay** is on in Settings, Appraiser Overlay.
+
+Details: [Currency flip](/currency-flip).
+
 ## Stash search
 
 A Stash search widget holds saved search texts and regular expressions (patterns that match text) for the game's

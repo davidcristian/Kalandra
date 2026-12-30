@@ -16,7 +16,8 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `read(frame)` returns whether the frame shows the panel: one row names an item of the game data. It shows its prices, or hides
   them when the frame shows no panel or the list that they already show.
 - `OVERLAY->MAIN::read-text` sends `id` and `image`, a PNG in base64. `MAIN->OVERLAY::text-read` answers with the `id`
-  and a `TextReading`: `lines`, each with `text`, `top` and `bottom` in pixels of the image, or `error`.
+  and a `TextReading`: `lines`, each with its `text`, its place in pixels of the image (`left`, `right`, `top`, `bottom`) and
+  its `words`, which have the same, or `error`.
 
 ## The page (`app/renderer/src/web/expedition-prices/`)
 
@@ -60,14 +61,16 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 
 ## Main (`app/main/src/windowing/`)
 
-- `TextReader` answers `read-text` on Windows while the setting is on, one image at a time. It starts the process that
-  reads text with the setting and stops it with the setting, and starts another after a failure.
+- `TextReader` answers `read-text` on Windows while the setting or the [currency flip](currency-flip.md) is on, one image at a time. It starts the process that
+  reads text with the setting, or for the currency flip alone with the first image, stops it when both are off, and starts another after a failure.
 - `text-process-client.ts`: `startTextProcess(language)` runs `dist/text-process.js` in Electron's `utilityProcess`. A
   process that is stopped before it has started ends on its `spawn` event, since `kill()` does nothing until then.
 - `app/main/src/text-process.ts` is that process. It answers each image with a `TextReading`. An access violation ends it
   and not Kalandra.
 - `text-recognizer.ts`: `openRecognizer(language)` asks Windows for the recognizer of `HostConfig.language`, or for the
   Latin alphabet else for another one with it, and returns the function that reads an image with `Windows.Media.Ocr`.
+  Windows turns an image whose text looks crooked to it and gives the places in the turned image, so `turnBack()` moves them back. On
+  2026-12-30 it turned none of the captures of the panel, but game windows of random pixels by up to 22 degrees.
 - `winrt.ts` calls the objects of the Windows Runtime through `koffi`. `method()` describes a method by its slot in the
   object's table, as the headers of the Windows SDK list them after the six of every WinRT object. A `Scope` releases
   everything that its calls gave. A wrong slot or type is an access violation, so only `text-process.ts` loads this file.

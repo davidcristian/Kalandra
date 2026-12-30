@@ -1176,3 +1176,60 @@ describe("the prices that a controller asks for", () => {
     expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
   });
 });
+
+describe("the panel of a currency flip", () => {
+  const setup = {
+    config: {
+      priceOverlay: true,
+      screenReading: { ...screenReadingDefault(), showButton: false },
+    },
+  };
+  const flipKey = async () => {
+    await receive("MAIN->CLIENT::widget-action", {
+      target: "read-exchange",
+      byController: false,
+    });
+  };
+  const startWithFlip = async () => {
+    const reader = await start(setup);
+    const { useCurrencyFlip } = await import(
+      "@/web/currency-flip/use-currency-flip"
+    );
+    return { ...reader, flip: useCurrencyFlip() };
+  };
+
+  it("comes with one reading of its own hotkey, which shows no prices", async () => {
+    const { rows, marks, note, flip } = await startWithFlip();
+    game.image = STASH;
+    await flipKey();
+    expect(flip.isShown.value).toBe(true);
+    expect(game.readings).toBe(1);
+    expect([marks.open, rows.value, note.value]).toEqual([false, [], null]);
+  });
+
+  it("does not come with the hotkey of the prices, which work beside it", async () => {
+    const { rows, flip } = await startWithFlip();
+    await press(PANEL);
+    expect(flip.isShown.value).toBe(false);
+    expect(rows.value).toHaveLength(LINES.length);
+    expect(lastShown()?.closeOnClick).toBe(true);
+  });
+
+  it("stays at a click and the wheel, and goes when main sends Escape or the player enters an area", async () => {
+    const { flip } = await startWithFlip();
+    game.image = NOTHING;
+    await flipKey();
+    expect(lastShown()).toEqual({
+      buttons: [],
+      closeOnClick: false,
+      closeOnWheel: "never",
+    });
+    await receive("MAIN->OVERLAY::close-reading", undefined);
+    expect(flip.isShown.value).toBe(false);
+    expect(lastShown()).toBeNull();
+
+    await flipKey();
+    await enter("HideoutShrine");
+    expect(flip.isShown.value).toBe(false);
+  });
+});

@@ -18,6 +18,7 @@ export const CONFIG: HostConfig = {
   hideOverlayOnBlur: false,
   stashCapture: false,
   expeditionPrices: false,
+  currencyFlip: false,
   language: "ko",
   browserLink: false,
 };

@@ -11,6 +11,7 @@
     ></div>
     <stash-highlights v-if="stashHighlights" />
     <expedition-prices v-if="expeditionPrices" />
+    <flip-panel v-if="flipPanel" />
     <screen-note v-if="screenNote" />
     <open-button v-if="openButton" />
     <template v-for="widget of widgets" :key="widget.wmId">
@@ -54,6 +55,8 @@ import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
+import FlipPanel from "@/web/currency-flip/FlipPanel.vue";
+import { useCurrencyFlip } from "@/web/currency-flip/use-currency-flip";
 import ExpeditionPrices from "@/web/expedition-prices/ExpeditionPrices.vue";
 import { useExpeditionPrices } from "@/web/expedition-prices/use-expedition-prices";
 import OpenButton from "@/web/screen-reading/OpenButton.vue";
@@ -72,6 +75,7 @@ type WMID = Widget["wmId"];
 export default defineComponent({
   components: {
     ExpeditionPrices,
+    FlipPanel,
     LoadingAnimation,
     OpenButton,
     ScreenNote,
@@ -230,13 +234,16 @@ export default defineComponent({
       }));
     });
 
-    // The marks over the stash and the Expedition prices have no widget, so they keep the window shown while the game is active
+    // The marks over the stash, the Expedition prices and the panel of a flip have no widget, so they keep the window shown while the game is active
     const highlights = useStashHighlights().shown;
     const stashHighlights = computed(() => highlights.value && !hideUI.value);
     const pricedRows = useExpeditionPrices().rows;
     const expeditionPrices = computed(
       () => pricedRows.value.length > 0 && !hideUI.value,
     );
+
+    const flip = useCurrencyFlip();
+    const flipPanel = computed(() => flip.isShown.value && !hideUI.value);
 
     const { note, button } = useScreenReader();
     const screenNote = computed(() => note.value !== null && !hideUI.value);
@@ -250,7 +257,7 @@ export default defineComponent({
       if (active.value) return true;
       if (AppConfig().logKeys) return true;
       if (stashHighlights.value || expeditionPrices.value) return true;
-      if (screenNote.value || openButton.value) return true;
+      if (screenNote.value || openButton.value || flipPanel.value) return true;
 
       return visibilityState.value.some((w) => w.isVisible);
     });
@@ -365,6 +372,7 @@ export default defineComponent({
       registry,
       stashHighlights,
       expeditionPrices,
+      flipPanel,
       screenNote,
       openButton,
     };

@@ -38,7 +38,8 @@ that a saved config survives every update covers it ([config.md](config.md),
   `injectWidgetManager()` from `overlay/injections.ts`, which throws when nothing provides it. Showing a widget hides
   the `exclusive` widget that is shown, if any. Under the widgets it renders the stash prices layer, which is not a
   widget, while `useStashHighlights().shown` holds ([renderer-stash-prices.md](renderer-stash-prices.md)), and the
-  Expedition prices layer while a panel is priced ([expedition-prices.md](expedition-prices.md)). It sends
+  Expedition prices layer while a panel is priced ([expedition-prices.md](expedition-prices.md)), and the panel of a
+  [currency flip](currency-flip.md). It sends
   `OVERLAY->MAIN::render-state` with `shouldShow` whenever the overlay starts or stops having something to draw, the
   layers included, saves the config when the window loses focus, and starts the background state: `usePoeninja()`,
   `useLeagues().load()` and `useClientLog()`, the shared `createClientLog()` state, whose `handleLines()` reads the

@@ -30,6 +30,8 @@ import { stashPricesDefault } from "@/web/stash-prices/widget";
 
 type Shared = ComponentPublicInstance & {
   key: string | null;
+  flipKey: string | null;
+  flipButtons: number[];
   showButton: boolean;
   buttonOnRight: boolean;
 };
@@ -78,14 +80,28 @@ describe("the Appraiser Overlay page", () => {
     );
   });
 
+  it("has a hotkey for a currency flip under the one of the prices", async () => {
+    const { html } = await render<Shared>(PriceOverlay, "flipKey");
+
+    expect(html).toMatch(/Show \/ hide prices[\s\S]*Currency flip/);
+  });
+
   it("changes the settings that both features share", async () => {
     const { model } = await render<Shared>(PriceOverlay, "showButton");
     model.key = "F4";
+    model.flipKey = "F8";
+    model.flipButtons = [4, 5];
     model.showButton = true;
     model.buttonOnRight = true;
 
     expect(AppConfig()).toMatchObject({
-      screenReading: { key: "F4", showButton: true, buttonOnRight: true },
+      screenReading: {
+        key: "F4",
+        flipKey: "F8",
+        showButton: true,
+        buttonOnRight: true,
+      },
+      controller: { bindings: { "read-exchange": [4, 5] } },
     });
   });
 });

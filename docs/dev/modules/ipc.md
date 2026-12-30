@@ -82,6 +82,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
 | `stashCapture` | `overlayPrices()`: the stash prices or the Ritual prices | `GameCapture.update()` ([stash-detection.md](stash-detection.md)) |
 | `expeditionPrices` | `overlayPrices()`: the Expedition prices | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
+| `currencyFlip` | `isFlipOn()`: a hotkey or controller buttons for a currency flip, while the price overlay is on | `GameCapture.update()` and `TextReader.update()` ([currency-flip.md](currency-flip.md)) |
 | `browserLink` | the price check's "Use my browser's sign-in to the trade site" | `BrowserLink.update()` |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first
@@ -91,7 +92,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `type` | Fields | What main does | Built from |
 | --- | --- | --- | --- |
 | `copy-item` | `target`, `focusOverlay?` | presses the copy keys and sends `item-text` with `target` | the price check (`price-check`), the item check widget (`item-check`, `open-wiki`, `open-craft-of-exile`, `open-filterblade`, `open-poedb`, `search-similar`, `search-same-priced`), the library (`log-item`) |
-| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while the stash, Ritual or Expedition prices are on |
+| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while the stash, Ritual or Expedition prices are on, `read-exchange` for `screenReading.flipKey` while the price overlay is on |
 | `stash-search` | `text` | types `text` into the stash search | the stash search widget's entries, when its hotkeys are on |
 | `toggle-overlay` | none | moves the focus between the overlay and the game | `overlayKey` |
 | `paste-in-chat` | `text`, `send` | types a chat command | each entry in `commands` with a hotkey |

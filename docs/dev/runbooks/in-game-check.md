@@ -167,9 +167,8 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 - **Keys main presses:** the keys for a command with and without `@last` are listed under
   `text-box.ts` in [main.md](../modules/main.md#public-contract). Main drops a second command
   pressed within 120 ms of the first.
-- **On Linux**, through Proton, press F5 ten times, also with the inventory and the passive tree open.
-  Each press sends `/hideout`, and the chat is closed in the hideout. Press F5 and switch to a text
-  editor at once: nothing is typed there.
+- **On Linux**, through Proton, press F5 ten times, also with the inventory and the passive tree open: each sends `/hideout`, and the
+  chat is closed in the hideout. Press F5 and switch to a text editor at once: nothing is typed there.
 - **Restore clipboard:** with it ticked, copy a word in another program and press F5, once in an
   area and once during a loading screen. The chat never shows the word, and a paste in another
   program afterwards gives `/hideout`.
@@ -238,6 +237,12 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
 - **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines. As administrator,
   `warn [GameCapture] Kalandra runs as administrator` comes at the start.
+
+## 10. Currency flip
+
+- **Setting:** **Enable price overlay**, and a key in **Currency flip** (F7) on the Appraiser Overlay page. Save.
+- **Press and see:** the steps of [host task 025](../host/tasks/025-currency-flip.md#steps), at the open Currency Exchange.
+- **Logs:** those of [section 9](#9-expedition-prices).
 
 ## After the check
 

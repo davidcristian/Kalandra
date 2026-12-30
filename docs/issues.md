@@ -65,7 +65,8 @@ copied from the trade site, a trade tool that watches the clipboard for whispers
 ### The stash, Ritual or Expedition prices cannot read the screen
 
 The message at the right edge says "Could not read the screen", with `Could not start video source` or a request to restart
-without administrator rights. Windows then gave Kalandra no picture of the game window, which these prices need. The
+without administrator rights. Windows then gave Kalandra no picture of the game window, which these prices and the
+[currency flip](/currency-flip) need. The
 price check needs none, so it can still work.
 
 The known cause is that Kalandra or the game runs as administrator. Run both without:

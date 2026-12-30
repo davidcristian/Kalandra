@@ -72,10 +72,12 @@ class FakeGameCapture {
 class FakeTextReader {
   enabled = false;
   language = "";
+  startsNow = false;
 
-  update(enabled: boolean, language: string) {
+  update(enabled: boolean, language: string, startsNow = enabled) {
     this.enabled = enabled;
     this.language = language;
+    this.startsNow = startsNow;
   }
 }
 
@@ -135,7 +137,13 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
   stashCapture: (services) =>
     services.gameCapture.enabled && !services.textReader.enabled,
   expeditionPrices: (services) =>
-    services.gameCapture.enabled && services.textReader.enabled,
+    services.gameCapture.enabled &&
+    services.textReader.enabled &&
+    services.textReader.startsNow,
+  currencyFlip: (services) =>
+    services.gameCapture.enabled &&
+    services.textReader.enabled &&
+    !services.textReader.startsNow,
   browserLink: (services) => services.browserLink.isOn,
 };
 

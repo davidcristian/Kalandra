@@ -1,6 +1,6 @@
 /** Reads the text of images with the recognition built into Windows, `Windows.Media.Ocr`. */
 
-import type { TextLine } from "../../../ipc/text-reading";
+import type { TextLine, TextWord } from "../../../ipc/text-reading";
 import {
   fill,
   initialize,
@@ -30,13 +30,18 @@ const GET_BITMAP = method("GetSoftwareBitmapConvertedAsync", 7, [
 ]);
 const BGRA8 = 87;
 const PREMULTIPLIED = 0;
+const BITMAP_GET_WIDTH = method("get_PixelWidth", 8, [], "int32_t");
+const BITMAP_GET_HEIGHT = method("get_PixelHeight", 9, [], "int32_t");
 
 const LIST_GET_AT = method("GetAt", 6, ["uint32_t"]);
 const LIST_GET_SIZE = method("get_Size", 7, [], "uint32_t");
 const RESULT_GET_LINES = method("get_Lines", 6);
+const RESULT_GET_ANGLE = method("get_TextAngle", 7);
+const REFERENCE_GET_DOUBLE = method("get_Value", 6, [], "double");
 const LINE_GET_WORDS = method("get_Words", 6);
 const LINE_GET_TEXT = method("get_Text", 7);
 const WORD_GET_RECT = method("get_BoundingRect", 6, [], "uint8_t");
+const WORD_GET_TEXT = method("get_Text", 7);
 /** The size of a Rect: x, y, width and height, each a float. */
 const RECT_BYTES = 16;
 
@@ -104,17 +109,57 @@ function readList<T>(
   );
 }
 
-function readLine(scope: Scope, line: Pointer): TextLine {
-  const words = readList(scope, scope.get(line, LINE_GET_WORDS), (word) => {
-    const rect = Buffer.alloc(RECT_BYTES);
-    fill(word, WORD_GET_RECT, rect);
-    const top = rect.readFloatLE(4);
-    return { top, bottom: top + rect.readFloatLE(12) };
-  });
+/** Moves the place of a word in the image that Windows turned to its place in the image that Windows got. */
+type Turn = (word: TextWord) => TextWord;
+
+/** Returns that move for an image. Windows turns an image by the angle that it sees in its text, also in a game's scene. */
+function turnBack(scope: Scope, result: Pointer, bitmap: Pointer): Turn {
+  const reference = scope.find(result, RESULT_GET_ANGLE);
+  const degrees = reference ? numberOf(reference, REFERENCE_GET_DOUBLE) : 0;
+  const sin = Math.sin((degrees * Math.PI) / 180);
+  const cos = Math.cos((degrees * Math.PI) / 180);
+  const width = numberOf(bitmap, BITMAP_GET_WIDTH);
+  const height = numberOf(bitmap, BITMAP_GET_HEIGHT);
+  return ({ text, left, right, top, bottom }) => {
+    const x = (left + right - width) / 2;
+    const y = (top + bottom - height) / 2;
+    const moveX = x * cos - y * sin - x;
+    const moveY = x * sin + y * cos - y;
+    return {
+      text,
+      left: left + moveX,
+      right: right + moveX,
+      top: top + moveY,
+      bottom: bottom + moveY,
+    };
+  };
+}
+
+function readWord(word: Pointer): TextWord {
+  const rect = Buffer.alloc(RECT_BYTES);
+  fill(word, WORD_GET_RECT, rect);
+  const left = rect.readFloatLE(0);
+  const top = rect.readFloatLE(4);
+  return {
+    text: textOf(word, WORD_GET_TEXT),
+    left,
+    right: left + rect.readFloatLE(8),
+    top,
+    bottom: top + rect.readFloatLE(12),
+  };
+}
+
+function readLine(scope: Scope, line: Pointer, turn: Turn): TextLine {
+  const words = readList(scope, scope.get(line, LINE_GET_WORDS), readWord).map(
+    turn,
+  );
   return {
     text: textOf(line, LINE_GET_TEXT),
+    left: Math.min(...words.map(({ left }) => left)),
+    right: Math.max(...words.map(({ right }) => right)),
     top: Math.min(...words.map(({ top }) => top)),
     bottom: Math.max(...words.map(({ bottom }) => bottom)),
+    words,
   };
 }
 
@@ -129,8 +174,9 @@ async function readImage(engine: Pointer, png: Buffer): Promise<TextLine[]> {
     const frame = scope.as(decoder, BITMAP_FRAME);
     const bitmap = await scope.wait(frame, GET_BITMAP, BGRA8, PREMULTIPLIED);
     const result = await scope.wait(engine, RECOGNIZE, bitmap);
+    const turn = turnBack(scope, result, bitmap);
     return readList(scope, scope.get(result, RESULT_GET_LINES), (line) =>
-      readLine(scope, line),
+      readLine(scope, line, turn),
     );
   } finally {
     scope.close();

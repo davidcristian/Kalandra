@@ -15,6 +15,7 @@ export interface HostConfig {
   hideOverlayOnBlur: boolean;
   stashCapture: boolean;
   expeditionPrices: boolean;
+  currencyFlip: boolean;
   language: string;
   browserLink: boolean;
 }

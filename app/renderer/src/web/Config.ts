@@ -1,5 +1,6 @@
 import {
   addControllerButtons,
+  addFlipKey,
   addScreenReading,
   addShowButton,
   removeSearchKey,
@@ -36,7 +37,11 @@ import {
 } from "./map-check/saved-marks";
 import { moveMartialWeaponAugments } from "./price-check/saved-augments";
 import { ENGLISH_DEFAULTS_40, namePresetEntries } from "./stash-search/presets";
-import { addPriceOverlay, overlayPrices } from "./screen-reading/price-overlay";
+import {
+  addPriceOverlay,
+  isFlipOn,
+  overlayPrices,
+} from "./screen-reading/price-overlay";
 import { DEFAULT_FONT_SIZE } from "./settings/font-size";
 import { stashPricesDefault } from "./stash-prices/widget";
 import {
@@ -186,7 +191,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 81,
+  configVersion: 82,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -966,6 +971,11 @@ export function upgradeConfig(_config: Config): Config {
     config.configVersion = 81;
   }
 
+  if (config.configVersion < 82) {
+    addFlipKey(config);
+    config.configVersion = 82;
+  }
+
   return config as Config;
 }
 
@@ -993,6 +1003,7 @@ function getConfigForHost(): HostConfig {
     hideOverlayOnBlur: config.hideOverlayOnBlur,
     stashCapture: prices.stash || prices.ritual,
     expeditionPrices: prices.expedition,
+    currencyFlip: isFlipOn(config),
     language: config.language,
     browserLink: priceCheck.browserLink,
   };

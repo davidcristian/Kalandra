@@ -156,6 +156,7 @@ export function readHostConfig(
     hideOverlayOnBlur: flag("hideOverlayOnBlur"),
     stashCapture: flag("stashCapture"),
     expeditionPrices: flag("expeditionPrices"),
+    currencyFlip: flag("currencyFlip"),
     language: String(checked("language", isLanguage)),
     browserLink: flag("browserLink"),
   };

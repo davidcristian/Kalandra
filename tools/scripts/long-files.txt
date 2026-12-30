@@ -2,14 +2,14 @@
 # Each file must have exactly the count written here. Lower a count when a file shrinks, and remove the
 # file once it is within the limit. Raising a count needs its reason in the commit body.
 519 tools/gamedata/src/services/nd_builder_service.py
-330 app/ipc/types.ts
+331 app/ipc/types.ts
 476 app/renderer/src/assets/data/index.ts
 1596 app/renderer/src/parser/Parser.ts
 355 app/renderer/src/parser/stat-translations.ts
-999 app/renderer/src/web/Config.ts
+1010 app/renderer/src/web/Config.ts
 563 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
-373 app/renderer/src/web/overlay/OverlayWindow.vue
+381 app/renderer/src/web/overlay/OverlayWindow.vue
 337 app/renderer/src/web/overlay/Widget.vue
 309 app/renderer/src/web/price-check/CheckedItem.vue
 410 app/renderer/src/web/price-check/PriceCheckWindow.vue

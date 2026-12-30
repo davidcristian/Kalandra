@@ -8,13 +8,17 @@ const [STARTED, COMPLETED, CANCELED, FAILED] = [0, 1, 2, 3];
 const NOT_AN_IMAGE = 0x88982f50 | 0;
 
 /** A word with its box: x, y, width and height. */
-type Word = [x: number, y: number, width: number, height: number];
+type Word = [text: string, x: number, y: number, width: number, height: number];
 
 class FakeWindows {
   /** The languages with a recognizer. */
   installed = ["en-US"];
   ownRecognizer = false;
   lines: Array<{ text: string; words: Word[] }> = [];
+  /** The angle by which Windows turns an image, in degrees, or null for none. */
+  angle: number | null = null;
+  /** The size of every image. */
+  size = { width: 200, height: 100 };
   /** How often an operation is asked for its status before it ends. */
   polls = 2;
   cancels = false;
@@ -96,12 +100,24 @@ class FakeWindows {
     });
   }
 
-  private word([x, y, width, height]: Word) {
+  private word([text, ...box]: Word) {
     return this.object({
       6: (rect: Buffer) => {
-        [x, y, width, height].forEach((n, i) => rect.writeFloatLE(n, i * 4));
+        box.forEach((n, i) => rect.writeFloatLE(n, i * 4));
         return 0;
       },
+      7: (out: Out) => this.give(out, this.string(text)),
+    });
+  }
+
+  private reference(value: number) {
+    return this.object({ 6: (out: Out) => this.give(out, value) });
+  }
+
+  private bitmap() {
+    return this.object({
+      8: (out: Out) => this.give(out, this.size.width),
+      9: (out: Out) => this.give(out, this.size.height),
     });
   }
 
@@ -117,6 +133,8 @@ class FakeWindows {
       });
     return this.object({
       6: (out: Out) => this.give(out, this.list(this.lines, line)),
+      7: (out: Out) =>
+        this.give(out, this.angle === null ? null : this.reference(this.angle)),
     });
   }
 
@@ -136,7 +154,7 @@ class FakeWindows {
         if (format !== 87 || alpha !== 0) throw new Error("another format");
         return this.give(
           out,
-          this.operation(() => this.object({})),
+          this.operation(() => this.bitmap()),
         );
       },
     });

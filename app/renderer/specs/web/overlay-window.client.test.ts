@@ -410,6 +410,27 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
     vi.doUnmock("@/web/expedition-prices/use-expedition-prices");
   });
 
+  it("draws the panel of a currency flip over the game, and hides it with the rest of the overlay", async () => {
+    const body = await mountOverlay(testWidgets([]));
+    const { useCurrencyFlip } = await import(
+      "@/web/currency-flip/use-currency-flip"
+    );
+    const { isShown, problem } = useCurrencyFlip();
+    const count = () =>
+      descendants(body).filter((node) =>
+        String(node.props.class).startsWith("_panel_"),
+      ).length;
+    expect([count(), renderStates()]).toEqual([0, [false]]);
+
+    problem.value = { text: "currency_flip.no_exchange" };
+    isShown.value = true;
+    await nextTick();
+    expect([count(), renderStates()]).toEqual([1, [false, true]]);
+
+    await receive("MAIN->OVERLAY::visibility", { isVisible: false });
+    expect([count(), renderStates().at(-1)]).toEqual([0, false]);
+  });
+
   it("shows the note of the hideout for a few seconds, also while the game is active", async () => {
     const body = await mountOverlay(testWidgets([], { enabled: true }));
     Object.assign(actual.AppConfig().screenReading, {
