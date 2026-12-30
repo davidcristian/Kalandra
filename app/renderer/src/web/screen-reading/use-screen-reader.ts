@@ -12,7 +12,6 @@ import { useAppraiser } from "@/web/appraiser/use-appraiser";
 import { boundButtons } from "@/web/controller/bindings";
 import { queueBlocks } from "@/web/appraiser/queue-block";
 import { Host } from "@/web/background/IPC";
-import { logToMain } from "@/web/background/log-to-main";
 import {
   isHideout,
   isLogbook,
@@ -31,6 +30,7 @@ import { canCapture } from "./can-capture";
 import { openButton } from "./open-button";
 import { overlayPrices } from "./price-overlay";
 import { readOpenTab } from "./read-open-tab";
+import { readingFailure } from "./reading-failure";
 import type { ScreenNote } from "./screen-note";
 import { useControllerPrices } from "./use-controller-prices";
 import { useViewport } from "./viewport";
@@ -133,17 +133,7 @@ export const useScreenReader = createGlobalState(() => {
       if (missing) showNote(missing, RESULT_MS);
       return missing === null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      logToMain("warn", `Cannot read the game window: ${message}`);
-      // Chromium's error for a window that main found and Windows gives no picture of
-      const isRefused =
-        error instanceof Error && error.name === "NotReadableError";
-      showNote(
-        isRefused && Host.isAdministrator.value
-          ? { text: "screen_reading.administrator" }
-          : { text: "screen_reading.failed", error: message },
-        RESULT_MS,
-      );
+      showNote(readingFailure(error), RESULT_MS);
       return false;
     } finally {
       reading.value = false;
