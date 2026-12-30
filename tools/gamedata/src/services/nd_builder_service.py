@@ -23,6 +23,7 @@ from constants.known_stats import (
 from constants.lang import ENGLISH, LANG
 from constants.mod_types import AUGMENT, EXPLICIT, MOD_TYPES, RUNE
 from services import english_stat_list, stat_groups
+from services.exchange_items import with_exchange_items
 from services.granted_skills import granted_skill_stats
 from services.image_provider import DEFAULT_LEAGUE, MODE, ImageProvider
 from services.logbook_factions import LogbookFactions
@@ -39,6 +40,7 @@ from services.nd_builder_functions import (
 )
 from services.specific_column_service import SpecificColumnService
 from services.static_items import add_static_data
+from services.stolen_modifiers import name_stolen_modifiers
 from services.unique_names import name_uniques, with_known_base
 from services.value_converter_service import ValueConverterService
 from stores.game_store import GameStore
@@ -102,11 +104,12 @@ class NdBuilderService:
 
         logger.info("Filling in missing matchers")
         missing_filled = self.fill_in_missing_matchers(joined_df_i)
+        named = name_stolen_modifiers(missing_filled, self.game_store)
 
         logger.info("Adding logbook factions")
         log_faction = self.logbook_factions.get_out_factions()
         skills = granted_skill_stats(self.game_store, self.ref_game_store)
-        log_added = pd.concat([missing_filled, log_faction, skills]).sort_values("ref")
+        log_added = pd.concat([named, log_faction, skills]).sort_values("ref")
 
         logger.info("Cleaning up stats")
         return self.clean_up_ndjson(log_added)
@@ -367,13 +370,14 @@ class NdBuilderService:
     def non_unique_items(self) -> pd.DataFrame:
         ts_items = self.ref_trade_store.items()
         joined_base = self.get_items_base_types()
-        non_unique_mask = ts_items["unique"].eq(False)
+        static = self.ref_trade_store.static()
 
-        non_unique_items = ts_items.loc[non_unique_mask].copy()
+        non_unique_items = ts_items.loc[ts_items["unique"].eq(False)].copy()
         non_unique_items["namespace"] = non_unique_items["id"].apply(namespace)
         non_unique_items.loc[
             non_unique_items["type"].str.startswith("Uncut"), "namespace"
         ] = "ITEM"
+        listed = with_exchange_items(non_unique_items, static, joined_base["type"])
         classes = self.ref_game_store.get(ITEM_CLASSES)[
             ["_index", "ItemClassCategory"]
         ].merge(
@@ -384,9 +388,9 @@ class NdBuilderService:
             right_on="_index2",
             how="left",
         )
-        combined_non_unique = joined_base.merge(
-            non_unique_items[["type", "namespace"]], on="type", how="right"
-        ).rename({"type": "refName", "Name": "name"}, axis=1)
+        combined_non_unique = joined_base.merge(listed, on="type", how="right").rename(
+            {"type": "refName", "Name": "name"}, axis=1
+        )
         combined_non_unique = combined_non_unique.merge(
             classes[["_index", "Id"]],
             left_on="ItemClass",

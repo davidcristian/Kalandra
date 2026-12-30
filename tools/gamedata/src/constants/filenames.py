@@ -8,6 +8,7 @@ STATS_JSON = "stats.json"
 STATIC_JSON = "static.json"
 
 GAME_API_TABLES_TYPE = Literal[
+    "ArchnemesisMods.json",
     "ArmourTypes.json",
     "BaseItemTypes.json",
     "BlightCraftingItems.json",
@@ -16,6 +17,7 @@ GAME_API_TABLES_TYPE = Literal[
     "ClientStrings.json",
     "ExpeditionFactions.json",
     "GoldModPrices.json",
+    "IndexableMonsterMods.json",
     "ItemClassCategories.json",
     "ItemClasses.json",
     "ItemVisualIdentity.json",
@@ -34,6 +36,7 @@ GAME_API_TABLES_TYPE = Literal[
     "Words.json",
 ]
 
+ARCHNEMESIS_MODS = "ArchnemesisMods.json"
 ARMOUR_TYPES = "ArmourTypes.json"
 BASE_ITEM_TYPES = "BaseItemTypes.json"
 BLIGHT_CRAFTING_ITEMS = "BlightCraftingItems.json"
@@ -42,6 +45,7 @@ BLIGHT_CRAFTING_RESULTS = "BlightCraftingResults.json"
 CLIENT_STRINGS = "ClientStrings.json"
 EXPEDITION_FACTIONS = "ExpeditionFactions.json"
 GOLD_MOD_PRICES = "GoldModPrices.json"
+INDEXABLE_MONSTER_MODS = "IndexableMonsterMods.json"
 ITEM_CLASS_CATEGORIES = "ItemClassCategories.json"
 ITEM_CLASSES = "ItemClasses.json"
 ITEM_VISUAL_IDENTITY = "ItemVisualIdentity.json"
@@ -60,6 +64,7 @@ WEAPON_TYPES = "WeaponTypes.json"
 WORDS = "Words.json"
 
 GAME_API_TABLES = (
+    ARCHNEMESIS_MODS,
     ARMOUR_TYPES,
     BASE_ITEM_TYPES,
     BLIGHT_CRAFTING_ITEMS,
@@ -68,6 +73,7 @@ GAME_API_TABLES = (
     CLIENT_STRINGS,
     EXPEDITION_FACTIONS,
     GOLD_MOD_PRICES,
+    INDEXABLE_MONSTER_MODS,
     ITEM_CLASS_CATEGORIES,
     ITEM_CLASSES,
     ITEM_VISUAL_IDENTITY,

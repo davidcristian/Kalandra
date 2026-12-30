@@ -19,9 +19,6 @@ from constants.filenames import (
 from constants.known_stats import (
     ALLOCATES_NOTABLE,
     BETTER_LOOKUP,
-    DISCONNECTED_PASSIVES_AROUND_KEYSTONE,
-    JEWEL_RADIUS_CHANGE,
-    JEWEL_RING_RADIUS,
     NAMED_VALUES,
     SUPPORTED_VALUES,
     TIME_LOST_HISTORIC_JEWEL,
@@ -124,20 +121,12 @@ class ValueConverterService:
 
     def agg_by_hash(self, in_df: pd.DataFrame) -> pd.DataFrame:
         hash = group_hash(in_df)
-        if hash == JEWEL_RADIUS_CHANGE:
-            return self.simple_agg(in_df)
-        elif hash == JEWEL_RING_RADIUS:
-            return self.simple_agg(in_df)
-        elif hash == ALLOCATES_NOTABLE:
-            return self.simple_agg(in_df)
-        elif hash == TIME_LOST_HISTORIC_JEWEL:
+        if hash == TIME_LOST_HISTORIC_JEWEL:
             return self.historic_agg(in_df)
-        elif hash == DISCONNECTED_PASSIVES_AROUND_KEYSTONE:
-            return self.simple_agg(in_df)
-        elif hash == UNIQUE_JEWEL_PLUS_LEVEL:
-            return self.simple_agg(in_df)
         elif hash in NAMED_VALUES:
             return self.named_values_agg(in_df)
+        elif hash in SUPPORTED_VALUES:
+            return self.simple_agg(in_df)
 
         return in_df
 
