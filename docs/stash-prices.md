@@ -64,7 +64,7 @@ These settings are on the **Stash prices** page while the checkbox is off:
 | **Stash tab name** | `kalandra` | The tab to price. |
 | **Refresh at most every (minutes)** | 10 | The least time between two refreshes when you enter a hideout. The lowest is 5. |
 | **Max items to price** | 144 | The newest items in the tab. A regular tab has 144 slots and a quad tab 576. 0 means no limit. |
-| **Max trade searches per 5 minutes** | 40 | The appraiser spreads its searches evenly and counts your own price checks too. It always leaves you 10 of those that the trade site allows, which are 60 with a sign-in and 30 without one. |
+| **Max trade searches per 5 minutes** | 40 | The appraiser spreads its searches evenly and counts your own price checks too. It always leaves you 10 of those that the trade site allows, which are 60 with [Kalandra's browser extension or a sign-in in the built-in browser](/price-check#settings) and half of that without. |
 | **Max trade searches per 6 hours** | 400 | The appraiser stops at this number, which includes your own price checks. The Expedition gems count too. The trade site allows 600. |
 | **Quad tab**, **Tab in a folder**, **Controller layout** | Off | Only on Linux and macOS: what your tab is like. |
 

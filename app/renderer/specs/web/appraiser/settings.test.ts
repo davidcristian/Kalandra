@@ -78,7 +78,7 @@ describe("the settings of the appraiser", () => {
     appraiserWidget().enabled = true;
     const { html } = await render();
     expect(html).toMatch(
-      /Max trade searches per 5 minutes[^]*Max trade searches per 6 hours/,
+      /Max trade searches per 5 minutes[^]*halves its limit without the browser extension[^]*Max trade searches per 6 hours/,
     );
   });
 

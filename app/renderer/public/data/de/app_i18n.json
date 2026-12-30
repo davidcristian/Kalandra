@@ -666,6 +666,7 @@
     "interval": "Aktualisiere höchstens alle (Minuten)",
     "max_items": "Maximale Anzahl zu bepreisender Gegenstände",
     "pace": "Maximale Handelssuchen je 5 Minuten",
+    "pace_note": "Ohne die Browser-Erweiterung oder eine Anmeldung im eingebauten Browser halbiert die Handelsseite ihr Limit.",
     "budget": "Maximale Handelssuchen je 6 Stunden",
     "quad_tab": "Quad-Tab",
     "folder_tab": "Tab in einem Ordner",
