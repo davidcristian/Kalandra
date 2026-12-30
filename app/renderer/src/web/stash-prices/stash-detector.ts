@@ -150,7 +150,10 @@ export function createStashDetector(sources: DetectorSources) {
   /** Places the grid for the current settings and window size, and hides the marks when the feature is off. */
   function update() {
     const view = sources.viewport();
-    if (!(ritual ? sources.ritualOn() : sources.stashOn())) state.open = false;
+    if (!(ritual ? sources.ritualOn() : sources.stashOn())) {
+      state.open = false;
+      picture = null;
+    }
     state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
     state.grid = ritual
       ? ritualGrid(view, ritual)
