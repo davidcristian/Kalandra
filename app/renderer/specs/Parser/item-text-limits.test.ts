@@ -31,16 +31,16 @@ const LANGUAGES = ["en", "ru", "cmn-Hant", "ko", "ja", "de", "es", "pt", "fr"];
 
 // One line of each of 13 body armour augments; no item of the game has sockets for so many
 const AUGMENTS = [
+  [
+    "Atziri's Soul Core of Vitality",
+    "1% increased Maximum Life for each Corrupted Item Equipped",
+  ],
   ["Adept Rune", "+9 to Dexterity"],
   ["Amanamu's Gaze", "+2 to Armour per 1 Spirit"],
   ["Astrid's Creativity", "Can have 1 additional Crafted Modifiers"],
   [
     "Atmohua's Soul Core of Retreat",
     "40% increased Energy Shield from Equipped Focus",
-  ],
-  [
-    "Atziri's Soul Core of Vitality",
-    "1% increased Maximum Life for each Corrupted Item Equipped",
   ],
   ["Body Rune", "+60 to maximum Life"],
   ["Carved Majesty", "+3 to Spirit per Idol socketed in your Equipment"],
@@ -192,12 +192,18 @@ describe("the limits of the item text", () => {
     );
   });
 
-  it("finds the augment of each of many augment stats", () => {
-    const item = parsed(armourWith(AUGMENTS));
+  it("finds the augment of each of many augment stats, one for each socket", () => {
+    const item = parsed(
+      withPart(
+        armourWith(AUGMENTS),
+        "Sockets: S S S",
+        `Sockets: ${"S ".repeat(MOST_SOCKETS)}`,
+      ),
+    );
 
     expect(augmentStats(item)).toHaveLength(AUGMENTS.length);
     expect(item.augmentSockets?.augments.map((a) => a?.refName)).toEqual(
-      AUGMENTS.map(([refName]) => refName),
+      AUGMENTS.slice(0, MOST_SOCKETS).map(([refName]) => refName),
     );
   });
 

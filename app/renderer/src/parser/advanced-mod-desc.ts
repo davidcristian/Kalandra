@@ -256,5 +256,6 @@ export function applyIncr(
 export function incrRoll(value: number, p: number, dp: number): number {
   const res = value + (value * p) / 100;
   const rounding = Math.pow(10, dp);
-  return Math.trunc((res + Number.EPSILON) * rounding) / rounding;
+  const away = Math.sign(res) * Number.EPSILON;
+  return Math.trunc((res + away) * rounding) / rounding;
 }

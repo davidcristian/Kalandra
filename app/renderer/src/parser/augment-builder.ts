@@ -1,4 +1,16 @@
-import { AugmentLineData, BaseType, ITEM_BY_REF } from "@/assets/data";
+import {
+  AugmentLineData,
+  BaseType,
+  ITEM_BY_REF,
+  type Stat,
+  STAT_BY_MATCH_STR,
+} from "@/assets/data";
+import {
+  effectIncreases,
+  increasedValues,
+  increaseFor,
+  increaseOfStat,
+} from "./augment-effect";
 import { ARMOUR, ItemCategory, MARTIAL_WEAPON } from "./meta";
 import { parseStatsFromMod, replaceHashWithValues } from "./Parser";
 import { EditorItem, ParsedItem } from "./ParsedItem";
@@ -36,39 +48,41 @@ export function buildEditorItems(
     .filter((augment) => augment !== undefined);
 }
 
-/** Writes each effect line with its values, which the lines take in order from their own values arrays. */
-function effectText(lines: AugmentLineData[]): string {
+/** Returns the values of each effect line. The lines take them in order, and one without a number has one too. */
+export function effectValues(lines: AugmentLineData[]): number[][] {
   let next = 0;
+  return lines.map(({ string, values }) => {
+    const start = next;
+    const numbers = string.match(/#/g) ?? [];
+    next += Math.max(1, numbers.length);
+    return numbers.map((_, index) => values[start + index] ?? 0);
+  });
+}
+
+/** Writes each effect line with its own values, increased by the percent. */
+function effectText(lines: AugmentLineData[], percent = 0): string {
+  const own = effectValues(lines);
   return lines
     .map((line, index) => {
-      const values = (line.string.match(/#/g) ?? []).map(() => {
-        const position = ownPosition(lines, index, next);
-        next = position + 1;
-        return line.values[position] ?? 0;
-      });
+      const values = percent
+        ? increasedValues(own[index], percent, line.string, statOfLine(line))
+        : own[index];
       return replaceHashWithValues(line.string, values);
     })
     .join("\n");
 }
 
-// The data scales a value, such as 180 Life per minute to 3.0 per second, only in the values array of the
-// line that shows it, so a position where only this line's value differs belongs to this line.
-function ownPosition(
-  lines: AugmentLineData[],
-  index: number,
-  start: number,
-): number {
-  const own = lines[index].values;
-  for (let position = start; position < own.length; position++) {
-    if (
-      lines.every(
-        (other, i) => i === index || other.values[position] !== own[position],
-      )
-    ) {
-      return position;
-    }
-  }
-  return start;
+export function statOfLine(line: AugmentLineData): Stat | undefined {
+  return STAT_BY_MATCH_STR(line.string)[0]?.stat;
+}
+
+/** Returns the increases that an augment gives to the effect of the augments beside it. */
+function increasesOf({ stats }: EditorItem) {
+  const values = effectValues(stats);
+  return stats.flatMap((line, index) => {
+    const ref = statOfLine(line)?.ref;
+    return ref ? increaseOfStat(ref, values[index][0] ?? 0) : [];
+  });
 }
 
 function buildEditorItem(
@@ -148,9 +162,14 @@ export function useAugment(
 
   // add augment
   item.augmentSockets.augments[index] = augment;
+  const augments = item.augmentSockets.augments.filter((one) => one !== null);
+  const increases = [
+    ...effectIncreases(item.statsByType),
+    ...augments.flatMap(increasesOf),
+  ];
   // add augment stat to item
-  for (const thisAugment of item.augmentSockets.augments) {
-    if (!thisAugment) continue;
+  for (const thisAugment of augments) {
+    const percent = increaseFor(increases, thisAugment.baseItem.tags);
     const modInfo = {
       // need to keep pre-existing ones marked as non-added
       type: thisAugment.existing
@@ -159,7 +178,7 @@ export function useAugment(
       tags: [],
     };
     parseStatsFromMod(
-      thisAugment.displayString.split("\n"),
+      effectText(thisAugment.stats, percent).split("\n"),
       item,
       {
         info: modInfo,

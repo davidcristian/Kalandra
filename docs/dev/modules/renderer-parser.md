@@ -57,11 +57,10 @@ The other files, each called from `Parser.ts` or from the price check:
 | `meta.ts` | `ItemCategory` and the category sets `WEAPON`, `ARMOUR`, `GEM` and others. `ItemCategory` has a member for each `craftable.category` of the item data, and `specs/data/item-categories.test.ts` checks that, and that each other member is listed there with its reason |
 | `jewellery-quality.ts` | `parseJewelleryQuality` reads the quality line of a ring, amulet, belt or jewel, such as `Quality (Attribute Modifiers): +20% (augmented)`, into `quality`, and sets `qualityType` to the catalyst whose modifier tag in `CATALYST_TO_TAG` the line names. The item editor and the stat filters read `qualityType` |
 | `calc-q20.ts`, `calc-base.ts` | armour and weapon values at 20% quality and the base value without modifiers; `recalculateItemProperties` is called by the item editor in the price check |
-| `augment-builder.ts` | `buildEditorItems` turns rune and soul core records into item editor entries with the effect for the item's category. Each effect line takes its numbers from its own `values` array, because the data scales a number, such as Life regeneration per minute to per second, only for the line that shows it; `getSavedAugments` reads the augments saved per item category in the price check's `savedAugments` setting; `useAugment` puts an entry in a socket and recomputes the item's stats and properties, for the item editor and for the saved augments |
+| `augment-builder.ts` | `buildEditorItems` turns rune and soul core records into item editor entries with the effect for the item's category. `effectValues` gives each effect line its numbers from its own `values` array, in which the lines have their values in order and a line without a number has one too, because the data scales a number, such as Life regeneration per minute to per second, only for the line that shows it; `getSavedAugments` reads the augments saved per item category in the price check's `savedAugments` setting; `useAugment` puts an entry in a socket, writes the lines of every augment with the increases of the item and of the augments, and recomputes the item's stats and properties, for the item editor and for the saved augments |
 | `item-text-limits.ts` | how much of an item text the parser reads, listed under [Invariants](#invariants) |
-| `augment-groups.ts` | `groupsOfOneAugment` returns the groups of augment stats that one augment can have together, the largest first. `applyAugmentSockets` in `Parser.ts` looks for the augment of each group in that order |
-| `augment-search.ts` | `determineAugments` returns the augments that give the stats of one group, as few of them as add up to the value of a line |
-| `utils.ts` | `combinations`, used by `augment-groups.ts`, and `avg`, used by `augment-search.ts` |
+| `augment-search.ts` | `findAugments` finds the augments of an item from its augment stats, among those that fit its category and at most one for each socket. It first takes each augment with several stats, whose copies are the share of a stat that no other augment of the category gives, and then the fewest augments with one stat, at most 7, that give each value that is left. It compares both numbers of a line such as `Adds 27 to 45 Cold Damage`, which a `ParsedStat` has in `numbers`, since its roll is their average. A value with decimals can differ by 0.1, because the game shows it rounded. `specs/Parser/augment-search.test.ts` checks every augment of the data on each category, and lists the pairs that another augment writes with the same text |
+| `augment-effect.ts` | the increase that an item gives to the effect of its augments, from the stats `#% increased effect of Socketed Augment Items`, `... Runes` and `... Soul Cores`. The last two apply to augments with the item tag `rune` or `soul_core`. `increasedValues` rounds each value of each augment towards zero, as the game does, and returns new values, because every item shares the augment data |
 | `settings.ts` | `parserSettings` returns the user settings the parser reads, the language and the saved augments, from the object the app passes to `setParserSettings` |
 
 A module exports the internal functions its tests call as `__testExports` (`Parser.ts`,
@@ -84,8 +83,10 @@ for a key a language lacks, and the `:` keys of `useI18nNs(name)`, which read `n
   whole number of months and a `style` from 1 to 5, the tiers the Settings window shows.
 - `loadForLang(lang)` loads `CLIENT_STRINGS` from `data/<lang>/client_strings.js` (through
   `client-string-loader.ts`), the items and the stats, builds the rune, soul core and catalyst lookups
-  (`loadUltraLateItems`, and `augment-lookup.ts` for the augment lines by trade id), and downloads the trade site's item and stat lists through `tradeLists()` in
-  `trade-lists.ts`. A failed download is logged with `console.error` and keeps the trade lookups as they were.
+  (`loadUltraLateItems`), and downloads the trade site's
+  item and stat lists through `tradeLists()` in `trade-lists.ts`. The data gives every line of an augment the values
+  of all its lines, and `effectValues` in `augment-builder.ts` returns those of each line. A failed download is logged
+  with `console.error` and keeps the trade lookups as they were.
   After the lookups it calls `markItemDataLoaded()` from `loads.ts`. The module variables are not reactive, so code
   that builds lists from them uses `cachePerDataLoad(build)` from `loads.ts`: it builds each key's value once per
   load, and a computed that calls it runs again after the next load.
@@ -176,7 +177,8 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   the same way, and the modifier keeps its type and tags without the parts that did not match.
 - **The parse time has a limit**, because `item-text-limits.ts` limits the steps whose time grows faster than the
   text. `parseClipboard` returns `item.parse_error` for more than 10,000 characters. `linesToStatStrings` joins at
-  most 8 lines. An item with more than 40 augment stats keeps its sockets with no augment set.
+  most 8 lines. An item with more than 40 augment stats keeps its sockets with no augment set. The search
+  for the augments of a stat tries each combination of up to 8 values once, with at most 7 values and no more than free sockets.
   `specs/Parser/item-text-limits.test.ts` fails when a stat in the data has more lines, or an item can have more
   augment stats. The parser counts at most 10 sockets, and reads at most 150 characters of a magic item's name and
   200 of the requirements line. An item keeps its first 50 `unknownModifiers`, and the parser logs how many it drops.
@@ -186,7 +188,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   Logbook: the area name, a faction line that matches a stat, then the area's modifiers, which it takes without
   reading them. Adding or moving an entry changes which parser reads which section, so the change comes with parser
   cases for the item kinds it affects.
-- **`Parser.ts` is 1596 lines** (2026-12-30, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
+- **`Parser.ts` is 1578 lines** (2026-12-30, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
   a new file under `app/renderer/src/parser/` and is called from it (AGENTS.md, rule 6).
 
 **Dependencies.** neverthrow for `Result`, `@sindresorhus/fnv1a` for the index hash, and the game data from

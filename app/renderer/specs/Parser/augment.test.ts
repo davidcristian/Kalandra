@@ -1,15 +1,9 @@
 import { present } from "@specs/present";
-import { init, Stat, StatBetter } from "@/assets/data";
+import { init } from "@/assets/data";
 import { ItemCategory } from "@/parser";
-import { groupsOfOneAugment } from "@/parser/augment-groups";
-import { ParsedModifier } from "@/parser/advanced-mod-desc";
-import {
-  __testExports as searchExports,
-  determineAugments,
-} from "@/parser/augment-search";
-import { ModifierType, StatCalculated } from "@/parser/modifiers";
+import { __testExports as searchExports } from "@/parser/augment-search";
+import { ModifierType } from "@/parser/modifiers";
 import { __testExports } from "@/parser/Parser";
-import { ParsedStat } from "@/parser/stat-translations";
 import { AppConfig } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import {
@@ -19,122 +13,6 @@ import {
 import { createTestItem, makeCalcStat } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 import { beforeEach, describe, expect, it } from "vitest";
-
-describe("determineAugments", () => {
-  beforeEach(async () => {
-    setupTests();
-    await init("en");
-  });
-
-  it("should return correct baseTypes", () => {
-    const expectedRef = ["Greater Iron Rune", "Greater Iron Rune"];
-
-    const result = determineAugments(
-      { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
-      [makeCalcStat("#% increased Physical Damage", 36, ModifierType.Augment)],
-    );
-
-    expect(result.map((augment) => augment.refName)).toEqual(expectedRef);
-  });
-
-  it("Works for one item", () => {
-    const expectedRef = ["Lesser Storm Rune"];
-
-    const result = determineAugments(
-      { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
-      [makeCalcStat("#% to Lightning Resistance", 10, ModifierType.Augment)],
-    );
-
-    expect(result.map((augment) => augment.refName)).toEqual(expectedRef);
-  });
-
-  it("handles range mods correctly", () => {
-    const stat: Stat = {
-      ref: "Adds # to # Lightning Damage",
-      better: StatBetter.PositiveRoll,
-      matchers: [
-        {
-          string: "Adds # to # Lightning Damage",
-        },
-      ],
-      trade: {
-        ids: {
-          explicit: ["explicit.stat_3336890334"],
-          fractured: ["fractured.stat_3336890334"],
-          enchant: ["enchant.stat_3336890334"],
-          rune: ["rune.stat_3336890334"],
-          desecrated: ["desecrated.stat_3336890334"],
-          crafted: ["crafted.stat_3336890334"],
-        },
-      },
-    };
-    const parsedStat: ParsedStat = {
-      stat,
-      translation: stat.matchers[0],
-      roll: {
-        unscalable: false,
-        dp: false,
-        value: 15.5,
-        min: 15.5,
-        max: 15.5,
-      },
-    };
-    const mod: ParsedModifier = {
-      info: {
-        type: ModifierType.Augment,
-        tags: [],
-      },
-      stats: [parsedStat],
-    };
-
-    const statCalcs: StatCalculated[] = [
-      {
-        stat,
-        type: ModifierType.Augment,
-        sources: [
-          {
-            modifier: mod,
-            stat: parsedStat,
-            contributes: {
-              value: 15.5,
-              min: 15.5,
-              max: 15.5,
-            },
-          },
-        ],
-      },
-    ];
-    const result = determineAugments(mod, statCalcs);
-
-    expect(result).toHaveLength(1);
-    expect(result[0].refName).toEqual("Greater Storm Rune");
-  });
-
-  it("works for bonded augments", () => {
-    const expectedRef = ["Fox Idol"];
-
-    const result = determineAugments(
-      { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
-      [
-        makeCalcStat(
-          "Other Idols socketed in this item gain the benefits of their Bonded modifiers",
-          1,
-          ModifierType.Augment,
-        ),
-      ],
-    );
-    expect(result.map((augment) => augment.refName)).toEqual(expectedRef);
-  });
-
-  it("finds no augment for a stat without a rune trade id", () => {
-    const result = determineAugments(
-      { info: { type: ModifierType.Augment, tags: [] }, stats: [] },
-      [makeCalcStat("#% increased Light Radius", 15, ModifierType.Augment)],
-    );
-
-    expect(result).toEqual([]);
-  });
-});
 
 describe("BFS", () => {
   beforeEach(async () => {
@@ -158,7 +36,10 @@ describe("BFS", () => {
     [10, [], null],
     [40, [10, 20, 30], [20, 20]],
     [70, [10], [10, 10, 10, 10, 10, 10, 10]],
-    [-25, [-25], [-25]],
+    [80, [10], null],
+    [37, [18.5, 5], [18.5, 18.5]],
+    [42, [18.5, 5], [18.5, 18.5, 5]],
+    [0.9, [0.3], [0.3, 0.3, 0.3]],
   ])(
     "%#. should return valid combination for %o and %o",
     (target, options, expected) => {
@@ -181,55 +62,33 @@ describe("BFS", () => {
     });
   }
 
+  it("tries each combination in one order", () => {
+    // 5 of 8 values can be combined in 792 ways, or 1286 with those of fewer values
+    const combo = budgetedCombo(1286);
+    const options = [97, 89, 83, 79, 73, 71, 67, 61];
+    const result = searchExports.modifiedBfs(1000, combo, options, 5);
+
+    expect(result).toBeNull();
+  });
+
+  it("combines no more values than the limit", () => {
+    expect(searchExports.modifiedBfs(40, [], [20, 10], 2)).toEqual([20, 20]);
+    expect(searchExports.modifiedBfs(40, [], [20, 10], 1)).toBeNull();
+  });
+
   it("searches nothing when there are more than 8 options", () => {
     const combo = budgetedCombo(0);
     const result = searchExports.modifiedBfs(100, combo, Array(100).fill(0));
 
-    expect(result).toHaveLength(0);
+    expect(result).toBeNull();
   });
 
-  it.each([[[3, 2, 1]], [[3, 0]], [[3, -2]]])(
-    "searches nothing when 7 of the smallest of %o stay below the target",
-    (options) => {
-      const combo = budgetedCombo(0);
-      const result = searchExports.modifiedBfs(15.5, combo, options);
+  it("tries each combination of up to 7 values once, in one order", () => {
+    // 8 options have 6,434 combinations of 1 to 7 values, and 2,396,744 sequences
+    const combo = budgetedCombo(6434);
+    const options = [8, 7, 6, 5, 4, 3, 2, 1];
 
-      expect(result).toHaveLength(0);
-    },
-  );
-});
-
-describe("groupsOfOneAugment", () => {
-  beforeEach(async () => {
-    setupTests();
-    await init("en");
-  });
-
-  it("joins only the stats of one augment, the largest group first", () => {
-    // The first three are those of the Rune of Foundations
-    const refs = [
-      "# to Armour",
-      "# to Evasion Rating",
-      "# to maximum Energy Shield",
-      "#% increased Light Radius",
-      "#% to Fire Resistance",
-    ];
-    const stats = refs.map((ref) => makeCalcStat(ref, 1, ModifierType.Augment));
-
-    const groups = groupsOfOneAugment(stats).map((group) =>
-      group.map(({ stat }) => refs.indexOf(stat.ref)),
-    );
-
-    expect(groups).toEqual([
-      [0, 1, 2],
-      [0, 1],
-      [0, 2],
-      [1, 2],
-      [0],
-      [1],
-      [2],
-      [4],
-    ]);
+    expect(searchExports.modifiedBfs(100, combo, options)).toBeNull();
   });
 });
 

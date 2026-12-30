@@ -236,20 +236,6 @@ export interface TranslationDict {
   ULTIMATUM_DEADLY: string;
 }
 
-export interface AugmentDataByTradeId {
-  [tradeId: string]:
-    | Array<{
-        refName: string;
-        augment: string;
-        baseStat: string;
-        values: number[];
-        id: string;
-        categories: ItemCategory[];
-        icon: string;
-      }>
-    | undefined;
-}
-
 export interface AugmentGroup<T> {
   Rune: {
     Lesser: T[];

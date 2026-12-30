@@ -172,7 +172,7 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 
 - Augments, for weapons and armour. The top row shows the item's sockets and the total value of their augments.
   Pick an augment from the **Rune**, **Soul Core**, **Idol**, **Legacy** and **Other** tabs, then click a socket to
-  put it there. A socket with a red border is bound to its augment and does not change.
+  put it there, with any increased effect of the item. A socket with a red border is bound and does not change.
 - **Save for:** chooses which items a saved set of augments applies to: the item's class, **Caster Weapons** (wands
   and staves), **Martial Weapons** (bows, crossbows and melee weapons), **Armours** or **Default** (every item).
   **Save** stores the current sockets for that choice, and **Clear Saved** removes them. On the next price check of

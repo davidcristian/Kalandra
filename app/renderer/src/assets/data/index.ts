@@ -2,7 +2,6 @@ import fnv1a from "@sindresorhus/fnv1a";
 import type {
   BaseType,
   DropEntry,
-  AugmentDataByTradeId,
   Stat,
   StatOrGroup,
   TranslationDict,
@@ -10,7 +9,6 @@ import type {
   CatalystGroup,
 } from "./interfaces";
 import { loadClientStrings } from "../client-string-loader";
-import { augmentsToLookupTradeId } from "./augment-lookup";
 import { fetchData } from "./fetch-data";
 import { lineStartsByHash } from "./hash-index";
 import { markItemDataLoaded } from "./loads";
@@ -32,7 +30,6 @@ export let ITEM_DROP: DropEntry[];
 export let CLIENT_STRINGS: TranslationDict;
 export let CLIENT_STRINGS_REF: TranslationDict;
 export let APP_PATRONS: Array<{ from: string; months: number; style: number }>;
-export let AUGMENT_DATA_BY_TRADE_ID: AugmentDataByTradeId;
 
 export let GROUPED_AUGMENTS: AugmentGroup<BaseType> = {
   Rune: {
@@ -264,8 +261,6 @@ export function loadUltraLateItems() {
     ...r,
     augment: r.augment?.filter((s) => s.tradeId),
   }));
-
-  AUGMENT_DATA_BY_TRADE_ID = augmentsToLookupTradeId(augmentList);
 
   GROUPED_AUGMENTS = groupAugments(augmentList);
 

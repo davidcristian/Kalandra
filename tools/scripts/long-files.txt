@@ -3,8 +3,8 @@
 # file once it is within the limit. Raising a count needs its reason in the commit body.
 523 tools/gamedata/src/services/nd_builder_service.py
 331 app/ipc/types.ts
-476 app/renderer/src/assets/data/index.ts
-1596 app/renderer/src/parser/Parser.ts
+471 app/renderer/src/assets/data/index.ts
+1578 app/renderer/src/parser/Parser.ts
 355 app/renderer/src/parser/stat-translations.ts
 1010 app/renderer/src/web/Config.ts
 563 app/renderer/src/web/background/Prices.ts

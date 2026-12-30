@@ -25,6 +25,8 @@ export interface ParsedStat {
     max: number;
     option?: number;
   };
+  /** The numbers of the line, of which the roll has the average. */
+  numbers?: number[];
   fromAddedAugment?: BaseType;
 }
 
@@ -195,13 +197,11 @@ export function tryParseTranslation(
       continue;
     }
 
-    // Modifiers must be upgraded to the new values with a Divine Orb
-    const roll = parseRoll(found, combination, stat);
-
     return {
       stat: found.stat,
       translation: found.matcher,
-      roll,
+      roll: parseRoll(found, combination, stat),
+      numbers: combination.values.map(({ roll }) => roll),
     };
   }
   if (backupParsedStat && backupParsedCombination) {

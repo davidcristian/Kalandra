@@ -50,9 +50,25 @@ const SCALED_IN_OWN_LINE: Array<[string, ItemCategory, string[]]> = [
     ],
   ],
   [
+    "Legacy of Bristleboar",
+    ItemCategory.BodyArmour,
+    [
+      "Gain 5 Rage when Hit by an Enemy",
+      "Every Rage also grants 1 Life Regeneration per second",
+    ],
+  ],
+  [
     "Legacy of Hoghunt",
     ItemCategory.TwoHandedMace,
     ["3% to Critical Hit Chance", "Maim on Critical Hit"],
+  ],
+  [
+    "Legacy of Bristleboar",
+    ItemCategory.BodyArmour,
+    [
+      "Gain 5 Rage when Hit by an Enemy",
+      "Every Rage also grants 1 Life Regeneration per second",
+    ],
   ],
 ];
 
@@ -94,6 +110,35 @@ describe("augment effect text in the item editor", () => {
     },
   );
 
+  it.each([
+    [
+      "Atziri's Soul Core of Inoculation",
+      ItemCategory.Boots,
+      "2% to Chaos Resistance for each Corrupted Item Equipped",
+    ],
+    [
+      "Legacy of Ashrend",
+      ItemCategory.BodyArmour,
+      "-10 Physical Damage taken from Attack Hits",
+    ],
+    ["Legacy of Candlemaker", ItemCategory.Gloves, "40% increased Fire Damage"],
+    [
+      "Legacy of Svalinn",
+      ItemCategory.Buckler,
+      "You take 20% of damage from Blocked Hits",
+    ],
+    [
+      "Warding Rune of Equinox",
+      ItemCategory.Wand,
+      "-60% more Mana Regeneration Rate",
+    ],
+  ])(
+    "skips the value of the line without a number before the one of %s",
+    (refName, category, line) => {
+      expect(effect(refName, category).split("\n").at(-1)).toBe(line);
+    },
+  );
+
   it("takes the values in order when every line holds the same values", () => {
     expect(effect("Idol of the Pharisee", ItemCategory.Sceptre)).toBe(
       [
@@ -103,6 +148,14 @@ describe("augment effect text in the item editor", () => {
     );
     expect(effect("Legacy of Ezomyte Peak", ItemCategory.Helmet)).toBe(
       ["15% increased Area of Effect", "Unwavering Stance"].join("\n"),
+    );
+  });
+
+  it("skips the value of a line without a number", () => {
+    expect(effect("Legacy of Candlemaker", ItemCategory.Gloves)).toBe(
+      ["Flammability Magnitude is doubled", "40% increased Fire Damage"].join(
+        "\n",
+      ),
     );
   });
 });

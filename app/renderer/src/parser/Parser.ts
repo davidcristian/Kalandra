@@ -9,7 +9,7 @@ import {
   TRADE_ITEM_BY_REF,
 } from "@/assets/data";
 import { withoutZeroWidth } from "@/assets/data/zero-width";
-import { ModifierType, StatCalculated, sumStatsByModType } from "./modifiers";
+import { ModifierType, sumStatsByModType } from "./modifiers";
 import {
   linesToStatStrings,
   tryParseTranslation,
@@ -43,8 +43,7 @@ import {
   getSavedAugments,
   useAugment,
 } from "./augment-builder";
-import { groupsOfOneAugment } from "./augment-groups";
-import { determineAugments } from "./augment-search";
+import { findAugments } from "./augment-search";
 import { parseJewelleryQuality } from "./jewellery-quality";
 import {
   runParsers,
@@ -1076,33 +1075,16 @@ function parseModifiers(section: string[], item: ParsedItem) {
 
 function applyAugmentSockets(item: ParsedItem) {
   if (item.augmentSockets) {
-    const augmentMods = item.newMods.filter(
-      (mod) => mod.info.type === ModifierType.Augment,
-    );
     const augmentStats = item.statsByType
       .filter((calc) => calc.type === ModifierType.Augment)
       .filter((calc) => !calc.stat.ref.startsWith("Bonded"));
     if (augmentStats.length > limits.MOST_AUGMENT_STATS) return;
 
-    const augs: BaseType[][] = [];
-    const used = new Set<StatCalculated>();
-    for (const group of groupsOfOneAugment(augmentStats)) {
-      if (group.some((stat) => used.has(stat))) continue;
-      const foundAugs = determineAugments(augmentMods[0], group);
-      if (!foundAugs.length) continue;
-      augs.push(foundAugs);
-      group.forEach((stat) => used.add(stat));
-    }
-
-    const augments: Array<EditorItem | null> = augs
-      .map((augGroup) => {
-        return buildEditorItems(
-          augGroup,
-          item.category ?? ItemCategory.Unknown,
-          true,
-        );
-      })
-      .flat();
+    const augments: Array<EditorItem | null> = buildEditorItems(
+      findAugments(augmentStats, item),
+      item.category ?? ItemCategory.Unknown,
+      true,
+    );
 
     if (
       augments.length <
