@@ -32,6 +32,7 @@ import {
   configProp,
   requireWidget,
 } from "../settings/utils.js";
+import { pathModel } from "../typed-values";
 import { LibraryWidget } from "./widget.js";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import BindingInput from "../controller/BindingInput.vue";
@@ -59,7 +60,7 @@ export default defineComponent({
         () => configLibraryWidget.value,
         "logItemKey",
       ),
-      outputFolder: configModelValue(
+      outputFolder: pathModel(
         () => configLibraryWidget.value,
         "libraryOutputPath",
       ),

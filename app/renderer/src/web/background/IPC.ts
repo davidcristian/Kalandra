@@ -17,7 +17,8 @@ import type { UnregisteredHotkey } from "@ipc/hotkeys";
 import { type RequestSender, SENDER_HEADER } from "@ipc/request-sender";
 import { SETTINGS_EVENTS, SETTINGS_HASH } from "@ipc/settings-window";
 import { shallowRef } from "vue";
-import Sockette from "sockette";
+import { NoAccessError } from "./no-access";
+import { ownFetch, ownSocket } from "./own-server";
 
 /** The number of lines of main's log that `Host.logs` keeps for Settings, Debug. */
 export const LOG_LINES = 1000;
@@ -36,7 +37,7 @@ function keepLastLines(text: string, count: number): string {
 
 class HostTransport {
   private evBus = new EventTarget();
-  private socket!: Sockette;
+  private socket!: ReturnType<typeof ownSocket>;
   private isOpen = false;
   private queue: Array<{ name: IpcEvent["name"]; text: string }> = [];
   logs = shallowRef("");
@@ -90,10 +91,10 @@ class HostTransport {
     this.onEvent("MAIN->OVERLAY::focus-change", (focus) => {
       this.focus.value = focus;
     });
-    const { host, hash } = window.location;
+    const { hash } = window.location;
     const events = hash === SETTINGS_HASH ? SETTINGS_EVENTS : "/events";
     await new Promise((resolve) => {
-      this.socket = new Sockette(`ws://${host}${events}`, {
+      this.socket = ownSocket(events, {
         onmessage: (e) => {
           this.selfDispatch(JSON.parse(e.data));
         },
@@ -160,7 +161,8 @@ class HostTransport {
   }
 
   async getConfig(): Promise<string | null> {
-    const response = await fetch("/config");
+    const response = await ownFetch("/config");
+    if (response.status === 403) throw new NoAccessError();
     const config = (await response.json()) as HostState;
     this.version.value = config.version;
     this.updateInfo.value = config.updater;
@@ -171,21 +173,22 @@ class HostTransport {
 
   /** Returns whether Exiled Exchange 2 has settings on this computer. */
   async hasImportSource(): Promise<boolean> {
-    const response = await fetch(IMPORT_ROUTE);
+    const response = await ownFetch(IMPORT_ROUTE);
     if (!response.ok) throw new Error(`main answered ${response.status}`);
     return ((await response.json()) as ImportSource).found;
   }
 
   /** Returns the text of the settings of Exiled Exchange 2. main saves a copy of the current ones first. */
   async importSettings(): Promise<string> {
-    const response = await fetch(IMPORT_ROUTE, { method: "POST" });
+    const response = await ownFetch(IMPORT_ROUTE, { method: "POST" });
     if (!response.ok) throw new Error(`main answered ${response.status}`);
     return ((await response.json()) as ImportedSettings).contents;
   }
 
   async importFile(file: File): Promise<string> {
     // main reads the extension from the URL path, which a # or ? in the name would cut short
-    const response = await fetch(`/uploads/${encodeURIComponent(file.name)}`, {
+    const path = `/uploads/${encodeURIComponent(file.name)}` as const;
+    const response = await ownFetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
       body: file,
@@ -204,7 +207,7 @@ class HostTransport {
   ): Promise<Response> => {
     const headers = new Headers(init?.headers);
     headers.set(SENDER_HEADER, sender);
-    return await window.fetch(`/proxy/${hostAndPath}`, { ...init, headers });
+    return await ownFetch(`/proxy/${hostAndPath}`, { ...init, headers });
   };
 
   get isElectron() {

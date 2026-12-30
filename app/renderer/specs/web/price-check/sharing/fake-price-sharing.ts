@@ -1,3 +1,4 @@
+import { ACCOUNT_HEADER } from "@ipc/account";
 import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
 
 /** Stands in for main and the website behind it. */
@@ -18,10 +19,14 @@ export class FakePriceSharing {
 
   readonly fetch = async (
     url: string,
-    { method = "GET" }: RequestInit = {},
+    { method = "GET", headers }: RequestInit = {},
   ): Promise<Response> => {
     this.asked.push(`${method} ${url}`);
     await this.hold;
+    // Main answers only a request with the header, which a page of another site cannot send
+    if (!new Headers(headers).has(ACCOUNT_HEADER)) {
+      return new Response(null, { status: 403 });
+    }
     if (this.failure !== null) {
       return new Response(null, { status: this.failure });
     }

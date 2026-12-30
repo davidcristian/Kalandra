@@ -46,6 +46,11 @@ function spareWait({ max, stack }: RateLimiter): number {
   return Math.max(0, released[tooMany - 1] - Date.now());
 }
 
+/** Returns the milliseconds until a request can go out and leave enough free for the user, 0 when one can now. */
+export function turnWait(limiters: Set<RateLimiter>): number {
+  return Math.max(waitTime(limiters), ...Array.from(limiters, spareWait));
+}
+
 const searchLimits = (sender?: TradeSender) => [
   tradeLimits("SEARCH", sender),
   tradeLimits("FETCH", sender),
@@ -53,13 +58,7 @@ const searchLimits = (sender?: TradeSender) => [
 
 /** Returns the milliseconds until the limiters let a search go out, 0 when they do now. */
 export function searchWait(sender?: TradeSender): number {
-  const limits = searchLimits(sender);
-  return Math.max(
-    ...limits.flatMap((limit) => [
-      waitTime(limit),
-      ...Array.from(limit, spareWait),
-    ]),
-  );
+  return Math.max(...searchLimits(sender).map(turnWait));
 }
 
 const priceCheckShown = () => priceCheckConfig().wmWants === "show";

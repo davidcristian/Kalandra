@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { NOT_SENT_HEADER } from "../../ipc/request-sender";
+import { ADDRESS_ERROR } from "../../ipc/browser-link";
 import type { BrowserLink } from "./browser-link";
+import { answerFailed, answerNotSent } from "./proxy-answers";
 import type { Logger } from "./RemoteLogger";
 
 /** A trade search has a few thousand characters at most. */
@@ -33,17 +34,23 @@ export async function answerFromBrowser(
       ...(body !== "" && { body }),
     });
     if (reply === null) {
-      res.writeHead(503, { [NOT_SENT_HEADER]: "1" });
-      res.end();
+      answerNotSent(res, "no-browser");
       return;
     }
-    if ("error" in reply) throw new Error(reply.error);
+    if ("error" in reply) {
+      if (!reply.error.startsWith(ADDRESS_ERROR)) throw new Error(reply.error);
+      logger.write(
+        `info [proxy] Kalandra sends a request itself: ${reply.error}`,
+      );
+      answerNotSent(res, "browser-refused");
+      return;
+    }
     res.writeHead(reply.status, reply.headers);
     res.end(reply.body);
   } catch (error) {
     logger.write(
       `error [proxy] ${(error as Error).message} (through the browser)`,
     );
-    res.destroy();
+    answerFailed(res);
   }
 }

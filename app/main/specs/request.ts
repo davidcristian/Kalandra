@@ -1,5 +1,6 @@
 import * as http from "http";
 import WebSocket from "ws";
+import { codeIn, KEY_HEADER, linkPath } from "../../ipc/page-link";
 import type { IpcEvent } from "../../ipc/types";
 
 export interface Reply {
@@ -32,14 +33,15 @@ export async function post(
   return await send(options, body);
 }
 
-// Resolves the status and the response headers of a GET, which a test reads in place of the body
+// Resolves the status and the response headers of a GET or another method, which a test reads in place of the body
 export async function getHeaders(
   port: number,
   urlPath: string,
   headers: http.OutgoingHttpHeaders = {},
+  method = "GET",
 ): Promise<{ status: number; headers: http.IncomingHttpHeaders }> {
   return await new Promise((resolve, reject) => {
-    const options = { host: "127.0.0.1", port, path: urlPath, headers };
+    const options = { host: "127.0.0.1", port, path: urlPath, headers, method };
     const req = http.request(options, (res) => {
       res.resume();
       res.on("end", () => {
@@ -56,9 +58,11 @@ export async function sendMethod(
   port: number,
   method: string,
   urlPath: string,
+  headers: http.OutgoingHttpHeaders = {},
 ): Promise<{ status: number; allow: string | undefined }> {
   return await new Promise((resolve, reject) => {
-    const options = { host: "127.0.0.1", port, path: urlPath, method };
+    const host = "127.0.0.1";
+    const options = { host, port, path: urlPath, method, headers };
     const req = http.request(options, (res) => {
       res.resume();
       res.on("end", () => {
@@ -90,16 +94,31 @@ async function send(
   });
 }
 
+/** Opens a link of RunKey as a browser does, sends its code as the page then does, and resolves the key it gets, or "". */
+export async function openLink(
+  port: number,
+  link: string,
+  headers: http.OutgoingHttpHeaders = {},
+): Promise<string> {
+  const opened = await getHeaders(port, link, headers);
+  const code = codeIn(opened.headers.location?.split("#")[1] ?? "") ?? "";
+  const reply = await post(port, linkPath(code), "", headers);
+  return reply.status === 200 ? reply.body : "";
+}
+
 // Resolves 101 when the upgrade succeeds, the status code the server returned instead, or 0 when it closed the connection
 export async function openSocket(
   port: number,
-  headers: { host?: string; origin?: string },
+  headers: { host?: string; origin?: string; [KEY_HEADER]?: string },
   urlPath = "/events",
+  protocols: string[] = [],
 ): Promise<number> {
+  const { origin, ...others } = headers;
   return await new Promise((resolve) => {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}${urlPath}`, {
-      ...(headers.origin ? { origin: headers.origin } : {}),
-      headers: headers.host ? { host: headers.host } : {},
+    const address = `ws://127.0.0.1:${port}${urlPath}`;
+    const socket = new WebSocket(address, protocols, {
+      ...(origin ? { origin } : {}),
+      headers: others,
     });
     socket.on("open", () => {
       socket.close();
@@ -115,15 +134,20 @@ export async function openSocket(
   });
 }
 
-// Resolves an open /events client that sends the page's own origin and this User-Agent, or none
+// Resolves an open /events client that sends the page's own origin, this key and this User-Agent, or none
 export async function openClient(
   port: number,
+  key: string,
   userAgent?: string,
+  protocols: string[] = [],
 ): Promise<WebSocket> {
   return await new Promise((resolve, reject) => {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}/events`, {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/events`, protocols, {
       origin: `http://127.0.0.1:${port}`,
-      headers: userAgent ? { "user-agent": userAgent } : {},
+      headers: {
+        [KEY_HEADER]: key,
+        ...(userAgent && { "user-agent": userAgent }),
+      },
     });
     socket.on("open", () => {
       resolve(socket);
@@ -142,11 +166,13 @@ function messageText(data: WebSocket.RawData): string {
 // Resolves the first `count` messages a new /events client receives, or those that came within 2 seconds
 export async function firstMessages(
   port: number,
+  key: string,
   count: number,
 ): Promise<unknown[]> {
   return await new Promise((resolve, reject) => {
     const socket = new WebSocket(`ws://127.0.0.1:${port}/events`, {
       origin: `http://127.0.0.1:${port}`,
+      headers: { [KEY_HEADER]: key },
     });
     const messages: unknown[] = [];
     const done = () => {
@@ -180,12 +206,16 @@ export class EventClient {
   // The message listener is added before the socket opens, so no event main sends on connect is missed
   static async open(
     port: number,
+    key: string,
     userAgent?: string,
     urlPath = "/events",
   ): Promise<EventClient> {
     const socket = new WebSocket(`ws://127.0.0.1:${port}${urlPath}`, {
       origin: `http://127.0.0.1:${port}`,
-      headers: userAgent ? { "user-agent": userAgent } : {},
+      headers: {
+        [KEY_HEADER]: key,
+        ...(userAgent && { "user-agent": userAgent }),
+      },
     });
     const client = new EventClient(socket);
     await new Promise((resolve, reject) => {

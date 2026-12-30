@@ -5,7 +5,7 @@
 `prosecheck.py` check the line limits, the dash rule and the banned words, `linkcheck.py` and `backlogcheck.py` check
 the developer docs, `versioncheck.py` checks that the four version places match, `allowscripts.py` checks the
 `allowScripts` entries against the lock files, `commitlint.py` checks a commit message, and `ci_paths.py` picks the
-CI jobs a change affects. `hidecommands.py` hides comments on GitHub that ask for a command, and
+CI jobs a change affects. `hidecommands.py` and `hidereviews.py` hide comments and reviews on GitHub that ask for a command, and
 `releasepost.py` writes the post about a release in Discord. `package.sh` builds the installers on the local machine
 ([developing.md](../developing.md#package-locally)).
 The other scripts are Python, use only the standard library, and run from the repo root. The decision is
@@ -118,14 +118,36 @@ Discord server: an embed with the name, the notes and the icon, and a button for
 The Comments workflow runs `python3 tools/scripts/hidecommands.py <event file>` for each new or edited comment on an issue or a pull request, and
 each new or edited issue. Since December 2026 accounts post fake fixes that tell the reader to paste a command into PowerShell.
 
-- `PATTERNS` finds a download that is run, encoded code, a file run from the web, and a request to paste into a shell. `plain()` first removes
+- `PATTERNS` finds a download that is run, a shell that runs what a download prints (`-c "$(...)"`, `<<<`, `<(...)`, `source` or `eval`), encoded
+  code, a file run from the web, and a request to paste into a shell. A command with variables in
+  its name counts when it runs a download or gets a web address, and a path that starts with a variable does not. `plain()` first removes
   the invisible characters and the carets that can split a command. The owner, members and collaborators can post any command.
+- `readings()` returns the post as written, with its HTML character references read, and also without markup: HTML comments and tags, link targets
+  the tildes around struck text and the backslash before punctuation. GitHub shows code as written and other text without them. Each one is searched
+  with and without its quotes, because a shell joins quoted texts, and with a line that ends with a caret joined to the next one, as `cmd` does.
+- `shelltext.py` reads each of these again as a shell does. `with_values()` puts in the values that the post gives its variables, whole or a part by
+  its position, and nothing for a variable without one. `without_backslashes()` drops the backslash at the end of a line, and those in a word that is
+  then exactly the name of a Linux command, so a Windows path stays. A value from any other expression, such as a function call, is not computed.
 - A comment that matches is minimized as spam, which the maintainer can undo in its menu. An issue cannot be minimized, so it stays. Either gets one
-  warning per issue, found again by `MARKER`, which also reaches the people who got the post by email.
+  warning per issue, found again by `MARKER` in a comment of `github-actions[bot]` (`BOT`), which the workflow's token posts as, so the marker in a post of anyone else does not stop the warning. The warning also reaches the people who got the post by email.
 - It prints what it did and never the text of the post, and exits with 2 when it cannot read the event or GitHub refuses a request.
 - The job runs on GitHub's runners alone and checks out `master`, since anyone can start it. The text of a post is never part of a shell command.
-- It does not see a command in a picture, one written in other words, or a review comment on a line of a pull request. A comment that quotes such a command
-  to warn others is hidden too.
+- It does not see a command in a picture or one written in other words. A comment that quotes such a command to warn others is hidden too.
+
+### hidereviews.py
+
+The Reviews workflow runs `python3 tools/scripts/hidereviews.py <owner/repo>` every 15 minutes, or by hand. It reads the descriptions, reviews and
+review comments of pull requests, checks them with the `reason()` of `hidecommands.py`, and hides or warns with the same functions.
+
+- GitHub starts the `pull_request_review` and `pull_request_review_comment` events of a pull request from a fork with a token that can only read, and
+  blocks `pull_request_target` in public repos by default. A schedule runs the workflow and the script of `master` with a token that can hide a post.
+- One GraphQL query (`QUERY`) returns the 20 pull requests updated last, with the newest 50 reviews of each and up to 100 comments of each review.
+- A run handles what was written, submitted or edited since the newest run without a failure was created, and the first run one day. So a hidden post
+  that the maintainer shows again stays, until its author edits it. GitHub can start a schedule late or skip it, and the next run then reads more.
+- A review and a review comment are minimized as spam. GitHub cannot minimize a description, so it gets only the warning, as an issue does.
+- It skips posts that are already hidden and handles at most 50 (`MOST`) in a run. With more, or when GitHub refuses a request, it handles the others and
+  exits with 2, so the next run reads the same time again.
+- The log has the number of posts, the pull request and the reason for each hidden one, and never their text.
 
 ### allowscripts.py
 
@@ -148,6 +170,7 @@ its `allowScripts` field against the lock's `packages` that have `"hasInstallScr
 The Changed paths job of `.github/workflows/test.yml` passes the changed paths on stdin to
 `python3 tools/scripts/ci_paths.py`, with both the old and the new path of a moved file. The script prints `renderer=`,
 `main=`, `price_service=`, `scripts=`, `docs=`, `gamedata=` and `extension=` with `true` or `false` for `GITHUB_OUTPUT`.
+When a file in `tools/scripts/` changed, the job sets every line to `true` itself and does not call the script.
 `RULES` maps a file, or a folder ending in `/`, to the jobs it affects, and the first rule that matches applies.
 `AGENTS.md` affects the Scripts job, because `test_bannedwords.py` and `test_commitlint.py` read its banned words
 table and its scope list. `app/AGENTS.md` and `services/AGENTS.md` affect no job.
@@ -195,10 +218,14 @@ breaks and exits with 1, or exits with 0.
 
 `python -m unittest discover -s tests` in `tools/scripts/`, 124 tests on 26 Oct 2026. `tests/support.py` builds a temporary
 git repo for each test that runs a script's `main()`, and the `check.py` tests run steps that start the current
-Python with `-c`, so the tests need git but no Node and no network. The pre-commit hooks run Ruff and Pyright in
+Python with `-c`. `test_ci_workflow.py` reads `test.yml`: it computes the runners of each job and runs the step of the
+Changed paths job. So the tests need git and bash, which Git for Windows includes, but no Node and no network. The pre-commit hooks run Ruff and Pyright in
 strict mode on `tools/scripts/`: `tools/scripts/ruff.toml` extends `services/prices/ruff.toml` and allows `print`, and
-`pyrightconfig.json` at the repo root covers both folders. CI runs the tests under coverage.py and fails below the
-floor in `tools/scripts/.coveragerc`, 97.8% of lines and branches on 26 Oct 2026.
+`pyrightconfig.json` at the repo root covers both folders. `test_workflows.py` reads `.github/workflows/`: which jobs
+have a token that can write, that none of them runs npm code, and that Comments and Reviews run the script of `master` on GitHub's runners. It also runs the steps of both `upload` jobs in bash
+with stand-ins for `gh` and `jq`, and compares the uploaded files with those of a release. Windows skips that part.
+CI runs the tests under coverage.py and fails below the floor in `tools/scripts/.coveragerc`, 98.0% of lines and
+branches on 30 Dec 2026.
 
-**Dependencies.** Python 3.12 or newer and git. `check.py` also starts `pre-commit`, `npm` and `npx`, and its Python
+**Dependencies.** Python 3.12 or newer and git, and bash for the tests. `check.py` also starts `pre-commit`, `npm` and `npx`, and its Python
 steps need coverage.py (`pip install coverage`).

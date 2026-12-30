@@ -20,7 +20,7 @@ import type {
 } from "./fetch-result";
 import type { FilterRange, SearchResult, TradeRequest } from "./trade-request";
 import { STAT_BY_REF, CLIENT_STRINGS as _$, type Stat } from "@/assets/data";
-import { readTradeData } from "./trade-response";
+import { readFetchAnswer, readSearchAnswer } from "./read-answers";
 import { sendTradeRequest, tradeLimits, type TradeSender } from "./trade-route";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
@@ -863,7 +863,7 @@ export async function requestTradeResultList(
 
     const response = await sendTradeRequest(
       "SEARCH",
-      `search/${leagueId}`,
+      `search/${encodeURIComponent(leagueId)}`,
       {
         method: "POST",
         headers: {
@@ -875,7 +875,7 @@ export async function requestTradeResultList(
       sender,
     );
 
-    data = received(await readTradeData<SearchResult>(response));
+    data = received(await readSearchAnswer(response));
 
     cache.set<SearchResult>([body, leagueId], data);
   }
@@ -903,10 +903,7 @@ export async function requestResults(
       opts.sender,
     );
 
-    const _data = await readTradeData<{
-      result: Array<FetchResult | null>;
-    }>(response);
-    data = _data.result.filter((res) => res != null).map(received);
+    data = (await readFetchAnswer(response)).map(received);
 
     cache.set<FetchResult[]>(resultIds, data);
   }
@@ -934,7 +931,7 @@ export async function requestResults(
         ? xchgRateCurrency.value
         : DivCurrency;
     const prop = (type: TradePropType) =>
-      result.item.properties?.find((p) => p.type === type)?.values[0][0];
+      result.item.properties?.find((p) => p.type === type)?.values[0]?.[0];
 
     return madeFrom(result, {
       id: result.id,

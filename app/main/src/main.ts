@@ -9,8 +9,9 @@ import {
 } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
-import { startServer, eventPipe, httpRoutes } from "./server";
-import { type ListenAddress, pageUrl } from "./listen-option";
+import { startServer, eventPipe, httpRoutes, runKey } from "./server";
+import { type ListenAddress, loopbackUrl, pageUrl } from "./listen-option";
+import { pageAddresses, printNetworkLink } from "./network-link";
 import { Logger } from "./RemoteLogger";
 import { logRendererEntries } from "./renderer-log";
 import { passHostConfig } from "./host-config";
@@ -24,6 +25,7 @@ import { ReadingInput } from "./windowing/ReadingInput";
 import { READ_SCREEN_TARGET } from "../../ipc/screen-reading";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
+import { limitPermissions } from "./windowing/page-permissions";
 import { SettingsWindow } from "./windowing/SettingsWindow";
 import { Shortcuts } from "./shortcuts/Shortcuts";
 import { XboxControllers } from "./shortcuts/XboxControllers";
@@ -84,8 +86,8 @@ void startWhenReady(
   ensureAccessibilityPermission,
   async () => {
     const logger = new Logger(eventPipe);
-    const settingsWindow = new SettingsWindow(logger);
-    tray = new AppTray(eventPipe, logger, () => {
+    const settingsWindow = new SettingsWindow(logger, runKey);
+    tray = new AppTray(eventPipe, logger, runKey, () => {
       settingsWindow.open();
     });
     logRendererEntries(eventPipe, logger);
@@ -122,7 +124,12 @@ void startWhenReady(
       // eslint-disable-next-line no-new -- the instance listens to key events from its constructor
       new OverlayVisibility(eventPipe, overlay);
       const shortcuts = new Shortcuts(logger, overlay, poeWindow, eventPipe);
-      const gameCapture = new GameCapture(logger, overlay, desktopCapturer);
+      const gameCapture = new GameCapture(
+        logger,
+        overlay,
+        poeWindow,
+        desktopCapturer,
+      );
       session.defaultSession.setDisplayMediaRequestHandler(
         gameCapture.handleRequest,
       );
@@ -141,6 +148,7 @@ void startWhenReady(
         overlay,
         shortcuts.copyItemText,
         new CursorMover(logger),
+        logger,
       );
       reportAdministrator(eventPipe, logger);
       passHostConfig(eventPipe, {
@@ -173,10 +181,16 @@ void startWhenReady(
         return;
       }
       logger.write(`info ${os.type()} ${os.release} / v${app.getVersion()}`);
-      overlay.loadAppPage(address);
-      tray.pageUrl = pageUrl(address);
+      tray.setAddresses(() => pageAddresses(address));
       settingsWindow.pageUrl =
-        process.env.VITE_DEV_SERVER_URL || `${tray.pageUrl}/index.html`;
+        process.env.VITE_DEV_SERVER_URL || `${pageUrl(address)}/index.html`;
+      // Before the first page loads, so the built-in browser never opens a site without it
+      limitPermissions(session.defaultSession, [
+        settingsWindow.pageUrl,
+        loopbackUrl(address),
+      ]);
+      overlay.loadAppPage(address, runKey);
+      printNetworkLink(address, runKey);
     };
     setTimeout(
       () => {

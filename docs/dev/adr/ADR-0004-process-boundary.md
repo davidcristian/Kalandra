@@ -20,7 +20,7 @@ out of the page, so the main process is the only place that can reach the operat
 
 **2. The renderer is a web page that `main` serves over HTTP.** The HTTP server in `app/main/src/server.ts` serves the
 built renderer files, and `startServer()` makes it listen on `127.0.0.1`, at a port the operating system picks. The
-overlay window loads `http://localhost:<port>/index.html`. Its `webPreferences` set only
+overlay window loads `http://127.0.0.1:<port>/index.html`. Its `webPreferences` set only
 `allowRunningInsecureContent`, `webviewTag` (for the built-in browser, a `<webview>` in `BuiltInBrowser.vue`) and
 `spellcheck`, and it has no preload script. Electron's defaults therefore apply: no Node integration and an isolated
 context. Reason: the page is ordinary web code, so it runs the same in the overlay window and in a browser tab.
@@ -37,8 +37,8 @@ or `OVERLAY->MAIN::`. A client is any page connected to `/events`, the overlay w
 events have meaning only in the overlay window. When the page does not run in Electron, `onEvent` in
 `app/renderer/src/web/background/IPC.ts` skips `MAIN->OVERLAY` events and `sendEvent` does not send `OVERLAY->MAIN`
 events. `server.ts` in main also ignores `OVERLAY->MAIN` events from a client whose WebSocket User-Agent does not
-contain `Electron`. Reason: a reader of a handler sees who sends the message without searching for the sender, and
-a browser tab cannot move the focus or show the overlay window.
+end in `kalandra-overlay`. Reason: a reader of a handler sees who sends the message without searching for the sender, and
+a browser tab or a page in a web view cannot move the focus or show the overlay window.
 
 **5. A new message starts as a new member of the `IpcEvent` union.** Its sender and its handler follow. Reason:
 `sendEvent` in the renderer and `onEventAnyClient` and `sendEventTo` in `app/main/src/server.ts` accept only members of
@@ -53,8 +53,8 @@ that union, so a message outside it does not compile.
   to `main` on port 8584 (`app/renderer/vite.config.mts`, and `startServer()` when `VITE_DEV_SERVER_URL` is set).
 - A renderer feature that needs the operating system adds an `IpcEvent` message and a handler in `main`. It never
   imports a Node.js or Electron module.
-- The server has no authentication. `--listen` with an address that other machines can reach, such as `0.0.0.0`,
-  makes every route, `/events` included, reachable from them.
+- `--listen` with an address that other machines can reach, such as `0.0.0.0`, lets them load the page. The page works
+  there only with the key of the run ([ADR-0009](ADR-0009-local-server-accepts-only-its-own-page.md)).
 
 ## Alternatives rejected
 

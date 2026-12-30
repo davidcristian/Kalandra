@@ -102,6 +102,20 @@ describe("RateLimiter", () => {
     expect(limiter.queue.value).toBe(0);
   });
 
+  it("counts a removed request no more, which frees its slot at once", async () => {
+    const limiter = new RateLimiter(1, 5);
+    await limiter.wait();
+    const request = track(limiter.wait());
+
+    limiter.removeHit();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(request.sent).toBe(true);
+
+    limiter.removeHit();
+    limiter.removeHit();
+    expect(limiter.available).toBe(1);
+  });
+
   it("counts the requests from before a restart until each of them leaves the window", async () => {
     const limiter = new RateLimiter(2, 60);
     limiter.restore([Date.now() - 1, Date.now() + 5000, Date.now() + 9000]);

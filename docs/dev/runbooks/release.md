@@ -24,29 +24,32 @@ merged pull request into `master` is a push to `master`. A tag push never starts
 - The `renderer` job keeps `app/renderer/dist` as the `renderer-dist` workflow artifact for one day.
 - The `package` job starts only after `tests` and `renderer` pass, so a commit on which a job of
   `test.yml` fails uploads nothing. It runs on `windows-2025` and `ubuntu-22.04`. Each
-  runs `npm ci` and `npm run build` in `app/main/`, then `npm run package "--" -p onTagOrDraft`, which
-  is electron-builder with `GH_TOKEN` set to the workflow's `GITHUB_TOKEN`. The job gives that
-  token `contents: write`, because GitHub lists draft releases only to a token with write access. A
-  last step prints `latest.yml` or `latest-linux.yml`.
-- The `extension` job starts after `tests`, builds `extension/` and uploads `Kalandra-Extension.zip` into the same draft. Without
-  a draft it logs that nothing is uploaded. The name has no version, because the website links
+  runs `npm ci` and `npm run build` in `app/main/`, then `npm run package "--" -p never`, which is
+  electron-builder without an upload. It prints `latest.yml` or `latest-linux.yml` and keeps the
+  packages as the workflow artifact `package-<runner>` for one day.
+- The `extension` job starts after `tests`, builds `extension/` and keeps `Kalandra-Extension.zip` as the artifact
+  `extension-zip` for one day. The name has no version, because the website links
   `releases/latest/download/Kalandra-Extension.zip`.
+- The `upload` job starts after `package` and `extension` and puts their files into the draft release. It is the only job
+  of Build whose token has `contents: write`, which GitHub asks for to list drafts and to upload, and it runs no npm
+  code. A new file of a release needs a line in its step `Give the files their names in the release`.
 - `app/main/electron-builder.yml` sets the targets: an NSIS installer and a portable exe on Windows, an
   AppImage on Linux and a universal dmg on macOS.
-- `.github/workflows/macos.yml`, the workflow named macOS, builds the dmg of a release once it is published and
-  adds it with `latest-mac.yml`, since a hosted macOS runner can take hours to get.
+- `.github/workflows/macos.yml`, the workflow named macOS, builds the dmg of a release once it is published, since a
+  hosted macOS runner can take hours to get. Its `package` job keeps the files as the artifact `package-macos`, and its
+  `upload` job adds them to the release: the dmg, its blockmap and `latest-mac.yml`.
 - Nothing is signed. `mac.identity` is `null`, and the workflow gives electron-builder no
   certificate for Windows. The download page tells users the app is unsigned.
 
-`-p onTagOrDraft` makes electron-builder (26.18.0, locked in `app/main/package-lock.json`) look for a
-GitHub release whose tag is `v` plus the `version` in `app/main/package.json`, and upload only into a
-draft. The `npm run package` step of each `package` job logs one of three outcomes:
+electron-builder writes the Windows files as `Kalandra Setup X.Y.Z.exe` and `Kalandra X.Y.Z.exe`, while `latest.yml` and
+the download page name them with dashes. The `upload` job first gives every file its name in the release, and fails when
+one is missing, with or without a draft. Then it looks for a GitHub release whose tag is `v` plus the `version` in
+`app/main/package.json`:
 
-| Release with that tag | Log | Result |
-| --- | --- | --- |
-| A draft | `uploading` with `file=<name>` for each file | The files go into the draft. A file with the same name is replaced (`overwrite published file`). |
-| None | `skipped publishing` with reason `release doesn't exist and not created because "publish" is not "always" and build is not on tag` | The packages are built and discarded. Every push before the first release ends here. |
-| A published release | `GitHub release not created` with reason `existing type not compatible with publishing type` | Nothing is uploaded. Every push after a release, until the next version is set, ends here. |
+| Releases with that tag | Result of the step `Upload into the draft release of this version` |
+| --- | --- |
+| One, a draft | The files go into the draft, and the log lists them. A file with the same name is replaced. |
+| None, a published one, or more than one | It logs `vX.Y.Z has no draft release, so nothing is uploaded` and passes. Every push after a release, until the next version is set, ends here. |
 
 So the draft must exist before the push that builds the version, and while it exists, every Build
 run for that version replaces its files.
@@ -103,13 +106,14 @@ main returns on `/config`. The pre-commit hook runs `versioncheck.py` when a `.j
    under Stash prices and `{ text: 'Sign in with Discord', link: '/sign-in' }` under the estimated value.
 6. **Push to master.** You should see:
    - a Build run, which the bump starts because it changes `app/main/package.json`, whose `tests` jobs
-     pass, whose two `package` jobs each log `uploading` once per file, and whose Hash step prints
-     a `latest*.yml` with `version: X.Y.Z`;
+     pass, whose two `package` jobs each print a `latest*.yml` with `version: X.Y.Z` in their Hash step, and
+     whose `upload` job logs `Uploaded into the draft release vX.Y.Z:` and the seven files of step 7;
    - a run of the Docs workflow (`pages.yml`), because the bump changes
      `docs/.vitepress/config.js`. The site keeps its links to the newest published version.
 7. **Check the draft.** It has the three files the download page links to, with exactly these
    names: `Kalandra-Setup-X.Y.Z.exe`, `Kalandra-X.Y.Z.exe` and `Kalandra-X.Y.Z.AppImage`.
-   It also has `latest.yml` and `latest-linux.yml`, which the auto updater reads, and `Kalandra-Extension.zip`.
+   It also has `latest.yml`, `latest-linux.yml` and `Kalandra-Setup-X.Y.Z.exe.blockmap`, which the auto updater reads,
+   and `Kalandra-Extension.zip`. The `path` in `latest.yml` is the name of the setup file.
    Unpack the zip and [load it](../modules/extension.md#the-build) once. Install the Windows build on a test machine and
    run the entries of [in-game-check.md](in-game-check.md) that the release touches.
 8. **Write the release notes and publish.** GitHub creates the tag `vX.Y.Z` on the head of `master`
@@ -145,21 +149,22 @@ Build run on `master` in the Actions tab and choose Re-run all jobs.
   all jobs builds the same commit again, so a fix outside them uploads nothing until the next push
   that changes one of them
   ([refinement 113](../refinements/tasks/113-build-not-started-by-a-fix-outside-the-app.md)).
-- **`skipped publishing` although the draft exists.** The draft's tag is not `vX.Y.Z` for the
-  version in `app/main/package.json`, or the token cannot see drafts: GitHub lists draft releases only
-  to a token with write access, which `permissions: contents: write` on the `package` job in
-  `main.yml` gives. Fix the cause, then choose Re-run all jobs on that Build run. Re-running only
-  `package` needs the `renderer-dist` artifact, which is kept for one day.
+- **`has no draft release, so nothing is uploaded` although the draft exists.** The draft's tag is not `vX.Y.Z` for the
+  version in `app/main/package.json`, a second release has the same tag, or the token cannot see drafts: GitHub lists
+  draft releases only to a token with write access, which `permissions: contents: write` on the `upload` job in
+  `main.yml` gives. Fix the cause, then re-run the `upload` job of that Build run. It needs the artifacts of the run,
+  which are kept for one day. After that, choose Re-run all jobs.
+- **`mv: cannot stat` in `Give the files their names in the release`.** electron-builder wrote a file under another
+  name. Compare the names in the logs of the `package` jobs with that step in `main.yml`. The names in the release stay
+  the ones in step 7.
 - **The Discord workflow fails.** With a 404, the webhook in the releases channel is gone. Make a new one in Discord, and store its address with
   `gh secret set DISCORD_RELEASES_WEBHOOK --repo davidcristian/Kalandra`, which asks for it. Then re-run the job.
-- **An upload fails with HTTP 403.** The token cannot write releases. Check that the `package` job
-  in `main.yml` still has `permissions: contents: write`.
-- **`GitHub release not created`.** A published release already has this version, and
-  electron-builder uploads nothing into a published release. Set a new version and start again
+- **An upload fails with HTTP 403.** The token cannot write releases. Check that the `upload` job
+  in `main.yml` or `macos.yml` still has `permissions: contents: write`.
+- **A published release already has this version.** Build uploads nothing into it. Set a new version and start again
   from step 2.
-- **One `package` job fails.** The matrix uses the default `fail-fast`, so GitHub cancels the other
-  `package` jobs, and the draft can hold files from some platforms only. Fix the cause and choose
-  Re-run all jobs; the new uploads replace the files with the same names.
+- **One `package` job or the `extension` job fails.** The `upload` job is skipped, so the draft keeps the files it had.
+  Fix the cause and choose Re-run all jobs; the new uploads replace the files with the same names.
 - **The macOS run fails with `The job was not acquired by Runner`.** No hosted macOS runner was free. Choose Re-run
   all jobs later; the other downloads are not affected.
 - **The macOS run started by hand fails at its first `npm ci`.** The tag is older than the move of the app into `app/`,

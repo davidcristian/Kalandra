@@ -12,6 +12,19 @@ export interface DelveGridWidget extends Widget {
   toggleKey: string | null;
 }
 
+/** Returns the map check widget without a mark, which the steps below version 7 read. The `< 7` step turns it into the item check. */
+export function mapCheckDefault(): Widget & { selectedStats: never[] } {
+  return {
+    wmId: 0,
+    wmType: "map-check",
+    wmTitle: "",
+    wmWants: "hide",
+    wmZorder: "exclusive",
+    wmFlags: ["hide-on-blur", "menu::skip"],
+    selectedStats: [],
+  };
+}
+
 /** Returns the Delve grid widget, which the `< 3` step adds. */
 export function delveGridDefault(): DelveGridWidget {
   return {

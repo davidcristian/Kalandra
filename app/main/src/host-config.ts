@@ -45,10 +45,7 @@ export function passHostConfig(
       .restart(cfg.clientLog ?? "", cfg.readClientLog)
       .catch(logRejection(services.logger, "GameLogWatcher", "restart"));
     void fileWriter.restart(cfg.logItems, cfg.libraryOutputPath); // logs a failed write
-    gameCapture.update(
-      cfg.stashCapture || cfg.expeditionPrices,
-      cfg.windowTitle,
-    );
+    gameCapture.update(cfg.stashCapture || cfg.expeditionPrices);
     textReader.update(cfg.expeditionPrices, cfg.language);
     xboxControllers.update(cfg.controllerActions.length > 0);
     browserLink.update(cfg.browserLink);

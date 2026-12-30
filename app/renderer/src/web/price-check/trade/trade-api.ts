@@ -9,9 +9,11 @@ import {
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
 import type { SearchResult } from "./trade-request";
+import { UnreadableAnswerError } from "./trade-response";
 import { startSample } from "../sharing/share-search";
 
 const API_FETCH_LIMIT = 100;
+const PART_SIZE = 10;
 const MIN_NOT_GROUPED = 7;
 const MIN_GROUPED = 10;
 
@@ -71,34 +73,38 @@ export function useTradeApi() {
       }
       searchResult.value = _searchResult;
 
-      // first two req are parallel, then sequential on demand
-      {
-        const r1 =
-          _searchResult.result.length > 0
-            ? requestResults(
-                _searchResult.id,
-                _searchResult.result.slice(0, 10),
-                { accountName: AppConfig().accountName },
-              ).then((results) => {
-                _fetchResults.push(...results);
-              })
-            : Promise.resolve();
-        const r2 =
-          _searchResult.result.length > 10
-            ? requestResults(
-                _searchResult.id,
-                _searchResult.result.slice(10, 20),
-                { accountName: AppConfig().accountName },
-              ).then(async (results) => {
-                await r1.then(() => {
-                  _fetchResults.push(...results);
-                });
-              })
-            : Promise.resolve();
-        await Promise.all([r1, r2]);
+      /**
+       * Adds the rows of the listings from `start` on, after those of the part before. Returns false when none of them can
+       * be read and there are rows already, which stay.
+       */
+      async function loadPart(
+        start: number,
+        before?: Promise<boolean>,
+      ): Promise<boolean> {
+        const ids = _searchResult.result.slice(start, start + PART_SIZE);
+        if (ids.length === 0) return true;
+        try {
+          const results = await requestResults(_searchResult.id, ids, {
+            accountName: AppConfig().accountName,
+          });
+          await before;
+          _fetchResults.push(...results);
+          return true;
+        } catch (err) {
+          await before;
+          const canKeepRows =
+            err instanceof UnreadableAnswerError && _fetchResults.length > 0;
+          if (!canKeepRows) throw err;
+          return false; // readFetchAnswer() has logged what is wrong
+        }
       }
 
-      let fetched = 20;
+      // first two req are parallel, then sequential on demand
+      const first = loadPart(0);
+      const loaded = await Promise.all([first, loadPart(PART_SIZE, first)]);
+      let canLoadMore = !loaded.includes(false);
+
+      let fetched = 2 * PART_SIZE;
       async function fetchMore(): Promise<void> {
         if (_searchId !== searchId) return;
         const totalGrouped = groupedResults.value.length;
@@ -107,18 +113,13 @@ export function useTradeApi() {
           0,
         );
         if (
+          canLoadMore &&
           (totalNotGrouped < MIN_NOT_GROUPED || totalGrouped < MIN_GROUPED) &&
           fetched < _searchResult.result.length &&
           fetched < API_FETCH_LIMIT
         ) {
-          await requestResults(
-            _searchResult.id,
-            _searchResult.result.slice(fetched, fetched + 10),
-            { accountName: AppConfig().accountName },
-          ).then((results) => {
-            _fetchResults.push(...results);
-          });
-          fetched += 10;
+          canLoadMore = await loadPart(fetched);
+          fetched += PART_SIZE;
           await fetchMore();
         }
       }

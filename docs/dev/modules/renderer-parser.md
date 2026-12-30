@@ -58,7 +58,9 @@ The other files, each called from `Parser.ts` or from the price check:
 | `jewellery-quality.ts` | `parseJewelleryQuality` reads the quality line of a ring, amulet, belt or jewel, such as `Quality (Attribute Modifiers): +20% (augmented)`, into `quality`, and sets `qualityType` to the catalyst whose modifier tag in `CATALYST_TO_TAG` the line names. The item editor and the stat filters read `qualityType` |
 | `calc-q20.ts`, `calc-base.ts` | armour and weapon values at 20% quality and the base value without modifiers; `recalculateItemProperties` is called by the item editor in the price check |
 | `augment-builder.ts` | `buildEditorItems` turns rune and soul core records into item editor entries with the effect for the item's category. Each effect line takes its numbers from its own `values` array, because the data scales a number, such as Life regeneration per minute to per second, only for the line that shows it; `getSavedAugments` reads the augments saved per item category in the price check's `savedAugments` setting; `useAugment` puts an entry in a socket and recomputes the item's stats and properties, for the item editor and for the saved augments |
-| `utils.ts` | `combinations` and `avg`, used by `Parser.ts` |
+| `item-text-limits.ts` | how much of an item text the parser reads, listed under [Invariants](#invariants) |
+| `augment-groups.ts` | `groupsOfOneAugment` returns the groups of augment stats that one augment can have together, the largest first. `applyAugmentSockets` in `Parser.ts` looks for the augment of each group in that order |
+| `utils.ts` | `combinations`, used by `augment-groups.ts`, and `avg`, used by `Parser.ts` |
 | `settings.ts` | `parserSettings` returns the user settings the parser reads, the language and the saved augments, from the object the app passes to `setParserSettings` |
 
 A module exports the internal functions its tests call as `__testExports` (`Parser.ts` and
@@ -171,6 +173,12 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   that starts with one. A requirements line that `REQUIRES_LINE` does not match is logged with `console.warn` and
   leaves `requires` unset. A `{ ... }` line that `MODIFIER_LINE` or `MODIFIER_INCREASED` does not match is logged
   the same way, and the modifier keeps its type and tags without the parts that did not match.
+- **The parse time has a limit**, because `item-text-limits.ts` limits the steps whose time grows faster than the
+  text. `parseClipboard` returns `item.parse_error` for more than 10,000 characters. `linesToStatStrings` joins at
+  most 8 lines. An item with more than 40 augment stats keeps its sockets with no augment set.
+  `specs/Parser/item-text-limits.test.ts` fails when a stat in the data has more lines, or an item can have more
+  augment stats. The parser counts at most 10 sockets, and reads at most 150 characters of a magic item's name and
+  200 of the requirements line. An item keeps its first 50 `unknownModifiers`, and the parser logs how many it drops.
 - **The order of `parsers` sets the result.** A section goes to the first parser in the list that accepts it.
   `parseModifiers` is listed five times, one per modifier section as its comments name them (enchant, augment,
   implicit, granted skill, explicit), and `parseLogbookArea` three times, once per area section of an Expedition
@@ -194,7 +202,7 @@ import into `src/web/` from a file under `src/parser/` or `src/assets/`, a type 
 (`no-restricted-imports` in `app/renderer/eslint.config.mjs`).
 
 **Tests.** `npx vitest run` in `app/renderer/`, after `npm run make-index-files`. CI adds `--coverage`, which fails below
-the floor in `app/renderer/vitest.config.ts` (91.7% of the lines of the `.ts` files in `src/` on 28 Oct 2026). The parser
+the floor in `app/renderer/vitest.config.ts` (95.0% of the lines of the `.ts` files in `src/` on 30 Dec 2026). The parser
 suites are `app/renderer/specs/Parser/*.test.ts`, with real copied item text in `specs/Parser/items.ts` (each `TestItem`
 has the text and the expected fields) and `specs/Parser/mods.ts`. A case built by hand from other items says so in a
 comment, and [host task 020](../host/tasks/020-copy-items-for-hand-built-parser-cases.md) lists the copies that

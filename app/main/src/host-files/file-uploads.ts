@@ -8,17 +8,17 @@ import type { Logger } from "../RemoteLogger";
 import { sendFile } from "../served-file";
 
 // The image strip picks files with accept="image/*"; these are the image types Chromium shows in an <img>
-const IMAGE_EXTENSIONS = new Set([
-  ".apng",
-  ".avif",
-  ".bmp",
-  ".gif",
-  ".ico",
-  ".jfif",
-  ".jpeg",
-  ".jpg",
-  ".png",
-  ".webp",
+const IMAGE_TYPES = new Map([
+  [".apng", "image/apng"],
+  [".avif", "image/avif"],
+  [".bmp", "image/bmp"],
+  [".gif", "image/gif"],
+  [".ico", "image/x-icon"],
+  [".jfif", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".jpg", "image/jpeg"],
+  [".png", "image/png"],
+  [".webp", "image/webp"],
 ]);
 
 export function addFileUploadRoutes(routes: HttpRoutes, logger: Logger) {
@@ -27,6 +27,14 @@ export function addFileUploadRoutes(routes: HttpRoutes, logger: Logger) {
   routes.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
 
+    // Only the name is checked at an upload. Without a type, a browser that opens the address of a stored file runs
+    // it as a page of the app when its bytes are HTML
+    const extension = imageExtension(req.url) ?? "";
+    res.setHeader(
+      "content-type",
+      IMAGE_TYPES.get(extension) ?? "application/octet-stream",
+    );
+    res.setHeader("x-content-type-options", "nosniff");
     sendFile(res, uploadsPath, req.url.slice("/uploads/".length));
   });
 
@@ -82,7 +90,7 @@ export function addFileUploadRoutes(routes: HttpRoutes, logger: Logger) {
 function imageExtension(url: string): string | undefined {
   const { pathname } = new URL(url, "http://localhost");
   const extension = path.posix.extname(pathname).toLowerCase();
-  return IMAGE_EXTENSIONS.has(extension) ? extension : undefined;
+  return IMAGE_TYPES.has(extension) ? extension : undefined;
 }
 
 async function writeUpload(folder: string, filename: string, contents: Buffer) {

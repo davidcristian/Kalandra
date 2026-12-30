@@ -260,7 +260,7 @@ describe("what a sample has", () => {
     Object.assign(listings[0].item, { shape: { owner: "Secret" } });
     Object.assign(listings[1].listing, { "a name with spaces": "Secret" });
     Object.assign(present(listings[2].listing.price), {
-      amount: { of: "Secret" },
+      type: { of: "Secret" },
     });
     openTradeSite(listings);
 
@@ -270,7 +270,7 @@ describe("what a sample has", () => {
     expect(sample.unknown).toEqual([
       "result.item.shape",
       "result.listing.?",
-      "result.listing.price.amount",
+      "result.listing.price.type",
     ]);
     expect(JSON.stringify(sample)).not.toContain("Secret");
   });

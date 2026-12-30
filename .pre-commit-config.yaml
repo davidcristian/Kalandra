@@ -69,7 +69,7 @@ repos:
     # extension/ uses main's ESLint and Prettier, as app/ipc/ does.
     -   id: lint-fix-extension
         name: Lint Fix Extension
-        entry: node app/main/node_modules/eslint/bin/eslint.js -c app/main/eslint.config.mjs --fix extension/src extension/tests extension/aliases.ts extension/build.ts extension/vitest.config.ts
+        entry: node app/main/node_modules/eslint/bin/eslint.js -c app/main/eslint.config.mjs --fix extension/src extension/tests extension/aliases.ts extension/build.ts extension/manifest.ts extension/vitest.config.ts
         language: system
         pass_filenames: false
         files: ^extension/.*\.(ts|json)$

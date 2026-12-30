@@ -3,6 +3,7 @@ import type { Account } from "../../../ipc/account";
 import type { PriceSample } from "../../../ipc/price-sample";
 import type { PriceSharing } from "../../../ipc/price-sharing";
 import type { SavedPrice } from "../../../ipc/saved-prices";
+import { isNumber, isRecord, isText, isWhole } from "../payload-checks";
 
 const ANSWER_MS = 15_000;
 
@@ -22,14 +23,32 @@ export class WebsiteError extends Error {
   }
 }
 
+/** The longest text of a field that the pages show. */
+const LONGEST_ROLE = 50;
+const LONGEST_AGREEMENT = 20_000;
+
+/** Returns whether a text has the form of a key: the website makes one of 43 letters, digits, `-` and `_`. */
+export function isKey(value: unknown): value is string {
+  return typeof value === "string" && /^[\w-]{1,200}$/.test(value);
+}
+
+/** Returns the JSON of an answer. The error of the parser quotes the answer, which can be a key, so this one does not. */
+async function jsonOf(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("the website's answer is not JSON");
+  }
+}
+
 function readAccount(value: unknown): Account {
   const { number, role, mustAnswer, sharing } = (value ?? {}) as Record<
     string,
     unknown
   >;
   if (
-    typeof number !== "number" ||
-    typeof role !== "string" ||
+    !isWhole(number, 0, Number.MAX_SAFE_INTEGER) ||
+    !isText(role, LONGEST_ROLE) ||
     typeof mustAnswer !== "boolean"
   ) {
     throw new Error("the website's answer has no account");
@@ -45,8 +64,13 @@ export interface CodedPrice {
 
 const RELIABILITIES = ["high", "medium", "low"] as const;
 
-/** Returns the price in an answer, without fields that the app does not know, or null when it is none. */
-function readPrice(value: unknown): SavedPrice | null {
+/** Divine Orbs. No item is worth more, and JSON reads `1e999` as infinity. */
+const HIGHEST_PRICE = 1e12;
+const isAmount = (value: unknown): value is number =>
+  isNumber(value, 0, HIGHEST_PRICE);
+
+/** Returns the price in an answer or a request, without fields that the app does not know, or null when it is none. */
+export function readPrice(value: unknown): SavedPrice | null {
   const {
     kind,
     value: price,
@@ -55,14 +79,8 @@ function readPrice(value: unknown): SavedPrice | null {
     ...rest
   } = (value ?? {}) as Record<string, unknown>;
   if (kind === "too-few") return { kind };
-  if (
-    kind !== "estimate" ||
-    typeof price !== "number" ||
-    typeof low !== "number" ||
-    typeof high !== "number"
-  ) {
-    return null;
-  }
+  if (kind !== "estimate") return null;
+  if (!isAmount(price) || !isAmount(low) || !isAmount(high)) return null;
   const reliability = RELIABILITIES.find((name) => name === rest.reliability);
   return {
     kind,
@@ -81,8 +99,8 @@ function readSharing(value: unknown, privacyPolicy: string): PriceSharing {
   const { version, text } = (agreement ?? {}) as Record<string, unknown>;
   if (
     typeof isOn !== "boolean" ||
-    typeof version !== "number" ||
-    typeof text !== "string"
+    !isWhole(version, 0, Number.MAX_SAFE_INTEGER) ||
+    !isText(text, LONGEST_AGREEMENT)
   ) {
     throw new Error("the website's answer does not say what is shared");
   }
@@ -110,11 +128,11 @@ export class Website {
     const body = JSON.stringify({ code, verifier });
     const response = await this.request("POST", "keys", { body });
     if (!response.ok) throw new WebsiteError(response.status);
-    const { key, account } = ((await response.json()) ?? {}) as Record<
+    const { key, account } = ((await jsonOf(response)) ?? {}) as Record<
       string,
       unknown
     >;
-    if (typeof key !== "string") throw new Error("the answer has no key");
+    if (!isKey(key)) throw new Error("the answer has no key");
     return { key, account: readAccount(account) };
   }
 
@@ -123,7 +141,7 @@ export class Website {
     const response = await this.request("GET", "account", { key });
     if (response.status === 401) return null;
     if (!response.ok) throw new WebsiteError(response.status);
-    return readAccount(await response.json());
+    return readAccount(await jsonOf(response));
   }
 
   /** Ends the key. */
@@ -141,16 +159,15 @@ export class Website {
     const body = JSON.stringify({ codes, hours });
     const response = await this.request("POST", "prices/find", { key, body });
     if (!response.ok) throw new WebsiteError(response.status);
-    const { prices } = ((await response.json()) ?? {}) as Record<
+    const { prices } = ((await jsonOf(response)) ?? {}) as Record<
       string,
       unknown
     >;
     if (!Array.isArray(prices)) throw new Error("the answer has no prices");
-    return prices.flatMap((entry: { code?: unknown; price?: unknown }) => {
-      const price = readPrice(entry.price);
-      return typeof entry.code === "string" && price
-        ? [{ code: entry.code, price }]
-        : [];
+    return prices.flatMap((entry: unknown) => {
+      const { code, price: found } = isRecord(entry) ? entry : {};
+      const price = readPrice(found);
+      return typeof code === "string" && price ? [{ code, price }] : [];
     });
   }
 
@@ -167,7 +184,7 @@ export class Website {
     const path = `sharing?${query.toString()}`;
     const response = await this.request("GET", path, { key });
     if (!response.ok) throw new WebsiteError(response.status);
-    return readSharing(await response.json(), `${this.url}/privacy`);
+    return readSharing(await jsonOf(response), `${this.url}/privacy`);
   }
 
   /** Agrees to the text with `version`. */

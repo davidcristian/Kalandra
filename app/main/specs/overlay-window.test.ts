@@ -1,15 +1,20 @@
-import { EventEmitter } from "node:events";
+import type { IncomingHttpHeaders } from "node:http";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IpcEvent } from "../../ipc/types";
 import { Logger } from "../src/RemoteLogger";
+import { RunKey } from "../src/run-key";
+import { isOverlayUserAgent } from "../src/user-agent";
 import { GameWindow } from "../src/windowing/GameWindow";
 import type { OverlayBrowserWindow } from "../src/windowing/OverlayBrowserWindow";
 import {
   OverlayWindow,
   type OverlaySettings,
 } from "../src/windowing/OverlayWindow";
+import { FakeHeaders } from "./fake-headers";
 import { FakeServer } from "./fake-server";
+import type { FakeSession } from "./fake-session";
+import { FakeWebView } from "./fake-web-view";
 
 // Stands in for the desktop: the overlay window main creates, the game window it follows, and every dialog,
 // link and focus change. With failure set, each page load and link rejects with it.
@@ -20,7 +25,11 @@ const desktop = vi.hoisted(() => ({
     visible: boolean;
     alwaysOnTop: string[];
     loaded: string[];
+    /** The headers that each load sends. */
+    headers: IncomingHttpHeaders[];
     devTools: unknown[];
+    userAgent: string;
+    session?: FakeSession;
     contents: {
       emit: (event: string, ...args: unknown[]) => void;
       openWindow?: (details: { url: string }) => { action: string };
@@ -32,6 +41,7 @@ const desktop = vi.hoisted(() => ({
   attached: [] as Array<{ window: unknown; title: string }>,
   besideTaskbar: [] as unknown[],
   failure: null as Error | null,
+  headers: null as FakeHeaders | null,
 }));
 
 vi.mock("../src/windowing/taskbar-flag", () => ({
@@ -42,7 +52,10 @@ vi.mock("../src/windowing/taskbar-flag", () => ({
 
 vi.mock("electron", async () => {
   const { EventEmitter } = await import("node:events");
+  const { FakeSession } = await import("./fake-session");
   class FakeContents extends EventEmitter {
+    readonly session = new FakeSession();
+
     readonly mainFrame = {
       processId: 7,
       routingId: desktop.windows.length + 1,
@@ -50,6 +63,16 @@ vi.mock("electron", async () => {
 
     constructor(private readonly state: (typeof desktop.windows)[number]) {
       super();
+      Object.assign(this.session.webRequest, desktop.headers?.webRequest);
+      state.session = this.session;
+    }
+
+    getUserAgent() {
+      return this.state.userAgent;
+    }
+
+    setUserAgent(userAgent: string) {
+      this.state.userAgent = userAgent;
     }
 
     setWindowOpenHandler(
@@ -60,6 +83,10 @@ vi.mock("electron", async () => {
 
     openDevTools(options: unknown) {
       this.state.devTools.push(options);
+    }
+
+    getURL() {
+      return this.state.loaded.at(-1) ?? "";
     }
   }
   class BrowserWindow extends EventEmitter {
@@ -73,7 +100,9 @@ vi.mock("electron", async () => {
         visible: true,
         alwaysOnTop: [],
         loaded: [],
+        headers: [],
         devTools: [],
+        userAgent: "Browser/1 kalandra-main/1.0 Electron/44.9.3",
         contents: { emit: () => {} },
       };
       this.webContents = new FakeContents(this.state);
@@ -88,6 +117,7 @@ vi.mock("electron", async () => {
 
     async loadURL(url: string) {
       this.state.loaded.push(url);
+      this.state.headers.push(desktop.headers?.sentTo(url, "window") ?? {});
       if (desktop.failure) throw desktop.failure;
     }
 
@@ -155,6 +185,7 @@ const PLATFORM = process.platform;
 
 let server: FakeServer;
 let game: GameWindow;
+let runKey: RunKey;
 
 function createOverlay() {
   const overlay = new OverlayWindow(server, new Logger(server), game);
@@ -174,8 +205,9 @@ function settings(
   };
 }
 
-// The fakes reject at once, so the window has handled each rejection after the pending promise callbacks
-async function rejectionsHandled() {
+// The fakes answer at once, so two ticks later each load and link has ended
+async function loadsEnded() {
+  await new Promise((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setImmediate(resolve));
 }
 
@@ -193,8 +225,16 @@ function keyDown(code: string, modifiers: { shift?: boolean } = {}) {
   };
 }
 
-// Sends what Electron emits before a <webview> starts, with the preferences a page could ask for
+const RESET_PREFERENCES = {
+  nodeIntegration: false,
+  contextIsolation: true,
+  webSecurity: true,
+  disablePopups: true,
+  sandbox: true,
+};
+
 function attachWebview(window: (typeof desktop.windows)[number], src: string) {
+  // What Electron emits before a <webview> starts, with the preferences that a page can ask for
   let prevented = false;
   const event = {
     preventDefault: () => {
@@ -203,8 +243,11 @@ function attachWebview(window: (typeof desktop.windows)[number], src: string) {
   };
   const webPreferences = {
     preload: "/page/preload.js",
+    partition: "persist:other",
     nodeIntegration: true,
     contextIsolation: false,
+    webSecurity: false,
+    disablePopups: false,
   };
   window.contents.emit("will-attach-webview", event, webPreferences, { src });
   return { prevented, webPreferences };
@@ -215,6 +258,8 @@ beforeEach(() => {
   vi.stubEnv("VITE_DEV_SERVER_URL", "");
   server = new FakeServer();
   game = new GameWindow();
+  runKey = new RunKey();
+  desktop.headers = new FakeHeaders();
   desktop.windows = [];
   desktop.opened = [];
   desktop.errors = [];
@@ -275,30 +320,51 @@ describe("OverlayWindow", () => {
     ]);
   });
 
-  it("loads the app page from localhost and the port, or from the dev server with the dev tools", () => {
+  it("loads the app page from the loopback address and the port, or from the dev server with the dev tools", async () => {
     const { overlay, shown } = createOverlay();
-    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 });
+    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 }, runKey);
     vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
-    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 });
+    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 }, runKey);
+    await loadsEnded();
 
     expect(shown.loaded).toEqual([
-      "http://localhost:4321/index.html",
+      "http://127.0.0.1:4321/index.html",
       "http://localhost:5173",
     ]);
     expect(shown.devTools).toEqual([{ mode: "detach", activate: false }]);
   });
 
-  it("opens the app page in the browser at the server's address without the overlay window", () => {
+  it("sends the key of the run with each load, and not from a web view", async () => {
+    const { overlay, shown } = createOverlay();
+    overlay.loadAppPage({ host: "127.0.0.1", port: 4321 }, runKey);
+    vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
+    overlay.loadAppPage({ host: "127.0.0.1", port: 4321 }, runKey);
+    await loadsEnded();
+
+    expect(shown.headers.map((headers) => runKey.isIn(headers))).toEqual([
+      true,
+      true,
+    ]);
+    const page = "http://127.0.0.1:4321/config";
+    const ofWebView = desktop.headers?.sentTo(page, "webview");
+    expect(runKey.isIn(ofWebView ?? {})).toBe(false);
+  });
+
+  it("opens a link to the app page in the browser at the server's address without the overlay window", () => {
     process.argv.push("--no-overlay");
     try {
       const { overlay } = createOverlay();
-      overlay.loadAppPage({ host: "192.168.1.20", port: 4321 });
+      overlay.loadAppPage({ host: "192.168.1.20", port: 4321 }, runKey);
     } finally {
       process.argv.pop();
     }
 
     expect(desktop.windows).toHaveLength(0);
-    expect(desktop.opened).toEqual(["http://192.168.1.20:4321/index.html"]);
+    expect(desktop.opened).toEqual([
+      expect.stringMatching(
+        /^http:\/\/192\.168\.1\.20:4321\/open-page\?code=[\w-]{43}$/,
+      ),
+    ]);
   });
 
   it("names the main frame of its page, and none without the overlay window", () => {
@@ -324,15 +390,62 @@ describe("OverlayWindow", () => {
     expect(desktop.opened).toEqual(["https://example.com/"]);
   });
 
+  it("keeps its page from loading another site, and lets it reload", async () => {
+    const { overlay, shown } = createOverlay();
+    overlay.loadAppPage({ host: "127.0.0.1", port: 4321 }, runKey);
+    await loadsEnded();
+    const navigate = (url: string) => {
+      let isPrevented = false;
+      const event = {
+        preventDefault: () => {
+          isPrevented = true;
+        },
+      };
+      shown.contents.emit("will-navigate", event, url);
+      return isPrevented;
+    };
+
+    expect(navigate("http://127.0.0.1:4321/index.html")).toBe(false);
+    expect(navigate("https://www.pathofexile.com/trade2")).toBe(true);
+    expect(navigate("http://localhost:4321/index.html")).toBe(true);
+    expect(navigate("file:///C:/Users/someone/page.html")).toBe(true);
+    expect(navigate("not a url")).toBe(true);
+    expect(server.logEntries()).toEqual([
+      expect.stringContaining(
+        "warn [Overlay] Kept the page from loading another site (https://www.pathofexile.com)\n",
+      ),
+      expect.stringContaining("another site (http://localhost:4321)\n"),
+      expect.stringContaining("another site (file://)\n"),
+      expect.stringContaining("another site (not a URL)\n"),
+    ]);
+  });
+
+  it("opens no address of the page that is not a web address", () => {
+    const { shown } = createOverlay();
+
+    const result = shown.contents.openWindow?.({
+      url: "file:///C:/Windows/System32/calc.exe",
+    });
+
+    expect(result).toEqual({ action: "deny" });
+    expect(desktop.opened).toEqual([]);
+    expect(server.logEntries()).toEqual([
+      expect.stringContaining(
+        "warn [Overlay] Did not open a link that is not a web address (file:)\n",
+      ),
+    ]);
+  });
+
   it("logs a page load and a link of the page that fail", async () => {
     desktop.failure = new Error("ERR_CONNECTION_REFUSED (-102)");
     const { overlay, shown } = createOverlay();
 
-    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 });
+    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 }, runKey);
     vi.stubEnv("VITE_DEV_SERVER_URL", "http://localhost:5173");
-    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 });
+    overlay.loadAppPage({ host: "0.0.0.0", port: 4321 }, runKey);
+    await loadsEnded();
     shown.contents.openWindow?.({ url: "https://example.com/" });
-    await rejectionsHandled();
+    await loadsEnded();
 
     expect(server.logEntries()).toEqual([
       expect.stringContaining(
@@ -352,20 +465,20 @@ describe("OverlayWindow", () => {
     process.argv.push("--no-overlay");
     try {
       const { overlay } = createOverlay();
-      overlay.loadAppPage({ host: "192.168.1.20", port: 4321 });
+      overlay.loadAppPage({ host: "192.168.1.20", port: 4321 }, runKey);
     } finally {
       process.argv.pop();
     }
-    await rejectionsHandled();
+    await loadsEnded();
 
     expect(server.logEntries()).toEqual([
       expect.stringContaining(
-        "error [Overlay] Cannot open http://192.168.1.20:4321/index.html: no browser is set\n",
+        "error [Overlay] Cannot open http://192.168.1.20:4321: no browser is set\n",
       ),
     ]);
   });
 
-  it("lets a web view open the trade site, with no preload, no Node.js and an isolated context", () => {
+  it("lets a web view open the trade site in the app's own session, with no preload, no Node.js, no new windows, an isolated context and web security", () => {
     const { shown } = createOverlay();
 
     const attach = attachWebview(
@@ -375,9 +488,47 @@ describe("OverlayWindow", () => {
 
     expect(attach).toEqual({
       prevented: false,
-      webPreferences: { nodeIntegration: false, contextIsolation: true },
+      webPreferences: expect.objectContaining(RESET_PREFERENCES),
     });
+    expect(attach.webPreferences).not.toHaveProperty("preload");
+    expect(attach.webPreferences).not.toHaveProperty("partition");
     expect(server.logEntries()).toEqual([]);
+  });
+
+  it("stops a web view from loading an address that is not https, and lets its own page load", () => {
+    const { shown } = createOverlay();
+    const ownPage = "http://127.0.0.1:4321/index.html";
+
+    expect(shown.session?.sends("window", ownPage)).toBe(true);
+    expect(shown.session?.sends("webview", "https://example.com/")).toBe(true);
+    expect(shown.session?.sends("webview", ownPage)).toBe(false);
+    expect(server.logEntries()).toEqual([
+      expect.stringContaining(
+        "warn [Overlay] Stopped a web view from loading http://127.0.0.1:4321\n",
+      ),
+    ]);
+  });
+
+  it("keeps the page of a web view when its address changes to one that is not https", async () => {
+    const { shown } = createOverlay();
+    const webView = new FakeWebView();
+    const first = webView.shown;
+    shown.contents.emit("did-attach-webview", {}, webView);
+
+    await expect(webView.loadURL("about:blank")).rejects.toThrow("https:");
+
+    expect(webView.shown).toBe(first);
+    expect(server.logEntries()).toEqual([
+      expect.stringContaining(
+        "warn [Overlay] Stopped a web view from loading about://\n",
+      ),
+    ]);
+  });
+
+  it("gives its page the User-Agent of the overlay window", () => {
+    const { shown } = createOverlay();
+
+    expect(isOverlayUserAgent(shown.userAgent)).toBe(true);
   });
 
   it.each([
@@ -398,7 +549,7 @@ describe("OverlayWindow", () => {
 
       expect(attach).toEqual({
         prevented: true,
-        webPreferences: { nodeIntegration: false, contextIsolation: true },
+        webPreferences: expect.objectContaining(RESET_PREFERENCES),
       });
       expect(server.logEntries()).toEqual([
         expect.stringContaining(
@@ -538,7 +689,7 @@ describe("OverlayWindow", () => {
   it("handles the overlay key and Escape in the window and in a web view, on the next tick", async () => {
     const { overlay, shown } = createOverlay();
     overlay.updateOpts(settings("Path of Exile 2", false));
-    const webView = new EventEmitter();
+    const webView = new FakeWebView();
     shown.contents.emit("did-attach-webview", {}, webView);
     const prevented: string[] = [];
     const press = (

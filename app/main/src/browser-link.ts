@@ -12,6 +12,7 @@ import {
   NO_LINK,
   signedInFrom,
 } from "../../ipc/browser-link";
+import { isText, logText } from "./payload-checks";
 import type { Logger } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
 
@@ -20,6 +21,7 @@ const EXTENSION = `chrome-extension://${EXTENSION_ID}`;
 /** How long the trade site has for an answer. */
 const ANSWER_MS = 30_000;
 const LONGEST_REPLY_BYTES = 16 * 1024 * 1024;
+const LONGEST_HEADER = 1000;
 
 /** A browser with the extension. */
 interface Browser {
@@ -43,16 +45,17 @@ function readReply(data: RawData): LinkReply | null {
     unknown
   >;
   if (typeof id !== "number") return null;
-  if (typeof error === "string") return { id, error };
+  if (typeof error === "string") return { id, error: logText(error, 300) };
   const isStatus =
     typeof status === "number" &&
     Number.isInteger(status) &&
     status >= 200 &&
     status < 600;
   if (!isStatus || typeof body !== "string") return null;
+  // The limits end up in the log, and no header of the trade site is as long
   const passed = Object.entries(headers ?? {}).filter(
     (header): header is [string, string] =>
-      isPassedHeader(header[0]) && typeof header[1] === "string",
+      isPassedHeader(header[0]) && isText(header[1], LONGEST_HEADER),
   );
   return { id, status, headers: Object.fromEntries(passed), body };
 }
@@ -62,7 +65,7 @@ type AnswerHeaders = Record<string, string | string[] | undefined>;
 function limitsIn(headers: AnswerHeaders): string {
   const ip = headers["x-rate-limit-ip"] ?? "?";
   const account = headers["x-rate-limit-account"] ?? "none";
-  return `Ip ${String(ip)}, Account ${String(account)}`;
+  return logText(`Ip ${String(ip)}, Account ${String(account)}`);
 }
 
 /** Waits for the browser extension, and sends trade requests through it, with the browser's sign-in there. */

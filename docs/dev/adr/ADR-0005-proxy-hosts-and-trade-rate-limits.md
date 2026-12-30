@@ -20,7 +20,7 @@ exchanges and fetches (`pathofexile-trade.ts`, `pathofexile-bulk.ts`) and the pr
 icons are the exception, described under Consequences. Reason: network access to other hosts belongs to the main
 process ([ADR-0004](ADR-0004-process-boundary.md)).
 
-**2. `HttpProxy` forwards only to the hosts in `PROXY_HOSTS`.** A request for any other host is closed with no response.
+**2. `HttpProxy` forwards only to the hosts in `PROXY_HOSTS`, and only to the path of each.** A request for any other host is closed with no response. A request for another path than the entry's (`/api/trade2/` on a trade site, `/api/trade/` on `pathofexile2.com`, `/prices/` on Kalandra's host), also through `..` or an encoded slash, or with another method than `GET` and `POST`, gets 403 and a `warn [proxy]` line: with the session's cookies, any other address of a trade site is a page of the user's account.
 Before forwarding, it removes the `sec-*`, `host`, `origin`, `content-length`, `cookie` and `x-kalandra-proxy` request
 headers and sends the User-Agent of decision 7. Each entry also marks whether the host is an
 official trade site: only those get the default session's cookies, which hold the sign-in of the built-in browser, and

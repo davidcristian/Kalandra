@@ -91,11 +91,11 @@ old one and keep that file, so a saved config must survive every update: this is
   of Kalandra: its config version is <saved>, above this version's <current>. Kalandra uses it as it is and runs no
   upgrade step.` to main's log through `logToMain()`. Then `addMissingWidgets()` in
   `missing-widgets.ts` adds the default of each single instance widget that the file lacks and a config of its
-  version has, with the next free `wmId`, and logs `[config] Added the default widgets that the saved config
+  version has, also the map check and the Delve grid of older versions, with the next free `wmId`, and logs `[config] Added the default widgets that the saved config
   lacks:` and their types to the console. A widget that a later step adds, such as the library to a config before
   version 30, is left to that step. To a config below version 33 it adds `libraryDefaultWithModOptions()`, since
-  the `< 33` step sets its `modOpts`. main sends only a JSON object, so `initConfig()` parses the text without a
-  check.
+  the `< 33` step sets its `modOpts`. main sends only a JSON object with a number as its `configVersion` and a list
+  of `widgets`, so `initConfig()` parses the text without a check.
 - `AppConfig()` returns the current config, and throws before `initConfig()` loads it. `AppConfig<T>(type)`
   returns the first widget config whose `wmType` is `type`, or `undefined`. `requireWidget(type, config)` in
   `settings/utils.ts`, and `priceCheckConfig()` in `price-check/price-check-config.ts`, throw instead when the
@@ -108,7 +108,7 @@ old one and keep that file, so a saved config must survive every update: this is
   `shortcutActions()` on the copy, and `HotkeyInput.vue` outlines in red a field whose hotkey another action has,
   or that main did not register for the saved config (`Host.unregisteredHotkeys`), with a tooltip for the reason.
 - `updateConfig(config)` replaces the current config with a deep copy and sets the page's root font size from
-  `fontSize`. `validFontSize()` in `settings/font-size.ts` first limits `fontSize` to 10 to 40 px, and replaces a
+  `fontSize`. `readableConfig()` in `readable-config.ts` reads the saved text at the start, and `repairConfig()` there repairs the values that would end the start before the overlay is shown or keep the settings from main. A `language` without data becomes `en`, and a `windowTitle` loses the spaces around it or, when nothing is left, becomes the default. A `controller`, `screenReading`, `accountName` or `language` that is missing or has another form gets its default, and `commands` become none. `readableWidgets()` in `readable-widgets.ts` does the same for the title and each list and object of a widget, such as its `wmFlags` and `anchor`: from the default of its type, but with an empty list for the searches of a stash search, the images of an image strip and the marks of the item check. An entry of these lists with another form is left out, and so are controller buttons that are no list. A widget whose `wmId` is no whole number, or is the one of a widget before it in the list, gets the next free one: a widget that is added gets the highest `wmId` plus one, and the overlay shows, hides and removes widgets by it. `fillParts()` in `saved-parts.ts` gives the defaults and writes `The saved settings have no usable <part>, so Kalandra uses its default` to main's log, and `RepairLog` there also names what is left out. After such a line, `readableConfig()` sends `CLIENT->MAIN::config-repaired`, so that main copies the file before the next save. `fillParts()` leaves a part to the step that adds it in a config from before that step (`ADDED_BY_STEP`). The import of settings runs `repairConfig()` too. `withUsableValues()` in `typed-values.ts` makes the copy: it removes the spaces around `leagueId` and `accountName`, and the quotes around `clientLog` and `libraryOutputPath` that Windows adds to a copied path, as the fields of the settings do. Its `validFontSize()` in `settings/font-size.ts` limits `fontSize` to 10 to 40 px, and replaces a
   value that is not a number, such as text an older Settings field saved, with 16.
 - `saveConfig()` sends `CLIENT->MAIN::save-config` with `JSON.stringify(AppConfig())` when the config differs
   from the last one sent or received, and does nothing while an exclusive widget is shown. It also takes another config, which `applySettings()` uses for the one with the Settings window closed. `initConfig()` skips a `config-changed` with the page's own save.
@@ -139,17 +139,18 @@ old one and keep that file, so a saved config must survive every update: this is
   replaces the file. `server.ts` returns both in `HostState` from `GET /config`. On `CLIENT->MAIN::save-config` it sends
   the text to every client as `MAIN->CLIENT::config-changed` at once and queues the write. Reads and writes of the file
   run one at a time in the order they arrive, so the last save is the one on disk, and `load()` returns the text of a
-  save that is still being written. A file that is not a JSON object, such as one cut short or emptied, moves to
-  `config-broken-<time>.json` beside it, with `warn [ConfigStore] <path> is not JSON, so it was moved to <backup>` in
-  the log, and `load()` returns `null` and a `ConfigProblem` with reason `not-json` and the `backup` path. The page then
-  starts from the defaults, and its first save writes a new `config.json`. A move that fails is handled as a read error.
+  save that is still being written. A file that is no config moves to `config-broken-<time>.json` beside it: one that
+  is not a JSON object, such as one cut short or emptied, or whose `configVersion` is no number or `widgets` are no list
+  (`configFault()` in `payload-checks.ts`). The log has `warn [ConfigStore] <path> is no config, because <reason>, so it was moved to <backup>`,
+  and `load()` returns `null` and a `ConfigProblem` with reason `no-config` and the `backup` path. The page then
+  starts from the defaults, and its first save writes a new `config.json`. A move that fails is handled as a read error. After `CLIENT->MAIN::config-repaired`, the next save first copies the file as it was to `config-before-repair-<time>.json` beside it, logs the name of the copy and deletes the oldest of these copies above five. While the copy fails, no save replaces the file.
   It creates `apt-data` when it is missing. A write goes to the file's name with `.new` added, is flushed to disk and is
   renamed over the file, so a crash or a power loss during a save leaves the previous file whole. Windows fails a rename
   over a file that another program has open, so the rename is tried again for up to 750 ms. When the write or the rename
   fails, the file stays as it was, `error [ConfigStore] Failed to save the config: <message>` goes to the log and the
   app keeps running; the next save writes the whole config to the `.new` file again. In development
   (`VITE_DEV_SERVER_URL` is set) the file is `apt-data/config.dev.json`, and while it is missing, `load()` returns the
-  text of `config.json` when that is a JSON object, so a dev run never writes `config.json`.
+  text of `config.json` when that is a config, so a dev run never writes `config.json`.
 
 ## Invariants
 
@@ -172,10 +173,10 @@ old one and keep that file, so a saved config must survive every update: this is
   change in behavior. The item search `ocrGemsKey`, the key of the removed Heist gem OCR, is read by no code either,
   but it stays in `ItemSearchWidget` and in the widget's default as `null`: the `< 15` and `< 38` steps set it, and
   the config upgrade spec checks the value the `< 38` step gives it.
-- The steps read the single instance widgets without a check, so `initConfig()` adds the missing ones first. A
-  config older than version 7 without a map check widget still throws a `TypeError` in the `< 4` or `< 7` step:
-  `defaultConfig()` has no widget of that type, and only an Awakened PoE Trade config edited by hand lacks one. A
-  config of versions 3 to 15 without a Delve grid widget throws in the `< 16` step for the same reason.
+- The steps and the start read the widgets and their parts without a check, so `initConfig()` repairs the config and
+  adds the missing widgets first. `defaultConfig()` has no map check and no Delve grid, which the steps below 7 and 16
+  read, so `removedWidgets()` gives them. `damaged-config.test.ts` fails for a new part that the start needs until
+  `repairConfig()` or `readableWidgets()` repairs it. Both run before the steps, so they must leave a value in the form of an older version to the step that converts it: a step that changes the form, the name or the place of a value adds the older form to `OLDER_FORMS` in `older-config-forms.test.ts`.
 - Field names and `wmType` values are keys in saved files. Renaming one takes an upgrade step that moves the value,
   as the `< 7` step does when it turns the `map-check` widget into `item-check`. Removing a widget type takes a
   step that removes its entries, as the `< 26` and `< 41` steps do: the overlay draws nothing for an entry of an
@@ -189,7 +190,7 @@ old one and keep that file, so a saved config must survive every update: this is
   `addMissingWidgets()` and the code between the `< 21` and `< 22` steps, and is used as it is: its `configVersion`
   stays, and the fields and widgets the app does not have stay in every save. `initConfig()` writes a warning with
   both numbers to main's log ([ADR-0003](../adr/ADR-0003-config-survives-updates.md), decision 8).
-- main reads no setting from the config: it parses the text only to check that it is a JSON object, stores it, and reads
+- main reads no setting from the config: it parses the text only to check that it is a config, stores it, and reads
   only `HostConfig`. A setting main needs goes through `getConfigForHost()` into `HostConfig` ([ipc.md](ipc.md)).
 - No `config.json` is committed to the repo ([AGENTS.md](../../../AGENTS.md#safety)).
 
@@ -228,12 +229,12 @@ steps it checks that a version 45 config gets the grid correction and a version 
 the marks, and keeps the ones it has. It runs the real `initConfig()` with a fake `Host.getConfig()` and checks that a
 saved config loads as `upgradeConfig()` returns it, that a config without the price check or another single instance
 widget gets the default one with a new `wmId` and a log line, that a version 32 config without a library widget gets the
-one with `modOpts`, and that a version 2 config without its map check widget and a version 15 config without its Delve
-grid still throw. It reads the `log-entry` events that `initConfig()` sends: a config one version above the current one,
+one with `modOpts`, and that a version 2 config without its map check widget and one of version 3, 6 or 15 without its
+Delve grid load with one. `damaged-config.test.ts` beside it removes or replaces each part of configs of twelve versions, and starts the page with each. It also loads a config of every version since 2, which sends main nothing. `older-config-forms.test.ts` does the same with each value that a later step converts, and with every widget type of each version. Both take the configs from `config-of-version.ts`. `config-upgrade.test.ts` reads the `log-entry` events that `initConfig()` sends: a config one version above the current one,
 with a field and a widget the app does not have, loads unchanged and sends one warning with both numbers, and a saved or
 current config sends none. It takes the last step version from `defaultConfig()`, so a new step needs no change to the
 spec. `app/renderer/specs/web/host-config.test.ts` sets configs with the real `updateConfig()` and checks the `HostConfig`
-that `pushHostConfig()` sends: each field, from the config and its price check and library widgets.
+that `pushHostConfig()` sends: each field, from the config and its price check and library widgets. `typed-values.test.ts` beside it checks the values that `withUsableValues()` changes and the fields for the two paths.
 `app/renderer/specs/web/settings/save-settings.test.ts` runs `saveSettings()` on the real module and checks that Save sends
 `save-config` with the edited copy and the window hidden, then `update-host-config`. `autosave.test.ts` beside it runs the automatic saving on that module.
 `app/renderer/specs/web/shortcut-actions.test.ts` checks the hotkey list that `shortcutActions()` builds.
@@ -242,8 +243,8 @@ steps left in saved configs, and `app/renderer/specs/web/map-check-marks.test.ts
 `trade-host.test.ts` beside it the host `tradeHost()` and the site `tradeSite()` return for each language and realm.
 `app/main/specs/ConfigStore.test.ts` checks `ConfigStore` in a temporary folder: the order of its reads and writes, a write
 that stops partway, a rename that fails while another program has the file open, with the 750 ms of retries on a fake
-clock and the log line of each failed save, a dev run's own file and its copy of `config.json`, a `config.json` that is
-not a JSON object and one whose move to a backup fails, a `config.json` that is a folder, and a read that fails with
+clock and the log line of each failed save, a dev run's own file and its copy of `config.json`, the copy from before a repair, a `config.json` that is
+no config and one whose move to a backup fails, a `config.json` that is a folder, and a read that fails with
 `EBUSY`, after which no save replaces the file until a read succeeds. `app/main/specs/start-server.test.ts` reads `GET
 /config` after a `save-config` message, and `app/renderer/specs/web/host-events.test.ts` checks that `Host.getConfig()`
 keeps the `ConfigProblem`.

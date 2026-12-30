@@ -57,6 +57,11 @@ export class RateLimiter {
     }
   }
 
+  /** Removes the newest request from the count, which was not sent. */
+  removeHit() {
+    this.stack.at(-1)?.release();
+  }
+
   /** Counts requests that were sent before a restart, each until the time when it leaves the window. */
   restore(releases: readonly number[]) {
     const now = Date.now();

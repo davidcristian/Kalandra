@@ -18,7 +18,7 @@ import { addFileUploadRoutes } from "../src/host-files/file-uploads";
 import { Logger } from "../src/RemoteLogger";
 import type { HttpRoutes } from "../src/server";
 import { FakeServer } from "./fake-server";
-import { get, post } from "./request";
+import { get, getHeaders, post } from "./request";
 
 vi.mock("electron", async () => {
   const fs = await import("node:fs");
@@ -58,6 +58,45 @@ beforeEach(() => {
 afterAll(() => {
   server.close();
   fs.rmSync(app.getPath("userData"), { recursive: true, force: true });
+});
+
+describe("GET /uploads/<name>", () => {
+  it("names the image type of a stored file, and tells the browser to guess no other", async () => {
+    const page = '<script src="/uploads/other.png"></script>';
+    const { body } = await post(port, "/uploads/page.png", page);
+    const { name } = JSON.parse(body) as { name: string };
+
+    const reply = await getHeaders(port, `/uploads/${name}`);
+
+    expect(reply.status).toBe(200);
+    expect(reply.headers["content-type"]).toBe("image/png");
+    expect(reply.headers["x-content-type-options"]).toBe("nosniff");
+  });
+
+  it.each([
+    ["a.jpg", "image/jpeg"],
+    ["a.JFIF", "image/jpeg"],
+    ["a.webp", "image/webp"],
+    ["a.ico", "image/x-icon"],
+  ])("names the type of %s as %s", async (file, type) => {
+    fs.mkdirSync(uploads, { recursive: true });
+    fs.writeFileSync(path.join(uploads, file), "image");
+    const reply = await getHeaders(port, `/uploads/${file}`);
+    expect(reply.headers["content-type"]).toBe(type);
+  });
+
+  it.each(["page.html", "script.js", "picture.svg", "noextension"])(
+    "serves %s, which the folder can have from another program, as bytes that no browser runs",
+    async (file) => {
+      fs.mkdirSync(uploads, { recursive: true });
+      fs.writeFileSync(path.join(uploads, file), "<script>alert(1)</script>");
+
+      const reply = await getHeaders(port, `/uploads/${file}`);
+
+      expect(reply.headers["content-type"]).toBe("application/octet-stream");
+      expect(reply.headers["x-content-type-options"]).toBe("nosniff");
+    },
+  );
 });
 
 describe("POST /uploads/<name>", () => {

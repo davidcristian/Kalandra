@@ -1,5 +1,6 @@
 import { MODE_BUTTON, OPEN_BUTTON } from "../../../ipc/screen-reading";
 import type { Logger } from "../RemoteLogger";
+import type { GameWindow } from "./GameWindow";
 import type { ClickResult } from "./ReadingInput";
 
 /** The frame of a page, by the two numbers Electron gives each frame. */
@@ -55,7 +56,6 @@ export const REPEAT_MS = 1100;
  */
 export class GameCapture {
   private enabled = false;
-  private windowTitle = "";
   private lastLine: string | null = null;
   private pressedAt = -Infinity;
   private isGranted = true;
@@ -63,12 +63,12 @@ export class GameCapture {
   constructor(
     private readonly logger: Pick<Logger, "write">,
     private readonly overlay: { readonly pageFrame: PageFrame | undefined },
+    private readonly gameWindow: Pick<GameWindow, "title">,
     private readonly windows: WindowLister,
   ) {}
 
-  update(enabled: boolean, windowTitle: string): void {
+  update(enabled: boolean): void {
     this.enabled = enabled;
-    this.windowTitle = windowTitle;
   }
 
   /** Allows one capture for a press of the hotkey, and returns false for the repeats of a key held down. */
@@ -96,7 +96,7 @@ export class GameCapture {
       return;
     }
     this.isGranted = true;
-    const title = this.windowTitle;
+    const title = this.gameWindow.title;
     // A thumbnail size of 0 lists the windows without capturing each of them
     this.windows
       .getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } })

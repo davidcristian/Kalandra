@@ -1,13 +1,15 @@
 import json
 import tempfile
+import tracemalloc
 import unittest
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
+from unittest import mock
 
 from support import FIXTURES, FakeGet, FakeSleep, StopScheduleError, fixture, league_routes, ok
 
-from price_service.ninja import NinjaClient, Reply, StopCycleError
+from price_service.ninja import MAX_LEAGUE_BYTES, BodyTooLargeError, NinjaClient, Reply, StopCycleError
 from price_service.service import build_league, run_cycle, run_schedule
 from price_service.transform import Category, Json, SnapshotError
 
@@ -27,6 +29,15 @@ class BuildLeagueTest(unittest.TestCase):
     def test_matches_the_price_file_the_app_tests_read(self) -> None:
         built = build_league(client(league_routes()), CATEGORIES, "Runes of Aldur")
         self.assertEqual(built.text + "\n", (FIXTURES / "price_file.json").read_text("utf-8"))
+
+    def test_logs_the_size_of_the_answers_of_a_league(self) -> None:
+        names = ("exchange_currency.json", "stash_unique_weapons.json", "stash_precursor_tablets.json")
+        size = sum(len(fixture(name)) for name in names)
+        with self.assertLogs("price_service.service", "INFO") as logs:
+            build_league(client(league_routes()), CATEGORIES, "Runes of Aldur")
+        self.assertEqual(
+            logs.output, [f"INFO:price_service.service:league 'Runes of Aldur': its answers have {size} bytes"]
+        )
 
     def test_names_a_currency_core_without_a_divine_rate(self) -> None:
         response = json.loads(fixture("hardcore_exchange_currency.json"))
@@ -101,14 +112,118 @@ class RunCycleTest(unittest.TestCase):
 
     def test_keeps_the_old_file_of_a_league_that_fails(self) -> None:
         (self.output / "standard.json").write_text("old", encoding="utf-8")
-        routes = league_routes()
-        routes["/leagues"] = [ok([{"id": "Standard"}, {"id": "///"}])]
-        routes["type=Currency"] = [Reply(503, b"", None)]
+        failures: list[Reply | BaseException] = [Reply(503, b"", None), Reply(302, b"", None), BodyTooLargeError()]
+        for failure in failures:
+            routes = league_routes()
+            routes["/leagues"] = [ok([{"id": "Standard"}, {"id": "///"}])]
+            routes["type=Currency"] = [failure]
+            with self.subTest(failure=repr(failure)), self.assertLogs("price_service.service", "WARNING"):
+                index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+                self.assertEqual((self.output / "standard.json").read_text("utf-8"), "old")
+                self.assertEqual(index["leagues"], [])
+                self.assertEqual(index["failed"], ["Standard", "///"])
+
+    def test_builds_a_league_up_to_the_largest_size_of_its_answers_and_goes_on_with_the_next(self) -> None:
+        names = ("exchange_currency.json", "stash_unique_weapons.json", "stash_precursor_tablets.json")
+        room = MAX_LEAGUE_BYTES - sum(len(fixture(name)) for name in names)
+        weapons = fixture("stash_unique_weapons.json")
+        for extra, failed in ((0, []), (1, ["Standard"])):
+            with self.subTest(extra=extra):
+                (self.output / "standard.json").write_text("old", encoding="utf-8")
+                routes: dict[str, list[Reply | BaseException]] = {
+                    "league=Standard&type=UniqueWeapons": [ok(weapons + b" " * (room + extra))],
+                    **league_routes(),
+                    "/leagues": [ok([{"id": "Standard"}, {"id": "Runes of Aldur"}])],
+                }
+                with self.assertLogs("price_service.service") as logs:
+                    index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+                self.assertEqual(index["failed"], failed)
+                self.assertEqual((self.output / "standard.json").read_text("utf-8") == "old", bool(failed))
+                self.assertTrue((self.output / "runesofaldur.json").exists())
+                reason = f"skipped: the answers of its categories have more than {MAX_LEAGUE_BYTES} bytes together"
+                self.assertEqual(sum(reason in line for line in logs.output), len(failed))
+                (self.output / "runesofaldur.json").unlink()
+
+    def test_builds_a_league_of_the_largest_size_with_a_kept_copy_in_place_of_an_answer_that_is_not_json(self) -> None:
+        others = len(fixture("exchange_currency.json")) + len(fixture("stash_precursor_tablets.json"))
+        weapons = fixture("stash_unique_weapons.json").ljust(MAX_LEAGUE_BYTES - others)
+        routes: dict[str, list[Reply | BaseException]] = {
+            **league_routes(),
+            "/leagues": [ok([{"id": "Standard"}])],
+            "type=UniqueWeapons": [ok(weapons), ok(b"not json".ljust(len(weapons)))],
+        }
+        ninja = client(routes)
+        run_cycle(ninja, CATEGORIES, self.output, now=lambda: NOW)
+        first = (self.output / "standard.json").read_bytes()
+        (self.output / "standard.json").unlink()
+        with self.assertLogs("price_service") as logs:
+            index = run_cycle(ninja, CATEGORIES, self.output, now=lambda: NOW)
+        self.assertEqual(index["failed"], [])
+        self.assertEqual((self.output / "standard.json").read_bytes(), first)
+        self.assertEqual(sum("using the last good copy" in line for line in logs.output), 1)
+        size = f"INFO:price_service.service:league 'Standard': its answers have {MAX_LEAGUE_BYTES} bytes"
+        self.assertIn(size, logs.output)
+
+    def test_requests_no_more_of_a_league_whose_answers_are_too_large(self) -> None:
+        routes: dict[str, list[Reply | BaseException]] = {
+            "league=Standard&type=UniqueWeapons": [ok(b"[]" + b" " * MAX_LEAGUE_BYTES)],
+            **league_routes(),
+            "/leagues": [ok([{"id": "Standard"}, {"id": "Hardcore"}])],
+        }
+        get = FakeGet(routes)
+        ninja = NinjaClient(get, user_agent="test", sleep=lambda _: None)
         with self.assertLogs("price_service.service", "WARNING"):
-            index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
-        self.assertEqual((self.output / "standard.json").read_text("utf-8"), "old")
-        self.assertEqual(index["leagues"], [])
-        self.assertEqual(index["failed"], ["Standard", "///"])
+            run_cycle(ninja, CATEGORIES, self.output, now=lambda: NOW)
+        self.assertEqual(
+            [url.rpartition("?")[2] for url, _ in get.calls[1:]],
+            [
+                "league=Standard&type=Currency",
+                "league=Standard&type=UniqueWeapons",
+                "league=Hardcore&type=Currency",
+                "league=Hardcore&type=UniqueWeapons",
+                "league=Hardcore&type=PrecursorTablets",
+            ],
+        )
+
+    def test_frees_the_file_of_a_league_before_the_next_one(self) -> None:
+        size = 2_000_000
+        weapons = {"core": {"primary": "divine"}, "lines": [{"name": "a" * size, "primaryValue": 1}]}
+        routes: dict[str, list[Reply | BaseException]] = {
+            "league=Standard&type=UniqueWeapons": [ok(weapons)],
+            **league_routes(),
+            "/leagues": [ok([{"id": "Standard"}, {"id": "Hardcore"}])],
+        }
+        replies = FakeGet(routes)
+        used: dict[str, int] = {}
+
+        def get(url: str, headers: dict[str, str], timeout: float, /) -> Reply:
+            used[url.rpartition("?")[2]] = tracemalloc.get_traced_memory()[0]
+            return replies(url, headers, timeout)
+
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
+        run_cycle(NinjaClient(get, user_agent="test", sleep=lambda _: None), CATEGORIES, self.output, now=lambda: NOW)
+        self.assertLess(used["league=Hardcore&type=Currency"] - used["league=Standard&type=Currency"], size)
+
+    def test_takes_no_more_images_once_the_leagues_before_have_enough_items(self) -> None:
+        response = json.loads(fixture("stash_unique_weapons.json"))
+        response["lines"][0]["detailsId"] = "only-in-hardcore"
+        routes: dict[str, list[Reply | BaseException]] = {
+            "league=Hardcore&type=UniqueWeapons": [ok(response)],
+            **league_routes(),
+            "/leagues": [ok([{"id": "Standard"}, {"id": "Hardcore"}])],
+        }
+        for most, count, left_out in ((8, 8, False), (7, 7, True)):
+            with (
+                self.subTest(most=most),
+                mock.patch("price_service.service.MAX_ICONS", most),
+                self.assertLogs("price_service.service") as logs,
+            ):
+                index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+                self.assertEqual(index["failed"], [])
+                self.assertEqual(len(json.loads((self.output / "icons.json").read_text("utf-8"))), count)
+                message = "no images from league 'Hardcore': the leagues before it have 7 items"
+                self.assertEqual(any(message in line for line in logs.output), left_out)
 
     def test_a_429_stops_the_cycle_and_keeps_the_last_files(self) -> None:
         routes = league_routes()
@@ -165,6 +280,45 @@ class RunCycleTest(unittest.TestCase):
         self.assertEqual(logs.output, [f"WARNING:price_service.service:league 'Bad' skipped: {reason}"])
         self.assertEqual((self.output / "bad.json").read_text("utf-8"), "old")
         self.assertEqual(index["failed"], ["Bad"])
+        self.assertEqual(index["leagues"], [{"id": "Standard", "file": "standard.json"}])
+
+    def test_keeps_the_old_file_when_the_currency_answer_has_no_price(self) -> None:
+        one_league = league_routes()
+        one_league["/leagues"] = [ok([{"id": "Runes of Aldur"}])]
+        run_cycle(client(one_league), CATEGORIES, self.output, now=lambda: NOW)
+        good = (self.output / "runesofaldur.json").read_text("utf-8")
+        for lines in ([], None, [{"id": "exalted"}]):
+            no_currency = json.loads(fixture("exchange_currency.json"))
+            no_currency["lines"] = lines
+            routes = dict(one_league)
+            routes["type=Currency"] = [ok(no_currency)]
+            with self.assertLogs("price_service", "WARNING") as logs:
+                index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+            self.assertEqual(index["failed"], ["Runes of Aldur"])
+            self.assertIn("skipped: Currency: the overview has no line with a price", logs.output[-1])
+            self.assertEqual((self.output / "runesofaldur.json").read_text("utf-8"), good)
+
+    def test_writes_a_category_without_lines_as_empty_and_logs_one_that_has_no_list(self) -> None:
+        routes = league_routes()
+        routes["/leagues"] = [ok([{"id": "Runes of Aldur"}])]
+        routes["type=PrecursorTablets"] = [ok({"lines": []})]
+        with self.assertNoLogs("price_service", "WARNING"):
+            index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+        self.assertEqual(index["failed"], [])
+        self.assertIn('{"type":"PrecursorTablets","lines":[]}', (self.output / "runesofaldur.json").read_text("utf-8"))
+        routes["type=PrecursorTablets"] = [ok({})]
+        with self.assertLogs("price_service.transform", "WARNING") as logs:
+            index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+        self.assertEqual(index["failed"], [])
+        self.assertIn("lines is missing, not a list, so it is read as empty", logs.output[0])
+
+    def test_one_league_with_a_name_too_long_for_a_file_does_not_end_the_cycle(self) -> None:
+        routes = league_routes()
+        routes["/leagues"] = [ok([{"id": "A" * 300}, {"id": "Standard"}])]
+        with self.assertLogs("price_service.service", "WARNING") as logs:
+            index = run_cycle(client(routes), CATEGORIES, self.output, now=lambda: NOW)
+        self.assertIn("is longer than a file name", logs.output[0])
+        self.assertEqual(index["failed"], ["A" * 300])
         self.assertEqual(index["leagues"], [{"id": "Standard", "file": "standard.json"}])
 
     def test_skips_a_league_whose_values_the_file_cannot_hold(self) -> None:

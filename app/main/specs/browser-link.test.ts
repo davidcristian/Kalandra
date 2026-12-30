@@ -254,6 +254,43 @@ describe("the state", () => {
     ]);
   });
 
+  it("cuts an error of the browser to one short line", async () => {
+    const extension = await FakeExtension.connect();
+    extension.answer = ({ id }) => ({
+      id,
+      error: `TypeError: failed\n[12:00:00] info second ${"x".repeat(1_000_000)}`,
+    });
+    const reply = await search();
+    expect(reply).toEqual({
+      id: 1,
+      error: `TypeError: failed [12:00:00] info second ${"x".repeat(259)}...`,
+    });
+  });
+
+  it("passes on no header that is longer than any of the trade site, and logs the limits as one line", async () => {
+    const extension = await FakeExtension.connect();
+    extension.answer = ({ id }) => ({
+      id,
+      status: 200,
+      headers: {
+        "x-rate-limit-rules": "Account",
+        "x-rate-limit-account": "3:5:60\n[12:00:00] info second",
+        "x-rate-limit-ip": "9".repeat(1001),
+      },
+      body: "{}",
+    });
+    const reply = await search();
+    expect(reply && "headers" in reply && Object.keys(reply.headers)).toEqual([
+      "x-rate-limit-rules",
+      "x-rate-limit-account",
+    ]);
+    expect(lines("second")).toEqual([
+      expect.stringContaining(
+        "which allows Ip ?, Account 3:5:60 [12:00:00] info second",
+      ),
+    ]);
+  });
+
   it("logs the limits that the sign-in brings, and nothing of the search", async () => {
     await FakeExtension.connect();
     await search();

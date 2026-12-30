@@ -309,11 +309,11 @@ describe("Host.getConfig", () => {
       contents: '{"configVersion":1}',
       configProblem: null,
     };
-    vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
+    const fetch = async (input: RequestInfo | URL) =>
       String(input) === "/config"
         ? new Response(JSON.stringify(state))
-        : new Response(null, { status: 404 }),
-    );
+        : new Response(null, { status: 404 });
+    vi.stubGlobal("window", { fetch });
 
     expect(await Host.getConfig()).toBe('{"configVersion":1}');
     expect(Host.version.value).toBe("1.2.3");
@@ -335,7 +335,9 @@ describe("Host.getConfig", () => {
       contents: null,
       configProblem: problem,
     };
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(state)));
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(JSON.stringify(state)),
+    });
 
     expect(await Host.getConfig()).toBeNull();
     expect(Host.configProblem.value).toEqual(problem);

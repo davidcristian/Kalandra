@@ -104,11 +104,13 @@ describe("the hint of a hotkey field", () => {
     openDraft(() => {});
     Host.unregisteredHotkeys.value = [
       { shortcut: "Ctrl + Foo", reason: "unknown-key" },
+      { shortcut: "Ctrl + Shift", reason: "only-modifiers" },
       { shortcut: "Ctrl + Alt + C", reason: "game-key" },
       { shortcut: "Shift + F6", reason: "taken" },
     ];
 
     expect(hotkeyHint("Ctrl + Foo")).toBe("settings.hotkey_unknown_key");
+    expect(hotkeyHint("Ctrl + Shift")).toBe("settings.hotkey_only_modifiers");
     expect(hotkeyHint("Ctrl + Alt + C")).toBe("settings.hotkey_game_key");
     expect(hotkeyHint("Shift + F6")).toBe("settings.hotkey_taken");
     expect(hotkeyHint("F5")).toBeUndefined();

@@ -8,6 +8,7 @@ import {
   type LinkRequest,
 } from "@ipc/browser-link";
 import { adjustRateLimits } from "@/web/price-check/trade/common";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { isRecord } from "./json.ts";
 import { countedLimits, limitsRestored, saveLimits } from "./limits.ts";
 import { askTradeSite, tradeKind } from "./trade-site.ts";
@@ -17,6 +18,8 @@ const APP = `127.0.0.1:${LINK_PORT}${LINK_PATH}`;
 const ALIVE_MS = 20_000;
 /** The time between two looks for the app. */
 const LOOK_MS = 5000;
+/** The longest wait for the trade site's limits. The app gives up after 30 seconds. */
+const LONGEST_WAIT_MS = 20_000;
 
 let socket: WebSocket | null = null;
 let isLooking = false;
@@ -36,11 +39,24 @@ function readRequest(text: unknown): LinkRequest | null {
   return { id, url, method, ...(typeof body === "string" && { body }) };
 }
 
-/** Counts a request of the app, since the stash page waits for the same limits. */
+/**
+ * Waits until the trade site's limits allow one more request, as the requests of the stash page do. The app waits too, but
+ * it does not see the requests of the stash page, and another program can listen on the app's port. Returns false when the
+ * wait is longer than the app waits for its answer.
+ */
+async function hasTurn(url: URL): Promise<boolean> {
+  const limits = countedLimits(tradeKind(url));
+  if (limits === null) return true; // askTradeSite() refuses the address
+  await limitsRestored();
+  if (RateLimiter.estimateTime(1, limits) > LONGEST_WAIT_MS) return false;
+  await RateLimiter.waitMulti(limits);
+  return true;
+}
+
+/** Counts a request of the app by the site's answer, since the stash page waits for the same limits. */
 async function count(url: URL, headers: Headers): Promise<void> {
   const limits = countedLimits(tradeKind(url));
   if (limits === null) return;
-  await limitsRestored();
   adjustRateLimits(limits, headers);
   await saveLimits();
 }
@@ -50,6 +66,9 @@ async function answerTo(request: LinkRequest): Promise<LinkReply> {
   const { id, method, body } = request;
   try {
     const url = new URL(request.url);
+    if (!(await hasTurn(url))) {
+      return { id, error: "The trade site's limits allow no request now" };
+    }
     const response = await askTradeSite(url, "extension", {
       method,
       ...(body !== undefined && { body }),

@@ -68,21 +68,21 @@ config and the game data move through them, the CI workflows, and where each par
 and `--listen=[host][:port]` sets either part; when it cannot listen on that address, it uses the default one. In
 development, main listens on port 8584, and Vite's dev server on `localhost:5173` forwards these routes to it
 (`server.proxy` in `app/renderer/vite.config.mts`). Every request passes one check first: its `Host` must be
-`localhost` or an IP address, and its `Origin`, which a WebSocket must send, must match `Host`. A request that fails
-gets 403 ([ADR-0009](adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
+`localhost` or an IP address, and its `Origin`, which a WebSocket must send, must match `Host`. All but a `GET` of the page's files and `/open-page` also needs the header with the key of the run, which main adds for its windows and `app/renderer/src/web/background/own-server.ts` in a browser. A request that fails gets 403 with `x-kalandra-not-sent`, as the proxy's own answers have ([ADR-0009](adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
 
 | Route | What it does | Renderer side |
 | --- | --- | --- |
 | `/events` | A WebSocket that sends every `IpcEvent` as JSON text, in both directions. An upgrade request for any other path is destroyed, and one that fails the check gets 403. | `Host` in `app/renderer/src/web/background/IPC.ts` |
 | `GET /config` | Returns `HostState`: the app version, the updater state and the text of `config.json`, or `null` and the reason when there is none or it cannot be used. `/config/import` finds and reads the settings of Exiled Exchange 2 ([settings-import.md](modules/settings-import.md)). | `Host.getConfig()` |
-| `/uploads/<name>` | `POST` stores the request body, at most 16,000,000 bytes, in `apt-data/files/` under its MD5 hash and extension, and returns `{ name }`. It returns 415 when `<name>` does not end in an image extension, such as `.png` or `.jpg`, and 500 when the write fails. `GET` returns a stored file, or 404 for a missing file or a path outside the folder. Any other method gets 405. The image strip widget stores imported images this way. | `Host.importFile()` |
-| `/proxy/<host>/<path>` | Returns 403 without the `x-kalandra-proxy` request header, which a page on another site cannot send. Forwards the request to `https://<host>/<path>` when `<host>` is in `PROXY_HOSTS` in `app/main/src/proxy.ts`, and destroys it otherwise. | `Host.proxy()`, which sends the header |
+| `/uploads/<name>` | `POST` stores the request body, at most 16,000,000 bytes, in `apt-data/files/` under its MD5 hash and extension, and returns `{ name }`. It returns 415 when `<name>` does not end in an image extension, such as `.png` or `.jpg`, and 500 when the write fails. `GET` returns a stored file with the image type of its extension, or `application/octet-stream`, and `x-content-type-options: nosniff`, so a browser runs no stored file as a page; or 404 for a missing file or a path outside the folder. Any other method gets 405. The image strip widget stores imported images this way. | `Host.importFile()` |
+| `/proxy/<host>/<path>` | Returns 403 without the `x-kalandra-proxy` request header, which a page on another site cannot send. Forwards a `GET` or `POST` to `https://<host>/<path>` when `<host>` is in `PROXY_HOSTS` in `app/main/src/proxy.ts` and `<path>` starts with the path of that entry, returns 403 with `x-kalandra-not-sent` for another path or method, and destroys a request for another host. | `Host.proxy()`, which sends the header |
+| `/open-page?code=<code>` | `GET` redirects to `/#code=<code>`. `POST` returns the key of the run, once for each code that `RunKey` made and within its time, and 403 otherwise. | `takeKey()`: the tray opens or copies the link, and `--no-overlay` opens it |
 | any other path | Returns the built renderer file from the folder that holds the bundled `main.js`, where electron-builder puts `app/renderer/dist`, or 404 for a missing file or a path outside that folder. This includes a path that only starts like a route, such as `/config?x` or `/uploads`. In development, Vite serves the renderer files and main returns 404. | |
 
 Every response that passes the check has the page's `Content-Security-Policy` header, `CONTENT_SECURITY_POLICY` in
 `app/renderer/content-security-policy.ts`, and Vite's dev server sends the same header (`server.headers` in
 `app/renderer/vite.config.mts`). The page runs scripts, loads fonts and connects, the `/events` WebSocket included, only on
-its own origin, and loads images from its own origin and `web.poecdn.com`. Inline styles are allowed, because ApexCharts
+its own origin, and loads images from its own origin, its memory (`blob:`) and `web.poecdn.com`. Inline styles are allowed, because ApexCharts
 and Electron's `<webview>` add `<style>` elements, and the built-in browser's frame loses its height without them.
 `frame-src` does not apply to the `<webview>`: in Electron 44 it loaded pages from two other origins under
 `frame-src 'none'`. A new host or inline script the page needs is a change to that policy.
@@ -150,8 +150,8 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    `apt-data/config.json` from `ConfigStore.load()`; on Windows the file is `%APPDATA%\kalandra\apt-data\config.json`.
 2. With no file, the renderer uses `defaultConfig()`. Otherwise `addMissingWidgets()` adds each single instance widget
    the file lacks, and `upgradeConfig()` runs every upgrade step above the file's `configVersion`, so a saved config
-   survives every update ([ADR-0003](adr/ADR-0003-config-survives-updates.md)). main moves a file that is not a JSON
-   object to a backup beside it, so the page starts from `defaultConfig()`, and skips saves after a read that fails
+   survives every update ([ADR-0003](adr/ADR-0003-config-survives-updates.md)). main moves a file that is no
+   config to a backup beside it, so the page starts from `defaultConfig()`, and skips saves after a read that fails
    ([modules/config.md](modules/config.md)).
 3. When the overlay mounts, `pushHostConfig()` sends `CLIENT->MAIN::update-host-config` with the `HostConfig` that
    `getConfigForHost()` builds: every hotkey as a `ShortcutAction` (`shortcutActions()` in
@@ -184,41 +184,41 @@ client left after another one disconnects. [modules/ipc.md](modules/ipc.md) list
    `data/<lang>/`, which main serves with the page, the English client strings as `CLIENT_STRINGS_REF`, and the
    trade site's stat and item lists through the proxy. A change of language loads the other language's files
    (`loadForLang()`). A file that the server does not return fails the start with the file's name and status.
-4. `app/renderer/src/main.ts` runs the start steps through `startApp()` in `app/renderer/src/web/startup.ts`: the config;
+4. `app/renderer/src/main.ts` runs the start steps through `startApp()` in `app/renderer/src/web/startup.ts`: the key of a browser (`takeKey()`); the config;
    `connectParserSettings()` and `connectTradeLists()`, which pass the parser its settings and the data loader the
    trade site's lists, since neither imports `src/web/`; the UI text; the game data; and the `/events` socket. When
    one fails, the page logs the error to the console and shows `Kalandra cannot start` with the error and what to
-   do in place of the app. The text is English only, because `app_i18n.json` is one of the files whose load can
+   do in place of the app, or after a 403 on `/config` how to get access. The text is English only, because `app_i18n.json` is one of the files whose load can
    fail. Only a browser tab shows it: main attaches the overlay window to the game when the page sends
    `CLIENT->MAIN::update-host-config`, which a failed start never sends.
 
 ## CI
 
-Every job runs on `ubuntu-latest` unless the table names other runners or, for `test.yml`, the repository variable
-`CI_RUNS_ON` does. Every job that uses Node.js uses Node 24. A merged pull request into `master` is a push to `master`.
+Every job runs on `ubuntu-latest` unless the table names other runners or, for a `test.yml` run of this repository's
+own branches, the variable `CI_RUNS_ON` does. Every job that uses Node.js uses Node 24. A merged pull request into `master` is a push to `master`.
 
 | Workflow | Runs on | Jobs |
 | --- | --- | --- |
-| `.github/workflows/test.yml` | every push to `master`, every pull request to it, and every Build run, which calls it with `all_jobs: true` to run every job (`workflow_call`); otherwise each job but Lint & Format only when `tools/scripts/ci_paths.py` finds a changed path that affects it or when Changed paths fails ([ADR-0011](adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)) | **Changed paths**: `git diff --name-only --no-renames` from the merge base or the push's `before` commit, which lists a moved file under its old and its new path, read by `tools/scripts/ci_paths.py`. **Lint & Format**: `npm ci` in `app/renderer/`, `app/main/` and `extension/`, then every hook in `.pre-commit-config.yaml` over all files on Python 3.12. **Tests**: `npm ci` in `app/renderer/` and `app/main/`, `npm run make-index-files`, then `npx vitest run --coverage` in `app/renderer/` and `npm test -- --coverage` in `app/main/`, which fail below the coverage floor in each `vitest.config.ts`. **Extension**: the same in `extension/` after the two steps in `app/renderer/`, and `npm run build` there. **Price service**: `pip install coverage`, then `python -m coverage run -m unittest discover -s tests -v` and `python -m coverage report` in `services/prices/` on Python 3.12, which fails below the floor in `.coveragerc`. **Scripts**: the same commands in `tools/scripts/` on Python 3.12. **Docs**: `npm ci` and `npm run build` in `docs/`, which fails on a dead internal link in a user page. **Data tool**: on Python 3.12, a `.venv` in `tools/gamedata/` with the packages in `requirements.txt`, then `python -m pytest -rs` there, and every hook in `tools/gamedata/.pre-commit-config.yaml` over all files. |
-| `.github/workflows/main.yml` (Build) | a push to `master` that changes a file under `app/main/`, `app/renderer/`, `app/ipc/` or `extension/`, or `main.yml` or `test.yml` (`paths`), which a version bump does, since it changes `app/main/package.json`; never a tag push (`tags-ignore: '**'`); one run at a time, and a newer push replaces a run that waits (`concurrency`) | **tests**: calls `test.yml` with `all_jobs: true`, so every job of that workflow runs on the pushed commit. **renderer**: `npm ci`, `npm run make-index-files`, `npm run lint` and `npm run build` in `app/renderer/`, then keeps `app/renderer/dist` as the workflow artifact `renderer-dist` for one day. **extension**, after `tests`: builds `extension/` and uploads `Kalandra-Extension.zip` into the draft release. **package**, after `tests` and `renderer`, on `windows-2025` and `ubuntu-22.04`: downloads `renderer-dist`, runs `npm ci` and `npm run build` in `app/main/`, then packages the app with electron-builder (`npm run package "--" -p onTagOrDraft`), which uploads the packages only into a draft GitHub release for the current version. |
-| `.github/workflows/macos.yml` (macOS) | a published release, or by hand with the tag of one: Actions, macOS, Run workflow (`workflow_dispatch`) | **package**, on `macos-15`: checks out the tag, builds `app/renderer/` and `app/main/`, packages the universal dmg and adds it to the release with `latest-mac.yml`. Hosted macOS runners are often not available, so no release waits for it. |
-| `.github/workflows/pages.yml` (Docs) | a push to `master` that changes a file under `docs/` outside `docs/dev/`, never a tag push; the start and the end of a macOS run (`workflow_run`), so when a release is published and when it has its dmg; or by hand: Actions, Docs, Run workflow, with `master` as the branch (`workflow_dispatch`); one run at a time, and a newer run replaces a run that waits (`concurrency`) | **deploy**: `tools/scripts/releasedversions.py`, which finds the published versions for the download links, `npm ci` and `npm run build` in `docs/`, then `actions/configure-pages`, `actions/upload-pages-artifact` with `docs/.vitepress/dist`, and `actions/deploy-pages` into the `github-pages` environment. |
-| `.github/workflows/comments.yml` (Comments) | a new or edited comment on an issue or a pull request, and a new or edited issue | **hide-commands**: hides a comment that asks to run a command and warns about it ([scripts.md](modules/scripts.md#hidecommandspy)) |
+| `.github/workflows/test.yml` | every push to `master`, every pull request to it, and every Build run, which calls it with `all_jobs: true` to run every job (`workflow_call`); otherwise each job but Lint & Format only when `tools/scripts/ci_paths.py` finds a changed path that affects it, when `tools/scripts/` changed or when Changed paths fails ([ADR-0011](adr/ADR-0011-ci-runs-the-jobs-a-change-affects.md)) | **Changed paths**: `git diff --name-only --no-renames` from the merge base or the push's `before` commit, which lists a moved file under its old and its new path, read by `tools/scripts/ci_paths.py`. **Lint & Format**: `npm ci` in `app/renderer/`, `app/main/` and `extension/`, then every hook in `.pre-commit-config.yaml` over all files on Python 3.12. **Tests**: `npm ci` in `app/renderer/` and `app/main/`, `npm run make-index-files`, then `npx vitest run --coverage` in `app/renderer/` and `npm test -- --coverage` in `app/main/`, which fail below the coverage floor in each `vitest.config.ts`. **Extension**: the same in `extension/` after the two steps in `app/renderer/`, and `npm run build` there. **Price service**: `pip install coverage`, then `python -m coverage run -m unittest discover -s tests -v` and `python -m coverage report` in `services/prices/` on Python 3.12, which fails below the floor in `.coveragerc`. **Scripts**: the same commands in `tools/scripts/` on Python 3.12. **Docs**: `npm ci` and `npm run build` in `docs/`, which fails on a dead internal link in a user page. **Data tool**: on Python 3.12, a `.venv` in `tools/gamedata/` with the packages in `requirements.txt`, then `python -m pytest -rs` there, and every hook in `tools/gamedata/.pre-commit-config.yaml` over all files. |
+| `.github/workflows/main.yml` (Build) | a push to `master` that changes a file under `app/main/`, `app/renderer/`, `app/ipc/` or `extension/`, or `main.yml` or `test.yml` (`paths`), which a version bump does, since it changes `app/main/package.json`; never a tag push (`tags-ignore: '**'`); one run at a time, and a newer push replaces a run that waits (`concurrency`) | **tests**: calls `test.yml` with `all_jobs: true`, so every job of that workflow runs on the pushed commit. **renderer**: `npm ci`, `npm run make-index-files`, `npm run lint` and `npm run build` in `app/renderer/`, then keeps `app/renderer/dist` as the workflow artifact `renderer-dist` for one day. **extension**, after `tests`: builds `extension/` and keeps `Kalandra-Extension.zip` as an artifact. **package**, after `tests` and `renderer`, on `windows-2025` and `ubuntu-22.04`: downloads `renderer-dist`, runs `npm ci` and `npm run build` in `app/main/`, then packages the app with electron-builder (`npm run package "--" -p never`) and keeps the packages as an artifact. **upload**, after `extension` and `package`: gives the files their names in the release and uploads them, only into a draft GitHub release for the current version. |
+| `.github/workflows/macos.yml` (macOS) | a published release, or by hand with the tag of one: Actions, macOS, Run workflow (`workflow_dispatch`) | **package**, on `macos-15`: checks out the tag, builds `app/renderer/` and `app/main/`, packages the universal dmg and keeps it as an artifact with `latest-mac.yml`. **upload** adds both to the release. Hosted macOS runners are often not available, so no release waits for it. |
+| `.github/workflows/pages.yml` (Docs) | a push to `master` that changes a file under `docs/` outside `docs/dev/`, never a tag push; the start and the end of a macOS run (`workflow_run`), so when a release is published and when it has its dmg; or by hand: Actions, Docs, Run workflow, with `master` as the branch (`workflow_dispatch`); one run at a time, and a newer run replaces a run that waits (`concurrency`) | **build**: `tools/scripts/releasedversions.py`, which finds the published versions for the download links, `npm ci` and `npm run build` in `docs/`, then `actions/upload-pages-artifact` with `docs/.vitepress/dist`. **deploy**: `actions/configure-pages`, and `actions/deploy-pages` into the `github-pages` environment. |
+| `.github/workflows/comments.yml` (Comments), `.github/workflows/reviews.yml` (Reviews) | Comments: a new or edited comment on an issue or a pull request, and a new or edited issue. Reviews: every 15 minutes (`schedule`), or by hand (`workflow_dispatch`), only on `master` | **hide-commands**: hides a comment, a review or a review comment that asks to run a command and warns about it, and warns about such an issue or description of a pull request ([hidecommands.py](modules/scripts.md#hidecommandspy), [hidereviews.py](modules/scripts.md#hidereviewspy)) |
 | `.github/workflows/discord.yml` (Discord) | a published release or pre-release, or by hand with the tag of one (`workflow_dispatch`) | **post**: writes the release's name, notes and links as a message ([scripts.md](modules/scripts.md#releasepostpy)) and sends it to the releases channel of the Discord server, whose address is the secret `DISCORD_RELEASES_WEBHOOK` |
 
 - No job in `test.yml` runs `npm run build` in `app/renderer/` or `app/main/`. Only Build does, on a push to `master`, so
   run both builds yourself before opening a pull request.
 - A checkout has no game export and no trade data, so the Data tool job skips the `tools/gamedata/` tests that read them
   ([gamedata.md](modules/gamedata.md#tests)).
-- Each workflow gives its `GITHUB_TOKEN` only `contents: read`. The Build `package` and `extension` jobs have `contents: write`,
-  which they need to find the draft release and upload into it, and the Docs `deploy` job adds `pages: write`
-  and `id-token: write` for `actions/deploy-pages`. Every checkout sets `persist-credentials: false`, so the token is
-  not in the git config while `npm ci` runs the install scripts of the dependencies.
+- Each workflow gives its `GITHUB_TOKEN` only `contents: read`. The `upload` jobs of Build and macOS have `contents: write`
+  for the release, the Docs `deploy` job has `pages: write` and `id-token: write` for `actions/deploy-pages`, and
+  Comments writes issues and pull requests, and Reviews pull requests. A job whose token can write runs no npm code (`test_workflows.py`). Every
+  checkout sets `persist-credentials: false`, so the token is not in the git config while `npm ci` runs install scripts.
 - A push that changes only `docs/dev/`, a markdown file at the repo root or the `AGENTS.md` of a folder runs only
   Changed paths and Lint & Format in `test.yml`. The root `AGENTS.md` and `docs/dev/refinements/index.md` also run
   Scripts, whose tests read the banned words, the scope list and the task template in them.
 
-The package job's upload outcomes and the release steps are in [runbooks/release.md](runbooks/release.md), and working on the docs site in [runbooks/docs-site.md](runbooks/docs-site.md).
+The upload job's outcomes and the release steps are in [runbooks/release.md](runbooks/release.md), and working on the docs site in [runbooks/docs-site.md](runbooks/docs-site.md).
 
 ## Repo map
 
@@ -245,6 +245,6 @@ extension/         the browser extension of the website's stash page, built from
 tools/scripts/     check.py, which runs every check in AGENTS.md, the repo, version and commit checks, ci_paths.py, and
                    package.sh, which builds and packages the app on the local machine
 docs/              the VitePress user site; dev/ holds the developer docs, left out of the site
-.github/           test.yml, main.yml, macos.yml, pages.yml, comments.yml, discord.yml, the issue templates and FUNDING.yml
+.github/           test.yml, main.yml, macos.yml, pages.yml, comments.yml, reviews.yml, discord.yml, the issue templates and FUNDING.yml
 pyrightconfig.json strict Pyright settings for services/prices/ and tools/scripts/
 ```

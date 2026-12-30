@@ -32,6 +32,9 @@ export type LinkReply =
     }
   | { id: number; error: string };
 
+/** How the extension's `error` starts for an address that it does not request, so the trade site did not get the request. */
+export const ADDRESS_ERROR = "AddressError:";
+
 /** Returns whether the extension passes a header of the trade site's answer on, and main to the page. */
 export function isPassedHeader(name: string): boolean {
   return /^(?:content-type|retry-after|x-rate-limit-[\w-]+)$/.test(name);

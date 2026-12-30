@@ -12,6 +12,10 @@ EMPTY_SPARKLINE: Json = {"totalChange": 0, "data": []}
 INDEX_FILE = "index.json"
 ICONS_FILE = "icons.json"
 SCHEMA_VERSION = 1
+# poe.ninja names a currency by an id such as "exalted" or "greater-chaos-orb"
+CURRENCY_ID = re.compile(r"[a-z0-9-]+")
+# A file system takes 255 bytes for a name, and the longest league id on 2026-12-29 has 20 letters
+MAX_SLUG_LENGTH = 64
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +72,9 @@ def league_file_name(league_id: str) -> str:
     if not slug:
         msg = f"league id has no letters or digits: {league_id!r}"
         raise SnapshotError(msg)
+    if len(slug) > MAX_SLUG_LENGTH:
+        msg = f"league id of {len(league_id)} characters is longer than a file name"
+        raise SnapshotError(msg)
     name = f"{slug}.json"
     if name in {INDEX_FILE, ICONS_FILE}:
         msg = f"league id {league_id!r} gives {name}, which is not a league's file"
@@ -80,14 +87,39 @@ def _is_number(value: object) -> TypeGuard[float]:
 
 
 def _sparkline(value: object) -> Json:
-    sparkline = as_object(value)
-    return EMPTY_SPARKLINE if sparkline is None else sparkline
+    """Returns the change and the points of a sparkline in the order of the answer, or the empty one."""
+    sparkline = as_object(value) or {}
+    change, data = sparkline.get("totalChange"), as_array(sparkline.get("data"))
+    if not _is_number(change) or data is None:
+        return EMPTY_SPARKLINE
+    # The app ends a line at its first "}}", so an object inside the sparkline would cut the line short
+    points: list[object] = [point if _is_number(point) else None for point in data]
+    checked: Json = {"totalChange": change, "data": points}
+    return {key: checked[key] for key in sparkline if key in checked}
+
+
+def _text(value: object) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _number(value: object) -> float | None:
+    return value if _is_number(value) else None
+
+
+def _searchable(lines: list[Json]) -> list[Json]:
+    """Leaves out each line with "}}" in a text, where the app's search of the file would end the line."""
+    kept = [line for line in lines if not any(isinstance(value, str) and "}}" in value for value in line.values())]
+    if len(kept) < len(lines):
+        log.warning("%d lines have }} in a text and are left out", len(lines) - len(kept))
+    return kept
 
 
 def _objects(response: Json, key: str) -> list[Json]:
-    values = as_array(response.get(key, []))
+    values = as_array(response.get(key))
     if values is None:
-        log.warning("%s is %s, not a list, so it is read as empty", key, type(response.get(key)).__name__)
+        # An answer without the key is read the same way, so a category that poe.ninja leaves out is seen in the log
+        kind = type(response[key]).__name__ if key in response else "missing"
+        log.warning("%s is %s, not a list, so it is read as empty", key, kind)
         return []
     return [entry for value in values if (entry := as_object(value)) is not None]
 
@@ -127,10 +159,17 @@ def exchange_core(response: Json) -> Json:
     if rates is None or not isinstance(primary, str) or not isinstance(secondary, str):
         msg = "exchange core needs rates, primary and secondary"
         raise SnapshotError(msg)
-    # Prices.ts parses the text up to the first '"}', so a string or an object in the rates would end it early
-    numbers = {name: rate for name, rate in rates.items() if _is_number(rate)}
+    if not CURRENCY_ID.fullmatch(primary) or not CURRENCY_ID.fullmatch(secondary):
+        msg = "exchange core names a currency that is no id of letters, digits and hyphens"
+        raise SnapshotError(msg)
+    # Prices.ts parses the text up to the first '"}', so a string or an object in the rates, or a quote in a name,
+    # would end it early
+    numbers = {name: rate for name, rate in rates.items() if _is_number(rate) and CURRENCY_ID.fullmatch(name)}
     if len(numbers) < len(rates):
-        log.warning("exchange core rates %s are not numbers and are left out", sorted(rates.keys() - numbers.keys()))
+        log.warning(
+            "exchange core rates %s are not numbers of a currency id and are left out",
+            sorted(rates.keys() - numbers.keys()),
+        )
     if primary != "divine":
         factor = divine_factor(response)
         if factor is None:
@@ -153,19 +192,21 @@ def exchange_lines(response: Json) -> list[Json]:
         item = items.get(line_id) if isinstance(line_id, str) else None
         if item is None or not isinstance(item.get("name"), str) or not _is_number(line.get("primaryValue")):
             continue
+        # An item gives one line, so its name is written once however often the answer lists its id
+        del items[item["id"]]
         lines.append(
             {
                 "name": item["name"],
                 "primaryValue": _in_divines(line["primaryValue"], factor),
-                "detailsId": item.get("detailsId"),
+                "detailsId": _text(item.get("detailsId")),
                 "id": line_id,
-                "volumePrimaryValue": _in_divines(line.get("volumePrimaryValue"), factor),
-                "maxVolumeCurrency": line.get("maxVolumeCurrency"),
-                "maxVolumeRate": line.get("maxVolumeRate"),
+                "volumePrimaryValue": _in_divines(_number(line.get("volumePrimaryValue")), factor),
+                "maxVolumeCurrency": _text(line.get("maxVolumeCurrency")),
+                "maxVolumeRate": _number(line.get("maxVolumeRate")),
                 "sparkline": _sparkline(line.get("sparkline")),
             }
         )
-    return lines
+    return _searchable(lines)
 
 
 def stash_lines(response: Json) -> list[Json]:
@@ -181,10 +222,10 @@ def stash_lines(response: Json) -> list[Json]:
         if isinstance(variant, str):
             entry["variant"] = variant
         entry["primaryValue"] = _in_divines(line["primaryValue"], factor)
-        entry["detailsId"] = line.get("detailsId")
+        entry["detailsId"] = _text(line.get("detailsId"))
         entry["sparkline"] = _sparkline(line.get("sparkLine"))
         lines.append(entry)
-    return lines
+    return _searchable(lines)
 
 
 def price_file(core: Json, overviews: list[tuple[str, list[Json]]]) -> str:

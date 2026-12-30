@@ -4,8 +4,8 @@
 const PER_PART = 70;
 /** A group above this has too many items of one level, so it is split by category first. */
 const MANY = 250;
-const MAX_ITEM_LEVEL = 100;
-const MAX_STACK = 5000;
+export const MAX_ITEM_LEVEL = 100;
+export const MAX_STACK = 5000;
 /** Typical item levels and stack sizes, one for each twentieth of an account's listings. They only say where to cut. */
 const LEVELS = [
   40, 60, 66, 70, 74, 76, 78, 78, 79, 79, 79, 80, 80, 80, 80, 81, 81, 81, 82,
@@ -67,12 +67,6 @@ const WITH_LEVEL: Record<string, string[]> = {
   "sanctum.relic": [],
 };
 const GEMS = ["gem.activegem", "gem.supportgem", "gem.metagem"];
-const CATEGORIES = [
-  ...Object.entries(WITH_LEVEL).flat(2),
-  ...GEMS,
-  "gem",
-  "currency",
-];
 
 export type Range = [number, number];
 
@@ -84,7 +78,9 @@ export interface Group {
   rarity?: string;
 }
 
-export const isCategory = (name: string) => CATEGORIES.includes(name);
+export const isCategory = (name: string) =>
+  ["gem", "currency", ...GEMS].includes(name) ||
+  Object.entries(WITH_LEVEL).some((names) => names.flat().includes(name));
 export const isRarity = (name: string) => RARITIES.includes(name);
 
 /** Cuts a range into up to `count` parts, with about as many of the typical values in each. */
@@ -95,9 +91,11 @@ function cut(
 ): Range[] {
   if (low === high) return [];
   const inside = typical.filter((value) => value >= low && value < high);
+  // Each end is a typical value, so more parts than this would only repeat an end
+  const most = Math.min(count, inside.length + 1);
   const ends = Array.from(
-    { length: count - 1 },
-    (_, index) => inside[Math.floor(((index + 1) * inside.length) / count)],
+    { length: most - 1 },
+    (_, index) => inside[Math.floor(((index + 1) * inside.length) / most)],
   );
   const middle = Math.floor((low + high) / 2);
   const parts: Range[] = [];

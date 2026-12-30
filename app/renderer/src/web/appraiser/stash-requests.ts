@@ -83,7 +83,7 @@ export async function sendSearch(
 ): Promise<StashSearch> {
   const response = await sendTradeRequest(
     "SEARCH",
-    `search/${leagueId}`,
+    `search/${encodeURIComponent(leagueId)}`,
     {
       method: "POST",
       headers: {

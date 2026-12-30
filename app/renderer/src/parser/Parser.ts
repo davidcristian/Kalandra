@@ -25,6 +25,7 @@ import {
   EditorItem,
 } from "./ParsedItem";
 import { withoutBlight } from "./blighted-name";
+import * as limits from "./item-text-limits";
 import { magicBasetype } from "./magic-name";
 import { recordsMatchingItem } from "./match-records";
 import {
@@ -43,7 +44,8 @@ import {
   getSavedAugments,
   useAugment,
 } from "./augment-builder";
-import { avg, combinations } from "./utils";
+import { groupsOfOneAugment } from "./augment-groups";
+import { avg } from "./utils";
 import { parseJewelleryQuality } from "./jewellery-quality";
 import {
   runParsers,
@@ -180,6 +182,7 @@ const parsers: Array<
   parseModifiers, // implicit
   parseModifiers, // grant skill
   parseModifiers, // explicit
+  { virtual: limits.dropUnknownModifiers },
   { virtual: transformToLegacyModifiers },
   { virtual: parseFractured },
   { virtual: parseBlightedMap },
@@ -190,6 +193,7 @@ const parsers: Array<
 
 export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
   try {
+    limits.checkTextLength(clipboard);
     const text = withoutZeroWidth(clipboard);
     const sections = itemTextToSections(text);
 
@@ -676,7 +680,8 @@ function parseRequirements(section: string[], item: ParsedItem) {
     return "SECTION_SKIPPED";
   }
 
-  const match = section[0].match(_$.REQUIRES_LINE);
+  const line = section[0].slice(0, limits.LONGEST_REQUIREMENTS);
+  const match = line.match(_$.REQUIRES_LINE);
   if (!match) {
     console.warn("Cannot parse the requirements line:", section[0]);
     return "SECTION_PARSED";
@@ -752,7 +757,7 @@ function parseAugmentSockets(section: string[], item: ParsedItem) {
 
   if (section[0].startsWith(_$.SOCKETS)) {
     const sockets = section[0].slice(_$.SOCKETS.length).trimEnd();
-    const current = sockets.split("S").length - 1;
+    const current = sockets.split("S", limits.MOST_SOCKETS + 1).length - 1;
     if (!itemIsModifiable(item)) {
       item.augmentSockets = {
         empty: 0,
@@ -1071,34 +1076,23 @@ function parseModifiers(section: string[], item: ParsedItem) {
 }
 
 function applyAugmentSockets(item: ParsedItem) {
-  // If we have any augment sockets
   if (item.augmentSockets) {
-    // Count current mods that are of type Augment
     const augmentMods = item.newMods.filter(
       (mod) => mod.info.type === ModifierType.Augment,
     );
     const augmentStats = item.statsByType
       .filter((calc) => calc.type === ModifierType.Augment)
       .filter((calc) => !calc.stat.ref.startsWith("Bonded"));
+    if (augmentStats.length > limits.MOST_AUGMENT_STATS) return;
 
-    let statCombinations = combinations(augmentStats)
-      .filter((f) => f.length)
-      .toSorted((a, b) => b.length - a.length);
     const augs: BaseType[][] = [];
-    for (let i = 0; i < statCombinations.length; ) {
-      const foundAugs = determineAugments(augmentMods[0], statCombinations[i]);
-      if (foundAugs.length) {
-        augs.push(foundAugs);
-        for (const combStat of statCombinations[i]) {
-          // drop any that we use here
-          statCombinations = statCombinations.filter(
-            (f) => f.find((s) => s === combStat) === undefined,
-          );
-        }
-        i = 0;
-        continue;
-      }
-      i++;
+    const used = new Set<StatCalculated>();
+    for (const group of groupsOfOneAugment(augmentStats)) {
+      if (group.some((stat) => used.has(stat))) continue;
+      const foundAugs = determineAugments(augmentMods[0], group);
+      if (!foundAugs.length) continue;
+      augs.push(foundAugs);
+      group.forEach((stat) => used.add(stat));
     }
 
     const augments: Array<EditorItem | null> = augs
@@ -1115,8 +1109,6 @@ function applyAugmentSockets(item: ParsedItem) {
       augments.length <
       Math.max(item.augmentSockets.current, item.augmentSockets.normal)
     ) {
-      // have possible empty sockets
-
       const emptyAugments = item.isCorrupted
         ? item.augmentSockets.current - augments.length
         : Math.max(item.augmentSockets.current, item.augmentSockets.normal) -
@@ -1403,7 +1395,7 @@ function markupConditionParser(text: string) {
 
   text = text.replace(/<<set:.+?>>/g, "");
   text = text.replace(
-    /<(if:.+?|elif:.+?|else)>{(.+?)}/g,
+    /<(if:[^>]+|elif:[^>]+|else)>{(.+?)}/g,
     (_, type: string, body: string) => {
       return type.startsWith("if:") ? body : "";
     },
@@ -1503,7 +1495,7 @@ export function removeLinesEnding(
 }
 
 export function parseAffixStrings(text: string): string {
-  return text.replace(/\[([^\]|]+)\|?([^\]]*)\]/g, (_, part1, part2) => {
+  return text.replace(/\[([^[\]|]+)(?:\|([^[\]]*))?\]/g, (_, part1, part2) => {
     return part2 || part1;
   });
 }
@@ -1578,7 +1570,9 @@ function modifiedBfs(
   available: number[],
 ): number[] | null {
   if (remaining === 0) return [...combo];
-  if (combo.length >= 7 || available.length > 8) return [];
+  // The search gives no result once 7 values can stay below the target, as 7 of the smallest do here
+  const smallest = Math.max(0, Math.min(...available));
+  if (available.length > 8 || remaining > 7 * smallest) return [];
 
   let best: number[] | null = null;
   for (const augValue of available) {

@@ -80,8 +80,10 @@ describe("longSearchCount", () => {
 });
 
 describe("the interval and budget settings", () => {
-  it("checks at most every 5 minutes, and uses 10 for a value that is not a number", () => {
-    expect([1, 5, 12.4, Number.NaN].map(clampInterval)).toEqual([5, 5, 12, 10]);
+  it("checks every 5 minutes at most and once a day at least, and uses 10 minutes for a value that is not a number", () => {
+    expect([1, 5, 12.4, 1440, 35_792, Number.NaN].map(clampInterval)).toEqual([
+      5, 5, 12, 1440, 1440, 10,
+    ]);
   });
 
   it("keeps the budget between 0 and 600, and uses 400 for a value that is not a number", () => {

@@ -12,7 +12,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - `gems.ts`: `areGemsRunning()` says whether the gems of a panel need no click, and `gemPause()` why their searches wait: the reader checks the tab, or the budget is used.
 - `queue-block.ts`: `queueBlocks` counts the searches that the trade site refused with a `403`, for the note that `use-screen-reader.ts` shows.
 - `WidgetAppraiser.vue` is the widget `appraiser`: the panel with the status, the searches used, the 8 most valuable items,
-  **Refresh** and **Load all**. Its config entry (`widget.ts`) holds the settings: `enabled` (true), `tabName` (`kalandra`), `intervalMinutes` (10),
+  **Refresh** and **Load all**. Its config entry (`widget.ts`) holds the settings: `enabled` (true), `tabName` (`kalandra`), `intervalMinutes` (10, read as 5 to 1440),
   `searchBudget` (400), `maxItems` (144), and `quadTab`, `folderTab` and `controllerLayout` (false), which only a system without a picture
   shows. The `< 75` step fills them from the settings that the stash prices had.
 - `PricingChoice.vue` is the checkbox on the Appraiser Overlay page: checked for `enabled` false, and checked and gray while the server does not allow the appraiser.

@@ -19,6 +19,14 @@ const emptyCatchHandler = {
     "An empty .catch() handler drops the error, so log it or pass it on.",
 };
 
+const viaOwnServer =
+  "src/web/background/own-server.ts sends every request to main, since it adds the key of the run.";
+const uploadPath = {
+  selector:
+    ":matches(Literal[value=/^.uploads./], TemplateElement[value.raw=/^.uploads./])",
+  message: `ownImage() has the address of an uploaded image. ${viaOwnServer}`,
+};
+
 // https://github.com/vuejs/eslint-config-standard/pull/71
 standard[standard.length - 1].files = ["**/*.ts", "**/*.vue"];
 
@@ -76,6 +84,39 @@ export default defineConfigWithVueTs(
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
     },
+  },
+
+  {
+    files: ["src/**"],
+    ignores: ["src/web/background/own-server.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["fetch", "WebSocket", "EventSource", "XMLHttpRequest"].map(
+          (name) => ({ name, message: viaOwnServer }),
+        ),
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...["fetch", "WebSocket", "EventSource", "XMLHttpRequest"].flatMap(
+          (property) =>
+            ["window", "globalThis", "self"].map((object) => ({
+              object,
+              property,
+              message: viaOwnServer,
+            })),
+        ),
+        { object: "navigator", property: "sendBeacon", message: viaOwnServer },
+      ],
+      "no-restricted-imports": [
+        "error",
+        { paths: [{ name: "sockette", message: viaOwnServer }] },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.vue"],
+    rules: { "vue/no-restricted-syntax": ["error", uploadPath] },
   },
 
   {

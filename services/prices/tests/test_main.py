@@ -73,22 +73,21 @@ class ReadSettingsTest(unittest.TestCase):
         )
 
     def test_a_number_the_schedule_cannot_use_raises_an_error_that_names_the_variable(self) -> None:
+        interval, delay = "a number above 0 and at most 10080", "a number of 0 or more and at most 3600"
         cases = [
-            ("PRICE_INTERVAL_MINUTES", "0", "a number above 0"),
-            ("PRICE_INTERVAL_MINUTES", "-60", "a number above 0"),
-            ("PRICE_INTERVAL_MINUTES", "nan", "a number above 0"),
-            ("PRICE_INTERVAL_MINUTES", "inf", "a number above 0"),
-            ("PRICE_INTERVAL_MINUTES", "an hour", "a number above 0"),
-            ("PRICE_REQUEST_DELAY_SECONDS", "-1", "a number of 0 or more"),
-            ("PRICE_REQUEST_DELAY_SECONDS", "nan", "a number of 0 or more"),
-            ("PRICE_REQUEST_DELAY_SECONDS", "inf", "a number of 0 or more"),
-            ("PRICE_REQUEST_DELAY_SECONDS", "", "a number of 0 or more"),
+            *(("PRICE_INTERVAL_MINUTES", value, interval) for value in ("0", "-60", "nan", "inf", "an hour")),
+            *(("PRICE_INTERVAL_MINUTES", value, interval) for value in ("10080.5", "1e300")),
+            *(("PRICE_REQUEST_DELAY_SECONDS", value, delay) for value in ("-1", "nan", "inf", "", "3600.5", "1e300")),
         ]
         for name, value, rule in cases:
             with self.subTest(name=name, value=value):
                 with self.assertRaises(SettingsError) as raised:
                     read_settings({name: value})
                 self.assertEqual(str(raised.exception), f"{name} must be {rule}, not {value!r}")
+
+    def test_accepts_the_largest_interval_and_the_largest_pause(self) -> None:
+        settings = read_settings({"PRICE_INTERVAL_MINUTES": "10080", "PRICE_REQUEST_DELAY_SECONDS": "3600"})
+        self.assertEqual((settings.interval_seconds, settings.delay_seconds), (604800.0, 3600.0))
 
     def test_accepts_no_pause_between_requests(self) -> None:
         self.assertEqual(read_settings({"PRICE_REQUEST_DELAY_SECONDS": "0"}).delay_seconds, 0.0)

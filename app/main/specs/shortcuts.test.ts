@@ -59,6 +59,7 @@ afterEach(() => {
   hook.reset();
   globalShortcut.unregisterAll();
   globalShortcut.taken.clear();
+  globalShortcut.failing.clear();
 });
 
 function trigger(shortcut: string): ShortcutAction {
@@ -248,6 +249,22 @@ describe("the hotkeys main sends as not registered", () => {
     ]);
   });
 
+  it.each(["Ctrl", "Alt", "Ctrl + Shift", "Ctrl + Shift + Alt"])(
+    "names %j as a hotkey with only modifier keys, and logs that",
+    async (shortcut) => {
+      await registerOnFocus([trigger(shortcut), trigger("Shift + F5")]);
+
+      expect(registered()).toEqual(["Shift+F5"]);
+      expect(unregisteredLists()).toEqual([
+        [{ shortcut, reason: "only-modifiers" }],
+      ]);
+      expect(logger.history).toContain(
+        `error [Shortcuts] Hotkey "${shortcut}" has only modifier keys and will not be registered.`,
+      );
+      expect(logger.history).not.toContain("unknown key name");
+    },
+  );
+
   it("sends an empty list for a config whose hotkeys main all registers", async () => {
     await registerOnFocus([trigger("F5")]);
 
@@ -263,6 +280,20 @@ describe("the hotkeys main sends as not registered", () => {
       [],
       [{ shortcut: "Shift + F6", reason: "taken" }],
     ]);
+  });
+
+  it("adds a hotkey that Electron throws for, logs the error and registers the hotkeys after it", async () => {
+    globalShortcut.failing.add("F5");
+    await registerOnFocus([trigger("F5"), trigger("F6")]);
+
+    expect(registered()).toEqual(["F6"]);
+    expect(unregisteredLists()).toEqual([
+      [],
+      [{ shortcut: "F5", reason: "taken" }],
+    ]);
+    expect(logger.history).toContain(
+      'error [Shortcuts] Cannot register the hotkey "F5": Error processing argument at index 0, conversion failure from F5',
+    );
   });
 
   it("sends no new list when the game window becomes active again with the same hotkeys taken", async () => {

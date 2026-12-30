@@ -8,5 +8,11 @@ export type RequestSender = "main" | "appraiser" | "browser";
 /** The header that names the sender to main's /proxy route, which rejects a request without it. */
 export const SENDER_HEADER = "x-kalandra-proxy";
 
-/** The header of main's answer to a `browser` request that it did not send, because no browser is connected. */
+/**
+ * Why main sent a request to no other host: it forwards none like it, or, for a `browser` request, no browser is connected
+ * or the extension does not request the address.
+ */
+export type NotSentReason = "refused" | "no-browser" | "browser-refused";
+
+/** The header of main's own answer to a request that it did not send, with a `NotSentReason`. No answer of another host has it. */
 export const NOT_SENT_HEADER = "x-kalandra-not-sent";

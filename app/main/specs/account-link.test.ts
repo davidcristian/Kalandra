@@ -1,3 +1,5 @@
+import { once } from "node:events";
+import { connect } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type AccountAction,
@@ -10,7 +12,7 @@ import { Website, WebsiteError } from "../src/account/website";
 import { Logger } from "../src/RemoteLogger";
 import { FakeServer } from "./fake-server";
 import { FakeWebsite } from "./fake-website";
-import { get, getHeaders } from "./request";
+import { get, getHeaders, sendMethod } from "./request";
 
 vi.mock("electron", () => ({ net: {}, shell: {}, safeStorage: {}, app: {} }));
 
@@ -130,9 +132,11 @@ describe("the sign-in", () => {
 
   it("ignores an answer that belongs to no sign-in of the app", async () => {
     const answer = site.confirm(await openedPage());
-    const { origin, port } = new URL(answer);
+    const { origin, port, pathname, search } = new URL(answer);
     for (const wrong of [
       answer.replace(/state=.*/, "state=another"),
+      answer.replace(/state=.*/, `state=${"a".repeat(43)}`),
+      answer.replace(/state=.*/, `state=${"é".repeat(43)}`),
       answer.replace(/&state=.*/, ""),
       answer.replace(/code=[^&]*/, "code="),
       answer.replace("signed-in", "other"),
@@ -141,9 +145,31 @@ describe("the sign-in", () => {
       expect((await follow(wrong)).status).toBe(404);
     }
     expect((await get(Number(port), "//")).status).toBe(404);
+    const posted = await sendMethod(Number(port), "POST", pathname + search);
+    expect(posted.status).toBe(404);
     expect(link.state).toEqual(WAITING);
     expect(site.requests).toEqual([]);
     expect((await follow(answer)).status).toBe(302);
+    expect(link.state).toEqual(SIGNED_IN);
+  });
+
+  it("takes the answer only at its own address and port, and still waits after another one", async () => {
+    const answer = site.confirm(await openedPage());
+    const { port, pathname, search } = new URL(answer);
+    for (const host of [
+      `localhost:${port}`,
+      `[::1]:${port}`,
+      `site.example:${port}`,
+      `127.0.0.1:${Number(port) - 1}`,
+      "127.0.0.1",
+    ]) {
+      const reply = await get(Number(port), pathname + search, { host });
+      expect([host, reply.status]).toEqual([host, 404]);
+    }
+    expect(link.state).toEqual(WAITING);
+    expect(site.requests).toEqual([]);
+    expect((await follow(answer)).status).toBe(302);
+    expect(link.state).toEqual(SIGNED_IN);
   });
 
   it("waits no longer after the answer, so a code is used once", async () => {
@@ -170,11 +196,25 @@ describe("the sign-in", () => {
     '{"key":"x","account":{"number":"1"}}',
     "null",
     "<html>",
+    '{"key":"","account":{"number":1,"role":"Regular","mustAnswer":false}}',
+    '{"key":"two\\nlines","account":{"number":1,"role":"Regular","mustAnswer":false}}',
+    '{"key":"with space","account":{"number":1,"role":"Regular","mustAnswer":false}}',
+    '{"key":"x","account":{"number":1.5,"role":"Regular","mustAnswer":false}}',
+    `{"key":"x","account":{"number":1,"role":"${"R".repeat(51)}","mustAnswer":false}}`,
   ])("fails when the website answers %s", async (body) => {
     site.body = body;
     await signIn();
     expect(link.state).toEqual(FAILED);
     expect(stored).toBeNull();
+  });
+
+  it("logs no part of an answer that is no JSON, which can be the key", async () => {
+    site.body = "key-of-the-account";
+    await signIn();
+    expect(logger.history).toContain(
+      "error [Account] Cannot sign in: the website's answer is not JSON",
+    );
+    expect(logger.history).not.toContain("key-of");
   });
 
   it("fails when no browser opens, and does not wait then", async () => {
@@ -212,6 +252,30 @@ describe("the sign-in", () => {
     release();
     expect((await exchange).location).toBe(`${SITE}/connect/failed`);
     expect([link.state, stored, site.keys.size]).toEqual([SIGNED_OUT, null, 0]);
+  });
+
+  it("takes no answer that the browser finishes to send after the user cancelled", async () => {
+    const address = new URL(site.confirm(await openedPage()));
+    const socket = connect(Number(address.port), "127.0.0.1");
+    await once(socket, "connect");
+    let answer = "";
+    socket.on("data", (part: Buffer) => {
+      answer += part.toString();
+    });
+    const closed = once(socket, "close");
+    socket.write(
+      `GET ${address.pathname}${address.search} HTTP/1.1\r\nHost: ${address.host}\r\n`,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act("cancel");
+
+    socket.write("\r\n");
+    await closed;
+
+    expect(answer).toMatch(/^(?:HTTP\/1\.1 404 |$)/);
+    expect(link.state).toEqual(SIGNED_OUT);
+    expect(site.requests).toEqual([]);
+    expect(stored).toBeNull();
   });
 
   it("ends after 10 minutes without an answer", async () => {

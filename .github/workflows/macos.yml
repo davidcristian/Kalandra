@@ -20,8 +20,6 @@ concurrency:
 jobs:
   package:
     runs-on: macos-15
-    permissions:
-      contents: write
     env:
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
     steps:
@@ -49,8 +47,35 @@ jobs:
       run: |
         cat latest-mac.yml
         grep -qx "version: ${TAG#v}" latest-mac.yml
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: package-macos
+        path: |
+          ./app/main/dist/*.dmg
+          ./app/main/dist/*.dmg.blockmap
+          ./app/main/dist/latest*.yml
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+
+  # The only job here whose token can change a release, so it runs no npm code.
+  upload:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: package-macos
+        path: ./release
     - name: Add the files to the release
-      working-directory: ./app/main/dist
+      working-directory: ./release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: gh release upload "$TAG" ./*.dmg ./*.dmg.blockmap latest-mac.yml --clobber --repo "$GITHUB_REPOSITORY"
+        GH_REPO: ${{ github.repository }}
+      run: |
+        dmg="Kalandra-${TAG#v}-universal.dmg"
+        gh release upload "$TAG" "$dmg" "$dmg.blockmap" latest-mac.yml --clobber

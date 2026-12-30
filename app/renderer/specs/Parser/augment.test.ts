@@ -1,6 +1,7 @@
 import { present } from "@specs/present";
 import { init, Stat, StatBetter } from "@/assets/data";
 import { ItemCategory } from "@/parser";
+import { groupsOfOneAugment } from "@/parser/augment-groups";
 import { ParsedModifier } from "@/parser/advanced-mod-desc";
 import { ModifierType, StatCalculated } from "@/parser/modifiers";
 import { __testExports } from "@/parser/Parser";
@@ -152,6 +153,8 @@ describe("BFS", () => {
     [10, [10], [10]],
     [10, [], null],
     [40, [10, 20, 30], [20, 20]],
+    [70, [10], [10, 10, 10, 10, 10, 10, 10]],
+    [-25, [-25], [-25]],
   ])(
     "%#. should return valid combination for %o and %o",
     (target, options, expected) => {
@@ -174,15 +177,6 @@ describe("BFS", () => {
     });
   }
 
-  // A full search pushes once for each sequence of 1 to maxValues of the options
-  function fullSearchSize(options: number, maxValues: number): number {
-    let size = 0;
-    for (let length = 1; length <= maxValues; length++) {
-      size += options ** length;
-    }
-    return size;
-  }
-
   it("searches nothing when there are more than 8 options", () => {
     const combo = budgetedCombo(0);
     const result = __testExports.modifiedBfs(100, combo, Array(100).fill(0));
@@ -190,11 +184,48 @@ describe("BFS", () => {
     expect(result).toHaveLength(0);
   });
 
-  it("stops at 7 values when no combination reaches the target", () => {
-    const combo = budgetedCombo(fullSearchSize(4, 7));
-    const result = __testExports.modifiedBfs(15.5, combo, Array(4).fill(1));
+  it.each([[[3, 2, 1]], [[3, 0]], [[3, -2]]])(
+    "searches nothing when 7 of the smallest of %o stay below the target",
+    (options) => {
+      const combo = budgetedCombo(0);
+      const result = __testExports.modifiedBfs(15.5, combo, options);
 
-    expect(result).toHaveLength(0);
+      expect(result).toHaveLength(0);
+    },
+  );
+});
+
+describe("groupsOfOneAugment", () => {
+  beforeEach(async () => {
+    setupTests();
+    await init("en");
+  });
+
+  it("joins only the stats of one augment, the largest group first", () => {
+    // The first three are those of the Rune of Foundations
+    const refs = [
+      "# to Armour",
+      "# to Evasion Rating",
+      "# to maximum Energy Shield",
+      "#% increased Light Radius",
+      "#% to Fire Resistance",
+    ];
+    const stats = refs.map((ref) => makeCalcStat(ref, 1, ModifierType.Augment));
+
+    const groups = groupsOfOneAugment(stats).map((group) =>
+      group.map(({ stat }) => refs.indexOf(stat.ref)),
+    );
+
+    expect(groups).toEqual([
+      [0, 1, 2],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [0],
+      [1],
+      [2],
+      [4],
+    ]);
   });
 });
 
@@ -406,16 +437,45 @@ describe("applyAugmentSockets", () => {
     expect(item.augmentSockets.empty).toEqual(0);
     expect(item.augmentSockets.current).toEqual(2);
     expect(item.augmentSockets.normal).toEqual(2);
-    expect(
-      item.augmentSockets.augments.some(
-        (i) => i?.refName === "Idol of the Martyr",
+    expect(item.augmentSockets.augments.map((i) => i?.refName)).toEqual([
+      "Idol of the Martyr",
+      "Lesser Inspiration Rune",
+    ]);
+  });
+
+  it("finds an augment of two stats once", () => {
+    const item = createTestItem();
+    item.category = ItemCategory.Bow;
+    item.augmentSockets = {
+      empty: 0,
+      current: 2,
+      normal: 2,
+      augments: [null, null],
+    };
+    item.statsByType = [
+      makeCalcStat(
+        "Targets can be affected by # of your Poisons at the same time",
+        1,
+        ModifierType.Augment,
       ),
-    ).toBeTruthy();
-    expect(
-      item.augmentSockets.augments.some(
-        (i) => i?.refName === "Lesser Inspiration Rune",
+      makeCalcStat(
+        "Poisons you inflict deal Damage #% faster",
+        -10,
+        ModifierType.Augment,
       ),
-    ).toBeTruthy();
+    ];
+    item.newMods = [
+      {
+        info: { type: ModifierType.Augment, tags: [] },
+        stats: item.statsByType.map(({ sources }) => sources[0].stat),
+      },
+    ];
+
+    __testExports.applyAugmentSockets(item);
+
+    expect(
+      item.augmentSockets.augments.map((augment) => augment?.refName ?? null),
+    ).toEqual(["Idol of Thruldana", null]);
   });
 
   it("should handle bonded mods", () => {

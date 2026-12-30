@@ -66,6 +66,18 @@ it("stores nothing when the system cannot encrypt it", async () => {
   expect(await store().load()).toBe("sample-key");
 });
 
+it.each(["", "two\nlines", "with space", "k".repeat(201)])(
+  "has no key when the file holds %j, which has not the form of one",
+  async (text) => {
+    await store().save(text);
+    expect(await store().load()).toBeNull();
+    expect(logger.history).toContain(
+      "error [Account] Cannot use the key of the account: the file does not hold a key",
+    );
+    expect(logger.history).not.toContain("lines");
+  },
+);
+
 it("has no key when the file cannot be read or is of another computer", async () => {
   fs.mkdirSync(file, { recursive: true });
   expect(await store().load()).toBeNull();

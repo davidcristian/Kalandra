@@ -5,10 +5,11 @@ import { Host } from "../src/app/host.ts";
 import { AddressError } from "../src/trade-site.ts";
 import { EXTENSION_ID } from "@ipc/browser-link";
 import { createHash } from "node:crypto";
+import { buildFor, manifestOf } from "../manifest.ts";
 
-const manifest = JSON.parse(
-  readFileSync(path.resolve(import.meta.dirname, "../manifest.json"), "utf8"),
-) as {
+const read = (file: string) =>
+  readFileSync(path.resolve(import.meta.dirname, "..", file), "utf8");
+const manifest = JSON.parse(read("manifest.json")) as {
   key: string;
   host_permissions: string[];
   permissions: string[];
@@ -28,13 +29,10 @@ describe("the manifest", () => {
     ]);
   });
 
-  it("runs its script only on the stash page of the website and of its test site", () => {
+  it("runs its script only on the stash page of the website", () => {
     const [script, ...others] = manifest.content_scripts;
     expect(others).toEqual([]);
-    expect(script.matches).toEqual([
-      "https://kalandra.ashoal.com/stash*",
-      "https://dev-kalandra.ashoal.com/stash*",
-    ]);
+    expect(script.matches).toEqual(["https://kalandra.ashoal.com/stash*"]);
   });
 
   it("gives the extension the ID that the app expects", () => {
@@ -46,6 +44,59 @@ describe("the manifest", () => {
       String.fromCharCode(97 + parseInt(digit, 16)),
     );
     expect(id.join("")).toBe(EXTENSION_ID);
+  });
+});
+
+describe("the two builds", () => {
+  const { scripts } = JSON.parse(read("package.json")) as {
+    scripts: Record<string, string>;
+  };
+  /** Returns the build of a script in package.json. */
+  const buildOf = (script: string) => {
+    const [node, file, ...args] = scripts[script].split(" ");
+    expect([node, file]).toEqual(["node", "build.ts"]);
+    return buildFor(args);
+  };
+
+  it("adds only the version to the manifest of the released one", () => {
+    const build = buildOf("build");
+    expect(build.folder).toBe("dist");
+    const built = manifestOf(build, manifest, "1.2.3");
+    expect(built).toEqual({ ...manifest, version: "1.2.3" });
+  });
+
+  it("adds the test site too for development, in a folder of its own", () => {
+    const build = buildOf("build:dev");
+    expect(build.folder).toBe("dist-dev");
+    const { content_scripts: built, ...others } = manifestOf(
+      build,
+      manifest,
+      "1.2.3",
+    );
+    const { content_scripts: own, ...known } = manifest;
+    expect(others).toEqual({ ...known, version: "1.2.3" });
+    expect(built).toEqual([
+      {
+        ...own[0],
+        matches: [
+          "https://kalandra.ashoal.com/stash*",
+          "https://dev-kalandra.ashoal.com/stash*",
+        ],
+      },
+    ]);
+  });
+
+  it("puts the released one into the zip of a release", () => {
+    const workflow = read("../.github/workflows/main.yml").replaceAll("\r", "");
+    const steps = [
+      ...workflow.matchAll(
+        /^ {4}- run: (.+)\n {6}working-directory: \.\/(extension.*)$/gm,
+      ),
+    ].map(([, command, folder]) => [folder, command]);
+    expect(steps).toContainEqual(["extension", "npm run build"]);
+    const zip = "zip -r -X ../Kalandra-Extension.zip .";
+    expect(steps).toContainEqual(["extension/dist", zip]);
+    expect(workflow).not.toMatch(/build:dev|build\.ts|dist-dev/);
   });
 });
 

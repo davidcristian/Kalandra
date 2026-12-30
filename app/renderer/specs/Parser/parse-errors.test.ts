@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
+import { LONGEST_ITEM_TEXT } from "@/parser/item-text-limits";
 import type { Config } from "@/web/Config";
 import { setupTests } from "@specs/vitest.setup";
 import { DePlatedVestments, JaArrayedFocus, NormalItem } from "./items";
@@ -47,6 +48,10 @@ describe("parseClipboard on text it cannot price check", () => {
     ["an empty clipboard", ""],
     ["a blank line", "\n"],
     ["one line of text", "Hello there"],
+    [
+      "an item text above the longest length",
+      `${NormalItem.rawText}--------\n`.padEnd(LONGEST_ITEM_TEXT + 1, "x"),
+    ],
   ])("returns item.parse_error and logs the error for %s", (_, text) => {
     expect(parseError(text)).toBe("item.parse_error");
     expect(failed.at(-1)?.[0]).toBe("Cannot parse the item text:");

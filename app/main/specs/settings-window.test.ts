@@ -1,16 +1,23 @@
+import type { IncomingHttpHeaders } from "node:http";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Logger } from "../src/RemoteLogger";
+import { RunKey } from "../src/run-key";
 import { SettingsWindow } from "../src/windowing/SettingsWindow";
+import { FakeHeaders } from "./fake-headers";
 import { FakeServer } from "./fake-server";
 
 type OpenHandler = (details: { url: string }) => { action: string };
+type Navigate = (event: { preventDefault: () => void }, url: string) => void;
 
 /** A window on the fake desktop. */
 interface DesktopWindow {
   url: string;
+  /** The headers that the load of the page sends. */
+  headers: IncomingHttpHeaders;
   shown: number;
   minimized: boolean;
   openLink: OpenHandler;
+  navigate: Navigate;
   emit: (event: string) => boolean;
 }
 
@@ -20,6 +27,7 @@ const desktop = vi.hoisted(() => ({
   opened: [] as string[],
   keepsRunning: false,
   failure: null as Error | null,
+  session: null as FakeHeaders | null,
 }));
 
 vi.mock("electron", async () => {
@@ -37,13 +45,20 @@ vi.mock("electron", async () => {
     },
     BrowserWindow: class extends EventEmitter {
       url = "";
+      headers: IncomingHttpHeaders = {};
       shown = 0;
       minimized = false;
       openLink: OpenHandler = () => ({ action: "allow" });
+      navigate: Navigate = () => undefined;
       webContents = {
         setWindowOpenHandler: (handler: OpenHandler) => {
           this.openLink = handler;
         },
+        on: (_event: "will-navigate", listener: Navigate) => {
+          this.navigate = listener;
+        },
+        getURL: () => this.url,
+        session: desktop.session,
       };
 
       constructor() {
@@ -68,6 +83,7 @@ vi.mock("electron", async () => {
       async loadURL(url: string) {
         if (desktop.failure) throw desktop.failure;
         this.url = url;
+        this.headers = desktop.session?.sentTo(url, "window") ?? {};
       }
     },
   };
@@ -77,9 +93,16 @@ const PAGE = "http://localhost:4321/index.html";
 
 function createWindow(pageUrl?: string) {
   const logger = new Logger(new FakeServer());
-  const settings = new SettingsWindow(logger);
+  const runKey = new RunKey();
+  const settings = new SettingsWindow(logger, runKey);
   settings.pageUrl = pageUrl;
-  return { logger, settings };
+  return { logger, runKey, settings };
+}
+
+// The fakes answer at once, so two ticks later the page has loaded or failed to
+async function loadEnded() {
+  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setImmediate(resolve));
 }
 
 beforeEach(() => {
@@ -88,11 +111,13 @@ beforeEach(() => {
   desktop.opened = [];
   desktop.keepsRunning = false;
   desktop.failure = null;
+  desktop.session = new FakeHeaders();
 });
 
 describe("SettingsWindow", () => {
-  it("shows only the settings of the page, once they are drawn", () => {
+  it("shows only the settings of the page, once they are drawn", async () => {
     createWindow(PAGE).settings.open();
+    await loadEnded();
 
     const [window] = desktop.windows;
     expect(window.url).toBe(`${PAGE}#settings`);
@@ -100,6 +125,20 @@ describe("SettingsWindow", () => {
     window.emit("ready-to-show");
     expect(window.shown).toBe(1);
   });
+
+  it.each([PAGE, "http://localhost:5173"])(
+    "sends the key of the run when it loads %s, and to no other port",
+    async (address) => {
+      const { runKey, settings } = createWindow(address);
+      settings.open();
+      await loadEnded();
+
+      const [{ headers }] = desktop.windows;
+      expect(runKey.isIn(headers)).toBe(true);
+      const other = desktop.session?.sentTo("http://localhost:1/", "window");
+      expect(runKey.isIn(other ?? {})).toBe(false);
+    },
+  );
 
   it("opens nothing before the server listens", () => {
     createWindow().settings.open();
@@ -130,6 +169,35 @@ describe("SettingsWindow", () => {
     expect(desktop.opened).toEqual(["https://a.example/"]);
   });
 
+  it("keeps its page from loading another site", async () => {
+    const { logger, settings } = createWindow(PAGE);
+    settings.open();
+    await loadEnded();
+    const prevented: string[] = [];
+    for (const url of [`${PAGE}#settings`, "https://a.example/page"]) {
+      const event = { preventDefault: () => prevented.push(url) };
+      desktop.windows[0].navigate(event, url);
+    }
+
+    expect(prevented).toEqual(["https://a.example/page"]);
+    expect(logger.history).toContain(
+      "warn [Settings] Kept the page from loading another site (https://a.example)\n",
+    );
+  });
+
+  it("opens no address that is not a web address", () => {
+    const { logger, settings } = createWindow(PAGE);
+    settings.open();
+
+    const answer = desktop.windows[0].openLink({ url: "ms-settings:privacy" });
+
+    expect(answer).toEqual({ action: "deny" });
+    expect(desktop.opened).toEqual([]);
+    expect(logger.history).toContain(
+      "warn [Settings] Did not open a link that is not a web address (ms-settings:)\n",
+    );
+  });
+
   it("leaves the app running when it was the only window", () => {
     createWindow(PAGE);
     expect(desktop.keepsRunning).toBe(true);
@@ -140,7 +208,7 @@ describe("SettingsWindow", () => {
     desktop.failure = new Error("ERR_CONNECTION_REFUSED");
 
     settings.open();
-    await new Promise((resolve) => setImmediate(resolve));
+    await loadEnded();
 
     expect(logger.history).toContain(
       "error [Settings] Cannot load the page: ERR_CONNECTION_REFUSED",

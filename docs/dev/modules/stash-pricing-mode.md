@@ -79,7 +79,9 @@ picked the item up, although `ButtonShield` covered the button.
    the game: only a hook on the mouse could stop both.
    For a press of a controller (`at` is set) it first puts the mouse on the item with `CursorMover`, after the game has the focus.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and the area the cursor was in. `copied()` drops the text when
-   that area is not inside the item, since it can be another item's, and the box shows a warning sign.
+   that area is not inside the item, since it can be another item's, and the box shows a warning sign. After an error in a
+   copy, main logs `error [ItemCopier] Cannot copy an item: <message>`, gives the overlay the focus back, sends null and the
+   corner of the screen as the area, and then copies the next item.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue. The file loads
    when the items show, and a click waits up to 5 seconds for its first download, so an item in it is never searched.
 
@@ -134,5 +136,5 @@ items that wait can then be clicked again. `PricingBoxes.vue` draws the boxes.
 
 **Tests.** `picture-items.test.ts` reads crops of the two screenshots, `ritual-grid.test.ts` those of a Ritual, `picture-pricer.test.ts` prices real item texts with a fake
 search, `ritual-clicks.test.ts` corrects the boxes of a Ritual, `use-spot-prices.test.ts` clicks without a picture, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
-click, and `item-copier.test.ts` in main the order of a copy. Whether the game sees the cursor in time needs the game. On 2026-12-23
+click, and `item-copier.test.ts` in main the order of a copy and the copy after one that fails. Whether the game sees the cursor in time needs the game. On 2026-12-23
 the maintainer priced items in the window of a Ritual there.

@@ -35,8 +35,8 @@ vi.mock("electron", async () => {
   };
 });
 
-const THEIRS = '{"configVersion":37}';
-const OURS = '{"configVersion":63}';
+const THEIRS = '{"configVersion":37,"widgets":[]}';
+const OURS = '{"configVersion":63,"widgets":[]}';
 const routes: HttpRoutes = new EventEmitter<{
   request: [IncomingMessage, ServerResponse];
 }>();
@@ -126,6 +126,7 @@ describe("POST /config/import", () => {
   it.each([
     ["is missing", null],
     ["is cut short", '{"configVersion":'],
+    ["has no widgets", '{"configVersion":37}'],
   ])("returns 500 and logs the reason when the file %s", async (_, text) => {
     write(inOurs("config.json"), OURS);
     if (text !== null) write(inTheirs("config.json"), text);

@@ -1,6 +1,6 @@
 # Lint & Format runs on every push. tools/scripts/ci_paths.py picks the other jobs from the changed paths. Every job runs
-# when there is no diff to read, when a path matches no rule there, or when the Changed paths job fails, since GitHub
-# counts a skipped job as passed.
+# when there is no diff to read, when tools/scripts/ changed, when a path matches no rule there, or when the Changed
+# paths job fails, since GitHub counts a skipped job as passed.
 on:
   push:
     branches:
@@ -19,12 +19,13 @@ on:
 permissions:
   contents: read
 
-# A job runs on the runners whose labels the repository variable CI_RUNS_ON lists as JSON, and on GitHub's ubuntu
-# runners when the variable is empty or Dependabot started the run.
+# For a push and for a pull request from a branch of this repository, a job runs on the runners whose labels the
+# repository variable CI_RUNS_ON lists as JSON. Every other run, one that Dependabot started, one for a pull request
+# that Dependabot opened, and a run without the variable use GitHub's ubuntu runners.
 jobs:
   changes:
     name: Changed paths
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     outputs:
       renderer: ${{ steps.paths.outputs.renderer }}
       main: ${{ steps.paths.outputs.main }}
@@ -55,16 +56,18 @@ jobs:
           range="$BEFORE..HEAD"
         fi
         # --no-renames lists a moved file under its old and its new path, so the jobs of its old folder run too.
-        if [ "$ALL_JOBS" != "true" ] && [ -n "$range" ] && git diff --name-only --no-renames "$range" > changed.txt; then
+        # A change in tools/scripts/ runs every job without a call of ci_paths.py, which can be part of the change.
+        if [ "$ALL_JOBS" != "true" ] && [ -n "$range" ] && git diff --name-only --no-renames "$range" > changed.txt \
+          && git diff --quiet "$range" -- tools/scripts; then
           cat changed.txt
           python3 tools/scripts/ci_paths.py < changed.txt | tee -a "$GITHUB_OUTPUT"
         else
-          echo "No diff range to read, or the caller asked for every job, so every job runs"
+          echo "The caller asked for every job, there is no diff to read, or tools/scripts/ changed, so every job runs"
           printf 'renderer=true\nmain=true\nprice_service=true\nscripts=true\ndocs=true\ngamedata=true\nextension=true\n' >> "$GITHUB_OUTPUT"
         fi
   lint-and-format:
     name: Lint & Format
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -92,7 +95,7 @@ jobs:
     name: Tests
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.renderer == 'true' || needs.changes.outputs.main == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -119,7 +122,7 @@ jobs:
     name: Extension
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.extension == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -142,7 +145,7 @@ jobs:
     name: Price service
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.price_service == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -159,7 +162,7 @@ jobs:
     name: Scripts
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.scripts == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -176,7 +179,7 @@ jobs:
     name: Docs
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
@@ -192,7 +195,7 @@ jobs:
     name: Data tool
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.gamedata == 'true') }}
-    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    runs-on: ${{ fromJSON(github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:

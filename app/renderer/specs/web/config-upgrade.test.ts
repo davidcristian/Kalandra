@@ -1318,6 +1318,18 @@ describe("initConfig", () => {
     },
   );
 
+  it("loads a config with a language without data, a null widget and a padded window title", async () => {
+    const saved = Object.assign(asSaved(actual.defaultConfig()), {
+      language: "th",
+      windowTitle: " Path of Exile 2 ",
+    });
+    Object.assign(saved, { widgets: [null, ...saved.widgets] });
+
+    const { loaded } = await load(saved);
+
+    expect(loaded).toEqual(asSaved(actual.defaultConfig()));
+  });
+
   // The < 4 step, most later ones and the code that runs on every load read the price check
   it.each([...VERSIONS, CURRENT])(
     "adds the default price check widget to a version %i config without one, and logs it",
@@ -1424,19 +1436,42 @@ describe("initConfig", () => {
   });
 
   // defaultConfig() has no map check widget, which the steps below version 7 read
-  it("still stops at a version 2 config without a map check widget", async () => {
+  it("gives a version 2 config without a map check widget an item check without a mark", async () => {
     const config = readSaved(2);
     config.widgets = config.widgets.filter((w) => w.wmType !== "map-check");
 
-    await expect(load(config)).rejects.toThrow(TypeError);
+    const { loaded, warnings } = await load(config);
+
+    expect(warnings).toEqual([
+      "[config] Added the default widgets that the saved config lacks: map-check",
+    ]);
+    expect(marksOf(loaded)).toEqual([]);
+    expect(singleWidgetsNotOnce(loaded)).toEqual([]);
+    expect(configShapeDifferences(loaded, actual.defaultConfig())).toEqual([]);
   });
 
-  // defaultConfig() has no Delve grid widget, which the < 16 step reads
-  it("still stops at a version 15 config without a Delve grid widget", async () => {
-    const config = readSaved(16);
-    config.configVersion = 15;
-    config.widgets = config.widgets.filter((w) => w.wmType !== "delve-grid");
+  // defaultConfig() has no Delve grid widget, which the < 16 step reads and the < 41 step removes
+  it.each([3, 6, 15])(
+    "loads a version %i config without a Delve grid widget as one that has it",
+    async (version) => {
+      const config = readSaved(version === 15 ? 16 : 2);
+      if (version !== 15) runSteps(config, version);
+      config.configVersion = version;
+      const without = asSaved(config);
+      without.widgets = without.widgets.filter(
+        (w) => w.wmType !== "delve-grid",
+      );
+      const withoutIds = ({ widgets, ...rest }: Config) => ({
+        ...rest,
+        widgets: widgets.map((widget) => ({ ...widget, wmId: 0 })),
+      });
 
-    await expect(load(config)).rejects.toThrow(TypeError);
-  });
+      const { loaded, warnings } = await load(without);
+
+      expect(warnings).toEqual([
+        "[config] Added the default widgets that the saved config lacks: delve-grid",
+      ]);
+      expect(withoutIds(loaded)).toEqual(withoutIds(upgrade(config)));
+    },
+  );
 });

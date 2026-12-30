@@ -1,0 +1,38 @@
+name: Reviews
+
+# For a pull request from a fork, GitHub starts the events of a review with a token that can only read. A schedule runs
+# the workflow and the script of `master` with a token that can hide a review.
+on:
+  schedule:
+    # Not at the full hour, when GitHub starts schedules late
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs at the same time could post two warnings under one pull request.
+concurrency:
+  group: reviews
+  cancel-in-progress: false
+
+jobs:
+  hide-commands:
+    name: Hide commands
+    # A run by hand can name another branch.
+    if: github.ref == 'refs/heads/master'
+    # Never a runner of CI_RUNS_ON, since anyone can write what this job reads.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # The time of the last run
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/scripts/hidereviews.py "$GITHUB_REPOSITORY"

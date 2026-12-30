@@ -2,7 +2,7 @@
 
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
-import { searchWait } from "@/web/stash-prices/search-hold";
+import { searchWait, turnWait } from "@/web/stash-prices/search-hold";
 import { PACE_MS } from "@/web/stash-prices/search-queue";
 import { isCount, isRecord, list } from "./json.ts";
 import type { TradeKind } from "./trade-site.ts";
@@ -11,14 +11,17 @@ const KEY = "limits";
 const LIMITS = {
   search: RATE_LIMIT_RULES.SEARCH,
   fetch: RATE_LIMIT_RULES.FETCH,
+  // Only the app sends these, through its connection
+  exchange: RATE_LIMIT_RULES.EXCHANGE,
 } as const;
 type Kind = keyof typeof LIMITS;
 
-/** Returns the limits that the extension's own requests of a kind wait for, or null when it sends none. */
+/** Returns the limits that the requests of a kind wait for, or null for an address that the extension does not request. */
 export function countedLimits(
   kind: TradeKind | null,
 ): (typeof LIMITS)[Kind] | null {
   if (kind === "SEARCH") return LIMITS.search;
+  if (kind === "EXCHANGE") return LIMITS.exchange;
   return kind === "FETCH" ? LIMITS.fetch : null;
 }
 
@@ -50,12 +53,12 @@ export class BlockedError extends Error {
 
 let nextSearchAt = 0;
 
-/** Returns when the trade site ends a restriction of these requests, or null without one. */
+/** Returns when the trade site ends a restriction of these requests, as a whole number, or null without one. */
 export function blockedUntil(kind: Kind): number | null {
   const ends = [...LIMITS[kind]].flatMap(
     ({ restriction }) => restriction.value?.releasedAt ?? [],
   );
-  return ends.length > 0 ? Math.max(...ends) : null;
+  return ends.length > 0 ? Math.ceil(Math.max(...ends)) : null;
 }
 
 async function sleep(ms: number, signal: AbortSignal): Promise<void> {
@@ -75,7 +78,8 @@ async function sleep(ms: number, signal: AbortSignal): Promise<void> {
 async function waitFor(wait: () => number, job: Job) {
   job.signal.throwIfAborted();
   for (let ms = wait(); ms > 0; ms = wait()) {
-    const until = Date.now() + ms;
+    // The site can name a part of a millisecond, and the page reads only whole numbers
+    const until = Math.ceil(Date.now() + ms);
     if (ms > LONGEST_WAIT_MS) throw new BlockedError(until);
     if (ms >= SHORTEST_WAIT_MS) job.waits(until);
     await sleep(ms, job.signal);
@@ -88,9 +92,9 @@ export async function searchTurn(job: Job): Promise<void> {
   nextSearchAt = Date.now() + PACE_MS;
 }
 
-/** Waits until a fetch can go out. */
+/** Waits until a fetch can go out, and leaves as many free as `searchTurn()` does. */
 export async function fetchTurn(job: Job): Promise<void> {
-  await waitFor(() => RateLimiter.estimateTime(1, LIMITS.fetch), job);
+  await waitFor(() => turnWait(LIMITS.fetch), job);
 }
 
 /** One limiter as it is stored. */
@@ -102,6 +106,12 @@ interface Saved {
   blockedUntil: number | null;
 }
 
+/** Returns saved times as whole numbers, without the values that are no time. An older version stored fractions. */
+const readTimes = (values: unknown[]): number[] =>
+  values
+    .filter((value): value is number => Number.isFinite(value))
+    .map((time) => Math.ceil(time));
+
 function readSaved(value: unknown): Saved | null {
   if (!isRecord(value)) return null;
   const { max, window, blockedUntil } = value;
@@ -109,8 +119,8 @@ function readSaved(value: unknown): Saved | null {
   return {
     max,
     window,
-    releases: list(value.releases).filter(isCount),
-    blockedUntil: isCount(blockedUntil) ? blockedUntil : null,
+    releases: readTimes(list(value.releases)),
+    blockedUntil: readTimes([blockedUntil])[0] ?? null,
   };
 }
 
@@ -122,8 +132,10 @@ export async function saveLimits(): Promise<void> {
       ({ max, window, stack, restriction }): Saved => ({
         max,
         window,
-        releases: stack.map(({ releasedAt }) => releasedAt),
-        blockedUntil: restriction.value?.releasedAt ?? null,
+        releases: stack.map(({ releasedAt }) => Math.ceil(releasedAt)),
+        blockedUntil: restriction.value
+          ? Math.ceil(restriction.value.releasedAt)
+          : null,
       }),
     ),
   ]);

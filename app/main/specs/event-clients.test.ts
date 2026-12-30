@@ -14,12 +14,14 @@ import type { IpcEvent, UpdateInfo } from "../../ipc/types";
 import { Logger } from "../src/RemoteLogger";
 import {
   onEventAnyClient,
+  runKey,
   sendEventTo,
   server,
   startServer,
 } from "../src/server";
 import { SETTINGS_EVENTS } from "../../ipc/settings-window";
 import { FakeServer } from "./fake-server";
+import { keyOfWindows } from "./fake-headers";
 import { EventClient } from "./request";
 
 vi.mock("electron", async () => {
@@ -31,7 +33,7 @@ vi.mock("electron", async () => {
 });
 
 const OVERLAY_USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) kalandra/1.2.3 Chrome/138.0.7204.235 Electron/37.4.0 Safari/537.36";
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) kalandra/1.2.3 Chrome/138.0.7204.235 Electron/37.4.0 Safari/537.36 kalandra-overlay";
 
 const logger = new Logger(new FakeServer());
 const overlay = { focus: { game: false, overlay: false } };
@@ -42,6 +44,8 @@ const account: { state: AccountState } = { state: { status: "waiting" } };
 const opened: EventClient[] = [];
 const usedRecentlyWaiters: Array<(isOverlay: boolean) => void> = [];
 let port = 0;
+/** The key of the run. */
+let key = "";
 
 beforeAll(async () => {
   logger.write("info [test] an entry written before the page connects");
@@ -55,6 +59,7 @@ beforeAll(async () => {
     browserLink,
     account,
   ));
+  key = keyOfWindows(runKey);
   onEventAnyClient("CLIENT->MAIN::used-recently", (e) => {
     for (const resolve of usedRecentlyWaiters.splice(0)) resolve(e.isOverlay);
   });
@@ -75,7 +80,7 @@ async function connect(
   userAgent?: string,
   urlPath?: string,
 ): Promise<EventClient> {
-  const client = await EventClient.open(port, userAgent, urlPath);
+  const client = await EventClient.open(port, key, userAgent, urlPath);
   opened.push(client);
   await client.next();
   await client.next();
@@ -100,7 +105,7 @@ const action = (target: string): IpcEvent => ({
 describe("a new /events client", () => {
   it("receives main's log history, then the updater state, the browser link, the account and the focus current when it connects", async () => {
     overlay.focus = { game: true, overlay: false };
-    const client = await EventClient.open(port);
+    const client = await EventClient.open(port, key);
     opened.push(client);
 
     expect(await client.next()).toEqual({

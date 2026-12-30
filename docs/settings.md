@@ -226,6 +226,7 @@ Right-click the Kalandra icon in the system tray (the menu bar on macOS) for the
 | Item | What it does |
 | --- | --- |
 | **Settings** | Opens the settings in a window of their own, also while Path of Exile 2 is not running. |
-| **Open in Browser** | Opens Kalandra's page in your default web browser, at `http://localhost` and the port of Kalandra's local server, or at the single network address that `--listen` sets as its host. See [Command-line options](/cmd-flags). The price check then opens in that page until the overlay has the focus again, as [The price check opens in a browser page](/nothing-happens#the-price-check-opens-in-a-browser-page) explains. |
+| **Open in Browser** | Opens Kalandra's page in your default web browser, at `http://127.0.0.1` and the port of Kalandra's local server, or at the single network address that `--listen` sets as its host. That browser can then use the page until it closes or Kalandra restarts. See [Command-line options](/cmd-flags). The price check then opens in that page until the overlay has the focus again, as [The price check opens in a browser page](/nothing-happens#the-price-check-opens-in-a-browser-page) explains. |
+| **Copy Link** | Copies a link that opens the page in another browser. It works once, within 10 minutes. When `--listen` opens the page to your network, it lists each address of this computer, and a click copies the link at that address. See [Command-line options](/cmd-flags). |
 | **Open config folder** | Opens the `apt-data` folder that holds `config.json`. |
 | **Quit** | Closes Kalandra. |

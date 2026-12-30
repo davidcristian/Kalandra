@@ -27,8 +27,8 @@ The entry, the server and the app services, in `app/main/src/`:
   the `/config` route and the `/events` connection handler, listens and returns the address, and `eventPipe`, the
   `ServerEvents` pair of `onEventAnyClient(name, cb)` and `sendEventTo(target, event)`. A class that sends or handles
   messages takes `ServerEvents` in its constructor rather than importing `server.ts`. Every HTTP route listens on
-  `httpRoutes`, never on `server`: `server` passes a request on only when `isAllowedRequest()` accepts it, and returns
-  403 otherwise. Each response it passes on has the page's `Content-Security-Policy` header from
+  `httpRoutes`, never on `server`: `server` passes a request on only when `isAllowedRequest()` accepts it and it has the
+  key of `runKey` or needs none, and returns 403 otherwise. Each response it passes on has the page's `Content-Security-Policy` header from
   `app/renderer/content-security-policy.ts`. `addFileUploadRoutes()` and `HttpProxy` take `httpRoutes`. The static route
   answers every path the other routes do not, so no request is left without a response. The target `"broadcast"` sends
   to every client, and `"last-active"` to the last active client: the one that connected or sent
@@ -36,16 +36,16 @@ The entry, the server and the app services, in `app/main/src/`:
   `isOverlay` true for the overlay window, by its User-Agent, and false for a browser. A new client receives the log
   history, the current updater state, which the first update check can change after the page reads `GET /config`, and
   the current focus (`OverlayWindow.focus`), which a reloaded page would otherwise wait for. An `OVERLAY->MAIN::`
-  message is ignored and logged unless the client's WebSocket upgrade request has `Electron` in its User-Agent, as the
-  overlay window's does. A message that is not JSON, has no string `name` or names an event without a handler is ignored
+  message is ignored and logged unless the User-Agent of the client's WebSocket upgrade request ends in `kalandra-overlay`, which
+  `nameOverlayWindow()` in `user-agent.ts` adds for the overlay window's page alone, not for a web view in it. A message that is not JSON, has no string `name`, names an event without a reader or a handler, or has a payload that its reader in `client-events.ts` does not accept ([ipc.md](ipc.md#invariants)) is ignored
   with a `warn [server]` line, and a handler that throws is logged. It passes on a `client-log-event` only from the
   client `clientLogWriter()` returns, because every page parses the game log and sends the same entries. The routes and
   the policy are in [architecture.md](../architecture.md#the-boundary-between-the-processes).
 - `client-log-writer.ts`: `clientLogWriter(clients, isOverlay, lastActive)` returns the newest overlay window, or
   `lastActive` when no overlay window is connected.
-- `request-origin.ts`: `isAllowedRequest(headers, isWebSocket)` accepts a `Host` that is `localhost` or an IP
-  address, and an `Origin` that matches it with the `http:` scheme; a WebSocket must send `Origin`, plain HTTP may
-  leave it out ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
+- `request-origin.ts`: `isAllowedRequest(headers, isWebSocket)` accepts a `Host` that is `localhost` or an IP address, and an `Origin` that matches it with the `http:` scheme; a WebSocket must send `Origin`, plain HTTP may leave it out ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
+- `run-key.ts`: `RunKey` makes the random key of the run. `isIn(headers)` finds it in the header `x-kalandra-run` or the protocols of a WebSocket, `giveTo(session, pageUrl)` adds it to the requests of main's windows, and `createLinkPath(lifetimeMs)` returns the path of a link, `/open-page?code=...`, that gives it to one browser, by default within 10 minutes (`LINK_LIFETIME_MS`). `needsKey(req, hasOwnRoute)` returns false only for a `GET` or `HEAD` of a page file and for a link.
+- `network-link.ts`: `pageAddresses(address)` returns the page's addresses for the tray menu, this computer first. `printNetworkLink(address, runKey)` prints a link without a time limit to the standard output when the server listens on an address of the network, with a line for each such address of the computer. It is not in the log, which every page gets.
 - `served-file.ts`: `sendFile(res, folder, urlPath)` streams a file for the static route and `GET /uploads/`, and
   returns 404 for a missing file or a path outside the folder, such as one with `..` segments, which Node passes on
   in `req.url` as sent. `resolveInside()` checks the path with the platform's `path` module, or one a test passes.
@@ -55,15 +55,15 @@ The entry, the server and the app services, in `app/main/src/`:
   listens on `address`, and after an error such as `EADDRINUSE` or `EADDRNOTAVAIL` passes the error to `onFallback` and
   listens on `fallback`. It resolves the address it listens on, and rejects when `address` is `fallback`.
   `startServer()` passes the defaults as `fallback` and logs the error. `pageUrl(address)` returns the page's address
-  for a browser: `localhost` for `127.0.0.1`, `0.0.0.0` and `::`, else the address, an IPv6 one in brackets.
+  for a browser: the Vite dev server in a dev run, `loopbackUrl(address)` for `127.0.0.1`, `0.0.0.0` and `::`, else the address, an IPv6 one in brackets. `loopbackUrl()` names `127.0.0.1`, or `[::1]` for an IPv6 host, and never `localhost`: in Electron 44 a page at `http://localhost:<port>` came from a second program that listened on `[::1]` with the same port.
 - `proxy.ts`: `HttpProxy` forwards `/proxy/<host>/<path>` for the hosts in `PROXY_HOSTS`: the nine official trade sites, `pathofexile2.com`
   (`official: true`) and `kalandra.ashoal.com`. `isTradeSiteUrl(url)` returns whether a URL is an `https:` address on an
-  official trade site. It returns 403 for a request without the `x-kalandra-proxy` header, which `Host.proxy()` sends
+  official trade site. It returns 403 for a `GET` or `POST` whose path, after `..` is resolved, does not start with the path of its list entry or has an encoded slash, which the host could read as one, and for every other method. It returns 403 for a request without the `x-kalandra-proxy` header, which `Host.proxy()` sends
   and a page on another site cannot ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)). It drops
   the `sec-*`, `host`, `origin`, `content-length`, `cookie` and `x-kalandra-proxy` request headers, sends the request
   through `net.request` with the User-Agent of `user-agent.ts`, `kalandra-main`, or `kalandra-appraiser` for the appraiser, and, only to an official trade site, the
   session's cookies, which hold the sign-in of the built-in browser. It drops `content-encoding` and `set-cookie` from
-  the response. It removes the `Partitioned` attribute from every `set-cookie` in the default session, because
+  the response, and `x-kalandra-not-sent`, which only main's own answers have (`proxy-answers.ts`): `refused` with each 403. A search, exchange or fetch of listings that fails gets a 502, since the page's Chromium can send a request again after its connection closed. It removes the `Partitioned` attribute from every `set-cookie` in the default session, because
   Cloudflare sets it and `net.request` cannot give a partition key. An error logs `error [proxy] <message> (<host>)`.
 - `browser-link.ts`, `browser-route.ts`: `BrowserLink` waits for the [browser extension](extension.md#the-app) on port 28413 while
   `update(true)` is in effect, and accepts only its origin ([ADR-0019](../adr/ADR-0019-searches-through-the-browser.md)). `send(request)`
@@ -71,7 +71,7 @@ The entry, the server and the app services, in `app/main/src/`:
   several browsers it uses the one that is signed in. It logs `info [BrowserLink]` lines with the limits that the sign-in brings, and
   broadcasts `MAIN->CLIENT::browser-link`. `noteAppSignIn(headers)` does the same for the app's own sign-in, which the proxy reads from
   the answers to searches and listings. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser`: it
-  returns 503 with the header `x-kalandra-not-sent` when nothing was sent, and logs a failure as `error [proxy]`.
+  returns 503 with `x-kalandra-not-sent`, `no-browser` when none is connected and `browser-refused` when the extension does not request the address, and any other failure as a 502, logged as `error [proxy]`. `readReply()` cuts an `error` of the browser to one line of 300 characters and drops a header value above 1000, since both end up in the log (`logText()` in `payload-checks.ts`).
 - `RemoteLogger.ts`: `Logger.write(message)` prefixes the local time, adds the line to `history`, which keeps the last
   1000 entries (`HISTORY_ENTRIES`), and broadcasts `MAIN->CLIENT::log-entry`. `logRejection(logger, source, action)`
   returns a `.catch()` handler that writes `error [<source>] Cannot <action>: <message>`. Callers start a message with
@@ -91,8 +91,8 @@ The entry, the server and the app services, in `app/main/src/`:
   `error` event logs `error [AppUpdater] Update failed:` and the first line of the error's message, since the next lines
   are response headers, which can contain cookies. A check that fails without an `error` event logs the same line.
 - `AppTray.ts`: `AppTray` shows the tray icon (tooltip `Kalandra v<version>`) and its menu: Settings, which opens the
-  [settings window](settings-window.md); Open in Browser, which opens `pageUrl` once `main.ts` sets it after the server
-  listens; Open config folder (`apt-data`); and Quit. A page or folder that fails to open logs
+  [settings window](settings-window.md); Open in Browser, which opens a new link to the page (`openOwnPage()`), and Copy Link, which copies one (`copyPageLink()`), with a submenu when the page has several addresses. Both do nothing until `main.ts` calls `setAddresses()` after the server
+  listens; Open config folder (`apt-data`); and Quit. The addresses are those of the moment the menu opens: `right-click` builds it on Windows, `mouse-enter` and `mouse-down` do on macOS, and on Linux, where Electron has no event for it, a timer checks them every 10 seconds. A page or folder that fails to open, or a link that is not copied, logs
   `error [AppTray] Cannot ...`.
 
 `shortcuts/`:
@@ -101,11 +101,11 @@ The entry, the server and the app services, in `app/main/src/`:
   `updateActions(settings)` replaces them with the `shortcuts` field and reads `stashScroll`, `logKeys` and
   `restoreClipboard` by name (`ShortcutSettings`), and `updateDelay(delay)` sets the clipboard's first poll delay. Each
   hotkey is registered with Electron's `globalShortcut` only while the game window is active. `registrableActions()` in
-  `registrable-actions.ts` drops, with an `error [Shortcuts]` log line, a hotkey with a key name that `KeyToElectron`
-  lacks (`accelerator.ts`), a hotkey the game uses ([settings.md](../../settings.md#hotkeys) lists them) and a hotkey
-  given to two actions, except that a `toggle-overlay` action keeps it. It broadcasts
-  `MAIN->CLIENT::unregistered-hotkeys` with the first two kinds and the hotkeys `globalShortcut` refused, after each
-  `updateActions()` and when `register()` finds other keys taken. On a press it releases the hotkey's keys through
+  `registrable-actions.ts` drops, with an `error [Shortcuts]` log line, a hotkey with only modifier keys or a key name that
+  `KeyToElectron` lacks (`accelerator.ts`), one the game uses ([settings.md](../../settings.md#hotkeys) lists them) and one
+  given to two actions, except that a `toggle-overlay` action keeps it. It broadcasts `MAIN->CLIENT::unregistered-hotkeys`
+  with the first two kinds and those `registerHotkey()` logs as failed, since `globalShortcut` returned false or threw, after
+  each `updateActions()` and when `register()` finds other keys taken. On a press it releases the hotkey's keys through
   `uiohook-napi` (all but the modifiers when `keepModKeys` is set) and runs the action: `toggle-overlay`,
   `paste-in-chat`, `trigger-event` (broadcasts `MAIN->CLIENT::widget-action` unless `onTrigger` returns false), `stash-search` or `copy-item` (calls `overlay.coverGame()`, presses
   the copy keys through `readItemText()`, sends `MAIN->CLIENT::item-text` to the last active client and, with
@@ -143,14 +143,14 @@ The entry, the server and the app services, in `app/main/src/`:
 
 - `OverlayWindow.ts`: `OverlayWindow` creates the overlay `BrowserWindow` with `OVERLAY_WINDOW_OPTS` from
   `electron-overlay-window` and the `webview` tag on, for the price check's built-in browser; links the page opens go
-  to the default browser. Before a web view starts, its `will-attach-webview` handler removes a `preload`, sets
-  `nodeIntegration` false and `contextIsolation` true, and blocks the web view with a `warn [Overlay]` line unless
-  `isTradeSiteUrl()` accepts its first address. Later navigation inside it, such as a sign-in through another site,
-  is not checked. The window's menu has the edit roles, `toggleDevTools` (Ctrl + Shift + I on Windows), which the
+  to the default browser through `openWebLink()` in `page-links.ts`, which opens only an `http:` or `https:` address and logs the scheme of any other, as the settings window does. `keepOnOwnPage()` there cancels each `will-navigate` of both windows to another origin, so a dropped file or a script loads no other site into them, and a reload passes. Before a web view starts, `checkWebview()` in `web-view.ts` replaces every preference with those of `WEB_VIEW_PREFERENCES`, and Electron's default for the rest, and
+  removes each attribute but its address, so no attribute of the page changes them. It blocks the web view with a `warn [Overlay]` line unless
+  `isTradeSiteUrl()` accepts its first address. `keepPageOnHttps()` there stops and logs each page of a web view that is not `https:`, also a `blob:` one, which sends no request, through `will-navigate` and through the `loadURL()` that Electron calls for a new `src`; the frames and workers in the page can be `blob:`. `keepWebViewsOnHttps()` does the same for a redirect, and for each WebSocket that is not `wss:`, such as one to `/events`, through the
+  session's `onBeforeRequest`. A sign-in through another `https:` site works. A page can still replace itself with `about:blank`, which has the origin of that page and no right beyond it. `StopLog` in `stop-log.ts` logs at most 3 stops of web views in a minute (`STOPS_A_MINUTE`), and the next line has the number of those left out. `page-permissions.ts` handles every permission request and check of the session, since Electron grants each one that no handler denies: `limitPermissions(session, ownPages)` grants Kalandra's own page in one of its windows every permission, which the capture of the game window needs, and every other page, also the one in the web view, only `clipboard-sanitized-write`, `storage-access` and `top-level-storage-access`. The window's menu has the edit roles, `toggleDevTools` (Ctrl + Shift + I on Windows), which the
   [in-game check](../runbooks/in-game-check.md#where-the-logs-are) uses in a packaged build, and `reload` only in a dev
   run, since a reload drops the overlay's state. `roundedCorners` is false on Linux, where Electron otherwise rounds a
-  frameless window. `loadAppPage(address)` loads `http://localhost:<port>/index.html`, or the Vite dev server in
-  development, or with `--no-overlay` opens `pageUrl()` in the browser. A load or a link that fails logs
+  frameless window. `loadAppPage(address, runKey)` loads `http://127.0.0.1:<port>/index.html` (`loopbackUrl()`), or the Vite dev server in
+  development, through `loadOwnPage()` in `own-page.ts`, which gives its requests the key of the run, or with `--no-overlay` opens a link to `pageUrl()` in the browser. A load or a link that fails logs
   `error [Overlay] Cannot ...`. `assertOverlayActive()`, `assertGameActive()` and `toggleActiveState()` move the focus
   between the overlay and the game, and `isInteractable` is true while the overlay has it, also while the user is in another program: when the game then gets the focus, `OverlayFocus.takeBack()` gives it to the overlay again, at most once a second. `focusGameFor(action)` calls
   `assertGameActive()`, returns whether the game window has the focus and logs `warn [Overlay] Skipped <action>` if not.
@@ -169,7 +169,7 @@ The entry, the server and the app services, in `app/main/src/`:
   `toggle-overlay` or `undefined` for a key press.
 - `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
 - `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayController.attachByTitle()` to the window titled
-  `windowTitle`, and emits `active-change` on its focus and blur. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
+  `windowTitle` in the first settings of a run, which `title` returns: a changed setting needs a restart. It emits `active-change` on its focus and blur. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
 - `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
   85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
   without `Alt`. It sends `MAIN->OVERLAY::visibility`.
@@ -191,7 +191,7 @@ The entry, the server and the app services, in `app/main/src/`:
 - `GameLogWatcher.ts`: `GameLogWatcher.restart(logFile, readLog)` follows `Client.txt` only when `readLog` is true.
   With no path it takes the newest log of `defaultLogFiles(platform)` and Steam's other libraries (`steam-logs.ts`),
   and looks again at each restart while that log is outdated. Each restart sends `MAIN->CLIENT::log-problem`: `outdated` for a log an hour old, until the game writes to it. When it opens the file, it sends the line of the player's area
-  as `MAIN->CLIENT::last-area`, from `lastAreaLine()` in `last-area.ts`, unless the log is an hour old (`AREA_MAX_AGE_MS`), as one that another install left. It polls the file every 100 ms (`fs.watchFile`), starts at the end
+  as `MAIN->CLIENT::last-area`, from `lastAreaLine()` in `last-area.ts`, which matches each line from its start, unless the log is an hour old (`AREA_MAX_AGE_MS`), as one that another install left. It polls the file every 100 ms (`fs.watchFile`), starts at the end
   of the file, and sends new non-empty lines as `MAIN->CLIENT::game-log`. `LineSplitter.ts` keeps a partial line until
   the game writes the rest, so a line or a character that the end of a 64 KiB read cuts is sent whole, and it skips a
   line longer than 64 KiB with a warning. Each time it reads, it first compares the open file with the path: when the
@@ -242,7 +242,7 @@ releases. Its `afterPack` hook, `build/linux-start.mjs`, starts the Linux progra
 time it runs, which `npm run dev` does, and electron-builder downloads its own copy to package the app.
 
 **Tests.** `npm test` in `app/main/` runs Vitest over `app/main/specs/`, and the Tests job in `test.yml` runs it with
-`--coverage`, which fails below the floor in `app/main/vitest.config.ts` (93.2% of the lines of `src/` on 28 Oct 2026).
+`--coverage`, which fails below the floor in `app/main/vitest.config.ts` (95.6% of the lines of `src/` on 30 Dec 2026).
 [main-tests.md](main-tests.md) says what each test file checks. `npm run build` in `app/main/` runs `tsc --noEmit` and the
 production bundle, and `npm run lint` runs ESLint 9 on `src/`, `specs/` and `build/` with the rules in
 `eslint.config.mjs`; the Build workflow packages main on Windows and Linux, and the macOS workflow on macOS. Hotkeys, overlay focus and clipboard

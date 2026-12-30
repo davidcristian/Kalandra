@@ -145,6 +145,88 @@ describe("the trade site's limits", () => {
     expect(searches()).toBe(2);
   });
 
+  /** Returns the limits for searches that the extension stored. */
+  const storedSearches = () =>
+    (
+      browser.stored as {
+        limits: {
+          search: Array<{ releases: number[]; blockedUntil: number | null }>;
+        };
+      }
+    ).limits.search;
+
+  it("are stored as whole numbers when the site names a part of a millisecond", async () => {
+    let answeredAt = 0;
+    browser.site.answer = async () => {
+      answeredAt = Date.now();
+      const headers = {
+        "retry-after": "59.1234",
+        "x-rate-limit-rules": "Ip",
+        "x-rate-limit-ip": "30:300.0004:60",
+        "x-rate-limit-ip-state": "2:300.0004:0",
+      };
+      return new Response("{}", { status: 429, headers });
+    };
+    const page = open();
+    await page.answer(page.price(RareItem.rawText), "failed");
+    // Kalandra adds 2 seconds to the window
+    expect(storedSearches()).toMatchObject([
+      {
+        releases: [answeredAt + 302_001, answeredAt + 302_001],
+        blockedUntil: answeredAt + 59_124,
+      },
+    ]);
+  });
+
+  /** Starts the extension with a stored limit, and returns what the page hears about an item in the first second. */
+  async function repliesWith(saved: object) {
+    const search = [{ max: 1, window: 60, releases: [], ...saved }];
+    browser.stored = { limits: { search } };
+    open = await browser.start();
+    const page = open();
+    const id = page.price(RareItem.rawText);
+    await vi.advanceTimersByTimeAsync(1000);
+    return page.to(id);
+  }
+
+  it.each([
+    ["a block", (end: number) => ({ blockedUntil: end })],
+    ["a request", (end: number) => ({ releases: [end] })],
+  ])(
+    "are kept when an older version stored a part of a millisecond for %s",
+    async (_, saved) => {
+      const now = Date.now();
+      expect(await repliesWith(saved(now + 60_000.4))).toMatchObject([
+        { answer: "waits", until: now + 60_001 },
+      ]);
+      expect(searches()).toBe(0);
+    },
+  );
+
+  const inAnHour = Date.UTC(2026, 11, 28, 13);
+  it.each([
+    ["a finite number", inAnHour, inAnHour, 1],
+    ["Infinity", Infinity, null, 0],
+    ["a text", String(inAnHour), null, 0],
+    ["a list", [inAnHour], null, 0],
+  ])(
+    "are read with a time only when it is a finite number: %s",
+    async (_, time, blocked, requests) => {
+      const saved = { blockedUntil: time, releases: [time] };
+      const search = [{ max: 5, window: 7200, ...saved }];
+      browser.stored = { limits: { search } };
+      await browser.start();
+      const { blockedUntil, limitsRestored } = await import("../src/limits.ts");
+      const { RATE_LIMIT_RULES } = await import(
+        "@/web/price-check/trade/common"
+      );
+      await limitsRestored();
+      expect(blockedUntil("search")).toBe(blocked);
+      const [{ stack }] = RATE_LIMIT_RULES.SEARCH;
+      expect(stack).toHaveLength(requests);
+    },
+  );
+
   it("are waited out after a short block", async () => {
     browser.site.failure = new Response("{}", {
       status: 429,
@@ -179,6 +261,41 @@ describe("the trade site's limits", () => {
     expect(browser.requests.filter(({ url }) => url.includes("search")))
       // The second click sends nothing, since a request during a block can make it longer
       .toHaveLength(1);
+  });
+});
+
+describe("the end of a wait", () => {
+  /** Asks twice while the site blocks searches for `seconds`, and returns how long after its answer the page can go on. */
+  async function untilsAfter(seconds: string): Promise<unknown[]> {
+    let blockedAt = 0;
+    browser.site.answer = async () => {
+      blockedAt = Date.now();
+      const headers = { "retry-after": seconds };
+      return new Response("{}", { status: 429, headers });
+    };
+    const page = open();
+    const first = page.price(RareItem.rawText);
+    await page.answer(first, "failed");
+    const second = page.price(RareItem.rawText);
+    await vi.advanceTimersByTimeAsync(0);
+    return [...page.to(first), ...page.to(second)].map((reply) => [
+      reply.answer,
+      "until" in reply && reply.until !== null && reply.until - blockedAt,
+    ]);
+  }
+
+  it("is a whole number when the site names a part of a millisecond", async () => {
+    expect(await untilsAfter("59.1234")).toEqual([
+      ["failed", 59_124],
+      ["waits", 59_124],
+    ]);
+  });
+
+  it("is a whole number when the wait is too long for the page", async () => {
+    expect(await untilsAfter("1800.1234")).toEqual([
+      ["failed", 1_800_124],
+      ["failed", 1_800_124],
+    ]);
   });
 });
 
@@ -288,6 +405,116 @@ describe("the queue", () => {
     await vi.advanceTimersByTimeAsync(MINUTE);
     expect(searches()).toBe(1);
     await page.answer(page.price(MagicItem.rawText), "price");
+  });
+
+  const failures = (page: Page) =>
+    page.replies.filter(({ answer }) => answer === "failed");
+
+  it.each([
+    ["with a number each", {}],
+    ["with the same number", { id: 7 }],
+  ])("takes 20 items to price from one page: %s", async (_, same) => {
+    const page = open();
+    for (let count = 0; count < 500; count++) {
+      const text = RareItem.rawText;
+      page.send({ ask: "price", text, again: true, ...same });
+    }
+    expect(failures(page)).toHaveLength(480);
+    expect(failures(page)[0]).toMatchObject({
+      reason: "trade-site",
+      until: null,
+    });
+    const other = open();
+    const waiting = other.price(CHAOS);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(searches()).toBe(20);
+    expect(failures(page)).toHaveLength(480);
+    expect(other.to(waiting).at(-1)).toMatchObject({ answer: "price" });
+    await page.answer(page.price(CHAOS), "price");
+  });
+
+  it("takes 20 searches for listings from one page", async () => {
+    const page = open();
+    for (let count = 0; count < 30; count++) page.find();
+    expect(failures(page)).toHaveLength(10);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(browser.site.searches).toHaveLength(20);
+  });
+
+  it("takes the details of 20 full quad tabs at once, and something to price after them", async () => {
+    const page = open();
+    for (let count = 0; count < 1152; count++) page.details("q", ["a"]);
+    page.price(CHAOS);
+    page.find();
+    expect(failures(page)).toEqual([]);
+    for (let count = 1152; count < 2000; count++) page.details("q", ["a"]);
+    expect(failures(page)).toEqual([]);
+    const last = page.details("q", ["a"]);
+    expect(failures(page).map(({ id }) => id)).toEqual([last]);
+    page.send({ ask: "stop" });
+    await page.answer(page.price(CHAOS), "price");
+    expect(browser.site.fetched).toEqual([]);
+  });
+
+  it("counts what a page stopped until the queue comes to it", async () => {
+    const [first, second] = [open(), open()];
+    const running = first.price(RareItem.rawText);
+    for (let count = 0; count < 20; count++) second.price(CHAOS);
+    second.send({ ask: "stop" });
+    second.price(CHAOS);
+    expect(failures(second)).toHaveLength(1);
+    await first.answer(running, "price");
+    await second.answer(second.price(CHAOS), "price");
+  });
+
+  it("sends the league as one part of the address, whatever its name has", async () => {
+    const { priceFile } = browser;
+    browser.priceFile = () => priceFile("standard.json");
+    const page = open();
+    const league = "Who's Next? #1 & 50% (PL12345)";
+    const text = RareItem.rawText;
+    const { query } = await page.answer(
+      page.send({ ask: "find", from: null, league }),
+      "found",
+    );
+    await page.answer(
+      page.send({ ask: "details", query, ids: ["ab"], league }),
+      "listings",
+    );
+    await page.answer(
+      page.send({ ask: "price", text, again: false, league }),
+      "price",
+    );
+    const sent = browser.requests
+      .map(({ url }) => new URL(url))
+      .filter(({ pathname }) => pathname.includes("/search/"));
+    expect(sent.map(({ search, hash }) => search + hash)).toEqual(["", ""]);
+    expect(
+      sent.map(({ pathname }) => decodeURIComponent(pathname.split("/")[4])),
+    ).toEqual([league, league]);
+  });
+
+  it.each([
+    "",
+    "../../account",
+    "..",
+    ".",
+    "a\\b",
+    "a%2Fb",
+    "a%252fb",
+    "%2e%2e",
+    "a\nb",
+    "a\uD800",
+    "l".repeat(101),
+    5,
+  ])("ignores a message with the league %j", async (league) => {
+    const page = open();
+    page.send({ ask: "find", from: null, league });
+    page.send({ ask: "details", query: "q", ids: ["ab"], league });
+    page.send({ ask: "price", text: "x", again: false, league });
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    expect(page.replies).toEqual([]);
+    expect(browser.requests).toEqual([]);
   });
 
   it("ignores a message with a wrong field", async () => {

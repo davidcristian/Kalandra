@@ -56,7 +56,7 @@ export interface SampleItem {
 
 /** `at` is the place in `found`. A listing that the app did not ask for is not in the list. */
 export type SampleListing =
-  /** The site sent nothing, so the listing ended between the search and the request. */
+  /** The site sent nothing that can be read. Mostly the listing ended between the search and the request. */
   | { at: number; is: "missing" }
   /** The user's own listing. */
   | { at: number; is: "own" }

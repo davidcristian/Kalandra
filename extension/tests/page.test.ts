@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Reply } from "../src/messages.ts";
+import { LONGEST_NEXT, LONGEST_TEXT, type Reply } from "../src/messages.ts";
+import { writePlan } from "../src/searches.ts";
 
 const ORIGIN = "https://kalandra.ashoal.com";
 
@@ -65,6 +66,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const ask = (id: number, name = "price") => ({
@@ -108,6 +110,69 @@ describe("the script on the page", () => {
     expect(ports).toEqual([]);
   });
 
+  /** The text that the page sends back for an account with 66,000 listings, close to the longest that it accepts. */
+  const longPlan = writePlan({
+    steps: [{ group: {}, oldestFirst: false }],
+    seen: Array.from({ length: 66_000 }, (_, id) =>
+      String(id).padStart(12, "0"),
+    ),
+    counted: 0,
+    uncounted: 1,
+  });
+
+  it.each([
+    ["a long plan", { from: longPlan }],
+    ["a text of only quotes", { from: '"'.repeat(LONGEST_NEXT) }],
+    ["a text of only line ends", { text: "\n".repeat(LONGEST_TEXT) }],
+    [
+      "the longest IDs",
+      {
+        query: "q".repeat(2000),
+        ids: Array.from({ length: 10 }, () => "i".repeat(100)),
+      },
+    ],
+  ])("passes on the longest messages of the page: %s", (_, fields) => {
+    const known = { account: "a".repeat(60), league: "l".repeat(100) };
+    const message = { ...ask(1), protocol: 2, ...known, ...fields };
+    send(message);
+    expect(ports[0].sent).toEqual([message]);
+  });
+
+  it("says at once that it failed for a message that is too long", () => {
+    const withText = (length: number, name: string) => {
+      const empty = JSON.stringify({ ...ask(1), [name]: "" }).length;
+      return { ...ask(1), [name]: "x".repeat(length - empty) };
+    };
+    const tooLong = [
+      { ...ask(1, "find"), from: "x".repeat(1_000_001) },
+      withText(2_050_001, "text"),
+      withText(2_050_001, "other"),
+      { ...ask(1, "hello"), other: "x".repeat(2_050_000) },
+    ];
+    for (const message of tooLong) send(message);
+    expect(ports).toEqual([]);
+    const failed = { answer: "failed", reason: "trade-site", until: null };
+    expect(posted).toEqual(
+      tooLong.map(() => ({ to: "kalandra-page", id: 1, ...failed })),
+    );
+    const longest = [
+      { ...ask(2, "find"), from: "x".repeat(1_000_000) },
+      withText(2_050_000, "text"),
+    ];
+    for (const message of longest) send(message);
+    expect(ports[0].sent).toEqual(longest);
+    expect(posted).toHaveLength(tooLong.length);
+  });
+
+  it("drops a message that cannot be written as JSON, and goes on", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    send({ ...ask(1), text: 1n });
+    expect(ports).toEqual([]);
+    expect(warn).toHaveBeenCalledOnce();
+    send(ask(2));
+    expect(ports[0].sent).toEqual([ask(2)]);
+  });
+
   it("keeps the service worker running until the last answer", () => {
     send(ask(1));
     send(ask(2));
@@ -141,6 +206,7 @@ describe("the script on the page", () => {
 
   it("does nothing after the extension was removed or updated", () => {
     delete runtime.id;
+    send({ ...ask(1), from: "x".repeat(1_000_001) });
     send(ask(1, "hello"));
     runtime.id = "extension";
     send(ask(2, "hello"));

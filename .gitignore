@@ -1,6 +1,7 @@
 node_modules
 app/*/dist/**
 extension/dist/
+extension/dist-dev/
 extension/coverage/
 Kalandra-Extension.zip
 

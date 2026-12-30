@@ -10,16 +10,27 @@ import {
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupFetchMock } from "@specs/vitest.setup";
 import type { Config } from "@/web/Config";
+import type { WidgetManager } from "@/web/overlay/interfaces";
 import type { Widget } from "@/web/overlay/widgets";
 import {
   stashPricesDefault,
   type StashPricesWidget,
 } from "@/web/stash-prices/widget";
 
+/** What the overlay passes to its widgets, once it draws one. */
+const passed = vi.hoisted(() => ({
+  wm: undefined as WidgetManager | undefined,
+}));
+
 // Each widget renders as an empty div, so a test sees which widgets the overlay draws
 vi.mock("@/web/overlay/widget-registry", async () => {
-  const { h } = await import("vue");
-  const widget = { render: () => h("div") };
+  const { h, inject } = await import("vue");
+  const widget = {
+    setup() {
+      passed.wm = inject<WidgetManager>("wm");
+      return () => h("div");
+    },
+  };
   return { registry: { widgets: [], getWidgetComponent: () => widget } };
 });
 
@@ -160,6 +171,11 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
       priceOverlay: true,
       widgets,
     });
+    return await mountPage();
+  }
+
+  /** Mounts the overlay window on the page with the config that is loaded. */
+  async function mountPage(): Promise<FakeNode> {
     const { init } = await import("@/web/i18n");
     const { default: overlay } = await import(
       "@/web/overlay/OverlayWindow.vue"
@@ -472,6 +488,104 @@ describe("OverlayWindow.vue", { timeout: 30_000 }, () => {
     await receive("MAIN->OVERLAY::focus-change", GAME);
     await nextTick();
     expect(shown()).toEqual({ button: true, tracker: true });
+  });
+
+  it.each<[string, (saved: Partial<Config>) => void]>([
+    ["no controller", (saved) => delete saved.controller],
+    ["no screen reading", (saved) => delete saved.screenReading],
+    ["no commands", (saved) => delete saved.commands],
+    [
+      "a widget without flags",
+      ({ widgets = [] }) => {
+        Reflect.deleteProperty(widgets[0], "wmFlags");
+      },
+    ],
+    [
+      "a stash search without searches",
+      ({ widgets = [] }) => {
+        const search = { wmId: 9, wmType: "stash-search", enableHotkeys: true };
+        widgets.push({ ...widgets[0], ...search });
+      },
+    ],
+  ])(
+    "starts and sends the settings to main with %s in the saved config",
+    async (_, damage) => {
+      const saved = {
+        ...actual.defaultConfig(),
+        priceOverlay: true,
+        widgets: testWidgets([MENU]),
+      };
+      damage(saved);
+      const { Host } = await import("@/web/background/IPC");
+      vi.mocked(Host.getConfig).mockResolvedValueOnce(JSON.stringify(saved));
+      await actual.initConfig();
+      const body = await mountPage();
+      await nextTick();
+
+      expect(sent.map(({ name }) => name)).toContain(
+        "CLIENT->MAIN::update-host-config",
+      );
+      await receive("MAIN->OVERLAY::focus-change", {
+        game: false,
+        overlay: true,
+      });
+      expect(isDrawn(body, MENU)).toBe(true);
+    },
+  );
+
+  /** Starts the page with these saved widgets, opens the overlay, and returns the page and the widget manager. */
+  async function openWithSaved(widgets: Widget[]) {
+    const { Host } = await import("@/web/background/IPC");
+    const saved = JSON.stringify({ ...actual.defaultConfig(), widgets });
+    vi.mocked(Host.getConfig).mockResolvedValueOnce(saved);
+    await actual.initConfig();
+    const body = await mountPage();
+    await receive("MAIN->OVERLAY::focus-change", {
+      game: false,
+      overlay: true,
+    });
+    return { body, wm: present(passed.wm) };
+  }
+
+  it("shows a widget that is added to a saved config with a widget without an id", async () => {
+    const widgets = testWidgets([MENU]);
+    Reflect.deleteProperty(widgets[5], "wmId");
+    const { body, wm } = await openWithSaved(widgets);
+
+    wm.create("timer");
+    const { wmId } = present(actual.AppConfig().widgets.at(-1));
+    wm.show(wmId);
+    await nextTick();
+
+    expect(isDrawn(body, wmId)).toBe(true);
+  });
+
+  it("shows and removes one of two widgets that were saved with the same id", async () => {
+    const timer: Widget = {
+      ...testWidgets([])[5],
+      wmId: 9,
+      wmType: "timer",
+      wmWants: "show",
+    };
+    const { body, wm } = await openWithSaved([
+      ...testWidgets([MENU]),
+      timer,
+      { ...timer, wmWants: "hide" },
+    ]);
+    const timers = () =>
+      actual.AppConfig().widgets.filter(({ wmType }) => wmType === "timer");
+    const [first, second] = timers().map(({ wmId }) => wmId);
+
+    expect(first).toBe(9);
+    expect([isDrawn(body, first), isDrawn(body, second)]).toEqual([
+      true,
+      false,
+    ]);
+    wm.show(second);
+    await nextTick();
+    expect(isDrawn(body, second)).toBe(true);
+    wm.remove(second);
+    expect(timers().map(({ wmId }) => wmId)).toEqual([9]);
   });
 
   it("saves the config with its changes when the window loses focus", async () => {
