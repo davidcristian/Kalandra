@@ -1,7 +1,7 @@
 import { shallowReactive } from "vue";
 import { noteQueueError } from "./queue-block";
 import { logToMain } from "@/web/background/log-to-main";
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { tradeLimits } from "@/web/price-check/trade/trade-route";
 import { readAccount } from "./account-read";
 import { createListingStore } from "./listing-store";
 import {
@@ -82,10 +82,10 @@ export function createStashReader(sources: ReaderSources) {
     if (!sources.accountName().trim()) return "no-account";
     if (!sources.leagueId()) return "no-league";
     if (sources.priceCheckShown()) return "price-check-open";
-    if (hasQueue(RATE_LIMIT_RULES.SEARCH)) return "busy";
+    if (hasQueue(tradeLimits("SEARCH"))) return "busy";
     const searches = longSearchCount() ?? 0;
     if (searches >= clampBudget(settings.searchBudget)) return "budget-reached";
-    if (waitTime(RATE_LIMIT_RULES.SEARCH) > 0) return "rate-limited";
+    if (waitTime(tradeLimits("SEARCH")) > 0) return "rate-limited";
     return null;
   }
 

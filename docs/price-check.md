@@ -240,7 +240,7 @@ Open Settings, **Price check** page, or click the price check title bar. Changes
 | **Show buttons that open the item on other sites** | off | Adds the **wiki**, **poedb**, **filterblade** and **CoE** buttons of [Item info](/item-info#buttons) at the bottom of the window. |
 | **Default all filters to enabled** | off | Turns on every stat filter at the start. |
 | **Always show tier** | off | Shows the tier of every modifier, not only tiers 1 and 2. |
-| **Use my browser's sign-in to the trade site** | on | Sends your searches through Kalandra's extension in your own browser when you are signed in to `pathofexile.com` there, which allows more searches. Your browser adds the sign-in by itself, and Kalandra never gets, reads or stores its cookie, session or token. Below it, the page shows whether a browser is connected. |
+| **Use my browser's sign-in to the trade site** | on | Sends Kalandra's searches through its extension in your own browser when you are signed in to `pathofexile.com` there, also those of [the appraiser](/stash-prices#price-a-whole-tab). The trade site then allows more searches, and counts them for your account. Your browser adds the sign-in by itself, and Kalandra never gets, reads or stores its cookie, session or token. Below it, the page shows whether a browser is connected. |
 | **Enable builtin browser** | off | Opens **Trade** in the [built-in browser](#built-in-browser). |
 | **Show indication on collapsed listings** | off | Off, the trade site shows one listing per seller. On, Kalandra gets every listing, groups each seller's listings itself and shows `× N`, which can send more requests. |
 | **Perform an auto search, when pressing** | both on | One toggle for each price check hotkey. See [Search](#search). |

@@ -21,6 +21,8 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 
 ## How it works
 
+- **The requests** (`stash-requests.ts`) go the same way as those of the price check, also [through the browser](../adr/ADR-0019-searches-through-the-browser.md), and wait on
+  the limits of that way. The trade site answers a search of an account only with a sign-in.
 - **The switch** (`server-switch.ts`): `check()` reads the file and again every 10 minutes, or after a minute when it got no answer. `isAllowed()` is true
   while the last answer was on and is under 30 minutes old. `isRunning()` in `use-stash-reader.ts` combines it with the user's setting, and gives the
   reader, the pricer and the gems their state. When that turns false, both stop their timers, send no further request and forget their lists, and the gems that wait are dropped. A gem that is searched
@@ -48,7 +50,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   reader cannot check: at the search limit, after an error or while the site limits the rate.
 - **Without a picture** (Linux, macOS) the hotkey shows the prices over any open tab, at the place from the settings. The pricing mode hides them.
 - The panel says whether the user or the server turned it off. After an error the reader waits for the interval. A `403` of the
-  trade site, which can mean that it blocks `kalandra-appraiser`, is such an error.
+  trade site, which can mean that it blocks the appraiser, is such an error.
 
 ## Try it without the server's file
 
@@ -66,8 +68,9 @@ way around the switch.
    - `overlay/widget-registry.ts`, `overlay/WidgetMenu.vue` and `missing-widgets.ts`.
 2. In `Config.ts`, add a step that removes each `appraiser` widget. The `< 75` and `< 77` steps need nothing of the folder and stay.
 3. Delete the `appraiser` block of each `app_i18n.json`, and the widget from `widget-registry.test.ts`, `widget-menu.test.ts` and `config-upgrade.test.ts`.
-4. Optional, since nothing else uses them: the second parameter of `showWithoutPicture()`, `onError` of the search queue, the state `budget-reached` of a gem, and `queue` in
-   `app/ipc/request-sender.ts` with its readers (`user-agent.ts`, `proxy.ts`, `Host.proxy`, `price-item.ts` and `pathofexile-trade.ts`).
+4. Optional, since nothing else uses them: the second parameter of `showWithoutPicture()`, `onError` of the search queue, the state `budget-reached` of a gem, and `appraiser` and `browser-appraiser` in
+   `app/ipc/request-sender.ts` with their readers (`user-agent.ts`, `proxy.ts`, `Host.proxy`, `price-item.ts`, `trade-route.ts` and `pathofexile-trade.ts`), and `isAppraiser` in
+   `app/ipc/browser-link.ts`.
 5. Keep the server's file at `false`, for the versions that people still have. Delete this document, ADR-0018 and the sections in the
    [stash](../../stash-prices.md#price-a-whole-tab) and [Expedition](../../expedition-prices.md#search-every-gem-at-once) user docs.
 

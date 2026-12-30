@@ -196,6 +196,16 @@ describe("a request of the app", () => {
     },
   );
 
+  it.each([
+    [{}, "extension"],
+    [{ isAppraiser: true }, "extension-appraiser"],
+    [{ isAppraiser: "yes" }, "extension"],
+  ])("with %j names itself %s to the trade site", async (request, name) => {
+    await ask(await connected(), request);
+    const [{ init }] = browser.requests;
+    expect(new Headers(init?.headers).get("X-Kalandra")).toBe(name);
+  });
+
   it("is refused for text that is no address", async () => {
     const reply = await ask(await connected(), { url: "no address" });
     expect(reply).toEqual({ id: 5, error: expect.any(String) });

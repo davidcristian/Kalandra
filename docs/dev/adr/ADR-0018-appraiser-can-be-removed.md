@@ -20,7 +20,8 @@ delete it in one commit, and the click pricing stays as it is.
 sends no request of the appraiser without `"appraiser": true` in it. A missing file means off, and the last answer counts for 30 minutes while the server cannot be
 reached. Reason: the maintainer can stop it in every installed app without a release, and a server that is gone stops it too.
 
-**3. Its requests name themselves `kalandra-appraiser`** ([ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 7). Reason:
+**3. Its requests name themselves**: `kalandra-appraiser` in the User-Agent ([ADR-0005](ADR-0005-proxy-hosts-and-trade-rate-limits.md), decision 7), and
+`X-Kalandra: extension-appraiser` for one [through the browser](ADR-0019-searches-through-the-browser.md). Reason:
 Grinding Gear Games can block them alone.
 
 **4. It is part of the price overlay, which is off by default, and has a budget.** One checkbox turns it off. It stops at 400 searches in 6 hours by default, of the 600 that the site allowed on

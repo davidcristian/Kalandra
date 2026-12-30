@@ -20,6 +20,8 @@ export interface LinkRequest {
   url: string;
   method: string;
   body?: string;
+  /** Whether it is one of the appraiser's searches, which no click started. The extension names those to the trade site. */
+  isAppraiser?: boolean;
 }
 
 /** The trade site's answer to the request with the same `id`, or why there is none. */

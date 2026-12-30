@@ -86,7 +86,8 @@ What the real trade site did on 2026-12-28, for an account with 625 listings:
 
 ### The app
 
-`app/ipc/browser-link.ts` has the types and the port. The app sends a `LinkRequest` with an `id`, a `url`, a `method` and a `body`, and
+`app/ipc/browser-link.ts` has the types and the port. The app sends a `LinkRequest` with an `id`, a `url`, a `method` and a `body`, and with
+`isAppraiser` for a search that no click started, which the header `X-Kalandra` then names `extension-appraiser`. It
 gets a `LinkReply` with the same `id`: the `status`, the headers that `isPassedHeader()` allows and the `body`, or an `error`. One that starts
 with `ADDRESS_ERROR` says that the extension does not request the address, and the app then sends the request itself. Every other
 message, such as the `{}` every 20 seconds, only keeps the extension running. The extension waits for its own limits of the kind before it

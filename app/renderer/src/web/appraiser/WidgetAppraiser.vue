@@ -45,7 +45,6 @@ import Widget from "../overlay/Widget.vue";
 import PricingPanel from "./PricingPanel.vue";
 import type { WidgetSpec } from "../overlay/interfaces";
 import { useI18nNs } from "@/web/i18n";
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { READER_TEXT } from "./panel-text";
 import { clampBudget } from "./reader-settings";
 import { longSearchCount } from "./stash-requests";
@@ -85,7 +84,7 @@ export default defineComponent({
       nextCheck: computed(() =>
         state.nextCheckAt === null ? null : clockTime(state.nextCheckAt),
       ),
-      searches: computed(() => longSearchCount(RATE_LIMIT_RULES.SEARCH) ?? "?"),
+      searches: computed(() => longSearchCount() ?? "?"),
       budget: computed(() => clampBudget(props.config.searchBudget)),
       someLoaded: computed(
         () => state.total !== null && state.total > state.read,

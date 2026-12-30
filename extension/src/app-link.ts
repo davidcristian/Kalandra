@@ -33,10 +33,16 @@ function readRequest(text: unknown): LinkRequest | null {
     return null;
   }
   if (!isRecord(message)) return null;
-  const { id, url, method, body } = message;
+  const { id, url, method, body, isAppraiser } = message;
   if (typeof id !== "number" || typeof url !== "string") return null;
   if (method !== "GET" && method !== "POST") return null;
-  return { id, url, method, ...(typeof body === "string" && { body }) };
+  return {
+    id,
+    url,
+    method,
+    ...(typeof body === "string" && { body }),
+    isAppraiser: isAppraiser === true,
+  };
 }
 
 /**
@@ -63,13 +69,14 @@ async function count(url: URL, headers: Headers): Promise<void> {
 
 /** Sends a request of the app, and never rejects. */
 async function answerTo(request: LinkRequest): Promise<LinkReply> {
-  const { id, method, body } = request;
+  const { id, method, body, isAppraiser } = request;
+  const asker = isAppraiser ? "extension-appraiser" : "extension";
   try {
     const url = new URL(request.url);
     if (!(await hasTurn(url))) {
       return { id, error: "The trade site's limits allow no request now" };
     }
-    const response = await askTradeSite(url, "extension", {
+    const response = await askTradeSite(url, asker, {
       method,
       ...(body !== undefined && { body }),
       headers: {

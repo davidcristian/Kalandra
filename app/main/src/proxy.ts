@@ -91,9 +91,10 @@ export class HttpProxy {
         answerNotSent(res, "refused");
         return;
       }
-      if (sender === "browser") {
+      if (sender === "browser" || sender === "browser-appraiser") {
         if (!isLinkedSite(host)) return req.destroy();
-        void answerFromBrowser(link, logger, url, req, res); // logs its own failure
+        const isAppraiser = sender === "browser-appraiser";
+        void answerFromBrowser(link, logger, url, req, res, isAppraiser); // logs its own failure
         return;
       }
 

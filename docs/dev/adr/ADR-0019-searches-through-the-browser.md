@@ -15,9 +15,9 @@ browser already, and the [browser extension](ADR-0017-browser-extension-for-the-
 and neither the app nor the extension reads them. Reason: the cookie of the sign-in opens the whole account, so no code of
 Kalandra gets it.
 
-**2. Only a request that the user started goes this way.** The [appraiser](ADR-0018-appraiser-can-be-removed.md) keeps to the
-app's own requests, with its own name. Reason: the site counts a signed-in request against the account, so a block of the
-searches that no click started cannot reach anyone's account. The maintainer decided it.
+**2. The searches of the [appraiser](ADR-0018-appraiser-can-be-removed.md), which no click started, go this way too, under a name of
+their own.** Reason: without a sign-in the site answers only simple searches, so the appraiser cannot read the user's tab (reported on
+2026-12-30). The site counts these searches for the user's account, so a block of them can reach the account. The maintainer decided it.
 
 **3. The app's own sign-in comes first.** The app's own first request of each kind shows whether it is signed in, from the rule
 `Account` in `x-rate-limit-rules`, or from a `401`, which has no such header. When it is not, and a browser is connected, the next ones go through the browser. After an
@@ -46,7 +46,7 @@ It has no effect without the extension.
 
 ## Consequences
 
-- The trade site gets the browser's User-Agent for these requests. The header `X-Kalandra: extension` names what sends them.
+- The trade site gets the browser's User-Agent for these requests. The header `X-Kalandra` names what sends them: `extension`, or `extension-appraiser` for the appraiser.
 - The extension looks for the app every 5 seconds. It needs the permission `alarms` for that, since the browser stops it after 30 seconds
   and starts it again for an alarm, every 30 seconds at most. It asks with a plain request first, because a browser lists a failed WebSocket as an error on the extension's card.
 - A message every 20 seconds keeps the extension running while it is connected, since the browser stops it after 30 without one.

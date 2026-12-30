@@ -41,16 +41,17 @@ The website keeps your tabs for the days that you set on the account page. You c
 ## Use it with the overlay
 
 Keep the browser open while you play, and sign in to [pathofexile.com](https://www.pathofexile.com/login) in it. A sign-in on
-`pathofexile2.com` alone may not count. Kalandra finds the extension by itself within a few seconds, and then sends your price
-checks and the items that you click through it. The trade site then allows them more searches, longer ones, and your private leagues.
+`pathofexile2.com` alone may not count. Kalandra finds the extension by itself within a few seconds, and then sends its
+searches through it: your price checks, the items that you click, and the [whole tab](/stash-prices#price-a-whole-tab) or the
+[gems](/expedition-prices#search-every-gem-at-once) that it prices without a click. The trade site then allows more searches, longer ones, and your
+private leagues.
 
 - The settings page **Price check** shows whether the browser is connected and signed in, under **Use my browser's sign-in to the
   trade site**. Untick it to turn this off.
-- The trade site counts these searches for your account.
+- The trade site counts these searches for your account, also those without a click.
 - If you signed in to the trade site in Kalandra's [built-in browser](/price-check#built-in-browser), it uses that sign-in and not
   your browser's. The limit is the same.
 - [Your sign-in stays in your browser](#your-path-of-exile-sign-in).
-- Prices that need no click, such as those of a whole stash tab, never use your sign-in.
 
 ## Your Path of Exile sign-in
 

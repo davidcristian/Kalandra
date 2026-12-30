@@ -121,6 +121,8 @@ export class FakeTradeSite {
   leftOut = 0;
   /** An answer the site sends instead of data, such as an error. */
   failure: Answer | null = null;
+  /** The senders with a sign-in when the site answers no other one, or null when it answers all. */
+  signedIn: RequestSender[] | null = null;
   /** What the server's switch file holds, or null while the server cannot be reached. */
   switchFile: { status: number; body: string } | null = {
     status: 200,
@@ -143,6 +145,10 @@ export class FakeTradeSite {
       return this.answer(this.switchFile);
     }
     this.senders.push(sender);
+    if (this.signedIn && !this.signedIn.includes(sender ?? "main")) {
+      const error = { code: 8, message: "Unauthorized" };
+      return this.answer({ status: 401, body: JSON.stringify({ error }) });
+    }
     if (hostAndPath.startsWith(SEARCH)) {
       this.searches.push({
         url: hostAndPath,

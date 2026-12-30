@@ -1,5 +1,5 @@
 import { computed, shallowRef } from "vue";
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { tradeLimits } from "@/web/price-check/trade/trade-route";
 import { clampBudget, clampInterval } from "./reader-settings";
 import type { StashListing } from "./stash-listings";
 import type { ReaderSources } from "./stash-reader";
@@ -37,9 +37,9 @@ export function createPricedLook(sources: ReaderSources) {
     return (
       enabled &&
       !sources.priceCheckShown() &&
-      !hasQueue(RATE_LIMIT_RULES.SEARCH) &&
+      !hasQueue(tradeLimits("SEARCH")) &&
       (longSearchCount() ?? 0) < clampBudget(searchBudget) &&
-      waitTime(RATE_LIMIT_RULES.SEARCH) === 0
+      waitTime(tradeLimits("SEARCH")) === 0
     );
   }
 

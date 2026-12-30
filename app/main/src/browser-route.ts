@@ -25,6 +25,7 @@ export async function answerFromBrowser(
   url: string,
   req: IncomingMessage,
   res: ServerResponse,
+  isAppraiser: boolean,
 ): Promise<void> {
   try {
     const body = await readBody(req);
@@ -32,6 +33,7 @@ export async function answerFromBrowser(
       url,
       method: req.method ?? "GET",
       ...(body !== "" && { body }),
+      ...(isAppraiser && { isAppraiser }),
     });
     if (reply === null) {
       answerNotSent(res, "no-browser");

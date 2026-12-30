@@ -1,6 +1,5 @@
 /** One check of the account's listings: the newest, the tab's older ones, and all others when the user asks for them. */
 
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { LEVELED, readRest } from "./full-read";
 import type { ListingStore } from "./listing-store";
 import { clampBudget, itemLimit, type ReaderSettings } from "./reader-settings";
@@ -51,10 +50,10 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   let fetchedAt = 0;
 
   /** Waits until a request can go out, and returns why it cannot. */
-  async function hold(limiters: typeof RATE_LIMIT_RULES.FETCH, from: number) {
+  async function hold(kind: "SEARCH" | "FETCH", from: number) {
     if (isPaced && from > Date.now()) await sleep(from - Date.now());
     if (stopped()) return "stopped";
-    return await holdRequest(limiters, {
+    return await holdRequest(kind, {
       priceCheckShown: check.priceCheckShown,
       deadline: isPaced ? Date.now() + check.maxHoldMs : checkDeadline,
       stopped,
@@ -68,7 +67,7 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   ): Promise<ReadEnd | null> {
     const unread = ids.filter((id) => !readIds.has(id));
     for (let start = 0; start < unread.length; start += FETCH_SIZE) {
-      const end = await hold(RATE_LIMIT_RULES.FETCH, fetchedAt + FULL_FETCH_MS);
+      const end = await hold("FETCH", fetchedAt + FULL_FETCH_MS);
       if (end) return end;
       const chunk = unread.slice(start, start + FETCH_SIZE);
       fetchedAt = Date.now();
@@ -94,10 +93,7 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
   ): Promise<StashSearch | ReadEnd | "enough"> {
     const inTab = store.inTab(settings.tabName).length;
     if (inTab >= itemLimit(settings)) return "enough";
-    const end = await hold(
-      RATE_LIMIT_RULES.SEARCH,
-      searchedAt + FULL_SEARCH_MS,
-    );
+    const end = await hold("SEARCH", searchedAt + FULL_SEARCH_MS);
     if (end) return end;
     if ((longSearchCount() ?? 0) >= clampBudget(settings.searchBudget)) {
       return "budget-reached";
@@ -115,7 +111,7 @@ export async function readAccount(check: AccountRead): Promise<ReadEnd | null> {
     const all = await sendSearch(check.accountName, check.leagueId);
     if (stopped()) return "stopped";
     if (all.isExact) return all;
-    const end = await hold(RATE_LIMIT_RULES.SEARCH, 0);
+    const end = await hold("SEARCH", 0);
     if (end) return end;
     const leveled = await sendSearch(check.accountName, check.leagueId, {
       group: LEVELED,

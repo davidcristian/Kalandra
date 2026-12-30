@@ -19,8 +19,11 @@ function isLeaguePart(part: string): boolean {
   }
 }
 
-/** What asks the trade site: the app through its link, or the pricing code of the website. The site reads it in `X-Kalandra`. */
-export type Asker = "extension" | "kalandra-web";
+/**
+ * What asks the trade site: the app through its link, the app's appraiser, or the pricing code of the website. The site
+ * reads it in `X-Kalandra`.
+ */
+export type Asker = "extension" | "extension-appraiser" | "kalandra-web";
 
 /**
  * The pricing code or the app asked for an address that the extension does not request. The app finds the name in a reply by

@@ -37,7 +37,9 @@ runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-
 1. On the [Appraiser Overlay](/settings#appraiser-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
 2. In the game, make a premium stash tab public and name it `kalandra`. Set no price on the tab or its items: Kalandra skips items that have one.
 3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
-4. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
+4. Sign in to `pathofexile.com`: in your own browser with Kalandra's browser extension, or in the
+   [built-in browser](/price-check#built-in-browser). The trade site doesn't show an account's items without a sign-in.
+5. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
 
 Items without a price yet, and the items of your other tabs, still get one with a click. On Linux and macOS the prices show over any open tab,
 so press `F6` only in that one.

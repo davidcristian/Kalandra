@@ -1,4 +1,3 @@
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import type { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import {
   hasQueue,
@@ -7,7 +6,10 @@ import {
   waitTime,
 } from "@/web/stash-prices/search-hold";
 import { readTradeData } from "@/web/price-check/trade/trade-response";
-import { sendTradeRequest } from "@/web/price-check/trade/trade-route";
+import {
+  sendTradeRequest,
+  tradeLimits,
+} from "@/web/price-check/trade/trade-route";
 import {
   type AccountSearch,
   readListing,
@@ -24,7 +26,7 @@ const LONG_WINDOW_SECONDS = 3 * 60 * 60;
 
 /** Returns the searches counted in the SEARCH limiter with the longest window, or undefined before the site sent one of 3 hours or more. */
 export function longSearchCount(
-  limiters: Iterable<RateLimiter> = RATE_LIMIT_RULES.SEARCH,
+  limiters: Iterable<RateLimiter> = tradeLimits("SEARCH"),
 ): number | undefined {
   let longest: RateLimiter | undefined;
   for (const limiter of limiters) {
@@ -52,10 +54,12 @@ interface RequestHold {
  * reason when the wait would end after `deadline`, and "stopped" when `stopped()` returns true after a wait.
  */
 export async function holdRequest(
-  limiters: Set<RateLimiter>,
+  kind: "SEARCH" | "FETCH",
   hold: RequestHold,
 ): Promise<PauseReason | "stopped" | null> {
   for (;;) {
+    // The browser can connect or close during a wait
+    const limiters = tradeLimits(kind);
     const reason: PauseReason | null = hold.priceCheckShown()
       ? "price-check-open"
       : hasQueue(limiters)
@@ -72,7 +76,7 @@ export async function holdRequest(
 
 /** Waits until a background fetch can go, as `holdRequest()` does. */
 export async function holdForFetch(hold: RequestHold) {
-  return await holdRequest(RATE_LIMIT_RULES.FETCH, hold);
+  return await holdRequest("FETCH", hold);
 }
 
 /** Sends a search of the account's listings through the SEARCH limiters. */

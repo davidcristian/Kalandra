@@ -859,8 +859,8 @@ export async function requestTradeResultList(
 
   if (!data) {
     preventQueueCreation([
-      { count: 1, limiters: tradeLimits("SEARCH", sender) },
-      { count: 1, limiters: tradeLimits("FETCH", sender) },
+      { count: 1, limiters: tradeLimits("SEARCH") },
+      { count: 1, limiters: tradeLimits("FETCH") },
     ]);
 
     const response = await sendTradeRequest(

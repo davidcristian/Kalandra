@@ -443,6 +443,19 @@ describe("a request with the sender browser", () => {
     expect(electron.forwarded).toEqual([]);
   });
 
+  it("tells the extension when no click started it", async () => {
+    browser.reply = answer({ "x-rate-limit-rules": "Account,Ip" });
+    await get(port, fetchPath, { [PROXY_HEADER]: "browser-appraiser" });
+    expect(browser.requests).toEqual([
+      {
+        url: "https://www.pathofexile.com/api/trade2/fetch/abc",
+        method: "GET",
+        isAppraiser: true,
+      },
+    ]);
+    expect(electron.forwarded).toEqual([]);
+  });
+
   it("says that it was not sent when no browser is connected", async () => {
     const { status, headers } = await getHeaders(port, fetchPath, HEADERS);
     expect(status).toBe(503);

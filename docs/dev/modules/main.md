@@ -70,7 +70,7 @@ The entry, the server and the app services, in `app/main/src/`:
   resolves the trade site's answer, an `error` after 30 seconds or a closed connection, or null when no browser is connected. Of
   several browsers it uses the one that is signed in. It logs `info [BrowserLink]` lines with the limits that the sign-in brings, and
   broadcasts `MAIN->CLIENT::browser-link`. `noteAppSignIn(headers)` does the same for the app's own sign-in, which the proxy reads from
-  the answers to searches and listings. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser`: it
+  the answers to searches and listings. `answerFromBrowser()` is the part of `/proxy` for a request with the sender `browser` or `browser-appraiser`: it
   returns 503 with `x-kalandra-not-sent`, `no-browser` when none is connected and `browser-refused` when the extension does not request the address, and any other failure as a 502, logged as `error [proxy]`. `readReply()` cuts an `error` of the browser to one line of 300 characters and drops a header value above 1000, since both end up in the log (`logText()` in `payload-checks.ts`).
 - `RemoteLogger.ts`: `Logger.write(message)` prefixes the local time, adds the line to `history`, which keeps the last
   1000 entries (`HISTORY_ENTRIES`), and broadcasts `MAIN->CLIENT::log-entry`. `logRejection(logger, source, action)`
