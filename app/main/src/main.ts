@@ -9,6 +9,7 @@ import {
 } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
+import path from "node:path";
 import { startServer, eventPipe, httpRoutes, runKey } from "./server";
 import { type ListenAddress, loopbackUrl, pageUrl } from "./listen-option";
 import { pageAddresses, printNetworkLink } from "./network-link";
@@ -44,9 +45,15 @@ import { FileWriter } from "./host-files/FileWriter";
 import { runInputHook, startWhenReady } from "./startup";
 import { nameUserAgent } from "./user-agent";
 import { errorText, logUncaughtErrors } from "./uncaught-errors";
+import { linuxDisplayBackend } from "./wayland/session";
+import { resolveDesktopBackend } from "./wayland/wayland-backend";
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
+}
+
+if (process.platform === "linux") {
+  app.setDesktopName("io.github.davidcristian.kalandra.desktop");
 }
 
 if (process.platform !== "darwin") {
@@ -87,12 +94,43 @@ void startWhenReady(
   ensureAccessibilityPermission,
   async () => {
     const logger = new Logger(eventPipe);
-    const settingsWindow = new SettingsWindow(eventPipe, logger, runKey);
+    const settingsWindow = new SettingsWindow(
+      eventPipe,
+      logger,
+      runKey,
+      linuxDisplayBackend() === "wayland",
+    );
     tray = new AppTray(eventPipe, logger, runKey, () => {
       settingsWindow.open();
     });
     logRendererEntries(eventPipe, logger);
-    const poeWindow = new GameWindow();
+    const desktop = await resolveDesktopBackend(
+      logger,
+      path.join(app.getPath("userData"), "apt-data"),
+      { server: eventPipe },
+    );
+    settingsWindow.onFocus = desktop.shortcutsDeps.registrar?.syncBindings;
+    if (desktop.dispose) {
+      const disposeDesktop = desktop.dispose;
+      let quitting = false;
+      app.on("before-quit", (event) => {
+        if (quitting) return;
+        quitting = true;
+        event.preventDefault();
+        const timeout = new Promise<void>((resolve) => {
+          setTimeout(resolve, 1500).unref();
+        });
+        void Promise.race([
+          disposeDesktop().catch((error: unknown) => {
+            logger.write(`warn [main] Cleanup failed: ${errorText(error)}`);
+          }),
+          timeout,
+        ]).finally(() => {
+          app.quit();
+        });
+      });
+    }
+    const poeWindow = new GameWindow(desktop.overlayHost);
     const appUpdater = new AppUpdater(eventPipe, logger);
     const browserLink = new BrowserLink(eventPipe, logger);
     const account = new AccountLink(eventPipe, logger);
@@ -129,10 +167,23 @@ void startWhenReady(
     logUncaughtErrors(process, logger);
 
     const startOverlay = async () => {
-      const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
-      // eslint-disable-next-line no-new -- the instance listens to key events from its constructor
-      new OverlayVisibility(eventPipe, overlay);
-      const shortcuts = new Shortcuts(logger, overlay, poeWindow, eventPipe);
+      const overlay = new OverlayWindow(
+        eventPipe,
+        logger,
+        poeWindow,
+        desktop.overlayHost,
+      );
+      if (desktop.useGlobalHook) {
+        // eslint-disable-next-line no-new -- the instance listens to key events from its constructor
+        new OverlayVisibility(eventPipe, overlay);
+      }
+      const shortcuts = new Shortcuts(
+        logger,
+        overlay,
+        poeWindow,
+        eventPipe,
+        desktop.shortcutsDeps,
+      );
       const gameCapture = new GameCapture(
         logger,
         overlay,
@@ -171,7 +222,7 @@ void startWhenReady(
         builtInBrowser,
         logger,
       });
-      runInputHook(app, uIOhook);
+      if (desktop.useGlobalHook) runInputHook(app, uIOhook);
       let address: ListenAddress;
       try {
         address = await startServer(
@@ -181,6 +232,7 @@ void startWhenReady(
           browserLink,
           account,
           builtInBrowser,
+          desktop.desktopShortcutsConfig,
         );
       } catch (error) {
         dialog.showErrorBox(

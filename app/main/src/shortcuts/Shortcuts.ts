@@ -8,13 +8,12 @@ import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard, NoItemTextError } from "./HostClipboard";
 import { logKeyPresses } from "./key-log";
 import {
-  type ClipboardBackend,
   electronShortcutRegistrar,
   type KeySender,
-  type PointerTracker,
   pressKeysToCopyItemText,
   releaseShortcutKeys,
   type ShortcutRegistrar,
+  type ShortcutsDeps,
   uiohookKeySender,
 } from "./input-backend";
 import type { HostConfig, ShortcutAction } from "../../../ipc/types";
@@ -27,6 +26,8 @@ import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
 import type { ServerEvents } from "../server";
 
+export type { ShortcutsDeps };
+
 /** The settings that `updateActions()` reads, by their names in `HostConfig`. */
 export type ShortcutSettings = Pick<
   HostConfig,
@@ -36,16 +37,6 @@ export type ShortcutSettings = Pick<
   | "logKeys"
   | "restoreClipboard"
 >;
-
-/** Platform backends injected into `Shortcuts`; defaults use Electron and `uiohook-napi`. */
-export interface ShortcutsDeps {
-  registrar?: ShortcutRegistrar;
-  keys?: KeySender;
-  clipboard?: ClipboardBackend;
-  pointer?: PointerTracker;
-  getCursorPoint?: () => Point;
-  enableGlobalHook?: boolean;
-}
 
 export class Shortcuts {
   /** Called with the target of each `trigger-event` hotkey; false leaves that press out. */
@@ -70,6 +61,9 @@ export class Shortcuts {
     deps: ShortcutsDeps = {},
   ) {
     this.registrar = deps.registrar ?? electronShortcutRegistrar(logger);
+    this.registrar.setFailureListener?.((failed) => {
+      this.applyFailed(failed);
+    });
     this.keys = deps.keys ?? uiohookKeySender;
     this.getCursorPoint =
       deps.getCursorPoint ?? (() => screen.getCursorScreenPoint());
@@ -78,13 +72,9 @@ export class Shortcuts {
 
     this.poeWindow.on("active-change", (isActive) => {
       process.nextTick(() => {
-        if (isActive === this.poeWindow.isActive) {
-          if (isActive) {
-            this.register();
-          } else {
-            this.unregister();
-          }
-        }
+        if (isActive !== this.poeWindow.isActive) return;
+        if (isActive) this.register();
+        else this.registrar.unregisterAll();
       });
     });
 
@@ -93,6 +83,27 @@ export class Shortcuts {
         void stashSearch(e.text, this.clipboard, this.overlay, this.keys);
       }
     });
+
+    this.server.onEventAnyClient(
+      "CLIENT->MAIN::configure-desktop-shortcuts",
+      (payload) => {
+        const task =
+          payload?.target === "keyboard"
+            ? this.keys.configure?.()
+            : this.registrar
+                .configure?.(
+                  payload?.shortcuts
+                    ? registrableActions(payload.shortcuts, this.logger).actions
+                    : this.actions,
+                )
+                .then((failed) => {
+                  if (failed) this.applyFailed(failed);
+                });
+        void task?.catch((error: unknown) => {
+          this.logError("Failed to configure desktop permissions", error);
+        });
+      },
+    );
 
     this.server.onEventAnyClient(
       "OVERLAY->MAIN::controller-press",
@@ -107,12 +118,10 @@ export class Shortcuts {
       uIOhook.on("wheel", (e) => {
         if (!e.ctrlKey || !this.poeWindow.isActive || !this.stashScroll) return;
 
-        if (!isStashArea(e, this.poeWindow)) {
-          if (e.rotation > 0) {
-            this.keys.keyTap(UiohookKey.ArrowRight);
-          } else if (e.rotation < 0) {
-            this.keys.keyTap(UiohookKey.ArrowLeft);
-          }
+        if (e.rotation !== 0 && !isStashArea(e, this.poeWindow)) {
+          this.keys.keyTap(
+            e.rotation > 0 ? UiohookKey.ArrowRight : UiohookKey.ArrowLeft,
+          );
         }
       });
     }
@@ -137,6 +146,7 @@ export class Shortcuts {
     if (this.poeWindow.isActive) this.register();
     // Each page sends update-host-config when it loads, so this also gives the list to a page that connects later
     this.sendUnregistered();
+    void this.registrar.syncBindings?.(this.actions);
   }
 
   private sendUnregistered() {
@@ -146,7 +156,7 @@ export class Shortcuts {
     });
   }
 
-  private handleTriggered(entry: ShortcutAction) {
+  private readonly handleTriggered = (entry: ShortcutAction) => {
     if (this.logKeys) {
       this.logger.write(`debug [Shortcuts] Action type: ${entry.action.type}`);
     }
@@ -158,7 +168,7 @@ export class Shortcuts {
         ? entry.shortcut.split(" + ").filter(isModKey)
         : [];
     this.run(entry.action, heldModKeys);
-  }
+  };
 
   private applyFailed(failed: UnregisteredHotkey[]) {
     const sig = (list: UnregisteredHotkey[]) =>
@@ -170,9 +180,7 @@ export class Shortcuts {
   }
 
   private register() {
-    const result = this.registrar.register(this.actions, (entry) => {
-      this.handleTriggered(entry);
-    });
+    const result = this.registrar.register(this.actions, this.handleTriggered);
     if (result === undefined) return;
     if (Array.isArray(result)) {
       this.applyFailed(result);
@@ -197,8 +205,13 @@ export class Shortcuts {
       this.areaTracker.removeListeners();
       this.overlay.toggleActiveState();
     } else if (action.type === "paste-in-chat") {
-      const { text, send } = action;
-      void typeInChat(text, send, this.clipboard, this.overlay, this.keys);
+      void typeInChat(
+        action.text,
+        action.send,
+        this.clipboard,
+        this.overlay,
+        this.keys,
+      );
     } else if (action.type === "trigger-event") {
       if (!this.onTrigger(action.target)) return;
       this.server.sendEventTo("broadcast", {
@@ -247,8 +260,9 @@ export class Shortcuts {
   };
 
   private logError(prefix: string, error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    this.logger.write(`error [Shortcuts] ${prefix}: ${msg}`);
+    this.logger.write(
+      `error [Shortcuts] ${prefix}: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 
   private readonly logCopyFailure = (error: unknown) => {
@@ -268,10 +282,6 @@ export class Shortcuts {
       entry.action.type === "toggle-overlay" && this.overlay.isInteractable;
     if (!this.poeWindow.isActive && !closesOverlay) return;
     this.run(entry.action, [], true);
-  }
-
-  private unregister() {
-    this.registrar.unregisterAll();
   }
 }
 

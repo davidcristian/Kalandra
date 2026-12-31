@@ -74,7 +74,14 @@ export class WidgetAreaTracker {
 
   private readonly handleMouseMove = (e: PointerEvent) => {
     const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
-    if (!this.overlay.isInteractable && modifier !== this.holdKey) {
+    if (
+      !this.overlay.isInteractable &&
+      this.pointer.reportsModifiers === false &&
+      !isPointInsideRect(this.from, this.area) &&
+      isPointInsideRect(e, this.area)
+    ) {
+      this.overlay.assertOverlayActive();
+    } else if (!this.overlay.isInteractable && modifier !== this.holdKey) {
       const distance = Math.hypot(e.x - this.from.x, e.y - this.from.y);
       if (distance > this.closeThreshold) {
         this.server.sendEventTo("broadcast", {

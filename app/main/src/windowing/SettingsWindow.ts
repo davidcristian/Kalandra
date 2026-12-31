@@ -12,11 +12,14 @@ export class SettingsWindow {
   private window?: BrowserWindow;
   /** The address of the app's page, once the server listens. */
   pageUrl?: string;
+  /** Called each time the open settings window gains focus. */
+  onFocus?: () => unknown;
 
   constructor(
     server: Pick<ServerEvents, "onEventAnyClient">,
     private readonly logger: Logger,
     private readonly runKey: Pick<RunKey, "giveTo">,
+    private readonly showImmediately = false,
   ) {
     // Electron quits when the last window closes, which is this one with --no-overlay
     app.on("window-all-closed", () => undefined);
@@ -41,15 +44,21 @@ export class SettingsWindow {
       minWidth: 640,
       minHeight: 400,
       frame: false,
-      show: false,
+      // Wayland can skip ready-to-show for unmapped windows when GPU acceleration is off
+      show: this.showImmediately,
       backgroundColor: "#1a202c",
       webPreferences: { spellcheck: false },
     });
     this.window = window;
     // The default menu has keys that reload and close the page
     window.removeMenu();
-    window.once("ready-to-show", () => {
-      window.show();
+    if (!this.showImmediately) {
+      window.once("ready-to-show", () => {
+        window.show();
+      });
+    }
+    window.on("focus", () => {
+      this.onFocus?.();
     });
     window.on("closed", () => {
       this.window = undefined;

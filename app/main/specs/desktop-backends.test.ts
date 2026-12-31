@@ -234,6 +234,7 @@ describe("Shortcuts with injected Wayland-style backends", () => {
         pressed.push(`${dir}:${code}`);
       },
     };
+    let configuredShortcuts: string[] = [];
     const registrar: ShortcutRegistrar = {
       releasePressedKeys: false,
       async register(actions, onTrigger) {
@@ -243,6 +244,10 @@ describe("Shortcuts with injected Wayland-style backends", () => {
         return actions
           .filter((a) => a.shortcut === "F7")
           .map((a) => ({ shortcut: a.shortcut, reason: "taken" as const }));
+      },
+      async configure(actions) {
+        configuredShortcuts = actions.map((a) => a.shortcut);
+        return [];
       },
       unregisterAll() {
         unregistered++;
@@ -316,6 +321,17 @@ describe("Shortcuts with injected Wayland-style backends", () => {
     game.isActive = false;
     await new Promise((resolve) => setImmediate(resolve));
 
+    // Draft shortcuts from Settings are forwarded to registrar.configure without persisting config
+    await server.emit("CLIENT->MAIN::configure-desktop-shortcuts", {
+      shortcuts: [f6],
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(configuredShortcuts).toEqual(["F6"]);
+    expect(server.sent.at(-1)).toEqual({
+      name: "MAIN->CLIENT::unregistered-hotkeys",
+      payload: { hotkeys: [] },
+    });
+
     shouldFail = true;
     game.isActive = true;
     await new Promise((resolve) => setImmediate(resolve));
@@ -338,6 +354,7 @@ describe("Shortcuts with injected Wayland-style backends", () => {
     let stopped = 0;
     const pointer: PointerTracker = {
       usesLogicalCoords: true,
+      reportsModifiers: false,
       start(onMove) {
         moveCb = onMove;
       },
@@ -370,5 +387,19 @@ describe("Shortcuts with injected Wayland-style backends", () => {
       ),
     ).toHaveLength(1);
     expect(stopped).toBe(1);
+
+    // When pointer cannot report modifiers, moving from outside into area activates the overlay
+    await server.emit("OVERLAY->MAIN::track-area", {
+      holdKey: "Ctrl",
+      closeThreshold: 40,
+      from: { x: 180, y: 250 },
+      area: { x: 200, y: 200, width: 300, height: 200 },
+      dpr: 1,
+    });
+    moveCb?.({ x: 210, y: 250 });
+    expect(overlay.isInteractable).toBe(true);
+    moveCb?.({ x: 150, y: 250 });
+    expect(overlay.isInteractable).toBe(false);
+    expect(stopped).toBe(2);
   });
 });

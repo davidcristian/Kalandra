@@ -7,10 +7,10 @@ export default defineConfig({
       reporter: ["text-summary"],
       // The floor CI checks with --coverage; raise a number when the tests cover more
       thresholds: {
-        statements: 95.5,
+        statements: 96.0,
         branches: 94.5,
         functions: 96.2,
-        lines: 95.6,
+        lines: 96.5,
       },
     },
   },

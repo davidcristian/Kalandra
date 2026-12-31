@@ -530,7 +530,8 @@ describe("Ctrl and the mouse wheel with stash scrolling on", () => {
     expect(hook.pressed).toEqual(["ArrowLeft tap"]);
   });
 
-  it("taps nothing without Ctrl, with stash scrolling off or while the game is not active", async () => {
+  it("taps nothing on zero wheel rotation, without Ctrl, with stash scrolling off or while the game is not active", async () => {
+    hook.wheel(1500, 700, 0, { ctrlKey: true });
     hook.wheel(1500, 700, 1);
     shortcuts.updateActions(settings([]));
     hook.wheel(1500, 700, 1, { ctrlKey: true });
@@ -539,5 +540,62 @@ describe("Ctrl and the mouse wheel with stash scrolling on", () => {
     hook.wheel(1500, 700, 1, { ctrlKey: true });
 
     expect(hook.pressed).toEqual([]);
+  });
+});
+
+describe("configure-desktop-shortcuts user action", () => {
+  it("delegates to registrar.configure and keys.configure, updates unregistered hotkeys and logs failures", async () => {
+    let configured: ShortcutAction[] = [];
+    let keyboardConfigured = 0;
+    let fail = false;
+    const toggleAction: ShortcutAction = {
+      shortcut: "Shift + Space",
+      action: { type: "toggle-overlay" },
+    };
+    const custom = new Shortcuts(logger, overlay, game, server, {
+      registrar: {
+        releasePressedKeys: false,
+        register: () => [
+          { shortcut: "Shift + Space", reason: "desktop-unapproved" },
+        ],
+        unregisterAll: () => {},
+        configure: async (actions) => {
+          if (fail) throw new Error("portal down");
+          configured = actions;
+          return [];
+        },
+      },
+      keys: {
+        keyTap: () => {},
+        keyToggle: () => {},
+        configure: async () => {
+          keyboardConfigured++;
+        },
+      },
+      enableGlobalHook: false,
+    });
+    custom.updateActions(settings([toggleAction]));
+    await setGameActive(true);
+    expect(unregisteredLists().at(-1)).toEqual([
+      { shortcut: "Shift + Space", reason: "desktop-unapproved" },
+    ]);
+
+    await server.emit("CLIENT->MAIN::configure-desktop-shortcuts", {});
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(configured).toEqual([toggleAction]);
+    expect(unregisteredLists().at(-1)).toEqual([]);
+
+    await server.emit("CLIENT->MAIN::configure-desktop-shortcuts", {
+      target: "keyboard",
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(keyboardConfigured).toBe(1);
+
+    fail = true;
+    await server.emit("CLIENT->MAIN::configure-desktop-shortcuts", {});
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(logger.history).toContain(
+      "error [Shortcuts] Failed to configure desktop permissions: portal down",
+    );
   });
 });

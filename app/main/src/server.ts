@@ -35,6 +35,7 @@ import type { AppUpdater } from "./AppUpdater";
 import type { BrowserLink } from "./browser-link";
 import type { BuiltInBrowserData } from "./built-in-browser-data";
 import type { Logger } from "./RemoteLogger";
+import type { DesktopShortcutsConfig } from "./wayland/wayland-backend";
 import type { OverlayWindow } from "./windowing/OverlayWindow";
 
 interface HttpRouteEvents {
@@ -79,6 +80,13 @@ function hasOwnRoute(url: string): boolean {
   );
 }
 
+const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+};
+
 httpRoutes.addListener("request", (req, res) => {
   const url = req.url ?? "/";
   if (hasOwnRoute(url)) return;
@@ -90,20 +98,8 @@ httpRoutes.addListener("request", (req, res) => {
   }
 
   const filePath = url === "/" ? "/index.html" : url;
-  switch (path.extname(filePath)) {
-    case ".html":
-      res.setHeader("content-type", "text/html");
-      break;
-    case ".js":
-      res.setHeader("content-type", "text/javascript");
-      break;
-    case ".json":
-      res.setHeader("content-type", "application/json");
-      break;
-    case ".svg":
-      res.setHeader("content-type", "image/svg+xml");
-      break;
-  }
+  const contentType = CONTENT_TYPES[path.extname(filePath)];
+  if (contentType) res.setHeader("content-type", contentType);
 
   sendFile(res, __dirname, filePath);
 });
@@ -183,6 +179,7 @@ export async function startServer(
   browserLink: Pick<BrowserLink, "state">,
   account: Pick<AccountLink, "state">,
   builtInBrowser: Pick<BuiltInBrowserData, "state">,
+  desktopShortcuts?: DesktopShortcutsConfig,
 ): Promise<ListenAddress> {
   const configStore = new ConfigStore(eventPipe, logger);
   addSettingsImportRoutes(httpRoutes, logger, async () => {
@@ -274,6 +271,11 @@ export async function startServer(
       // OverlayWindow sends focus-change only when the focus moves, so a page that loads again gets the current focus here
       { name: "MAIN->OVERLAY::focus-change", payload: overlay.focus },
     ];
+    if (desktopShortcuts)
+      current.push({
+        name: "MAIN->CLIENT::desktop-shortcuts-config",
+        payload: desktopShortcuts.state,
+      });
     for (const event of current) socket.send(JSON.stringify(event));
   });
 

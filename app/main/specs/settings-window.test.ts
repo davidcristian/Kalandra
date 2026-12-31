@@ -14,6 +14,7 @@ interface DesktopWindow {
   url: string;
   /** The headers that the load of the page sends. */
   headers: IncomingHttpHeaders;
+  showOnCreate: boolean;
   shown: number;
   minimized: boolean;
   openLink: OpenHandler;
@@ -46,6 +47,7 @@ vi.mock("electron", async () => {
     BrowserWindow: class extends EventEmitter {
       url = "";
       headers: IncomingHttpHeaders = {};
+      showOnCreate = true;
       shown = 0;
       minimized = false;
       openLink: OpenHandler = () => ({ action: "allow" });
@@ -61,8 +63,9 @@ vi.mock("electron", async () => {
         session: desktop.session,
       };
 
-      constructor() {
+      constructor(opts?: { show?: boolean }) {
         super();
+        this.showOnCreate = opts?.show ?? true;
         desktop.windows.push(this);
       }
 
@@ -91,11 +94,11 @@ vi.mock("electron", async () => {
 
 const PAGE = "http://localhost:4321/index.html";
 
-function createWindow(pageUrl?: string) {
+function createWindow(pageUrl?: string, showImmediately = false) {
   const server = new FakeServer();
   const logger = new Logger(server);
   const runKey = new RunKey();
-  const settings = new SettingsWindow(server, logger, runKey);
+  const settings = new SettingsWindow(server, logger, runKey, showImmediately);
   settings.pageUrl = pageUrl;
   return { server, logger, runKey, settings };
 }
@@ -122,6 +125,7 @@ describe("SettingsWindow", () => {
 
     const [window] = desktop.windows;
     expect(window.url).toBe(`${PAGE}#settings`);
+    expect(window.showOnCreate).toBe(false);
     expect(window.shown).toBe(0);
     window.emit("ready-to-show");
     expect(window.shown).toBe(1);
@@ -149,6 +153,22 @@ describe("SettingsWindow", () => {
     await server.emit("CLIENT->MAIN::user-action", { action: "open-setup" });
     await loadEnded();
     expect(desktop.windows.map(({ url }) => url)).toEqual([`${PAGE}#setup`]);
+  });
+
+  it("creates the window visible right away when showImmediately is set", () => {
+    const { settings } = createWindow(PAGE, true);
+    let focuses = 0;
+    settings.onFocus = () => {
+      focuses++;
+    };
+    settings.open();
+
+    const [window] = desktop.windows;
+    expect(window.showOnCreate).toBe(true);
+    window.emit("ready-to-show");
+    expect(window.shown).toBe(0);
+    window.emit("focus");
+    expect(focuses).toBe(1);
   });
 
   it("opens nothing before the server listens", () => {
