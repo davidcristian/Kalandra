@@ -40,7 +40,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - **The prices of the account** (`saved-tab-prices.ts`): when the user reuses them ([ADR-0021](../adr/ADR-0021-saved-prices-of-the-account.md)), the pricer asks
   once for all listings that need a search, before the first one and also while the searches wait. It saves each price that a search
   finds. The gems do the same.
-- **The gems** (`start-gem-searches.ts`): searches each row of the panel that offers a click, from the top, in the queue of the
+- **The gems** (`start-gem-searches.ts`): searches each `upcoming` row of the panel, from the top, in the queue of the
   [Expedition prices](expedition-prices.md). One that failed keeps its button.
 - **The match** (`tab-items.ts`): the open tab is the user's when at least 9 of 10 listings have an item in the picture at their cells. With fewer
   than 3 listings the picture must show nothing else. An item that is queued or failed has no price there, so a click prices it, and a price from a click counts

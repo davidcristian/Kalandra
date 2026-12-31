@@ -57,7 +57,8 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   requests of each longer window free (`LEFT_FREE`). `state.nextSearchAt` is the time of the next search from the pace and
   from `searchWait()`, the wait for those limits, which `ExpeditionPrices.vue` counts down on the first row that waits (`searchAt`).
 - `search` of a row without a price is `offer` or `failed` until the user clicks its button in
-  `ExpeditionPrices.vue`, then `queued`, `searching` or `too-few`
+  `ExpeditionPrices.vue`, then `queued`, `searching` or `too-few`. While the [appraiser](appraiser.md) runs, it is `upcoming` instead of
+  `offer`, without a button, until the appraiser has asked for the saved prices and queues it
   ([stash-pricing-mode.md](stash-pricing-mode.md)). `ReadingInput` and `ButtonShield` in main take the click
   ([stash-detection.md](stash-detection.md)).
 

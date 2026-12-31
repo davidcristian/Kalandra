@@ -67,7 +67,7 @@ always leave a few searches free for you.
 ### Search every gem at once
 
 With **Use alternative Stash / Expedition price checking** off, on the [Appraiser Overlay](/settings#appraiser-overlay) page, the key press that reads the panel also starts the search of
-each gem without a price, from the top. No gem needs a click then. **`search limit reached`** means that the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
+each gem without a price, from the top. No gem needs a click then, and each shows **`waiting`** until its turn. **`search limit reached`** means that the searches of the last 6 hours reached **Max trade searches per 6 hours** on the
 [Stash prices](/stash-prices#price-a-whole-tab) page. The checkbox is gray while this is turned off for everyone.
 
 ### Exact levels

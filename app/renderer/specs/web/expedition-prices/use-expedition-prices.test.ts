@@ -93,6 +93,11 @@ vi.mock("@/web/expedition-prices/use-gem-pricer", () => ({
   useGemPricer: () => gemPricer,
 }));
 
+const appraiser = vi.hoisted(() => ({ isRunning: false }));
+vi.mock("@/web/appraiser/gems", () => ({
+  areGemsRunning: () => appraiser.isRunning,
+}));
+
 const GEM_LINES = [
   "Skill Level 20: Frostflame Nova",
   "Skill: Repulsion",
@@ -147,6 +152,7 @@ beforeEach(() => {
   page.lines = LINES;
   trade.searched = [];
   trade.isOverBudget = false;
+  appraiser.isRunning = false;
   gemPricer = fakeGemPricer();
 });
 
@@ -403,6 +409,38 @@ describe("a gem in ExpeditionPrices.vue", () => {
     expect(html).toMatch(/fa-spinner[^>]*>(<[^>]*>)*searching/);
     expect(html.match(/fa-spinner/g)).toHaveLength(1);
     expect(html).toContain("waiting");
+  });
+
+  it("waits without a button when the appraiser will search it, and has one after an error", async () => {
+    page.lines = GEM_LINES;
+    appraiser.isRunning = true;
+    const { rows, show, searchRow } = await start();
+    await show(openPanel());
+    const { init } = await import("@/web/i18n");
+    const { default: layer } = await import(
+      "@/web/expedition-prices/ExpeditionPrices.vue"
+    );
+    const render = async () =>
+      await renderToString(createSSRApp(layer).use(await init("en")));
+
+    expect(rows.value.map(({ search }) => search)).toEqual([
+      "upcoming",
+      "upcoming",
+      null,
+      null,
+      null,
+    ]);
+    const html = await render();
+    expect(html).not.toContain("<button");
+    expect(html.match(/waiting/g)).toHaveLength(2);
+    expect(trade.searched).toEqual([]);
+
+    searchRow(0);
+    await vi.advanceTimersByTimeAsync(0);
+    trade.answer("error");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rows.value[0].search).toBe("failed");
+    expect((await render()).match(/<button/g)).toHaveLength(1);
   });
 
   it("counts down to the next search on the first gem that waits, and on no other", async () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick, reactive } from "vue";
+import { nextTick, reactive, shallowRef } from "vue";
 import {
   makeConfigReactive,
   priceCheckWidgetMock,
@@ -27,8 +27,6 @@ function showAt(row: number, search: string | null) {
 const gemOf = (row: number) => ({ name: `Gem ${row}`, level: 20 });
 
 vi.mock("@/web/expedition-prices/use-expedition-prices", async (original) => {
-  const { shallowRef } = await import("vue");
-  panel.rows = shallowRef<Array<{ search: string | null }>>([]);
   return {
     ...(await original<object>()),
     useExpeditionPrices: () => ({
@@ -74,7 +72,8 @@ describe("the searches of the Expedition gems", () => {
     });
     panel.calls = [];
     panel.settled = [];
-    panel.rows.value = [];
+    // The searches of the tests before still watch their own rows
+    panel.rows = shallowRef([]);
     widget = reactive({ ...appraiserDefault(), wmId: 4, enabled: true });
     const check = reactive(priceCheckWidgetMock({ expeditionPrices: true }));
     priceCheck = check;
@@ -108,7 +107,7 @@ describe("the searches of the Expedition gems", () => {
 
   it("start for each gem without a price, from the top, and not again for one that failed", async () => {
     const show = await start();
-    await show("offer", null, "offer", "failed", "too-few");
+    await show("upcoming", null, "upcoming", "failed", "too-few");
     expect(panel.calls).toEqual([0, 2]);
   });
 
@@ -136,7 +135,7 @@ describe("the searches of the Expedition gems", () => {
     it("start only for the gems without one", async () => {
       await save(0);
       const show = await start();
-      await show("offer", "offer", null, "offer");
+      await show("upcoming", "upcoming", null, "upcoming");
       await vi.waitFor(() => expect(panel.calls).toEqual([1, 3]));
       expect(panel.settled).toEqual([["Gem 0", "too-few"]]);
       expect(main.asked[0].items).toHaveLength(3);
@@ -145,7 +144,7 @@ describe("the searches of the Expedition gems", () => {
     it("start for all when the website does not help", async () => {
       main.isDown = true;
       const show = await start();
-      await show("offer", "offer");
+      await show("upcoming", "upcoming");
       await vi.waitFor(() => expect(panel.calls).toEqual([0, 1]));
     });
 
@@ -153,7 +152,7 @@ describe("the searches of the Expedition gems", () => {
       let release = () => {};
       main.hold = new Promise((resolve) => (release = resolve));
       const show = await start();
-      await show("offer");
+      await show("upcoming");
       await show();
       release();
       await vi.advanceTimersByTimeAsync(1);
@@ -165,7 +164,7 @@ describe("the searches of the Expedition gems", () => {
       let release = () => {};
       main.hold = new Promise((resolve) => (release = resolve));
       const show = await start();
-      await show("offer");
+      await show("upcoming");
       const { useLeagues } = await import("@/web/background/Leagues");
       const { selectedId } = useLeagues();
       Object.assign(selectedId, { value: "Hardcore" });
@@ -183,16 +182,18 @@ describe("the searches of the Expedition gems", () => {
     ],
     ["the price overlay is off", () => (AppConfig().priceOverlay = false)],
     ["the server does not allow it", () => (site.switchFile = null)],
-  ])("do not start while %s", async (_, change) => {
+  ])("need a click while %s", async (_, change) => {
     change();
     const show = await start();
+    const { areGemsRunning } = await import("@/web/appraiser/gems");
+    expect(areGemsRunning()).toBe(false);
     await show("offer");
     expect(panel.calls).toEqual([]);
   });
 
   it("drop the gems that wait when the server turns them off", async () => {
     const show = await start();
-    await show("offer");
+    await show("upcoming");
     const { useServerSwitch } = await import(
       "@/web/appraiser/use-stash-reader"
     );

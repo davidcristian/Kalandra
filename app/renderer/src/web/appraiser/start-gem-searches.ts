@@ -11,24 +11,22 @@ import {
 import { areGemsRunning } from "./gems";
 
 /**
- * Searches each gem of an Expedition panel that a click would search, from the top, while the appraiser runs. A gem whose
- * price the user's account has already needs no search.
+ * Searches each gem of an Expedition panel that needs a search, from the top, while the appraiser runs. A gem whose
+ * price the user's account has already needs none.
  */
 export function startGemSearches(): void {
   const { rows, gemOf, searchRow } = useExpeditionPrices();
   const gems = useGemPricer();
   const leagues = useLeagues();
 
-  const offeredRows = () =>
-    areGemsRunning()
-      ? rows.value.flatMap(({ search }, row) =>
-          search === "offer" ? [row] : [],
-        )
-      : [];
+  const upcomingRows = () =>
+    rows.value.flatMap(({ search }, row) =>
+      search === "upcoming" ? [row] : [],
+    );
 
   /** Shows the saved prices of the gems in these rows. */
-  async function settleSaved(offered: number[], league: string) {
-    const wanted = offered.flatMap((row) => gemOf(row) ?? []);
+  async function settleSaved(upcoming: number[], league: string) {
+    const wanted = upcoming.flatMap((row) => gemOf(row) ?? []);
     const found = await findSavedPrices(
       wanted.map((gem) => itemName(league, gemText(gem))),
     );
@@ -41,14 +39,14 @@ export function startGemSearches(): void {
   }
 
   watch(
-    offeredRows,
-    async (offered) => {
+    upcomingRows,
+    async (upcoming) => {
       const league = leagues.selectedId.value;
-      if (offered.length > 0 && league !== undefined && savesPrices()) {
-        await settleSaved(offered, league); // It handles its own errors
+      if (upcoming.length > 0 && league !== undefined && savesPrices()) {
+        await settleSaved(upcoming, league); // It handles its own errors
       }
       // The panel can have changed meanwhile, so this reads its rows again
-      for (const row of offeredRows()) searchRow(row);
+      for (const row of upcomingRows()) searchRow(row);
     },
     { immediate: true },
   );

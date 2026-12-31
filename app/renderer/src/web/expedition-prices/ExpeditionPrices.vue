@@ -43,6 +43,7 @@ import { hasButton, useExpeditionPrices } from "./use-expedition-prices";
 // What a row without a price shows
 const NO_PRICE = {
   "none": ":no_price",
+  "upcoming": ":queued",
   "offer": ":search",
   "failed": ":search_again",
   "queued": ":queued",

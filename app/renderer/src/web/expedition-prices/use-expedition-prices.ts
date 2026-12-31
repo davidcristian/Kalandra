@@ -1,6 +1,7 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig } from "@/web/Config";
+import { areGemsRunning } from "@/web/appraiser/gems";
 import { type DbQuery, usePoeninja } from "@/web/background/Prices";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
 import { useViewport } from "@/web/screen-reading/viewport";
@@ -16,8 +17,12 @@ import {
 import { type PanelReward, readRewards } from "./reward-reader";
 import { useGemPricer } from "./use-gem-pricer";
 
-/** How far a trade search of a gem is that has no price; `offer` is a button that starts it. */
+/**
+ * How far a trade search of a gem is that has no price; `offer` is a button that starts it, and the appraiser starts an
+ * `upcoming` one without a click.
+ */
 export type SearchState =
+  | "upcoming"
   | "offer"
   | "failed"
   | "queued"
@@ -82,7 +87,9 @@ export const useExpeditionPrices = createGlobalState(() => {
     const status = gems.priceOf(gem)?.status;
     if (status === "priced") return null;
     if (status === "searching" || status === "too-few") return status;
-    if (!gems.isQueued(gem)) return status ?? "offer";
+    if (!gems.isQueued(gem)) {
+      return status ?? (areGemsRunning() ? "upcoming" : "offer");
+    }
     return gems.state.paused === "budget-reached" ? "budget-reached" : "queued";
   }
 
