@@ -158,7 +158,13 @@ vi.mock("electron", async () => {
 vi.mock("electron-overlay-window", async () => {
   const { EventEmitter } = await import("node:events");
   return {
-    OVERLAY_WINDOW_OPTS: { transparent: true },
+    OVERLAY_WINDOW_OPTS: {
+      transparent: true,
+      // The library's own value on each platform
+      get resizable() {
+        return process.platform !== "linux";
+      },
+    },
     OverlayController: {
       events: new EventEmitter(),
       activateOverlay: () => {
