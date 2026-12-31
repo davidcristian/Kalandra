@@ -89,6 +89,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The path that agrees to the website's text. */
+const AGREE = `${PRICE_SHARING_ROUTE}?version=1798653600000`;
 const FROM_PAGE: Record<string, string> = { [ACCOUNT_HEADER]: "1" };
 const send = async (
   method: string,
@@ -117,10 +119,10 @@ describe("the setting", () => {
     expect(await view()).toEqual({
       isOn: false,
       blocked: null,
-      agreement: { version: 5, text: "I agree (de)" },
+      agreement: { version: 1798653600000, text: "I agree (de)" },
       privacyPolicy: "https://site.example/privacy",
     });
-    expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=5`)).toBe(200);
+    expect(await status("PUT", AGREE)).toBe(200);
     expect(isSharing()).toBe(true);
     expect(await view()).toMatchObject({ isOn: true });
     await finish();
@@ -136,7 +138,7 @@ describe("the setting", () => {
     "?version=1.5",
     "?version=-5",
     "?version=0x10",
-    "?version=1234567890",
+    "?version=1234567890123456",
   ])(
     "answers a yes with %j with a 400, and tells the website nothing",
     async (query) => {
@@ -178,7 +180,9 @@ describe("the setting", () => {
 
   it("says that the text is another one now", async () => {
     await link.start();
-    expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=4`)).toBe(409);
+    expect(
+      await status("PUT", `${PRICE_SHARING_ROUTE}?version=1798653599999`),
+    ).toBe(409);
     expect(isSharing()).toBe(false);
   });
 
@@ -206,7 +210,7 @@ describe("the setting", () => {
 
   it("asks the website for nothing without a sign-in", async () => {
     expect(await view()).toBeNull();
-    expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=5`)).toBe(200);
+    expect(await status("PUT", AGREE)).toBe(200);
     expect(site.requests).toEqual([]);
   });
 
@@ -220,9 +224,7 @@ describe("the setting", () => {
     const path = `${PRICE_SHARING_ROUTE}?language=de`;
 
     expect(await status("GET", path, {})).toBe(403);
-    expect(await status("PUT", `${PRICE_SHARING_ROUTE}?version=5`, {})).toBe(
-      403,
-    );
+    expect(await status("PUT", AGREE, {})).toBe(403);
     expect(await status("DELETE", PRICE_SHARING_ROUTE, {})).toBe(403);
 
     expect(site.requests).toEqual([]);

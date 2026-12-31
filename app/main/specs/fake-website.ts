@@ -12,7 +12,7 @@ export class FakeWebsite {
   };
 
   /** The version of the text that the user has to agree to. */
-  agreement = 5;
+  agreement = 1798653600000;
   /** The price checks that the account shared. */
   shared: unknown[] = [];
   /** The keys that work. */

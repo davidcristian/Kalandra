@@ -54,6 +54,9 @@ type Work = (
   query: URLSearchParams,
 ) => Promise<unknown>;
 
+/** The website's version is a time in milliseconds, which has 13 digits. A number with 15 is still exact. */
+const VERSION = /^\d{1,15}$/;
+
 /** What each method asks the website. */
 const WORK: Record<string, Work> = {
   GET: async (website, key, query) => {
@@ -63,7 +66,7 @@ const WORK: Record<string, Work> = {
   },
   PUT: async (website, key, query) => {
     const version = query.get("version") ?? "";
-    if (!/^\d{1,9}$/.test(version)) {
+    if (!VERSION.test(version)) {
       throw new BadRequest("the page agreed to no version of the text");
     }
     await website.agreeToSharing(key, Number(version));
