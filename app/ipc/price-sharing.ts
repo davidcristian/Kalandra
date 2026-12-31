@@ -1,8 +1,5 @@
 /** What the settings page needs to share price checks. It asks main, since only main has the key of the account. */
 
-/** Whether price checks can be shared. While it is false, the setting only says "Coming soon" and nothing is sent. */
-export const SHARING_IS_OPEN: boolean = false;
-
 /** The path in main's server: a GET reads the state, a PUT with `version` agrees to that text, and a DELETE stops. */
 export const PRICE_SHARING_ROUTE = "/price-sharing";
 

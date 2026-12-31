@@ -1,12 +1,13 @@
 <template>
   <div class="mb-4">
+    <ui-checkbox
+      :class="{ 'opacity-50': !canChange }"
+      :disabled="!canChange"
+      :model-value="state?.isOn ?? false"
+      @update:model-value="toggle"
+      >{{ t(":use") }}</ui-checkbox
+    >
     <div :class="{ 'opacity-50': !isSignedIn }">
-      <ui-checkbox
-        :disabled="!canChange"
-        :model-value="state?.isOn ?? false"
-        @update:model-value="toggle"
-        >{{ t(":use") }}</ui-checkbox
-      >
       <div class="italic text-gray-500">{{ t(":note") }}</div>
       <div class="mt-2 rounded bg-gray-900 p-2">
         <div>{{ state?.agreement.text ?? t(":agreement") }}</div>
@@ -37,6 +38,7 @@ import { type Problem, usePriceSharing } from "./use-price-sharing";
 
 const PROBLEMS: Record<Problem, string> = {
   "failed": ":failed",
+  "refused": ":refused",
   "closed": ":closed",
   "role": ":role",
   "new-account": ":new_account",

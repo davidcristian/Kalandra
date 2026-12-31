@@ -28,6 +28,7 @@ import StashPrices from "@/web/stash-prices/settings-stash-prices.vue";
 import ExpeditionPrices from "@/web/expedition-prices/settings-expedition-prices.vue";
 import RitualPrices from "@/web/stash-prices/settings-ritual-prices.vue";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
+import { FakePriceSharing } from "../price-check/sharing/fake-price-sharing";
 import { signIn } from "../price-check/sharing/fake-trade-site";
 
 type Shared = ComponentPublicInstance & {
@@ -407,14 +408,16 @@ describe("the Estimated value page", () => {
     });
   });
 
-  it("says that sharing price checks is coming soon, also to a user who is signed in", async () => {
+  it("asks the website for the sharing of a user who is signed in", async () => {
+    const main = new FakePriceSharing();
+    vi.stubGlobal("window", { fetch: main.fetch });
     signIn();
     const { html } = await render<Estimate>(EstimatedValue, "suggestedPrice");
     Host.account.value = SIGNED_OUT;
 
-    const [above, below] = html.split("Share price checks to improve");
-    expect(below).toContain("Coming soon");
-    expect(below).not.toContain("<button");
-    expect(above.match(/<button/g)).toHaveLength(3);
+    expect(html).toMatch(
+      /<button[^]*Share price checks to improve[^]*Show example/,
+    );
+    expect(main.asked).toEqual(["GET /price-sharing?language=en"]);
   });
 });

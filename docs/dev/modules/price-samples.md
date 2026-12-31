@@ -14,16 +14,14 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 | `pick-fields.ts` | `pickFields()`, which copies the kept fields and collects the names of new ones |
 | `../trade/raw-answers.ts` | what the trade site sent for each row, and when |
 | `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: a checkbox, the text that ticking it agrees to, and an example |
-| `SharingSoon.vue` | the row with **Coming soon** in place of that setting |
 | `example.json` | what **Show example** shows |
 | `app/ipc/price-sharing.ts` | `PriceSharing`, what main tells the setting, and its path |
 | `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoute()` |
 
 ## Public contract
 
-- **Sharing is not open yet.** While `SHARING_IS_OPEN` in `app/ipc/price-sharing.ts` is false, main says of every account that it shares nothing, so no
-  sample is built or sent, and `SharingSoon.vue` stands in for the setting. The commit that opens it also lets `waitsForChangedTexts()` of
-  [account.md](account.md) and its text name the sharing again.
+- **The website is the switch.** While it takes no price checks, it answers with `blocked: "closed"`, which the setting says, and tells main of every account
+  that it shares nothing. So no sample is built or sent.
 - `startSample(item, request, league, origin)` is called when a search starts and reads the item then, because the user can change it
   while the site answers. It returns a function for the answers, or undefined for a search that does not become a sample.
   `useTradeApi()` calls that function once all listings are there and no newer search replaced this one.
@@ -37,7 +35,8 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 - `sendPriceChecks()` sends each one once. After a 429, an error of the website or no answer, it sends nothing for 10 minutes. A 403 makes main ask
   for the account again, which ends the sharing here when it ended on the website.
 - `GET /price-sharing?language=<language>` answers with `PriceSharing`, `PUT /price-sharing?version=<version>` agrees to the text with that version,
-  and `DELETE /price-sharing` stops. A refusal has the website's own status: 409 when the text is another one now, which the setting then shows.
+  and `DELETE /price-sharing` stops. A refusal has the website's own status: 409 when the text is another one now, which the setting then shows. After a 403 or a 429, the
+  setting says that the website did not accept the change, or why the account cannot share when the next answer says so.
 - The text comes from the website. The app's own `agreement` in `app_i18n.json` shows only while there is none from the website, as before the
   sign-in, when the checkbox is disabled. A change of the website's text needs the same change there.
 
@@ -57,15 +56,15 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
   their name. A private league makes no sample. The website refuses a sample with one of these fields.
 - `found` has the IDs of the listings, 100 at most, which the website stores as codes. `listings` says what became of those that the app asked
   for: `loaded`, `own` or `missing`. `seller` counts the sellers of one sample, since the estimate needs to know who has several listings.
-- `check` is the same for each search with one item in the window, and `search` counts them. So a training can tell the first
-  search from those after the user changed a filter, and does not count one item twice.
-- Times are ages in milliseconds, since the clock of a computer can be wrong. The website adds its own time.
+- `check` is the same for each search with one item in the window, and `search` counts them.
+- Times are ages in milliseconds, since the clock of a computer can be wrong.
 - **A change of the format needs a new `version`**, which the website has to know first. A field that is missing today cannot be added to the
   price checks that people shared already.
 
 ## Invariants
 
-- Nothing is built or sent before the user agreed, and nothing of a search that they did not start with a click or a key.
+- Nothing is built or sent before the user agreed, and nothing of a search that they did not start. In the window, a click or a key starts one, and so does
+  moving the mouse from the filters onto the **Search** button.
 - A sample sends no request to the trade site, and a price check asks for the same with and without it.
 - A fault in this folder is logged and never ends a price check. No log line has a part of a sample.
 - The setting asks main again only when the sign-in, the role, `mustAnswer` or `sharing` changes. Main reports a closed account again after each answer,

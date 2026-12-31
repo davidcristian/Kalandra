@@ -99,7 +99,7 @@ This page lists the chat commands that Kalandra types into the game chat, each w
 | **Allow reading of Client.txt file** | Off | Lets Kalandra read the game's log file to detect area changes and level ups. The [Appraiser Overlay](#appraiser-overlay), the [XP tracker](/xp-tracker) and the [Client log file](/client-log-parser) need it. Turning it on adds the XP tracker to the main button bar. Turning it off hides the XP tracker, removes it from the menu and turns the Appraiser Overlay off. A warning under it says when Kalandra found no file. If you play through a streaming service, the file is not on your computer: leave this on anyway, since the Appraiser Overlay also works without the file. |
 | **Background when the Overlay is clickable** | `rgba(129, 139, 149, 0.15)` | The color behind the widgets while the overlay is active, as a CSS color. **Transparent** removes it. |
 | **Clicking on the background focuses the game** | On | Shown when the background is not transparent. A click on the background returns to the game. |
-| **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. With this setting on, it also says when Kalandra's changed terms or privacy policy pause the price cache. |
+| **Show a notification when the Overlay detects a PoE window** | On | Shows "Is ready and running in background" for a few seconds when Kalandra finds the game window. When Kalandra started without your saved settings, the notification also says why and shows for 20 seconds, even with this setting off. With this setting on, it also says when Kalandra's changed terms or privacy policy pause the price cache or the sharing of your price checks. |
 | **Save Kalandra settings automatically** | On | Saves your changes by itself, and hides the **Save** and **Cancel** buttons. It is off after an update from a version without it. Settings that you import still wait for **Save**. |
 | **Disable the settings window sliding animation** | Off | When on, the Settings window shows at once instead of sliding in from the top for a second. |
 | **Keep active widget buttons visible** | Off | When on, the main button bar also has a button for each open widget, which hides it. |
@@ -128,7 +128,8 @@ game wrote last. To use another one, enter its path. Without a file, the XP trac
 This page sets the league, your account name, how stat filters are filled, how prices are shown, the built-in
 browser and the timing of price checks. [Price check](/price-check#settings) documents this page.
 
-- **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the Appraiser Overlay off too.
+- **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the Appraiser Overlay off too. The page also has the
+  [sign-in with Discord](/sign-in), with which you can cache your prices and share your price checks.
 
 ## Appraiser Overlay
 

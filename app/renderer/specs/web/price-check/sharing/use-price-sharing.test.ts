@@ -171,6 +171,51 @@ describe("usePriceSharing", () => {
     expect(setting.problem.value).toBe("failed");
   });
 
+  it.each([
+    [403, "refused"],
+    [429, "refused"],
+    [500, "failed"],
+  ])(
+    "says what a %i of the website means for a change, and tries it again with a click",
+    async (status, problem) => {
+      signIn(Host, false);
+      const setting = await open();
+      main.refusal = status;
+      await setting.toggle();
+      expect([setting.problem.value, setting.canChange.value]).toEqual([
+        problem,
+        true,
+      ]);
+      expect(setting.state.value?.isOn).toBe(false);
+      main.refusal = null;
+      await setting.toggle();
+      expect([setting.problem.value, setting.state.value?.isOn]).toEqual([
+        null,
+        true,
+      ]);
+    },
+  );
+
+  it("says why the website refused when it names the reason", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    main.refusal = 403;
+    main.state = { ...main.state, blocked: "closed" };
+    await setting.toggle();
+    expect(setting.problem.value).toBe("closed");
+  });
+
+  it("can be tried again when the website refused and then does not answer", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    main.failure = 429;
+    await setting.toggle();
+    expect([setting.problem.value, setting.canChange.value]).toEqual([
+      "failed",
+      true,
+    ]);
+  });
+
   it("survives when main cannot be reached", async () => {
     vi.stubGlobal("window", {
       fetch: async () => await Promise.reject(new Error("Failed to fetch")),

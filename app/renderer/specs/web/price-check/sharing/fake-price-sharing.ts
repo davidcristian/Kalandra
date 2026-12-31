@@ -15,6 +15,8 @@ export class FakePriceSharing {
   readonly asked: string[] = [];
   /** The status of every answer, or null. */
   failure: number | null = null;
+  /** The status of every answer to a change, or null. */
+  refusal: number | null = null;
   /** What each answer waits for. */
   hold: Promise<void> = Promise.resolve();
 
@@ -34,6 +36,9 @@ export class FakePriceSharing {
       return new Response(null, { status: this.failure });
     }
     if (method === "GET") return Response.json(this.state);
+    if (this.refusal !== null) {
+      return new Response(null, { status: this.refusal });
+    }
     const { version } = this.state.agreement;
     if (
       method === "PUT" &&

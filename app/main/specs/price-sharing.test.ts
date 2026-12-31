@@ -32,10 +32,6 @@ import { FakeServer } from "./fake-server";
 import { FakeWebsite } from "./fake-website";
 
 vi.mock("electron", () => ({ net: {}, shell: {}, safeStorage: {}, app: {} }));
-vi.mock(import("../../ipc/price-sharing"), async (original) => ({
-  ...(await original()),
-  SHARING_IS_OPEN: true,
-}));
 
 /** What the setting shows as an example, which the page's own code made. */
 const SAMPLE: PriceSample = JSON.parse(

@@ -13,11 +13,15 @@ import { settle } from "../../held-requests";
 import { FakePriceSharing } from "./fake-price-sharing";
 import { signIn } from "./fake-trade-site";
 
-type Setting = ComponentPublicInstance & { toggleExample(): Promise<void> };
+type Setting = ComponentPublicInstance & {
+  toggleExample(): Promise<void>;
+  toggle(): Promise<void>;
+};
 
 const TOP =
   "Share price checks to improve estimates Takes no action in the game or on your Path of Exile account, and makes no extra searches.";
 let plugin: Awaited<ReturnType<typeof init>>;
+let main: FakePriceSharing;
 
 beforeAll(async () => {
   setupTests();
@@ -39,7 +43,7 @@ async function render(
     await Promise.resolve(setting);
   },
 ) {
-  const main = new FakePriceSharing();
+  main = new FakePriceSharing();
   main.state = { ...main.state, ...changes };
   vi.stubGlobal("window", { fetch: main.fetch });
   let setting: Setting | undefined;
@@ -111,9 +115,21 @@ it("is ticked while the account shares, with the same text", async () => {
   );
 });
 
-it("says why the user cannot share", async () => {
+it("says why the user cannot share, with a grayed out checkbox", async () => {
   signIn(Host, false);
-  const { text, disabled } = await render({ blocked: "closed" });
+  const { html, text, disabled } = await render({ blocked: "closed" });
   expect(text).toContain("Kalandra takes no price checks at the moment.");
   expect(disabled).toBe(1);
+  expect(html).toMatch(/<button[^>]*opacity-50/);
+});
+
+it("says when the website did not accept the tick", async () => {
+  signIn(Host, false);
+  const { text } = await render({}, async (setting) => {
+    main.refusal = 429;
+    await setting.toggle();
+  });
+  expect(text).toContain(
+    "Kalandra's website did not accept this. Try again later.",
+  );
 });

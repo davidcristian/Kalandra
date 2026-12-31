@@ -1,7 +1,7 @@
 # Sign in with Discord
 
 The box on the **Estimated value** page of the settings connects Kalandra to your account on Kalandra's website. You need it only to
-[cache your prices](#cache-your-prices), and everything else works without it.
+[cache your prices](#cache-your-prices) and to [share your price checks](#share-your-price-checks), and everything else works without it.
 
 1. Click **Sign in**. The website opens in your browser.
 2. Sign in there with Discord if you are not signed in yet, and click **Connect**.
@@ -23,9 +23,17 @@ once. It is off by default.
 - Kalandra sends a code made from the item and its league, and not the item. Your account page says for how many days a value is kept.
 - **Turning this on does not agree to sharing price checks.**
 
-When the box says that the terms or the privacy policy have changed, click **Open website** and read them there. Until then, the cache is
-paused, and Kalandra searches as before. The [start message](/settings#general) says so too when you use the cache.
+When the box says that the terms or the privacy policy have changed, click **Open website** and read them there. Until then, the cache and
+the sharing are paused, and Kalandra searches as before. The [start message](/settings#general) says so too when you use one of them.
 
 ## Share your price checks
 
-Coming soon. The option is on the page already, but nobody can turn it on yet, and Kalandra sends none of your price checks to its website.
+With **Share price checks to improve estimates** on, Kalandra sends each finished price check that you started to its website. They train a
+model that will estimate prices without a search. It is off by default, and it makes no extra searches.
+
+- Ticking the box agrees to the text below it, and unticking it stops at once. The account page of the website has the same choice. It counts
+  for every Kalandra that is connected to your account.
+- **Show example** shows what is sent: the item, the search and the listings, without the name of a player or an account.
+- Kalandra stores your price checks without your account. So it cannot show them to you or delete them later.
+- It shares your searches in the price check window and those that your clicks on prices in the stash, an Expedition or a Ritual start. The appraiser's own searches
+  are not shared, and currency and private leagues are not either.

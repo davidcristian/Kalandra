@@ -8,13 +8,16 @@ import { FROM_PAGE, readPriceSharing } from "./price-sharing-state";
 
 /** The website has another text than the one that the user agreed to. */
 const OTHER_TEXT = 409;
+/** The account may not do this now, or sent too many requests. */
+const REFUSALS = [403, 429];
 
-/** The website did not answer, takes no price checks, or the role of the account is too low, as in its first days. */
-export type Problem = "failed" | "closed" | "role" | "new-account";
+/** The website did not answer or did not accept a change, takes no price checks, or the role of the account is too low, as in its first days. */
+export type Problem = "failed" | "refused" | "closed" | "role" | "new-account";
 
 export function usePriceSharing() {
   const state = shallowRef<PriceSharing | null>(null);
-  const failed = ref(false);
+  /** What went wrong with the last request, or null. */
+  const fault = ref<"failed" | "refused" | null>(null);
   const isBusy = ref(false);
   let loads = 0;
   /** Whether the account changed since the last load began. */
@@ -33,7 +36,7 @@ export function usePriceSharing() {
     const loaded = await readPriceSharing();
     if (load !== loads) return;
     state.value = loaded;
-    failed.value = loaded === null;
+    fault.value = loaded === null ? "failed" : null;
   }
 
   /**
@@ -47,7 +50,7 @@ export function usePriceSharing() {
       await work();
     } catch (error) {
       console.warn("[price-sharing] Cannot reach main:", error);
-      failed.value = true;
+      fault.value = "failed";
     } finally {
       isBusy.value = false;
       if (mustLoad) void run(load); // It shows its own failure
@@ -61,7 +64,8 @@ export function usePriceSharing() {
     });
     // It also gets the new text, which the user can then agree to
     await load();
-    if (!ok && status !== OTHER_TEXT) failed.value = true;
+    if (ok || status === OTHER_TEXT || state.value === null) return;
+    fault.value = REFUSALS.includes(status) ? "refused" : "failed";
   }
 
   watch(
@@ -80,14 +84,14 @@ export function usePriceSharing() {
       }
       loads += 1;
       state.value = null;
-      failed.value = false;
+      fault.value = null;
     },
     { immediate: true },
   );
 
   /** Whether the user can turn the sharing on or off now, or try again to reach the website. */
   const canChange = computed(() => {
-    if (state.value === null) return failed.value;
+    if (state.value === null) return fault.value === "failed";
     if (state.value.isOn) return true;
     const mustAnswer = signedIn.value?.account?.mustAnswer === true;
     return state.value.blocked === null && !mustAnswer;
@@ -99,10 +103,13 @@ export function usePriceSharing() {
     canChange,
     /** Why the user cannot share now, or null. */
     problem: computed((): Problem | null => {
-      if (failed.value) return "failed";
+      if (fault.value === "failed") return "failed";
       const blocked = state.value?.blocked ?? null;
       const isNew = signedIn.value?.account?.role === "Unverified";
-      return blocked === "role" && isNew ? "new-account" : blocked;
+      // The reason says more than that the website refused
+      return blocked === "role" && isNew
+        ? "new-account"
+        : (blocked ?? fault.value);
     }),
     /** Agrees to the text that the setting shows, or stops the sharing. */
     async toggle(): Promise<void> {

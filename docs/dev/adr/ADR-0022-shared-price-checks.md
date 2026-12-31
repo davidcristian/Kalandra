@@ -1,6 +1,6 @@
 # ADR-0022: Price checks are shared only after the user agreed, and never those without a click
 
-**Status:** Accepted (2026-12-30)
+**Status:** Accepted (2026-12-31)
 
 ## Context
 
@@ -28,8 +28,8 @@ Reason: the maintainer decided it.
 
 **7. Sharing asks the trade site for nothing**, and sends each price check once. One that fails is lost.
 
-**8. Version 1 comes without it.** The setting says **Coming soon**, and nobody can turn it on. The switch is a constant in the code, and not only
-the website's setting, so an installed version never starts to share by itself. Reason: the maintainer decided it.
+**8. The website decides whether it takes price checks.** While it takes none, the setting says so and no app sends any. Reason: the maintainer can
+stop it for every installed app without a release.
 
 ## Consequences
 
