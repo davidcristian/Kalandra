@@ -17,6 +17,11 @@ vi.mock("electron", () => ({
   },
 }));
 
+vi.mock("uiohook-napi", async () => {
+  const { hook, Key } = await import("./fake-hook");
+  return { uIOhook: hook, UiohookKey: Key };
+});
+
 const ITEM_TEXT = "Item Class: Rings\nRarity: Rare\nGale Loop\nAmethyst Ring";
 const PLATFORM = process.platform;
 
