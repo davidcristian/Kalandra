@@ -73,6 +73,8 @@ trade site, your league and your account.
   Settings, Price check, where you choose another league.
 - **Language.** Set **Language** in Settings, General to the game's language. When they differ, the price check window
   shows "POE2 language doesn't match Kalandra".
+- **Linux.** Kalandra defaults to X11 / XWayland; if you opt into native Wayland on KDE Plasma 6, approve hotkeys once
+  in Settings, Hotkeys. See [Linux](/linux).
 
 ## The price check window
 

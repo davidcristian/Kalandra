@@ -19,11 +19,11 @@ The entry, the server and the app services, in `app/main/src/`:
   `/uploads/` routes. After a timer, 1 second on Linux, where the window is black instead of transparent otherwise, and
   0 elsewhere, it creates `OverlayWindow`, `OverlayVisibility`, `Shortcuts`, `TextReader` ([expedition-prices.md](expedition-prices.md)), `GameCapture`, which
   handles the page's `getDisplayMedia()` requests, and `ReadingInput` ([stash-detection.md](stash-detection.md)). It passes the services to
-  `passHostConfig()`, then starts `uIOhook`, which `runInputHook()` stops when Electron quits, calls `startServer()` and loads the page. When `startServer()` rejects,
+  `passHostConfig()`, starts `uIOhook` through `runInputHook()` when `desktop.useGlobalHook` is true, calls `startServer()`, awaits `desktop.dispose()` (up to 1500 ms) on `before-quit` when present and loads the page. When `startServer()` rejects,
   it shows the error box `Kalandra cannot start` and quits, and any other failure there logs
   `error [main] Cannot start the overlay:` with the stack. In development it also installs Vue Devtools.
   `uncaught-errors.ts` logs every uncaught error and unhandled rejection, of any type.
-- `server.ts` exports `server` (the `http.Server`), `httpRoutes`, `startServer(appUpdater, logger, overlay, browserLink, account, builtInBrowser)`, which adds
+- `server.ts` exports `server` (the `http.Server`), `httpRoutes`, `startServer(appUpdater, logger, overlay, browserLink, account, builtInBrowser, desktopShortcutsConfig?)`, which adds
   the `/config` route and the `/events` connection handler, listens and returns the address, and `eventPipe`, the
   `ServerEvents` pair of `onEventAnyClient(name, cb)` and `sendEventTo(target, event)`. A class that sends or handles
   messages takes `ServerEvents` in its constructor rather than importing `server.ts`. Every HTTP route listens on
@@ -97,8 +97,7 @@ The entry, the server and the app services, in `app/main/src/`:
 
 `shortcuts/`:
 
-- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server, deps?)` holds the hotkeys (with injectable
-  `ShortcutRegistrar`, `KeySender`, `ClipboardBackend` and `PointerTracker` from `input-backend.ts`).
+- `Shortcuts.ts`: `new Shortcuts(logger, overlay, poeWindow, server, deps?)` holds the hotkeys (with injectable `ShortcutRegistrar`, `KeySender`, `ClipboardBackend` and `PointerTracker` from `input-backend.ts`).
   `updateActions(settings)` replaces them with the `shortcuts` field and reads `stashScroll`, `logKeys` and
   `restoreClipboard` by name (`ShortcutSettings`), and `updateDelay(delay)` sets the clipboard's first poll delay. Each
   hotkey is registered with Electron's `globalShortcut` only while the game window is active, and again when new settings arrive then. `registrableActions()` in
@@ -170,15 +169,18 @@ The entry, the server and the app services, in `app/main/src/`:
   `toggle-overlay` or `undefined` for a key press.
 - `OverlayPlacement.ts`: keeps the overlay over the game window on Windows ([overlay-placement.md](overlay-placement.md)).
 - `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayHost.attachByTitle()` (`overlay-host.ts`,
-  `OverlayController` by default) to `windowTitle` in the first settings of a run, which `title` returns: a changed setting
-  needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
-- `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
-  85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
-  without `Alt`. It sends `MAIN->OVERLAY::visibility`.
-- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area` and follows the mouse through `PointerTracker` (`uiohook-napi` by default).
-  Moving further than `closeThreshold` from the press point, while the overlay is not interactable and the hold key is not held, sends `MAIN->OVERLAY::hide-exclusive-widget`.
-  With the hold key held, or while the overlay is interactable, moving inside the area makes the overlay active, and so does a mouse press inside it. Leaving the area while the overlay is active returns to the game.
-  On Windows and Linux it converts the page's coordinates to screen pixels first, unless `usesLogicalCoords` is true.
+  `OverlayController` by default) to `windowTitle` in the first settings of a run, which `title` returns: a changed
+  setting needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It
+  has `bounds`, `isActive`, `uiSidebarWidth` and `onAttach(cb)`.
+- `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or 85 ms
+  while the overlay is interactable, and shows it again on any other key, a key release or a mouse move without `Alt`.
+  It sends `MAIN->OVERLAY::visibility`.
+- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area` through `PointerTracker`
+  (`uiohook-napi` by default). Moving further than `closeThreshold` from the press point while not interactable and
+  without the hold key sends `MAIN->OVERLAY::hide-exclusive-widget`. With the hold key held, while active, or when
+  `reportsModifiers` is false and the press started outside the area, moving inside the area activates the overlay, and
+  so does a press inside it; leaving returns to the game. Windows and Linux convert coordinates to screen pixels unless
+  `usesLogicalCoords` is true.
 
 `host-files/`:
 
@@ -216,6 +218,12 @@ The entry, the server and the app services, in `app/main/src/`:
 - `utils.ts`: `newestFile(entries, onUnreadable)` returns the readable path whose file was written last, or
   `undefined` when none is readable, and passes each error but `ENOENT` to `onUnreadable`, which logs a `warn`.
 
+`wayland/`:
+
+- `resolveDesktopBackend()` in `wayland/wayland-backend.ts` selects the opt-in KDE Wayland backend when
+  `--ozone-platform=wayland` is passed, and keeps the default stack otherwise
+  ([wayland.md](wayland.md), [ADR-0024](../adr/ADR-0024-linux-wayland-native.md)).
+
 ## Invariants
 
 - The renderer reaches main only through the routes in `server.ts` and the `IpcEvent` messages
@@ -230,21 +238,12 @@ The entry, the server and the app services, in `app/main/src/`:
 - No file main reads or writes (`apt-data`, `Client.txt`, the game config) is committed to the repo.
 - Code handles errors as rule 7 of [AGENTS.md](../../../AGENTS.md) says. ESLint fails on an empty `catch` or `.catch()`.
 
-**Dependencies.** `app/ipc/types.ts`, `app/ipc/KeyToCode.ts` and `app/renderer/content-security-policy.ts`, by relative path. At run
-time Electron 44, and the native modules `electron-overlay-window` 4.0.2, `uiohook-napi` 1.5.x and `koffi` 3.5.1, which the bundle
-leaves out with `electron`. They load prebuilt Node-API binaries, which load in a new Electron version without a
-rebuild. The bundle includes `electron-updater` and `ws`. `main.ts` imports `electron-devtools-installer`
-inside its `VITE_DEV_SERVER_URL` check, which the production build defines as `null`, so only a development bundle has
-it. `build/script.mjs` bundles `dist/main.js` and `dist/text-process.js` ([expedition-prices.md](expedition-prices.md)) with esbuild. In development it restarts Electron after each rebuild
-and sets `VITE_DEV_SERVER_URL` to `http://localhost:5173`. esbuild replaces only the exact text `process.env.VITE_DEV_SERVER_URL` (`build/values.mjs`), so code that reads it through a variable always gets the value of a released app. `electron-builder.yml` packages both and
-`../renderer/dist` as an NSIS installer and a portable build on Windows, an AppImage on Linux and an unsigned universal dmg on macOS, and publishes to GitHub
-releases. Its `afterPack` hook, `build/linux-start.mjs`, starts the Linux program through `linux-start.sh`, which adds `--ozone-platform=x11`: under Wayland `globalShortcut.register()` returns true for hotkeys that never fire, and Electron reads the switch before it runs `main.js`. The `electron` package has no install script. `require("electron")` downloads the Electron binary the first
-time it runs, which `npm run dev` does, and electron-builder downloads its own copy to package the app.
+**Dependencies.** `app/ipc/types.ts`, `app/ipc/KeyToCode.ts` and `app/renderer/content-security-policy.ts`, by relative path. At run time Electron 44, and the native modules `electron-overlay-window` 4.0.2, `uiohook-napi` 1.5.x and `koffi` 3.5.1, which the bundle leaves out with `electron` and which load prebuilt Node-API binaries.
+The bundle includes `electron-updater` and `ws`. `main.ts` imports `electron-devtools-installer` inside its `VITE_DEV_SERVER_URL` check, which the production build defines as `null`. `build/script.mjs` bundles `dist/main.js` and `dist/text-process.js` ([expedition-prices.md](expedition-prices.md)) with esbuild.
+In development it restarts Electron after each rebuild and sets `VITE_DEV_SERVER_URL` to `http://localhost:5173`; esbuild replaces only the exact text `process.env.VITE_DEV_SERVER_URL` (`build/values.mjs`).
+`electron-builder.yml` packages both and `../renderer/dist` as an NSIS installer and portable build on Windows, an AppImage on Linux and an unsigned universal dmg on macOS, and publishes to GitHub releases. Its `afterPack` hook, `build/linux-start.mjs`, starts the Linux program through `linux-start.sh`, which adds `--ozone-platform=x11` by default when `DISPLAY` is set; passing `--ozone-platform=wayland` overrides it for opt-in KDE Wayland support ([wayland.md](wayland.md)).
+The `electron` package has no install script; `require("electron")` downloads the Electron binary the first time it runs, and electron-builder downloads its own copy to package the app.
 
-**Tests.** `npm test` in `app/main/` runs Vitest over `app/main/specs/`, and the Tests job in `test.yml` runs it with
-`--coverage`, which fails below the floor in `app/main/vitest.config.ts` (95.6% of the lines of `src/` on 30 Dec 2026).
-[main-tests.md](main-tests.md) says what each test file checks. `npm run build` in `app/main/` runs `tsc --noEmit` and the
-production bundle, and `npm run lint` runs ESLint 9 on `src/`, `specs/` and `build/` with the rules in
-`eslint.config.mjs`; the Build workflow packages main on Windows and Linux, and the macOS workflow on macOS. Hotkeys, overlay focus and clipboard
-capture need the game: [runbooks/in-game-check.md](../runbooks/in-game-check.md) says how to check them,
-[host/index.md](../host/index.md) lists every host check, and each task's Status line says whether it still has to run.
+**Tests.** `npm test` in `app/main/` runs Vitest over `app/main/specs/`, and the Tests job in `test.yml` runs it with `--coverage`, which fails below the floor in `app/main/vitest.config.ts` (96.5% of the lines of `src/` on 31 Dec 2026). [main-tests.md](main-tests.md) says what each test file checks.
+`npm run build` in `app/main/` runs `tsc --noEmit` and the production bundle, and `npm run lint` runs ESLint 9 on `src/`, `specs/` and `build/` with the rules in `eslint.config.mjs`; the Build workflow packages main on Windows and Linux, and the macOS workflow on macOS.
+Hotkeys, overlay focus and clipboard capture need the game: [runbooks/in-game-check.md](../runbooks/in-game-check.md) says how to check them, [host/index.md](../host/index.md) lists every host check, and each task's Status line says whether it still has to run.

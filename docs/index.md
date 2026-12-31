@@ -41,6 +41,7 @@ Download Kalandra only from the [Download](/download) page or the
 - [Quick start](/quick-start): the terms these pages use, how Kalandra reads an item, the default hotkeys and how to
   read the price check window.
 - [Features](/features): one short section per feature, each with a link to its page.
+- [Linux](/linux): running the AppImage on X11 / XWayland or opt-in native Wayland on KDE Plasma 6.
 
 ### Price check
 

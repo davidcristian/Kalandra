@@ -12,6 +12,7 @@ config and the game data move through them, the CI workflows, and where each par
 |  app/main/  the main process (Node.js)                       |
 |    shortcuts/   hotkeys, key presses, the clipboard          |
 |    windowing/   the overlay window, the game window capture  |
+|    wayland/     opt-in Linux Wayland portals and KWin host   |
 |    host-files/  apt-data files, Client.txt, game config      |    +-- outside hosts, over HTTPS ----+
 |    AppUpdater   updates from GitHub releases                 |    | official trade sites:           |
 |    AppTray      the tray icon and its menu                   |    |   www.pathofexile.com and       |
@@ -211,9 +212,8 @@ own branches, the variable `CI_RUNS_ON` does. Every job that uses Node.js uses N
 - A checkout has no game export and no trade data, so the Data tool job skips the `tools/gamedata/` tests that read them
   ([gamedata.md](modules/gamedata.md#tests)).
 - Each workflow gives its `GITHUB_TOKEN` only `contents: read`. The `upload` jobs of Build and macOS have `contents: write`
-  for the release, the Docs `deploy` job has `pages: write` and `id-token: write` for `actions/deploy-pages`, and
-  Comments writes issues and pull requests, and Reviews pull requests. A job whose token can write runs no npm code (`test_workflows.py`). Every
-  checkout sets `persist-credentials: false`, so the token is not in the git config while `npm ci` runs install scripts.
+  for the release, Docs `deploy` has `pages: write` and `id-token: write` for `actions/deploy-pages`, and Comments/Reviews
+  write issues and pull requests. A job whose token can write runs no npm code (`test_workflows.py`), and every checkout sets `persist-credentials: false`.
 - A push that changes only `docs/dev/`, a markdown file at the repo root or the `AGENTS.md` of a folder runs only
   Changed paths and Lint & Format in `test.yml`. The root `AGENTS.md` and `docs/dev/refinements/index.md` also run
   Scripts, whose tests read the banned words, the scope list and the task template in them.
@@ -228,6 +228,7 @@ app/main/          the Electron main process: TypeScript bundled by esbuild, pac
                    client-log-writer.ts, proxy.ts, AppUpdater.ts, AppTray.ts, RemoteLogger.ts
     shortcuts/     hotkeys, key presses, reading item text, typing chat commands and stash searches
     windowing/     the overlay window, the game window, overlay visibility, the widget area tracker, the game capture
+    wayland/       opt-in Linux Wayland D-Bus client, XDG portals, wl-clipboard and KDE KWin overlay host (kwin/)
     host-files/    config.json, uploads, the Client.txt watcher, the game config, the data file writer
   build/           script.mjs (the esbuild build and dev runner), linux-start.sh (starts the AppImage as X11) and the app icons, which a program in the website's repo draws
   electron-builder.yml  NSIS installer and portable on Windows, AppImage on Linux, universal dmg on macOS
@@ -242,8 +243,7 @@ app/ipc/           types.ts, KeyToCode.ts and library.ts, imported by both proce
 tools/gamedata/    the Python game data generator, run by hand; output/ holds its last output
 services/prices/   the Python price file service, deployed outside the app
 extension/         the browser extension of the website's stash page, built from app/renderer/src/
-tools/scripts/     check.py, which runs every check in AGENTS.md, the repo, version and commit checks, ci_paths.py, and
-                   package.sh, which builds and packages the app on the local machine
+tools/scripts/     check.py, the repo, version and commit checks, ci_paths.py and package.sh (builds and packages locally)
 docs/              the VitePress user site; dev/ holds the developer docs, left out of the site
 .github/           test.yml, main.yml, macos.yml, pages.yml, comments.yml, reviews.yml, discord.yml, the issue templates and FUNDING.yml
 pyrightconfig.json strict Pyright settings for services/prices/ and tools/scripts/

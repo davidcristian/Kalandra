@@ -46,7 +46,9 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->CLIENT::log-problem` | `problem`: `not-found`, `outdated`, or null, also while the user does not let main read the log | `GameLogWatcher`, after each `update-host-config`, which every page sends when it loads, and when the game writes to an outdated log | `Host` (`Host.logProblem`) |
 | `MAIN->CLIENT::game-log` | `lines` | `GameLogWatcher` | `OverlayWindow.vue` |
 | `MAIN->CLIENT::library-session` | `sessionName`, `result`: `started`, `invalid-name` or `failed` | `FileWriter`, after each `session` start | `library/session.ts` |
-| `MAIN->CLIENT::unregistered-hotkeys` | `hotkeys`, each a `shortcut` and a `reason`: `unknown-key`, `only-modifiers`, `game-key` or `taken` | `Shortcuts`, after each `update-host-config`, which every page sends when it loads, and when the keys another program holds change | `Host` (`Host.unregisteredHotkeys`) |
+| `MAIN->CLIENT::unregistered-hotkeys` | `hotkeys`, each a `shortcut` and a `reason`: `unknown-key`, `only-modifiers`, `game-key`, `taken` or `desktop-unapproved` | `Shortcuts`, after each `update-host-config`, which every page sends when it loads, when registration results change, and after `configure()` | `Host` (`Host.unregisteredHotkeys`), `LoadingAnimation.vue` |
+| `MAIN->CLIENT::desktop-shortcuts-config` | `available`, `missingClipboardTool?`, `keyboardPermissionNeeded?`, `remindKeyboardPermission?`, `configureShortcutsUnsupported?`, `bindings?` | `server.ts` on connect and `wayland-backend.ts` when Wayland permissions or KDE bindings change | `Host` (`Host.desktopShortcutsConfig`, `Host.waylandClipboardMissing`, `Host.waylandKeyboardPermissionNeeded`, `Host.waylandConfigureShortcutsUnsupported`, `Host.desktopShortcutBindings`), `LoadingAnimation.vue`, `hotkeys.vue` |
+| `CLIENT->MAIN::configure-desktop-shortcuts` | `shortcuts?`, `target?` (`"shortcuts"` or `"keyboard"`) | `hotkeys.vue`, when the user clicks Configure desktop shortcuts or Grant keyboard access on Wayland | `Shortcuts` (`registrar.configure()` or `keys.configure()`) |
 | `MAIN->OVERLAY::overlay-attached` | none | `OverlayWindow` | `LoadingAnimation.vue` |
 | `MAIN->OVERLAY::focus-change` | `game`, `overlay` | `OverlayWindow`; `server.ts` sends the current focus (`OverlayWindow.focus`) to a new client | `OverlayWindow.vue`, `Host` (`Host.focus`, which `OpenButton.vue` reads) |
 | `MAIN->OVERLAY::visibility` | `isVisible` | `OverlayVisibility` | `OverlayWindow.vue` |
@@ -127,10 +129,13 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 `hotkeys.ts`:
 
 - `IpcUnregisteredHotkeys` is the `MAIN->CLIENT::unregistered-hotkeys` member of `IpcEvent`, kept out of `types.ts`
-  for the same reason. Each `UnregisteredHotkey` is a hotkey of the saved config that main did not register, with its
+  for the same reason. `IpcDesktopShortcutsConfig` (`MAIN->CLIENT::desktop-shortcuts-config`) and
+  `IpcConfigureDesktopShortcuts` (`CLIENT->MAIN::configure-desktop-shortcuts`) also live here for the Wayland desktop
+  shortcut and keyboard permission controls in Hotkeys settings. Each `UnregisteredHotkey` is a hotkey of the saved config that main did not register, with its
   `HotkeyFailure`: `unknown-key` (a key name without an accelerator), `only-modifiers`, `game-key` (a key the game
-  uses) or `taken` (a key that another program holds or Electron throws for, found when the game window becomes active). A
-  hotkey that two actions share is not listed, since the Settings window finds those in the config it edits.
+  uses), `taken` (a key that another program holds or Electron throws for, found when the game window becomes active) or `desktop-unapproved` (a Wayland portal
+  shortcut not yet approved in desktop settings). A hotkey that two actions share is not
+  listed, since the Settings window finds those in the config it edits.
 
 `renderer-log.ts`:
 

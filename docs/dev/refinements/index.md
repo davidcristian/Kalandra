@@ -200,3 +200,5 @@ layout and its reasons.
 - 136: [A copy of a clicked item goes on after the mouse left the item](tasks/136-copy-after-the-mouse-left.md)
 - 137: [Over another program, the title bars and the X of the overlay take no clicks](tasks/137-title-bars-over-other-programs.md)
 - 138: [A release still has the extension for Chrome under its old name](tasks/138-old-name-of-the-chrome-zip.md)
+- 139: [Chat command hotkeys are skipped on native Linux Wayland](tasks/139-wayland-chat-command-hotkeys.md)
+- 140: [Manual verification checklist for native Linux Wayland on KDE Plasma 6](tasks/140-wayland-kde-host-checks.md)

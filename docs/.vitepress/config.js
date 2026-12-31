@@ -45,7 +45,8 @@ export default defineConfig({
         items: [
           { text: 'Download', link: '/download' },
           { text: 'Quick start', link: '/quick-start' },
-          { text: 'Features', link: '/features' }
+          { text: 'Features', link: '/features' },
+          { text: 'Linux', link: '/linux' }
         ]
       },
       {

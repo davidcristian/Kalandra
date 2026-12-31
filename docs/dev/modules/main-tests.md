@@ -93,8 +93,6 @@ replaces it with `vi.mock("electron", ...)`.
   `fake-global-shortcut.ts`.
 - `key-names.test.ts` writes hotkeys with `hotkeyToString()`, `mergeTwoHotkeys()` and `shortcutToElectron()`, and
   checks that `KeyToCode` gives each key a code of its own and that `KeyToElectron` has an accelerator for each key.
-- `desktop-backends.test.ts` exercises `Shortcuts`, `GameWindow`, `OverlayWindow` and `WidgetAreaTracker` with
-  injected `OverlayHost`, `ShortcutRegistrar`, `KeySender`, `ClipboardBackend` and `PointerTracker` fakes.
 
 ## windowing/
 
@@ -165,3 +163,22 @@ replaces it with `vi.mock("electron", ...)`.
 - `GameLogWatcher.test.ts` calls the change listener of a fake `FileWatch` or `fs.watchFile`, deletes a new log as
   the watcher opens it, and on Windows fails that open with EPERM as Windows does during a delete. It also fails that
   open with EACCES, turns reading off while it runs, restarts with the same path and finds two default logs.
+
+## wayland/
+
+- `desktop-backends.test.ts` tests `Shortcuts`, `GameWindow`, `OverlayWindow` and `WidgetAreaTracker` with injected
+  fakes (async registration, aborted registration, `releasePressedKeys`, `configure()`, `usesLogicalCoords` and
+  `reportsModifiers`).
+- `wayland-session.test.ts` checks `linuxDisplayBackend()` (X11 by default, Wayland only when `--ozone-platform=wayland`
+  is passed) and `waylandCompositor()`.
+- `dbus-wire.test.ts` and `dbus-client.test.ts` test little-endian D-Bus wire encoding/decoding, `DBUS_SESSION_BUS_ADDRESS`
+  parsing, SASL `EXTERNAL` authentication, method calls, signals and exported methods over an in-memory `FakeDbusDaemon`
+  (`fake-dbus.ts`).
+- `wayland-portals.test.ts` tests `evdev-keys.ts`, `PortalTokenStore`, `callPortalRequest()`, `withDelayedPrompt()`,
+  `parseBoundTriggers()`, `GlobalShortcutsPortal` (including `configure()`, deferred blur during prompts and unbound
+  trigger handling) and `RemoteDesktopKeySender` (keyboard-only session, `restore_token` rotation and denial).
+- `kwin-host.test.ts` and `kwin-rules.test.ts` test KWin 6 script generation, D-Bus `Report`/`NextCommand` messaging,
+  15 second heartbeats, title lock, click-through focus bounce, portal prompt hiding, `resolveDesktopBackend()` and
+  atomic `kwinrulesrc` `OverlayLayer` rule installation and cleanup.
+- `wayland-clipboard.test.ts` tests `WaylandClipboard`, `runWlPaste()` (empty and non-text clipboards) and `runWlCopy()`
+  against temporary shell scripts, plus `ENOENT` fallback to Electron's clipboard.

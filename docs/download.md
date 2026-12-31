@@ -56,8 +56,8 @@ Some parts depend on the operating system:
   the permission, macOS asks you to grant it. Kalandra waits 15 seconds for the permission and starts when you grant
   it. If you do not grant it in that time, Kalandra quits: grant it in System Settings under Privacy & Security,
   Accessibility, then start Kalandra again.
-- **Linux.** If Kalandra does not find the game's log file or config file, enter its path in Settings, General
-  ([Settings](/settings) lists both).
+- **Linux.** See [Linux](/linux) for AppImage startup, X11 / XWayland (default), opt-in native Wayland on KDE
+  Plasma 6, and setting the game's log or config path.
 
 ## Updates
 

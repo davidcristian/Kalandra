@@ -14,8 +14,7 @@ Quit Kalandra first. Only one copy of Kalandra runs at a time, so a second copy 
   `"C:\path\to\Kalandra.exe" --no-updates`. Click **OK** and start Kalandra from that shortcut. For the portable
   download, create a shortcut to its `.exe` file first.
 - **Linux.** Start the AppImage from a terminal with the option after its path, for example
-  `./Kalandra-<version>.AppImage --no-overlay`. The AppImage adds `--ozone-platform=x11` by itself
-  when an X server runs, since the overlay and the hotkeys do not work as a Wayland program. A `--ozone-platform` of yours replaces it.
+  `./Kalandra-<version>.AppImage --no-overlay`. See [Linux](/linux) for X11 / XWayland and opt-in native Wayland.
 - **macOS.** Start Kalandra from Terminal with `open -a Kalandra --args --no-overlay`.
 
 ## `--no-overlay`
@@ -86,3 +85,8 @@ Windows download and the macOS download do not update themselves, so the option 
 
 Kalandra is an Electron app: Electron runs Kalandra's page in a Chromium browser window. Electron also reads its own
 [command-line switches](https://www.electronjs.org/docs/latest/api/command-line-switches) and those of Chromium.
+
+### `--ozone-platform=wayland` (Linux, KDE Plasma 6)
+
+Overrides the AppImage's default `--ozone-platform=x11` flag and enables opt-in native Wayland support on KDE Plasma 6
+(KWin). See [Linux](/linux#native-wayland-kde-plasma-6-opt-in) for requirements, one-time setup and limitations.

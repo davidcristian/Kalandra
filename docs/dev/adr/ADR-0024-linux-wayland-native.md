@@ -139,8 +139,10 @@ the default avoids regressions on X11 and on Wayland compositors without a bridg
 
 ## Related
 
+- [wayland.md](../modules/wayland.md)
 - [main.md](../modules/main.md)
 - [main-tests.md](../modules/main-tests.md)
 - [ipc.md](../modules/ipc.md)
+- [Linux (X11 and Wayland)](../../linux.md)
 - [Command-line options](../../cmd-flags.md)
 - [Common issues](../../issues.md)
