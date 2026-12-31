@@ -1,6 +1,6 @@
 # ADR-0024: Opt-in native Linux Wayland support on KDE Plasma 6
 
-**Status:** Accepted (2026-12-30)
+**Status:** Accepted (2026-12-31)
 
 ## Context
 
@@ -42,20 +42,24 @@ the default avoids regressions on X11 and on Wayland compositors without a bridg
   minimal pure-TypeScript session D-Bus client (UNIX socket, `EXTERNAL` SASL auth, little-endian framing),
   `GlobalShortcutsPortal`, `RemoteDesktopKeySender`, `WaylandClipboard` (`wl-paste` and `wl-copy`), and the
   `WaylandCompositorHost` contract so other compositors can register in `COMPOSITOR_HOSTS` later.
-- **`app/main/src/wayland/kwin/` (KDE Plasma 6.0+ compositor bridge, tested on Plasma 6.8.4):** loaded only when
+- **`app/main/src/wayland/kwin/` (KDE Plasma 6.6+ compositor bridge, tested on Plasma 6.8.4):** loaded only when
   `--ozone-platform=wayland` is active on KDE (`XDG_CURRENT_DESKTOP` includes `kde` or `KDE_FULL_SESSION=true`).
+  - **Plasma 6.6 is the lowest version.** Up to 6.3, KDE's portal opens System Settings on each `BindShortcuts` call.
+    `ConfigureShortcuts` first exists in 6.5, and 6.5.0 to 6.5.2 forget a shortcut that the user denied, so KDE would
+    ask again.
   - **Bidirectional KWin script:** Kalandra writes a transient KWin 6 script to a private `0700` temp directory,
     loads and runs it via `org.kde.KWin /Scripting`, and deletes the temp directory right away. The script pushes
     game/overlay attach, detach, bounds, focus and cursor events back via `callDBus` to `Report` on `/KalandraKwin`
     while ignoring Steam UI windows (`steam` / `steamwebhelper`). In the reverse direction, the script long-polls
     `NextCommand` on `/KalandraKwin` (with a 15 second `{ op: "noop" }` heartbeat below Qt D-Bus's 25 second timeout)
-    so Kalandra can send `place`, `focus-overlay`, `focus-game`, `portal-prompt` and `stop` commands. On an empty
-    reply (process crash), the script stops reporting. Clean exit sends `stop` and calls `unloadScript` before
-    Electron quits.
+    so Kalandra can send `place`, `focus-overlay`, `focus-game`, `portal-prompt` and `stop` commands. KWin does not
+    run the callback of `callDBus` when the call fails, so the script cannot see that Kalandra crashed. A `QTimer` in
+    the script therefore starts again with each answer to `NextCommand`, and stops the script when no answer comes for
+    longer than the heartbeat. Clean exit sends `stop` and calls `unloadScript` before Electron quits.
   - **Overlay stacking rule (`kwinrulesrc`):** because Proton Wayland marks borderless games as `fullScreen`
     (`ActiveLayer`), Kalandra adds a temporary `[kalandra-wayland-overlay]` section (`layer=overlay`, `layerrule=2`,
     `titlematch=1`) to `kwinrulesrc` atomically (following symlinks without replacing them) and calls
-    `org.kde.KWin.reconfigure`. Up to Plasma 6.7, KWin loads only rule IDs listed under `[General]` (`rules=` and
+    `org.kde.KWin.reconfigure`. Plasma 6.6 and 6.7 load only rule IDs listed under `[General]` (`rules=` and
     `count=`); Plasma 6.8 reads every rule section directly and uses `Order=` for ordering. Kalandra updates `Order=`
     when present and `rules=`/`count=` otherwise (including when creating `[General]` from scratch) so both work, and
     removes only `[kalandra-wayland-overlay]` on clean exit.
@@ -79,18 +83,29 @@ the default avoids regressions on X11 and on Wayland compositors without a bridg
    pointer or screen capture) from the setup button in Settings, Hotkeys, never on the first hotkey press. Without
    this permission, a hotkey sends no keys and shows the overlay notice. The rotating `restore_token` is stored
    encrypted through Electron's `safeStorage` (KWallet on KDE), matching `app/main/src/account/key-store.ts`: if
-   `safeStorage` is unavailable or uses `basic_text`, Kalandra writes no token to disk and keeps the session in memory
-   for the current run only. `RemoteDesktopKeySender` enforces an allowlist of only the keys Kalandra sends today
-   (`Ctrl`, `C`, `F`, `V`, `Enter`), expires queued presses after a short fixed delay regardless of cause, and checks
-   that the game window still has focus right before every `NotifyKeyboardKeycode`. KWin ignores virtual `key up` for
-   keys the virtual keyboard did not press `down`; in-game testing on Plasma 6.8.4 (2026-12-30) verified that
-   `Ctrl + D`, `Ctrl + Alt + D` (with `Ctrl + Alt` held) and `Shift + P` (with `Shift` held) all copy complete item
-   text in Path of Exile 2, while held modifiers that alter `Ctrl + F` or `Ctrl + V` in stash search remain a known
-   constraint.
-3. **AppImage desktop entry.** Without `~/.local/share/applications/io.github.davidcristian.kalandra.desktop`, KDE
-   attributes portal permissions to the parent launcher. `electron-builder.yml` sets the desktop entry name to
-   `io.github.davidcristian.kalandra.desktop` so AppImage integrators (such as `Gear Lever` or `AppImageLauncher`)
-   install it under the expected ID, and user docs show how to create it by hand.
+   `safeStorage` is unavailable or uses `basic_text`, Kalandra writes no token to disk and keeps it in memory for the
+   current run only.
+   - **When the session is open:** only while the game or the overlay has the focus, so at startup and outside the game
+     no remote input is active and KDE shows no remote control icon. The restore token opens it without a dialog. The
+     author of this design tested it in the game (2026-12-30): it opened again silently on every `Alt + Tab` back.
+   - **When keys are sent:** only after a key press of the user. `RemoteDesktopKeySender` enforces an allowlist of only
+     the keys Kalandra sends today (`Ctrl`, `C`, `F`, `V`, `Enter`) and expires queued presses after a short fixed
+     delay regardless of cause. Right before each key goes down, it checks that the game window still has the focus.
+     It always sends the release of a key that it pressed, before the session closes: a release skipped after a change
+     of focus can keep `Ctrl` pressed on the whole desktop.
+
+   KWin ignores virtual `key up` for keys the virtual keyboard did not press `down`; in-game testing on Plasma 6.8.4
+   (2026-12-30) verified that `Ctrl + D`, `Ctrl + Alt + D` (with `Ctrl + Alt` held) and `Shift + P` (with `Shift` held)
+   all copy complete item text in Path of Exile 2, while held modifiers that alter `Ctrl + F` or `Ctrl + V` in stash
+   search remain a known constraint.
+3. **App ID and desktop file.** KDE stores the permissions under the app ID `io.github.davidcristian.kalandra`. Without
+   it, they belong to whatever started Kalandra. It needs both of these:
+   - **The registration.** Kalandra calls `Register` of `org.freedesktop.host.portal.Registry` with the ID before its
+     first portal call, since the portal returns an error for a later one.
+   - **The file `~/.local/share/applications/io.github.davidcristian.kalandra.desktop`.** The portal rejects an ID
+     without a desktop file of that name, as a test on Plasma 6.8.4 showed. `electron-builder.yml` sets the name, but
+     `AppImageLauncher` and `Gear Lever` install the file under a name of their own, so the user docs show how to
+     create it by hand.
 4. **Clipboard (`wl-clipboard`).** Runs `wl-paste` and `wl-copy` because Electron cannot read the clipboard from an
    unfocused game window on Wayland.
 
@@ -98,7 +113,7 @@ the default avoids regressions on X11 and on Wayland compositors without a bridg
 
 - Contributors adding OS interactions in `app/main/` keep them behind the desktop backend interfaces when X11 and
   Wayland differ.
-- Native Wayland initially targets KDE Plasma 6.0+ (`kwin`). Other compositors require a sibling
+- Native Wayland initially targets KDE Plasma 6.6+ (`kwin`). Other compositors require a sibling
   `WaylandCompositorHost` implementation under `app/main/src/wayland/`.
 - Because Wayland's security model does not allow unprivileged global input hooks (`uiohook-napi`), features that
   depend on them are unavailable on native Wayland: click-to-price in the stash and in Rituals (`ReadingInput`),
