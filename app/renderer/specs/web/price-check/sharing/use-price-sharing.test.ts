@@ -155,6 +155,51 @@ describe("usePriceSharing", () => {
     },
   );
 
+  it.each([
+    ["Regular", true],
+    ["Banned", false],
+  ])(
+    "asks once when main reports the same closed account after each answer (%s)",
+    async (role, mustAnswer) => {
+      /** Reports the account as a new object, as main does when it has asked the website again. */
+      const report = () => {
+        const account = { number: 1, role, mustAnswer, sharing: false };
+        Host.account.value = { status: "signed-in", account };
+      };
+      vi.stubGlobal("window", {
+        fetch: async (...request: Parameters<typeof main.fetch>) => {
+          const answer = await main.fetch(...request);
+          setTimeout(report);
+          return answer;
+        },
+      });
+      report();
+      await open();
+      for (let turn = 0; turn < 5; turn += 1) await settle();
+      expect(main.asked).toEqual(["GET /price-sharing?language=en"]);
+    },
+  );
+
+  it.each([
+    ["the role", { role: "Unverified" }],
+    ["the changed legal text", { mustAnswer: true }],
+  ])("asks again when %s changes", async (_, change) => {
+    const account = {
+      number: 1,
+      role: "Regular",
+      mustAnswer: false,
+      sharing: false,
+    };
+    Host.account.value = { status: "signed-in", account };
+    await open();
+    Host.account.value = {
+      status: "signed-in",
+      account: { ...account, ...change },
+    };
+    await settle();
+    expect(main.asked).toHaveLength(2);
+  });
+
   it("cannot start before the user read a changed legal text", async () => {
     const account = {
       number: 1,

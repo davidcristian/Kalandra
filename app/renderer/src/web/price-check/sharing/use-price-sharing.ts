@@ -57,7 +57,13 @@ export function usePriceSharing() {
   }
 
   watch(
-    () => [signedIn.value !== null, signedIn.value?.account?.sharing],
+    // Single values, since main reports a closed account again after each answer
+    [
+      () => signedIn.value !== null,
+      () => signedIn.value?.account?.sharing,
+      () => signedIn.value?.account?.role,
+      () => signedIn.value?.account?.mustAnswer,
+    ],
     ([isSignedIn]) => {
       if (isSignedIn) {
         void run(load); // It shows its own failure
