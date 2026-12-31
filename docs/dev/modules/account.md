@@ -29,11 +29,11 @@
 - `POST /saved-prices` with `items` and `hours` answers with `prices`, one for each item or null. `PUT /saved-prices` with `item` and `price` saves
   one. An item is the text of `itemName()`. Both answer with a 502 when the website does not help, which the log names once, and with a 400 to a body
   of another form: at most 5000 items of text, more than 0 and at most 24 hours, and a price that `readPrice()` accepts, of which main passes on only the
-  known fields. `PUT /price-sharing` answers 400 without a whole number of up to 15 digits as `version`, and `GET` asks for English when `language` is no language tag. They and
-  `/price-sharing` answer 403 to a request without the header `x-kalandra-account`, which a page of another site cannot send
+  known fields. `PUT /price-sharing` answers 400 without a whole number of up to 15 digits as `version`, and `GET` asks for English when `language` is no language tag. They,
+  `/price-sharing` and `/price-sharing/days` answer 403 to a request without the header `x-kalandra-account`, which a page of another site cannot send
   ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)).
 - The website gets `/connect?app=<port>.<state>.<challenge>` from the browser, and `POST /api/app/keys`, `GET /api/app/account` and
-  `DELETE /api/app/key` from main, and `POST /api/app/prices/find` and `PUT /api/app/prices` for the prices. `/api/app/sharing` and `/api/app/price-checks` are for the
+  `DELETE /api/app/key` from main, and `POST /api/app/prices/find` and `PUT /api/app/prices` for the prices. `/api/app/sharing`, `/api/app/sharing/days` and `/api/app/price-checks` are for the
   [shared price checks](price-samples.md).
 
 ## Invariants
@@ -44,7 +44,7 @@
   as `the website's answer is not JSON`, since the parser's own error quotes the answer.
 - Main uses no answer of the website unchecked. A key is 1 to 200 letters, digits, `-` and `_` (`isKey()`), also the one read from the file. An
   account has a whole number, a role of at most 50 characters and a boolean. A price has amounts from 0 to 1e12 (`readPrice()`), and an entry
-  that is no price is left out. The text to agree to has at most 20,000 characters and a whole number as its version.
+  that is no price is left out. A text to agree to has at most 20,000 characters and a whole number as its version. A count of days that has another form is left out.
 - The port is open only during a sign-in. The right answer has the `Host` `127.0.0.1:<port>`, to which the website sends the browser, and the
   `state` of this sign-in. Every other request gets a 404 and leaves the sign-in as it is. One that was open when the sign-in
   ended and is finished later gets a 404 too.

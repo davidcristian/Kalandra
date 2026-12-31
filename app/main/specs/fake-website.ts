@@ -13,6 +13,13 @@ export class FakeWebsite {
 
   /** The version of the text that the user has to agree to. */
   agreement = 1798653600000;
+  /** What the website sends about the days on which the account shared, or null for one that counts none. */
+  days: unknown = {
+    isOn: false,
+    agreement: { version: 1798653700000, text: "Count them" },
+    shared: 0,
+  };
+
   /** The price checks that the account shared. */
   shared: unknown[] = [];
   /** The keys that work. */
@@ -81,16 +88,19 @@ export class FakeWebsite {
       }
       case "GET /api/app/sharing":
         return Response.json(this.sharing(url.searchParams.get("language")));
-      case "PUT /api/app/sharing": {
-        const { version } = JSON.parse(init.body as string);
-        if (version !== this.agreement) {
-          return Response.json({}, { status: 409 });
-        }
-        this.account.sharing = true;
-        return new Response(null, { status: 204 });
-      }
+      case "PUT /api/app/sharing":
+        return this.agree(init, this.agreement, () => {
+          this.account.sharing = true;
+        });
       case "DELETE /api/app/sharing":
         this.account.sharing = false;
+        return new Response(null, { status: 204 });
+      case "PUT /api/app/sharing/days":
+        return this.agree(init, 1798653700000, () => {
+          Object.assign(this.days as object, { isOn: true });
+        });
+      case "DELETE /api/app/sharing/days":
+        Object.assign(this.days as object, { isOn: false });
         return new Response(null, { status: 204 });
       case "POST /api/app/price-checks":
         if (!this.account.sharing) return Response.json({}, { status: 403 });
@@ -106,7 +116,22 @@ export class FakeWebsite {
       isOn: this.account.sharing,
       blocked: null,
       agreement: { version: this.agreement, text: `I agree (${language})` },
+      ...(this.days !== null && { days: this.days }),
     };
+  }
+
+  /** Answers a yes to the text with `version`. Until the user accepts the changed terms, the website takes none. */
+  private agree(
+    { body }: RequestInit,
+    version: number,
+    start: () => void,
+  ): Response {
+    if (this.account.mustAnswer) return Response.json({}, { status: 403 });
+    if (JSON.parse(body as string).version !== version) {
+      return Response.json({}, { status: 409 });
+    }
+    start();
+    return new Response(null, { status: 204 });
   }
 
   private isClosedTo(key: string | undefined): boolean {

@@ -10,7 +10,7 @@ import * as path from "path";
 import { app } from "electron";
 import { IpcEvent, IpcEventPayload, HostState } from "../../ipc/types";
 import { KEY_HEADER, PAGE_LINK_ROUTE } from "../../ipc/page-link";
-import { PRICE_SHARING_ROUTE } from "../../ipc/price-sharing";
+import { PRICE_SHARING_ROUTE, DAYS_ROUTE } from "../../ipc/price-sharing";
 import { SAVED_PRICES_ROUTE } from "../../ipc/saved-prices";
 import { IMPORT_ROUTE } from "../../ipc/settings-import";
 import { SETTINGS_EVENTS } from "../../ipc/settings-window";
@@ -66,7 +66,7 @@ let lastActiveClient: WebSocket;
 const overlayClients = new WeakSet<WebSocket>();
 const settingsClients = new WeakSet<WebSocket>();
 
-// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes(), addPriceSharingRoute(), HttpProxy
+// The /config route in startServer(), addFileUploadRoutes(), addSavedPriceRoutes(), addPriceSharingRoutes(), HttpProxy
 // and the links of RunKey answer these paths. needsKey() asks for the key on each one but the links
 function hasOwnRoute(url: string): boolean {
   return (
@@ -74,6 +74,7 @@ function hasOwnRoute(url: string): boolean {
     url === IMPORT_ROUTE ||
     url === SAVED_PRICES_ROUTE ||
     url.split("?")[0] === PRICE_SHARING_ROUTE ||
+    url.split("?")[0] === DAYS_ROUTE ||
     url.split("?")[0] === PAGE_LINK_ROUTE ||
     url.startsWith("/uploads/") ||
     url.startsWith("/proxy/")

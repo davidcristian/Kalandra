@@ -129,7 +129,7 @@ This page sets the league, your account name, how stat filters are filled, how p
 browser and the timing of price checks. [Price check](/price-check#settings) documents this page.
 
 - **Estimated value** turns the [estimated value](/suggested-price) on or off. Turning it off turns the Appraiser Overlay off too. The page also has the
-  [sign-in with Discord](/sign-in), with which you can cache your prices and share your price checks.
+  [sign-in with Discord](/sign-in), with which you can cache your prices, share your price checks and get a role on Discord for the days on which you share.
 
 ## Appraiser Overlay
 

@@ -7,7 +7,7 @@ The box on the **Estimated value** page of the settings connects Kalandra to you
 2. Sign in there with Discord if you are not signed in yet, and click **Connect**.
 3. Go back to Kalandra. The box says **Signed in with Discord.**
 
-Kalandra gets a key for your account number and your role, and never your Discord password or name. It keeps the key encrypted on
+Kalandra gets a key for your account number, your role and the number of days on which you shared, and never your Discord password or name. It keeps the key encrypted on
 your computer. **Sign out** ends it, and so does **Disconnect** on the account page of the website.
 
 ## Cache your prices
@@ -36,4 +36,14 @@ model that will estimate prices without a search. It is off by default, and it m
 - **Show example** shows what is sent: the item, the search and the listings, without the name of a player or an account.
 - Kalandra stores your price checks without your account. So it cannot show them to you or delete them later.
 - It shares your searches in the price check window and those that your clicks on prices in the stash, an Expedition or a Ritual start. The appraiser's own searches
-  are not shared, and currency and private leagues are not either.
+  are not shared.
+
+With **Count the days on which I share, for a role on Discord** on, the website counts the days on which you share price checks.
+At certain milestones, you get a role on [Kalandra's Discord server](https://kalandra.ashoal.com/discord), and the account page of the website shows which ones.
+The box is off by default.
+
+- The days count in total and do not have to follow each other. Kalandra shows how many you have.
+- Currency and private leagues are not shared, so they don't count.
+- The role gives no rights, and everyone on the server can see it. A change of it can take up to 10 minutes.
+- This box works on its own, also while you share nothing. So you can pause the sharing and keep your days and your role.
+- Unticking this box deletes the count and removes the role.

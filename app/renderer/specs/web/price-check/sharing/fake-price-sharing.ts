@@ -1,6 +1,20 @@
+import { present } from "@specs/present";
 import { Host } from "@/web/background/IPC";
 import { ACCOUNT_HEADER } from "@ipc/account";
-import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
+import {
+  DAYS_ROUTE,
+  PRICE_SHARING_ROUTE,
+  type PriceSharing,
+  type SharedDays,
+} from "@ipc/price-sharing";
+
+/** What the website says of an account that shared on 12 days and lets them count, unless `changes` say otherwise. */
+export const sharedDays = (changes: Partial<SharedDays> = {}): SharedDays => ({
+  isOn: true,
+  agreement: { version: 9, text: "Count my days." },
+  shared: 12,
+  ...changes,
+});
 
 /** Stands in for main and the website behind it. */
 export class FakePriceSharing {
@@ -8,6 +22,7 @@ export class FakePriceSharing {
     isOn: false,
     blocked: null,
     agreement: { version: 5, text: "I agree that Kalandra stores them." },
+    days: null,
     privacyPolicy: "https://site.example/privacy",
   };
 
@@ -39,14 +54,15 @@ export class FakePriceSharing {
     if (this.refusal !== null) {
       return new Response(null, { status: this.refusal });
     }
-    const { version } = this.state.agreement;
-    if (
-      method === "PUT" &&
-      url !== `${PRICE_SHARING_ROUTE}?version=${version}`
-    ) {
+    const { days } = this.state;
+    const isOn = method === "PUT";
+    const route = url.split("?")[0];
+    const { agreement } = route === DAYS_ROUTE ? present(days) : this.state;
+    if (isOn && url !== `${route}?version=${agreement.version}`) {
       return new Response(null, { status: 409 });
     }
-    this.state = { ...this.state, isOn: method === "PUT" };
+    if (route === PRICE_SHARING_ROUTE) this.state = { ...this.state, isOn };
+    else this.state = { ...this.state, days: sharedDays({ ...days, isOn }) };
     return Response.json(null);
   };
 }

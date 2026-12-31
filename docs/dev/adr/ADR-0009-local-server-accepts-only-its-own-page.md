@@ -42,8 +42,8 @@ the route.
 
 **5. A route that makes main send a request to another host also needs a request header of its own.** `HttpProxy` in
 `app/main/src/proxy.ts` returns 403 without `x-kalandra-proxy` and removes it before forwarding, and `Host.proxy()` in
-`app/renderer/src/web/background/IPC.ts` sends it. `/saved-prices` and `/price-sharing` return 403 without
-`x-kalandra-account` (`ACCOUNT_HEADER` in `app/ipc/account.ts`), which the two callers in the page send.
+`app/renderer/src/web/background/IPC.ts` sends it. `/saved-prices`, `/price-sharing` and `/price-sharing/days` return 403 without
+`x-kalandra-account` (`ACCOUNT_HEADER` in `app/ipc/account.ts`), which the callers in the page send.
 Reason: these are the routes where a `GET` has an effect: a request to the trade site with the built-in browser's
 cookies, or to Kalandra's website with the key of the account. An image, a script or a link from another site sends
 no custom header, and a `fetch` that sets one first sends a CORS preflight with its `Origin`, which decision 3
@@ -52,7 +52,7 @@ tags that send no custom header.
 
 **6. Everything but the files of the page needs the key of the run.** `RunKey` in `app/main/src/run-key.ts`
 makes a random key at each start. The server answers `/events`, `/config`, `/config/import`, `/uploads/`, `/proxy`,
-`/saved-prices`, `/price-sharing` and every method but `GET` and `HEAD` only when a request has it, and returns 403
+`/saved-prices`, `/price-sharing`, `/price-sharing/days` and every method but `GET` and `HEAD` only when a request has it, and returns 403
 otherwise, as for decisions 2 and 3. `needsKey()` asks for the key on each path that `hasOwnRoute()` in `server.ts`
 lists, except the links of decision 7. Reason: a route added later needs the key without a line of its own. Main
 writes the key to no file, log line or address, and `server.ts` removes it from a request before any route gets it.

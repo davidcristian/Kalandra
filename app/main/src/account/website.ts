@@ -1,7 +1,11 @@
 import { net } from "electron";
 import type { Account } from "../../../ipc/account";
 import type { PriceSample } from "../../../ipc/price-sample";
-import type { PriceSharing } from "../../../ipc/price-sharing";
+import type {
+  Agreement,
+  PriceSharing,
+  SharedDays,
+} from "../../../ipc/price-sharing";
 import type { SavedPrice } from "../../../ipc/saved-prices";
 import { isNumber, isRecord, isText, isWhole } from "../payload-checks";
 
@@ -94,20 +98,36 @@ export function readPrice(value: unknown): SavedPrice | null {
 
 const BLOCKED = ["closed", "role"] as const;
 
+function readAgreement(value: unknown): Agreement | null {
+  const { version, text } = (value ?? {}) as Record<string, unknown>;
+  return isWhole(version, 0, Number.MAX_SAFE_INTEGER) &&
+    isText(text, LONGEST_AGREEMENT)
+    ? { version, text }
+    : null;
+}
+
+/** Returns the count of the days, or null for a website that sends none or one of another form. The sharing works without it. */
+function readDays(value: unknown): SharedDays | null {
+  const { isOn, shared, ...rest } = (value ?? {}) as Record<string, unknown>;
+  const agreement = readAgreement(rest.agreement);
+  return typeof isOn === "boolean" &&
+    agreement &&
+    isWhole(shared, 0, Number.MAX_SAFE_INTEGER)
+    ? { isOn, agreement, shared }
+    : null;
+}
+
 function readSharing(value: unknown, privacyPolicy: string): PriceSharing {
-  const { isOn, blocked, agreement } = (value ?? {}) as Record<string, unknown>;
-  const { version, text } = (agreement ?? {}) as Record<string, unknown>;
-  if (
-    typeof isOn !== "boolean" ||
-    !isWhole(version, 0, Number.MAX_SAFE_INTEGER) ||
-    !isText(text, LONGEST_AGREEMENT)
-  ) {
+  const { isOn, blocked, ...rest } = (value ?? {}) as Record<string, unknown>;
+  const agreement = readAgreement(rest.agreement);
+  if (typeof isOn !== "boolean" || !agreement) {
     throw new Error("the website's answer does not say what is shared");
   }
   return {
     isOn,
     blocked: BLOCKED.find((reason) => reason === blocked) ?? null,
-    agreement: { version, text },
+    agreement,
+    days: readDays(rest.days),
     privacyPolicy,
   };
 }
@@ -195,6 +215,16 @@ export class Website {
 
   async stopSharing(key: string): Promise<void> {
     await this.send("DELETE", "sharing", { key });
+  }
+
+  /** Agrees to the text with `version` on the count of the days. */
+  async agreeToDays(key: string, version: number): Promise<void> {
+    const body = JSON.stringify({ version });
+    await this.send("PUT", "sharing/days", { key, body });
+  }
+
+  async stopDays(key: string): Promise<void> {
+    await this.send("DELETE", "sharing/days", { key });
   }
 
   async sharePriceCheck(key: string, sample: PriceSample): Promise<void> {

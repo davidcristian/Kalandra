@@ -1,6 +1,6 @@
 # ADR-0022: Price checks are shared only after the user agreed, and never those without a click
 
-**Status:** Accepted (2026-12-31)
+**Status:** Accepted (2027-01-01)
 
 ## Context
 
@@ -30,6 +30,16 @@ Reason: the maintainer decided it.
 
 **8. The website decides whether it takes price checks.** While it takes none, the setting says so and no app sends any. Reason: the maintainer can
 stop it for every installed app without a release.
+
+**9. The website can count the days on which the user shares, for a role on Discord.** That needs a yes of its own, to a second text with a second
+checkbox, and stopping it deletes the count. It counts days and not price checks. Reason: a role shows others on Discord who shares, which the first
+text does not say, and a count of price checks would ask for more searches than a user needs.
+
+**10. Neither checkbox needs the other.** The count can be turned on and off while the sharing is off, and stopping the sharing changes nothing about
+it. Reason: the maintainer decided it, so that people can pause the sharing and keep their days and their role.
+
+**11. Only the website has the list of the milestones that give a role.** The app and its docs name neither the days nor the roles. Reason: the maintainer can
+change them without a release of the app.
 
 ## Consequences
 

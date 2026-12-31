@@ -13,10 +13,10 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 | `listing-fields.ts` | which fields of the trade site's answer are kept |
 | `pick-fields.ts` | `pickFields()`, which copies the kept fields and collects the names of new ones |
 | `../trade/raw-answers.ts` | what the trade site sent for each row, and when |
-| `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: a checkbox, the text that ticking it agrees to, and an example |
+| `SharingSetting.vue`, `use-price-sharing.ts` | the setting on the page **Estimated value**: a checkbox, the text that ticking it agrees to, and an example. A second one counts the days |
 | `example.json` | what **Show example** shows |
-| `app/ipc/price-sharing.ts` | `PriceSharing`, what main tells the setting, and its path |
-| `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoute()` |
+| `app/ipc/price-sharing.ts` | `PriceSharing` and its `SharedDays`, what main tells the setting, and the two paths |
+| `app/main/src/account/price-sharing.ts` | `sendPriceChecks()` and `addPriceSharingRoutes()` |
 
 ## Public contract
 
@@ -37,8 +37,14 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 - `GET /price-sharing?language=<language>` answers with `PriceSharing`, `PUT /price-sharing?version=<version>` agrees to the text with that version,
   and `DELETE /price-sharing` stops. A refusal has the website's own status: 409 when the text is another one now, which the setting then shows. After a 403 or a 429, the
   setting says that the website did not accept the change, or why the account cannot share when the next answer says so.
-- The text comes from the website. The app's own `agreement` in `app_i18n.json` shows only while there is none from the website, as before the
-  sign-in, when the checkbox is disabled. A change of the website's text needs the same change there.
+- `days` of the answer is the count of the days on which the account shared, for a role on Discord: `isOn`, its own `agreement` and the number `shared`.
+  `PUT /price-sharing/days?version=<version>` agrees to its text and `DELETE /price-sharing/days` stops, with the same answers.
+- Neither checkbox needs the other. Each can always be unticked, and ticked while the website takes price checks, the role of the account allows it
+  and the user accepted the current terms. The message that says why a yes is not possible counts for both. Stopping the sharing changes nothing about the count.
+- `days` is null, and the second checkbox does not show, when the website sends none or a form that main does not accept.
+- Both texts come from the website. The app's own `agreement` and `days_agreement` in `app_i18n.json` show only while there is none from the website, as before the
+  sign-in, when the checkboxes are disabled. A change of the website's text needs the same change there.
+- The app has no list of the milestones that give a role. Only the website has it, and its account page shows it.
 
 ## The format
 
@@ -67,8 +73,9 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
   moving the mouse from the filters onto the **Search** button.
 - A sample sends no request to the trade site, and a price check asks for the same with and without it.
 - A fault in this folder is logged and never ends a price check. No log line has a part of a sample.
-- The setting asks main again only when the sign-in, the role, `mustAnswer` or `sharing` changes. Main reports a closed account again after each answer,
-  so a setting that loads at every report would never stop. A change during another request loads after it.
+- The setting asks main again when the sign-in, the role, `mustAnswer` or `sharing` changes, and once each time the window gets the focus. Main reports a
+  closed account again after each answer, so a setting that loads at every report would never stop. A change during another request loads after it. A click
+  does not wait for a load, since the same click can give the window the focus.
 - An answer becomes one sample. The same search within 5 minutes is answered from memory and makes none.
 
 ## Tests

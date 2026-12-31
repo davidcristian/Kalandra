@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { PAGE_LINK_ROUTE } from "@ipc/page-link";
-import { PRICE_SHARING_ROUTE } from "@ipc/price-sharing";
+import { DAYS_ROUTE, PRICE_SHARING_ROUTE } from "@ipc/price-sharing";
 import { SAVED_PRICES_ROUTE } from "@ipc/saved-prices";
 import { IMPORT_ROUTE } from "@ipc/settings-import";
 import { SETTINGS_EVENTS } from "@ipc/settings-window";
@@ -31,6 +31,7 @@ it("the dev server forwards main's routes and the links that open the page", asy
     "/proxy/www.pathofexile.com/api",
     SAVED_PRICES_ROUTE,
     `${PRICE_SHARING_ROUTE}?language=en`,
+    `${DAYS_ROUTE}?version=1`,
     `${PAGE_LINK_ROUTE}?code=a`,
   ]) {
     expect(isForwarded(rules, address), address).toBe(true);

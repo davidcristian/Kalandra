@@ -201,6 +201,7 @@ describe("the key of the run", () => {
     "/config/import",
     "/saved-prices",
     "/price-sharing",
+    "/price-sharing/days",
     "/proxy/www.pathofexile.com/api/trade2/data/leagues",
   ]);
   let reached: string[] = [];
@@ -247,6 +248,7 @@ describe("the key of the run", () => {
 
   it.each([
     "/price-sharing?language=en",
+    "/price-sharing/days?version=1",
     "/a/../price-sharing",
     "/uploads/../price-sharing",
     "//127.0.0.1/price-sharing",

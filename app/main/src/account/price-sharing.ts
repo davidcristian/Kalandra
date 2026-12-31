@@ -3,7 +3,7 @@
 import type { ServerResponse } from "http";
 import { ACCOUNT_HEADER } from "../../../ipc/account";
 import type { PriceSample } from "../../../ipc/price-sample";
-import { PRICE_SHARING_ROUTE } from "../../../ipc/price-sharing";
+import { PRICE_SHARING_ROUTE, DAYS_ROUTE } from "../../../ipc/price-sharing";
 import type { Logger } from "../RemoteLogger";
 import type { HttpRoutes, ServerEvents } from "../server";
 import type { AccountLink } from "./AccountLink";
@@ -57,33 +57,47 @@ type Work = (
 /** The website's version is a time in milliseconds, which has 13 digits. A number with 15 is still exact. */
 const VERSION = /^\d{1,15}$/;
 
-/** What each method asks the website. */
-const WORK: Record<string, Work> = {
-  GET: async (website, key, query) => {
-    const language = query.get("language") ?? "";
-    const known = /^[A-Za-z-]{2,20}$/.test(language) ? language : "en";
-    return await website.priceSharing(key, known);
+function versionIn(query: URLSearchParams): number {
+  const version = query.get("version") ?? "";
+  if (!VERSION.test(version)) {
+    throw new BadRequest("the page agreed to no version of the text");
+  }
+  return Number(version);
+}
+
+/** What each method of a route asks the website. */
+const WORK: Record<string, Record<string, Work>> = {
+  [PRICE_SHARING_ROUTE]: {
+    GET: async (website, key, query) => {
+      const language = query.get("language") ?? "";
+      const known = /^[A-Za-z-]{2,20}$/.test(language) ? language : "en";
+      return await website.priceSharing(key, known);
+    },
+    PUT: async (website, key, query) => {
+      await website.agreeToSharing(key, versionIn(query));
+    },
+    DELETE: async (website, key) => {
+      await website.stopSharing(key);
+    },
   },
-  PUT: async (website, key, query) => {
-    const version = query.get("version") ?? "";
-    if (!VERSION.test(version)) {
-      throw new BadRequest("the page agreed to no version of the text");
-    }
-    await website.agreeToSharing(key, Number(version));
-  },
-  DELETE: async (website, key) => {
-    await website.stopSharing(key);
+  [DAYS_ROUTE]: {
+    PUT: async (website, key, query) => {
+      await website.agreeToDays(key, versionIn(query));
+    },
+    DELETE: async (website, key) => {
+      await website.stopDays(key);
+    },
   },
 };
 
-/** Adds the route of the setting. It answers with the website's own status when it refuses, with a 502 without one, and with a 400 to a yes without the version of the text. */
-export function addPriceSharingRoute(
+/** Adds the routes of the setting. They answer with the website's own status when it refuses, with a 502 without one, and with a 400 to a yes without the version of the text. */
+export function addPriceSharingRoutes(
   routes: HttpRoutes,
   account: Link,
   logger: Log,
 ): void {
   async function answer(res: ServerResponse, url: URL, method: string) {
-    const work = WORK[method];
+    const work = WORK[url.pathname][method];
     if (!work) {
       res.statusCode = 405;
       res.end();
@@ -109,7 +123,7 @@ export function addPriceSharingRoute(
 
   routes.addListener("request", (req, res) => {
     const url = URL.parse(req.url ?? "", "http://127.0.0.1");
-    if (url?.pathname !== PRICE_SHARING_ROUTE) return;
+    if (!url || !(url.pathname in WORK)) return;
     if (req.headers[ACCOUNT_HEADER] === undefined) {
       res.statusCode = 403;
       res.end();

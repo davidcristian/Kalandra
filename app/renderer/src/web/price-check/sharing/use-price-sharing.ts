@@ -1,7 +1,11 @@
 /** What the user's account shares, and how the user changes it. The website has the state, and main asks for it. */
 
 import { computed, ref, shallowRef, watch } from "vue";
-import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
+import {
+  PRICE_SHARING_ROUTE,
+  type PriceSharing,
+  DAYS_ROUTE,
+} from "@ipc/price-sharing";
 import { Host } from "@/web/background/IPC";
 import { ownFetch } from "@/web/background/own-server";
 import { FROM_PAGE, readPriceSharing } from "./price-sharing-state";
@@ -18,7 +22,9 @@ export function usePriceSharing() {
   const state = shallowRef<PriceSharing | null>(null);
   /** What went wrong with the last request, or null. */
   const fault = ref<"failed" | "refused" | null>(null);
-  const isBusy = ref(false);
+  let isLoading = false;
+  /** The routes of the checkboxes whose last click still runs. */
+  const changing = new Set<string>();
   let loads = 0;
   /** Whether the account changed since the last load began. */
   let mustLoad = false;
@@ -39,29 +45,49 @@ export function usePriceSharing() {
     fault.value = loaded === null ? "failed" : null;
   }
 
-  /**
-   * Runs `work` unless other work still runs, and then loads when the account changed meanwhile. A failure shows in the
-   * setting, and main has logged its reason.
-   */
-  async function run(work: () => Promise<void>): Promise<void> {
-    if (isBusy.value) return;
-    isBusy.value = true;
+  /** Runs `work`. A failure shows in the setting, and main has logged its reason. */
+  async function attempt(work: () => Promise<void>): Promise<void> {
     try {
       await work();
     } catch (error) {
       console.warn("[price-sharing] Cannot reach main:", error);
       fault.value = "failed";
-    } finally {
-      isBusy.value = false;
-      if (mustLoad) void run(load); // It shows its own failure
     }
   }
 
-  async function change(method: "PUT" | "DELETE", path: `/${string}`) {
-    const { ok, status } = await ownFetch(path, {
-      method,
-      headers: FROM_PAGE,
-    });
+  /** Loads unless a load or a change still runs, which then loads again when the account changed meanwhile. */
+  async function reload(): Promise<void> {
+    if (isLoading || changing.size > 0) return;
+    isLoading = true;
+    await attempt(load);
+    isLoading = false;
+    if (mustLoad) void reload(); // It shows its own failure
+  }
+
+  /**
+   * Runs a click on the checkbox of `route` unless an earlier one on it still runs. It waits for no load, which the same click can
+   * start, and for no click on the other checkbox: each loads after its change, and the last load counts.
+   */
+  async function runClick(
+    route: string,
+    work: () => Promise<void>,
+  ): Promise<void> {
+    if (changing.has(route)) return;
+    changing.add(route);
+    await attempt(work);
+    changing.delete(route);
+    if (mustLoad) void reload(); // As above
+  }
+
+  /** Agrees to the text that the setting shows, or takes the yes to it back. */
+  async function change(
+    route: `/${string}`,
+    { isOn, agreement }: Pick<PriceSharing, "isOn" | "agreement">,
+  ): Promise<void> {
+    const { ok, status } = await ownFetch(
+      isOn ? route : `${route}?version=${agreement.version}`,
+      { method: isOn ? "DELETE" : "PUT", headers: FROM_PAGE },
+    );
     // It also gets the new text, which the user can then agree to
     await load();
     if (ok || status === OTHER_TEXT || state.value === null) return;
@@ -79,7 +105,7 @@ export function usePriceSharing() {
     ([isSignedIn]) => {
       if (isSignedIn) {
         mustLoad = true;
-        void run(load); // As above
+        void reload(); // As above
         return;
       }
       loads += 1;
@@ -89,19 +115,28 @@ export function usePriceSharing() {
     { immediate: true },
   );
 
+  /** Whether the website takes a yes of the account to either text now. */
+  const canAgree = computed(() => {
+    const mustAnswer = signedIn.value?.account?.mustAnswer === true;
+    return state.value?.blocked === null && !mustAnswer;
+  });
   /** Whether the user can turn the sharing on or off now, or try again to reach the website. */
   const canChange = computed(() => {
     if (state.value === null) return fault.value === "failed";
-    if (state.value.isOn) return true;
-    const mustAnswer = signedIn.value?.account?.mustAnswer === true;
-    return state.value.blocked === null && !mustAnswer;
+    return state.value.isOn || canAgree.value;
+  });
+  /** Whether the user can turn the count of the days on or off now, which does not need the sharing. */
+  const canChangeDays = computed(() => {
+    if (!state.value?.days) return false;
+    return state.value.days.isOn || canAgree.value;
   });
 
   return {
     state,
     isSignedIn: computed(() => signedIn.value !== null),
     canChange,
-    /** Why the user cannot share now, or null. */
+    canChangeDays,
+    /** Why the user cannot agree to either text now, or null. */
     problem: computed((): Problem | null => {
       if (fault.value === "failed") return "failed";
       const blocked = state.value?.blocked ?? null;
@@ -111,20 +146,24 @@ export function usePriceSharing() {
         ? "new-account"
         : (blocked ?? fault.value);
     }),
+    /** Loads again, since the user can have changed something on the website. */
+    reload,
     /** Agrees to the text that the setting shows, or stops the sharing. */
     async toggle(): Promise<void> {
-      await run(async () => {
+      await runClick(PRICE_SHARING_ROUTE, async () => {
         if (!canChange.value) return;
         if (state.value === null) {
           await load();
           return;
         }
-        const { isOn, agreement } = state.value;
-        if (isOn) await change("DELETE", PRICE_SHARING_ROUTE);
-        else {
-          const { version } = agreement;
-          await change("PUT", `${PRICE_SHARING_ROUTE}?version=${version}`);
-        }
+        await change(PRICE_SHARING_ROUTE, state.value);
+      });
+    },
+    /** Does the same for the count of the days. */
+    async toggleDays(): Promise<void> {
+      await runClick(DAYS_ROUTE, async () => {
+        if (!canChangeDays.value || !state.value?.days) return;
+        await change(DAYS_ROUTE, state.value.days);
       });
     },
   };

@@ -36,7 +36,10 @@
     "refused": "Kalandras Website hat das nicht angenommen. Versuche es später erneut.",
     "closed": "Kalandra nimmt im Moment keine Preisprüfungen an.",
     "role": "Dein Konto kann keine Preisprüfungen teilen.",
-    "new_account": "Neue Discord-Konten können nach ein paar Tagen Preisprüfungen teilen."
+    "new_account": "Neue Discord-Konten können nach ein paar Tagen Preisprüfungen teilen.",
+    "days_use": "Die Tage zählen, an denen ich teile, für eine Rolle auf Discord",
+    "days_agreement": "Bei bestimmten Meilensteinen bekommst du eine Rolle auf dem Discord-Server von Kalandra. Sie gibt keine Rechte und ist für alle dort sichtbar. Wenn du den Haken entfernst, wird die Zahl gelöscht und die Rolle entfernt. Bis die Rolle aktualisiert ist, kann es bis zu 10 Minuten dauern.",
+    "days_shared": "Du hast an {shared} Tag geteilt. | Du hast an {shared} Tagen geteilt."
   },
   "app": {
     "leagues_loading": "Ligen werden geladen…",

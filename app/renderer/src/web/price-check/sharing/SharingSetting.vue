@@ -27,11 +27,32 @@
       class="mt-2 max-h-64 overflow-auto rounded bg-gray-900 p-2 text-xs"
       >{{ example }}</pre
     >
+    <!-- An older website counts no days -->
+    <div v-if="!state || state.days" class="mt-4">
+      <ui-checkbox
+        :class="{ 'opacity-50': !canChangeDays }"
+        :disabled="!canChangeDays"
+        :model-value="state?.days?.isOn ?? false"
+        @update:model-value="toggleDays"
+        >{{ t(":days_use") }}</ui-checkbox
+      >
+      <div
+        class="mt-2 rounded bg-gray-900 p-2"
+        :class="{ 'opacity-50': !isSignedIn }"
+      >
+        {{ state?.days?.agreement.text ?? t(":days_agreement") }}
+      </div>
+      <div v-if="state?.days?.isOn" class="mt-1">
+        {{
+          t(":days_shared", { shared: state.days.shared }, state.days.shared)
+        }}
+      </div>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from "vue";
+import { defineComponent, onMounted, onUnmounted, ref } from "vue";
 import { useI18nNs } from "@/web/i18n";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { type Problem, usePriceSharing } from "./use-price-sharing";
@@ -44,15 +65,28 @@ const PROBLEMS: Record<Problem, string> = {
   "new-account": ":new_account",
 };
 
-/** The setting that shares price checks with Kalandra. Ticking it is the yes to the text below it, and needs a sign-in. */
+/**
+ * The setting that shares price checks with Kalandra, and the one that counts the days for a role on Discord. Ticking one is the yes to
+ * the text below it, and needs a sign-in but not the other one.
+ */
 export default defineComponent({
   components: { UiCheckbox },
   setup() {
     const { t } = useI18nNs("price_sharing");
     const example = ref<string | null>(null);
+    const sharing = usePriceSharing();
+    const reload = () => {
+      void sharing.reload(); // It shows its own failure
+    };
+    onMounted(() => {
+      window.addEventListener("focus", reload);
+    });
+    onUnmounted(() => {
+      window.removeEventListener("focus", reload);
+    });
     return {
       t,
-      ...usePriceSharing(),
+      ...sharing,
       PROBLEMS,
       example,
       async toggleExample() {

@@ -6,7 +6,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { Host } from "@/web/background/IPC";
 import { usePriceSharing } from "@/web/price-check/sharing/use-price-sharing";
 import { settle } from "../../held-requests";
-import { FakePriceSharing } from "./fake-price-sharing";
+import { FakePriceSharing, sharedDays } from "./fake-price-sharing";
 import { signIn } from "./fake-trade-site";
 
 let main: FakePriceSharing;
@@ -150,6 +150,84 @@ describe("usePriceSharing", () => {
       "GET /price-sharing?language=en",
     ]);
     expect(setting.state.value?.isOn).toBe(true);
+  });
+
+  it("takes a click while it loads again, as when the click also gives the window the focus", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    const answer = Promise.withResolvers<void>();
+    main.hold = answer.promise;
+    const loaded = setting.reload();
+    const ticked = setting.toggle();
+    answer.resolve();
+    await Promise.all([loaded, ticked]);
+    await settle();
+    expect(main.asked.slice(1)).toEqual([
+      "GET /price-sharing?language=en",
+      "PUT /price-sharing?version=5",
+      "GET /price-sharing?language=en",
+    ]);
+    expect(setting.state.value?.isOn).toBe(true);
+  });
+
+  it("does not load again during a tick, or for a second focus during the first load", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    const answer = Promise.withResolvers<void>();
+    main.hold = answer.promise;
+    const ticked = setting.toggle();
+    await setting.reload();
+    expect(main.asked).toHaveLength(2);
+    answer.resolve();
+    await ticked;
+    main.asked.length = 0;
+    await Promise.all([setting.reload(), setting.reload()]);
+    expect(main.asked).toHaveLength(1);
+  });
+
+  it("loads again after a sign-out and a sign-in during the load of a tick", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    const answer = Promise.withResolvers<void>();
+    const ticked = setting.toggle();
+    // Only for the load, since main got the tick already
+    main.hold = answer.promise;
+    await settle();
+    Host.account.value = SIGNED_OUT;
+    await settle();
+    signIn();
+    await settle();
+    expect(setting.state.value).toBeNull();
+    answer.resolve();
+    await ticked;
+    await settle();
+    expect(main.asked).toHaveLength(4);
+    expect(setting.state.value?.isOn).toBe(true);
+  });
+
+  it("takes no second click during a tick", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    await Promise.all([setting.toggle(), setting.toggle()]);
+    expect(main.asked.slice(1)).toEqual([
+      "PUT /price-sharing?version=5",
+      "GET /price-sharing?language=en",
+    ]);
+  });
+
+  it.each([
+    ["the sharing and then the count", ["toggle", "toggleDays"]],
+    ["the count and then the sharing", ["toggleDays", "toggle"]],
+  ] as const)("takes a tick of %s at once", async (_, clicks) => {
+    signIn(Host, false);
+    main.state = { ...main.state, days: sharedDays({ isOn: false }) };
+    const setting = await open();
+    await Promise.all(clicks.map(async (click) => setting[click]()));
+    expect([
+      setting.state.value?.isOn,
+      setting.state.value?.days?.isOn,
+      setting.problem.value,
+    ]).toEqual([true, true, null]);
   });
 
   it("says when the website does not answer, and tries it again with a click", async () => {
@@ -297,6 +375,127 @@ describe("usePriceSharing", () => {
     };
     await settle();
     expect(main.asked).toHaveLength(2);
+  });
+
+  describe("the count of the days", () => {
+    it("starts with the version of its own text, and stops with the next click", async () => {
+      signIn();
+      main.state = {
+        ...main.state,
+        isOn: true,
+        days: sharedDays({ isOn: false }),
+      };
+      const setting = await open();
+      await setting.toggleDays();
+      expect(setting.state.value).toMatchObject({
+        isOn: true,
+        days: { isOn: true },
+      });
+      await setting.toggleDays();
+      expect(setting.state.value).toMatchObject({
+        isOn: true,
+        days: { isOn: false },
+      });
+      expect(main.asked.filter((asked) => !asked.startsWith("GET"))).toEqual([
+        "PUT /price-sharing/days?version=9",
+        "DELETE /price-sharing/days",
+      ]);
+    });
+
+    it("stays as it is when the user pauses the sharing, and can be stopped and started meanwhile", async () => {
+      signIn();
+      main.state = { ...main.state, isOn: true, days: sharedDays() };
+      const setting = await open();
+      await setting.toggle();
+      expect(setting.state.value).toMatchObject({
+        isOn: false,
+        days: { isOn: true, shared: 12 },
+      });
+      for (const isOn of [false, true]) {
+        await setting.toggleDays();
+        expect(setting.state.value).toMatchObject({
+          isOn: false,
+          days: { isOn },
+        });
+      }
+      await setting.toggle();
+      expect(setting.state.value).toMatchObject({
+        isOn: true,
+        days: { isOn: true },
+      });
+    });
+
+    it.each([
+      ["the sharing is on", { isOn: true }, false, true],
+      ["the sharing is off", { isOn: false }, false, true],
+      [
+        "the website takes none",
+        { isOn: true, blocked: "closed" },
+        false,
+        false,
+      ],
+      [
+        "the role is too low, and the sharing is off",
+        { isOn: false, blocked: "role" },
+        false,
+        false,
+      ],
+      ["the user has to read a changed text", { isOn: true }, true, false],
+      [
+        "the user has to read a changed text, and the sharing is off",
+        { isOn: false },
+        true,
+        false,
+      ],
+    ] as const)(
+      "can be turned on only if possible, and always off: %s",
+      async (_, changes, mustAnswer, canStart) => {
+        const account = {
+          number: 1,
+          role: "Regular",
+          mustAnswer,
+          sharing: false,
+        };
+        for (const isOn of [false, true]) {
+          Host.account.value = { status: "signed-in", account };
+          main.asked.length = 0;
+          main.state = {
+            ...main.state,
+            ...changes,
+            days: sharedDays({ isOn }),
+          };
+          const setting = await open();
+          expect(setting.canChangeDays.value).toBe(isOn || canStart);
+          await setting.toggleDays();
+          expect(setting.state.value?.days?.isOn).toBe(!isOn && canStart);
+          Host.account.value = SIGNED_OUT;
+          await settle();
+          expect(setting.canChangeDays.value).toBe(false);
+        }
+      },
+    );
+
+    it("does not exist on a website that counts none", async () => {
+      signIn();
+      main.state = { ...main.state, isOn: true };
+      const setting = await open();
+      expect(setting.canChangeDays.value).toBe(false);
+      await setting.toggleDays();
+      expect(main.asked).toHaveLength(1);
+    });
+
+    it("says when the website does not accept the tick", async () => {
+      signIn();
+      main.state = {
+        ...main.state,
+        isOn: true,
+        days: sharedDays({ isOn: false }),
+      };
+      const setting = await open();
+      main.refusal = 403;
+      await setting.toggleDays();
+      expect(setting.problem.value).toBe("refused");
+    });
   });
 
   it("cannot start before the user read a changed legal text", async () => {

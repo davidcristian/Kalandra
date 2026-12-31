@@ -39,7 +39,10 @@
     "refused": "Kalandra's website did not accept this. Try again later.",
     "closed": "Kalandra takes no price checks at the moment.",
     "role": "Your account can't share price checks.",
-    "new_account": "New Discord accounts can share price checks after a few days."
+    "new_account": "New Discord accounts can share price checks after a few days.",
+    "days_use": "Count the days on which I share, for a role on Discord",
+    "days_agreement": "At certain milestones, you get a role on Kalandra's Discord server. It gives no rights and is visible to everyone there. If you untick this, the count is deleted and the role is removed. An update of the role can take up to 10 minutes.",
+    "days_shared": "You shared on {shared} day. | You shared on {shared} days."
   },
   "app": {
     "leagues_loading": "Loading leagues…",
