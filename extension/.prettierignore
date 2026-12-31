@@ -1,4 +1,7 @@
 dist
+dist-dev
+dist-firefox
+dist-firefox-dev
 coverage
 node_modules
 package-lock.json

@@ -6,23 +6,26 @@
 </template>
 
 <script setup lang="ts">
-import { SETTINGS_HASH } from "@ipc/settings-window";
+import { showsOnlySettings } from "@ipc/settings-window";
 import OverlayWindow from "./overlay/OverlayWindow.vue";
 import SettingsPage from "./settings/SettingsPage.vue";
+import { openSetupOnce } from "./setup/open-setup";
 
-const isSettings = window.location.hash === SETTINGS_HASH;
+const isSettings = showsOnlySettings(window.location.hash);
+if (!isSettings) openSetupOnce();
 </script>
 
 <style lang="postcss">
 @import url("@fortawesome/fontawesome-free/css/all.min.css");
 @import url("animate.css/animate.css");
 @import url("../assets/font.css");
+@import url("../assets/themes.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 .table-stripped tbody tr:nth-child(odd) {
-  background: #353f52;
+  background: theme("colors.gray.700 / 28%");
 }
 
 #app {

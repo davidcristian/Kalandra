@@ -2,7 +2,12 @@ import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TextReading } from "../../ipc/text-reading";
 
-const LINE = { text: "1x Chaos Orb", top: 4, bottom: 16 };
+const PLACE = { left: 2, right: 90, top: 4, bottom: 16 };
+const LINE = {
+  text: "Orb",
+  ...PLACE,
+  words: [{ text: "Orb", ...PLACE }],
+};
 const recognizer = vi.hoisted(() => ({ installed: true, languages: [""] }));
 
 vi.mock("../src/windowing/text-recognizer", () => ({

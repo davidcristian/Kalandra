@@ -60,17 +60,22 @@ function input(
 
 describe("the trash threshold", () => {
   it.each([
-    [{ amount: 1, currency: "chaos" }, 0.1173],
-    [{ amount: 2, currency: "exalted" }, 0.003692],
-    [{ amount: 0.5, currency: "div" }, 0.5],
-  ] as const)("converts %o to Divine Orbs", (threshold, divine) => {
+    [{ amount: 1, currency: "chaos" }, 0.95 * 0.1173],
+    [{ amount: 12, currency: "chaos" }, 11.5 * 0.1173],
+    [{ amount: 2, currency: "exalted" }, 1.95 * 0.001846],
+    [{ amount: 0.5, currency: "div" }, 0.45],
+    [{ amount: 1, currency: "div" }, 0.94],
+    [{ amount: 0.05, currency: "div" }, 0.05],
+  ] as const)("starts where %o is written", (threshold, divine) => {
     expect(
       thresholdInDivine(threshold, (name) => UNIT_PRICES[name]),
     ).toBeCloseTo(divine, 9);
   });
 
   it("needs no price for a threshold in Divine Orbs", () => {
-    expect(thresholdInDivine({ amount: 3, currency: "div" }, () => 0)).toBe(3);
+    expect(thresholdInDivine({ amount: 3, currency: "div" }, () => 0)).toBe(
+      2.95,
+    );
   });
 
   it.each([undefined, 0, -1, Number.NaN])(
@@ -91,7 +96,7 @@ describe("the trash threshold", () => {
         { amount: Number.NaN, currency: "chaos" },
         (name) => UNIT_PRICES[name],
       ),
-    ).toBe(0.1173);
+    ).toBeCloseTo(0.95 * 0.1173, 9);
   });
 });
 

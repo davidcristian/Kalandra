@@ -130,7 +130,7 @@ export default defineComponent({
   @apply rounded;
 
   &::placeholder {
-    @apply text-gray-700;
+    @apply text-gray-600;
     font-size: 0.8125rem;
   }
 

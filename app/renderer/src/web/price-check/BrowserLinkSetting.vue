@@ -12,6 +12,7 @@
 
 <script lang="ts">
 import { computed, defineComponent } from "vue";
+import { LOGIN_PAGE } from "@ipc/browser-link";
 import { Host } from "@/web/background/IPC";
 import { useI18nNs } from "@/web/i18n";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
@@ -25,7 +26,7 @@ const GET = {
 };
 const SIGN_IN = {
   text: ":browser_link_sign_in",
-  address: "https://www.pathofexile.com/login",
+  address: LOGIN_PAGE,
 };
 
 /** The switch for the trade searches through the browser extension, and whether one is connected. */

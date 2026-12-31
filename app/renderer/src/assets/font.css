@@ -22,11 +22,26 @@
   src: url("./font/FrizQuadrataITC-Hinted.ttf") format("truetype");
 }
 
+:root {
+  --font-poe: Fontin, FrizQuadrataC;
+  --font-poe-sc: FontinSmallCaps, FrizQuadrataC;
+}
+[data-font="exo2"] {
+  --font-poe: Exo2, sans-serif;
+  --font-poe-sc: Exo2, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[data-font="system"] {
+  --font-poe: "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-poe-sc: "Segoe UI Variable Text", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 .font-poe {
-  font-family: Fontin, FrizQuadrataC;
+  font-family: var(--font-poe);
 }
 .font-poe-sc {
-  font-family: FontinSmallCaps, FrizQuadrataC;
+  font-family: var(--font-poe-sc);
 }
 
 @font-face {

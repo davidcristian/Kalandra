@@ -20,7 +20,7 @@ import type {
 } from "./fetch-result";
 import type { FilterRange, SearchResult, TradeRequest } from "./trade-request";
 import { STAT_BY_REF, CLIENT_STRINGS as _$, type Stat } from "@/assets/data";
-import { readTradeData } from "./trade-response";
+import { readFetchAnswer, readSearchAnswer } from "./read-answers";
 import { sendTradeRequest, tradeLimits, type TradeSender } from "./trade-route";
 import { ModifierType } from "@/parser/modifiers";
 import { Cache } from "./Cache";
@@ -35,6 +35,7 @@ import { getCurrencyDetailsId } from "../trends/getDetailsId";
 import { madeFrom, received } from "./raw-answers";
 import { inDivines } from "./suggested-price";
 import { areaLevelByAscendancyPoints } from "../filters/create-item-filters";
+import { optionValueQueries } from "../filters/stat-option";
 
 export const CATEGORY_TO_TRADE_ID = new Map([
   [ItemCategory.Map, "map"],
@@ -387,10 +388,11 @@ export function createTradeRequest(
   if (filters.foil && !filters.foil.disabled) {
     propSet(query.filters, "type_filters.filters.rarity.option", "uniquefoil");
   } else if (filters.rarity) {
+    const { rarity } = filters;
     propSet(
       query.filters,
       "type_filters.filters.rarity.option",
-      filters.rarity.value,
+      rarity.value === "magic" && rarity.disabled ? "nonunique" : rarity.value,
     );
   }
 
@@ -725,9 +727,6 @@ export function createTradeRequest(
           rollMax,
         );
         break;
-      case "item.rarity_magic":
-        propSet(query.filters, "type_filters.filters.rarity.option", "magic");
-        break;
 
       case "item.map_revives":
       case "item.map_pack_size":
@@ -797,14 +796,17 @@ export function createTradeRequest(
       continue;
     }
 
-    if (stat.tradeId.length === 1) {
-      qAnd.filters.push(tradeIdToQuery(stat.tradeId[0], stat));
+    const queries =
+      optionValueQueries(stat) ??
+      stat.tradeId.map((id) => tradeIdToQuery(id, stat));
+    if (queries.length === 1) {
+      qAnd.filters.push(queries[0]);
     } else {
       query.stats.push({
         type: "count",
         value: { min: 1 },
         disabled: stat.disabled,
-        filters: stat.tradeId.map((id) => tradeIdToQuery(id, stat)),
+        filters: queries,
       });
     }
   }
@@ -857,13 +859,13 @@ export async function requestTradeResultList(
 
   if (!data) {
     preventQueueCreation([
-      { count: 1, limiters: tradeLimits("SEARCH", sender) },
-      { count: 1, limiters: tradeLimits("FETCH", sender) },
+      { count: 1, limiters: tradeLimits("SEARCH") },
+      { count: 1, limiters: tradeLimits("FETCH") },
     ]);
 
     const response = await sendTradeRequest(
       "SEARCH",
-      `search/${leagueId}`,
+      `search/${encodeURIComponent(leagueId)}`,
       {
         method: "POST",
         headers: {
@@ -875,7 +877,7 @@ export async function requestTradeResultList(
       sender,
     );
 
-    data = received(await readTradeData<SearchResult>(response));
+    data = received(await readSearchAnswer(response));
 
     cache.set<SearchResult>([body, leagueId], data);
   }
@@ -903,10 +905,7 @@ export async function requestResults(
       opts.sender,
     );
 
-    const _data = await readTradeData<{
-      result: Array<FetchResult | null>;
-    }>(response);
-    data = _data.result.filter((res) => res != null).map(received);
+    data = (await readFetchAnswer(response)).map(received);
 
     cache.set<FetchResult[]>(resultIds, data);
   }
@@ -934,7 +933,7 @@ export async function requestResults(
         ? xchgRateCurrency.value
         : DivCurrency;
     const prop = (type: TradePropType) =>
-      result.item.properties?.find((p) => p.type === type)?.values[0][0];
+      result.item.properties?.find((p) => p.type === type)?.values[0]?.[0];
 
     return madeFrom(result, {
       id: result.id,
@@ -1566,9 +1565,7 @@ function buildMageBloodNotFilter(
     (m) => `${tradeId}|${m.value}`,
   );
 
-  countFilter.value = {
-    min: 1,
-  };
+  countFilter.value = { min: 1 };
   if (dupCount === 1) {
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
@@ -1579,10 +1576,12 @@ function buildMageBloodNotFilter(
     return countFilter;
   }
   if (dupCount === 2) {
+    // Four lines with two duplicates have exactly two kinds
+    countFilter.value = { min: 2, max: 2 };
     countFilter.filters.push(
       ...legacyTradeIds.map((id) => ({
         id,
-        value: { min: 1 },
+        value: { min: 1, max: 3 },
       })),
     );
   }

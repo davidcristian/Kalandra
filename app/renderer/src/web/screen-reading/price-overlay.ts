@@ -1,5 +1,6 @@
 import { computed, type WritableComputedRef } from "vue";
 import type { Config } from "@/web/Config";
+import { boundButtons } from "@/web/controller/bindings";
 import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { findWidget, requireWidget } from "@/web/settings/utils";
 import type { StashPricesWidget } from "@/web/stash-prices/widget";
@@ -30,6 +31,15 @@ export function overlayPrices(config: Config): OverlayPrices {
   return config.priceOverlay
     ? switches(config)
     : { stash: false, expedition: false, ritual: false };
+}
+
+/** Returns whether the user can check a currency flip: with a hotkey or controller buttons, while the price overlay is on. */
+export function isFlipOn(
+  config: Pick<Config, "controller" | "priceOverlay" | "screenReading">,
+): boolean {
+  const buttons = boundButtons(config.controller, "read-exchange");
+  const isSet = config.screenReading.flipKey !== null || buttons.length > 0;
+  return config.priceOverlay && isSet;
 }
 
 /** Returns the switch of the price overlay. The first time it goes on, with no prices chosen, it turns all of them on. */

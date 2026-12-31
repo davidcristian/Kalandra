@@ -7,7 +7,7 @@ about, and Kalandra shows their prices over the window. It works on Windows, Lin
 
 ## Turn it on
 
-Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Price overlay** page click **Allow**, so
+Press the overlay key (`Shift + Space` by default), click the cog icon, and on the **Appraiser Overlay** page click **Allow**, so
 Kalandra can read the game's log file (`Client.txt`), and check **Enable price overlay**. The first time, this turns on the stash, Expedition and Ritual prices. Click **Save** if it shows. The Ritual
 prices work on their own too: uncheck the others on their own pages.
 
@@ -18,12 +18,15 @@ prices work on their own too: uncheck the others on their own pages.
 3. Click an item, and keep the mouse still for a moment while Kalandra copies it. On Linux and macOS the price shows where you clicked. A warning sign means that the mouse left the
    item or that the price could not be loaded: click it to try again.
 
+On Windows, a box can be around two items, around a part of one, or missing. Click the item anyway, also where it has no box: Kalandra then
+reads its size from the game and corrects the boxes. An item's description hides the items under it, so press `F6` again without the mouse on an item.
+
 The favours that you cannot afford yet can be priced too. To price an item again, click the round arrow on it, or on Linux and macOS the item itself. After you reroll the
 favours, press the hotkey twice. Click **Exit Pricing** or press `Esc` to stop, and the cross to hide the prices.
 
-A controller works as in the [stash](/stash-prices#price-an-item).
+A controller works as in the [stash](/stash-prices#price-an-item). It only reaches items that have a box.
 
-Change the hotkey on the [Price overlay](/settings#price-overlay) page. An item below **Trash is worth less than** on the
+Change the hotkey on the [Appraiser Overlay](/settings#appraiser-overlay) page. An item below **Trash is worth less than** on the
 [Stash prices](/stash-prices#settings) page shows as trash.
 
 ## Limits

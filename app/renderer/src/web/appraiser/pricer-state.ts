@@ -1,6 +1,6 @@
 /** The state of the stash pricer, and the rules for when it may send a search. */
 
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { tradeLimits } from "@/web/price-check/trade/trade-route";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import {
   clampBudget,
@@ -101,14 +101,14 @@ export function searchPause(
 ): PricerStatus | null {
   if (priceCheckShown) return "price-check-open";
   if (readerChecking) return "reading";
-  if (hasQueue(RATE_LIMIT_RULES.SEARCH) || hasQueue(RATE_LIMIT_RULES.FETCH)) {
+  if (hasQueue(tradeLimits("SEARCH")) || hasQueue(tradeLimits("FETCH"))) {
     return "busy";
   }
   const budget = clampBudget(settings.searchBudget) - readerReserve(settings);
   if ((longSearchCount() ?? 0) >= budget) return "budget-reached";
   if (
-    waitTime(RATE_LIMIT_RULES.SEARCH) > 0 ||
-    waitTime(RATE_LIMIT_RULES.FETCH) > 0
+    waitTime(tradeLimits("SEARCH")) > 0 ||
+    waitTime(tradeLimits("FETCH")) > 0
   ) {
     return "rate-limited";
   }

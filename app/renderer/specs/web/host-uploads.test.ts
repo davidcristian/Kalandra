@@ -20,16 +20,19 @@ afterEach(() => {
 
 describe("the settings import of Host", () => {
   it("asks main for the settings, and rejects with the status of a failure", async () => {
-    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const fetch = async (url: string, init?: RequestInit) => {
       expect(url).toBe("/config/import");
       const body =
         init?.method === "POST" ? { contents: "{}" } : { found: true };
       return new Response(JSON.stringify(body));
-    });
+    };
+    vi.stubGlobal("window", { fetch });
     expect(await Host.hasImportSource()).toBe(true);
     expect(await Host.importSettings()).toBe("{}");
 
-    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(null, { status: 500 }),
+    });
     await expect(Host.hasImportSource()).rejects.toThrow("500");
     await expect(Host.importSettings()).rejects.toThrow("500");
   });
@@ -37,14 +40,16 @@ describe("the settings import of Host", () => {
 
 describe("Host.importFile", () => {
   it("sends a file name with # and spaces whole, so main reads its extension", async () => {
-    vi.stubGlobal("fetch", pathFetch);
+    vi.stubGlobal("window", { fetch: pathFetch });
     const name = await Host.importFile(new File(["image"], "map #2.png"));
 
     expect(decodeURIComponent(name)).toBe("/uploads/map #2.png");
   });
 
   it("rejects with the status when main does not store the file", async () => {
-    vi.stubGlobal("fetch", async () => new Response(null, { status: 415 }));
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(null, { status: 415 }),
+    });
 
     await expect(
       Host.importFile(new File(["text"], "notes.html")),

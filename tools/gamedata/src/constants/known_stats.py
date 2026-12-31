@@ -58,6 +58,16 @@ DISCONNECTED_PASSIVES_AROUND_KEYSTONE = 2422708892
 TIME_LOST_HISTORIC_JEWEL = 3418580811
 MAGES_LEGACY = 264262054
 VIVISECTION_KEYSTONE = 3831171903
+LESSER_AFFINITY = 1867001943
+MODERATE_AFFINITY = 3850797892
+GREATER_AFFINITY = 2541588780
+
+# Headhunter's enchantments, whose value is the number of the monster modifier that they replace
+STOLEN_INTO_SPIRIT = 4029996157
+STOLEN_INTO_ABYSS_MODIFIER = 3139889462
+STOLEN_INTO_RUNIC_MODIFIER = 507999380
+STOLEN_INTO_RARE_MODIFIER = 1030618737
+STOLEN_INTO_SHRINE_BUFF = 1263439668
 
 # The `better` in stats.ndjson of the stats where a lower value is better (-1) or values
 # cannot be compared (0). Every other stat gets 1.
@@ -75,6 +85,10 @@ BETTER_LOOKUP: dict[int, int] = {
     JEWEL_RING_RADIUS: 0,
     ALLOCATES_NOTABLE: 0,
     TIME_LOST_HISTORIC_JEWEL: 0,
+    ULTIMATUM_WAGER_TYPE: 0,
+    LESSER_AFFINITY: 0,
+    MODERATE_AFFINITY: 0,
+    GREATER_AFFINITY: 0,
     RITUAL_TABLET_REROLL_COST: -1,
     FEWER_ENEMIES_SURROUNDED: -1,
     SKILL_COOLDOWN_SECONDS: -1,
@@ -87,6 +101,11 @@ BETTER_LOOKUP: dict[int, int] = {
     CHILL_ON_YOU: -1,
     SHOCK_ON_YOU: -1,
     RITUAL_TABLET_DEFER_COST: -1,
+    STOLEN_INTO_SPIRIT: 0,
+    STOLEN_INTO_ABYSS_MODIFIER: 0,
+    STOLEN_INTO_RUNIC_MODIFIER: 0,
+    STOLEN_INTO_RARE_MODIFIER: 0,
+    STOLEN_INTO_SHRINE_BUFF: 0,
 }
 
 # Stats where a lower value is better but the trade site shows the reduced form, such as
@@ -120,6 +139,9 @@ VALUE_TO_DESCRIPTION_ID: dict[int, str] = {
     TIME_LOST_HISTORIC_JEWEL: "local_unique_jewel_alternate_tree_seed",
     MAGES_LEGACY: "local_unique_mages_legacy_1",
     VIVISECTION_KEYSTONE: "local_vivisection_random_keystone_index",
+    LESSER_AFFINITY: "unique_jewel_conquerors_demand_lesser_affinity_selection",
+    MODERATE_AFFINITY: "unique_jewel_conquerors_demand_medium_affinity_selection",
+    GREATER_AFFINITY: "unique_jewel_conquerors_demand_greater_affinity_selection",
 }
 
 VALUE_TO_REF: dict[int, str] = {
@@ -132,6 +154,9 @@ VALUE_TO_REF: dict[int, str] = {
     TIME_LOST_HISTORIC_JEWEL: "Remembrancing # songworthy deeds by the line of #\nPassives in radius are Conquered by the Kalguur",
     MAGES_LEGACY: "Legacy of #",
     VIVISECTION_KEYSTONE: "#(Ancestral Bond-Zealot's Oath)",
+    LESSER_AFFINITY: "Grants Lesser # Affinity",
+    MODERATE_AFFINITY: "Grants Moderate # Affinity",
+    GREATER_AFFINITY: "Grants Greater # Affinity",
 }
 
 SUPPORTED_VALUES: set[int] = {
@@ -143,10 +168,22 @@ SUPPORTED_VALUES: set[int] = {
     UNIQUE_JEWEL_PLUS_LEVEL,
     MAGES_LEGACY,
     VIVISECTION_KEYSTONE,
+    ULTIMATUM_WAGER_TYPE,
+    LESSER_AFFINITY,
+    MODERATE_AFFINITY,
+    GREATER_AFFINITY,
 }
 
 # Stats whose values each name one thing, so each matcher also gets the range of names
 NAMED_VALUES: set[int] = {MAGES_LEGACY, VIVISECTION_KEYSTONE}
+
+STOLEN_MODIFIERS: set[int] = {
+    STOLEN_INTO_SPIRIT,
+    STOLEN_INTO_ABYSS_MODIFIER,
+    STOLEN_INTO_RUNIC_MODIFIER,
+    STOLEN_INTO_RARE_MODIFIER,
+    STOLEN_INTO_SHRINE_BUFF,
+}
 
 UNIQUE_ITEMS_FIXED_STATS: dict[str, list[str]] = {
     "Darkness Enthroned": ["#% increased effect of Socketed Items", "Has # Charm Slot"],

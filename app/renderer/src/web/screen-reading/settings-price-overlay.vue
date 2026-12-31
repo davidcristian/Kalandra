@@ -37,6 +37,12 @@
         </binding-input>
       </div>
     </div>
+    <div class="flex items-center mb-4">
+      <label class="flex-1">{{ t("currency_flip.name") }}</label>
+      <binding-input v-model="flipButtons">
+        <hotkey-input v-model="flipKey" />
+      </binding-input>
+    </div>
     <estimate-note />
     <div class="mb-4 flex h-6 items-center">
       <ui-checkbox class="flex-1" v-model="showButton">{{
@@ -50,7 +56,7 @@
           class="px-3 py-1 leading-none"
           :class="[
             buttonOnRight === side.onRight
-              ? 'bg-gray-600 text-gray-100'
+              ? 'bg-gray-700 text-gray-100'
               : 'bg-gray-900 text-gray-400',
             side.onRight ? 'rounded-r' : 'rounded-l',
           ]"
@@ -115,6 +121,11 @@ export default defineComponent({
       key: configModelValue(() => props.config.screenReading, "key"),
       keyButtons: configModelValue(
         () => bindingModel(() => props.config.controller, "read-screen"),
+        "value",
+      ),
+      flipKey: configModelValue(() => props.config.screenReading, "flipKey"),
+      flipButtons: configModelValue(
+        () => bindingModel(() => props.config.controller, "read-exchange"),
         "value",
       ),
       showButton: configModelValue(

@@ -10,6 +10,7 @@ type DraftModule = typeof import("@/web/settings/draft");
 
 const manager = vi.hoisted(() => ({
   current: undefined as WidgetManager | undefined,
+  firstPage: undefined as string | undefined,
 }));
 
 // Stands in for the real window: hides itself first, edits a copy while it is shown, and drops the copy when it hides
@@ -20,8 +21,12 @@ vi.mock("@/web/settings/SettingsWindow.vue", async () => {
   const { settingsDraft } = await import("@/web/settings/draft");
   return {
     default: defineComponent({
-      props: { config: { type: Object as PropType<Widget>, required: true } },
+      props: {
+        config: { type: Object as PropType<Widget>, required: true },
+        firstPage: String,
+      },
       setup(props) {
+        manager.firstPage = props.firstPage;
         manager.current = injectWidgetManager();
         void nextTick(() => {
           props.config.wmWants = "hide";
@@ -58,6 +63,7 @@ const SETTINGS: Widget = {
 };
 
 class FakeWindow extends EventTarget {
+  location = { hash: "#settings" };
   innerWidth = 800;
   innerHeight = 648;
   closed = 0;
@@ -74,6 +80,10 @@ describe("SettingsPage.vue", () => {
 
   beforeEach(async () => {
     page = new FakeWindow();
+    await open();
+  });
+
+  async function open() {
     vi.stubGlobal("window", page);
     vi.stubGlobal("document", { documentElement: { lang: "", style: {} } });
     config = await vi.importActual<ConfigModule>("@/web/Config");
@@ -89,7 +99,7 @@ describe("SettingsPage.vue", () => {
     await nextTick();
     await nextTick();
     await nextTick();
-  });
+  }
 
   afterEach(() => {
     unmount();
@@ -150,6 +160,14 @@ describe("SettingsPage.vue", () => {
       expect(active.value).toBe(true);
     },
   );
+
+  it("starts at the guided setup when its address says so", async () => {
+    expect(manager.firstPage).toBe("hotkeys");
+    unmount();
+    page.location.hash = "#setup";
+    await open();
+    expect(manager.firstPage).toBe("setup");
+  });
 
   it("has the size of its window", () => {
     page.innerWidth = 1000;

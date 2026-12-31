@@ -1,11 +1,16 @@
 <template>
   <div :class="$style.page">
-    <settings-window v-if="settings" :config="settings" />
+    <settings-window
+      v-if="settings"
+      :config="settings"
+      :first-page="firstPage"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, provide, shallowRef, watch } from "vue";
+import { SETUP_HASH } from "@ipc/settings-window";
 import { useLeagues } from "@/web/background/Leagues";
 import { AppConfig } from "@/web/Config";
 import type { Widget, WidgetManager } from "@/web/overlay/interfaces";
@@ -14,6 +19,7 @@ import SettingsWindow from "./SettingsWindow.vue";
 
 void useLeagues().load(); // load() sets error when it fails
 
+const firstPage = window.location.hash === SETUP_HASH ? "setup" : "hotkeys";
 const settings = computed(() => AppConfig<Widget>("settings"));
 const isClosing = shallowRef(false);
 

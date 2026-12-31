@@ -22,6 +22,7 @@ const ITEMS: Array<[string, Partial<ParsedItem>]> = [
     "an item with linked and white sockets",
     { gemSockets: { number: 6, linked: 6, white: 2 } },
   ],
+  ["a magic item", { rarity: ItemRarity.Magic }],
   [
     "an influenced rare item",
     {

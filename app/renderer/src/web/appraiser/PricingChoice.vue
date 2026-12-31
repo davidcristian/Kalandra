@@ -9,12 +9,12 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted } from "vue";
+import { computed, defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { configProp } from "@/web/settings/utils";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import { appraiserWidget } from "./settings";
-import { isAvailable, useServerSwitch } from "./use-stash-reader";
+import { checkSwitchOnMount, isAvailable } from "./use-stash-reader";
 
 /** The choice between prices in the background and only on a click, which is fixed to clicks while the server does not allow the first. */
 export default defineComponent({
@@ -22,10 +22,7 @@ export default defineComponent({
   props: configProp(),
   setup(props) {
     const { t } = useI18n();
-    onMounted(() => {
-      // The settings can be in a window of their own, which has no answer yet
-      if (!isAvailable()) void useServerSwitch().check(); // logs its own failure
-    });
+    checkSwitchOnMount();
     return {
       t,
       canChoose: computed(isAvailable),

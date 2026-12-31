@@ -25,6 +25,7 @@ const PRICES: Record<string, number> = {
   "Atalui's Bloodletting": 0.8,
   "Chaos Orb": 0.04,
   "Exalted Orb": 0.004,
+  "Zarokh's Reliquary Key: Blessed Bonds": 3,
 };
 const LINES = [
   "1x Warding Rune of Hollowing",
@@ -295,6 +296,27 @@ describe("useExpeditionPrices", () => {
     for (const row of [2, 3, 4, 9]) searchRow(row);
     await vi.advanceTimersByTimeAsync(PACE_MS);
 
+    expect(trade.searched).toEqual([]);
+  });
+
+  it("prices an item with a colon in its name, and offers no search for one without a price", async () => {
+    page.lines = [
+      "2x Zarokh's Reliquary Key: Blessed Bonds",
+      "1x Zarokh's Reliquary Key: Temporalis",
+      ...GEM_LINES.slice(2),
+    ];
+    const { rows, show, gemOf, searchRow } = await start();
+    await show(openPanel());
+    for (const row of [0, 1]) searchRow(row);
+    await vi.advanceTimersByTimeAsync(PACE_MS);
+
+    expect(
+      rows.value.slice(0, 2).map(({ price, search }) => [price, search]),
+    ).toEqual([
+      ["6 div", null],
+      [null, null],
+    ]);
+    expect([gemOf(0), gemOf(1)]).toEqual([null, null]);
     expect(trade.searched).toEqual([]);
   });
 

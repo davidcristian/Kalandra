@@ -1,3 +1,4 @@
+import type { SavedConfig } from "./config-problem";
 export interface HostConfig {
   shortcuts: ShortcutAction[];
   controllerActions: Array<import("./hotkeys").ControllerAction>;
@@ -15,6 +16,7 @@ export interface HostConfig {
   hideOverlayOnBlur: boolean;
   stashCapture: boolean;
   expeditionPrices: boolean;
+  currencyFlip: boolean;
   language: string;
   browserLink: boolean;
 }
@@ -83,6 +85,7 @@ export type IpcEvent =
   | IpcTrackArea
   // events used by any type of Client:
   | IpcSaveConfig
+  | IpcConfigRepaired
   | IpcUpdaterState
   | IpcGameLog
   | IpcClientIsActive
@@ -155,19 +158,12 @@ type IpcClientIsActive = Event<
   }
 >;
 
-type IpcSaveConfig = Event<
-  "CLIENT->MAIN::save-config",
-  {
-    contents: string;
-  }
->;
+type IpcSaveConfig = Event<"CLIENT->MAIN::save-config", SavedConfig>;
 
-type IpcConfigChanged = Event<
-  "MAIN->CLIENT::config-changed",
-  {
-    contents: string;
-  }
->;
+/** The page replaced a part of the config.json it loaded, so main copies the file before the next save. */
+type IpcConfigRepaired = Event<"CLIENT->MAIN::config-repaired">;
+
+type IpcConfigChanged = Event<"MAIN->CLIENT::config-changed", SavedConfig>;
 
 type IpcLogEntry = Event<
   "MAIN->CLIENT::log-entry",
@@ -206,7 +202,7 @@ type IpcUpdaterState = Event<"MAIN->CLIENT::updater-state", UpdateInfo>;
 type IpcUserAction = Event<
   "CLIENT->MAIN::user-action",
   | {
-      action: "check-for-update" | "update-and-restart" | "quit";
+      action: "check-for-update" | "update-and-restart" | "quit" | "open-setup";
     }
   | {
       action: "stash-search";

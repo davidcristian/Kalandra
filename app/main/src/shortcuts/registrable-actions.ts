@@ -1,7 +1,12 @@
 import type { ShortcutAction } from "../../../ipc/types";
 import type { UnregisteredHotkey } from "../../../ipc/hotkeys";
 import type { Logger } from "../RemoteLogger";
-import { withKnownKeys } from "./accelerator";
+import { keyFailure } from "./accelerator";
+
+const KEY_FAILURES = {
+  "unknown-key": "has an unknown key name",
+  "only-modifiers": "has only modifier keys",
+};
 
 export interface RegistrableActions {
   actions: ShortcutAction[];
@@ -10,21 +15,23 @@ export interface RegistrableActions {
 }
 
 /**
- * Returns the actions main registers. Leaves out, with a log line, a hotkey with an unknown key name, a hotkey the
- * game uses and a hotkey that two actions share, except for the `toggle-overlay` action.
+ * Returns the actions main registers. Leaves out, with a log line, a hotkey with an unknown key name or only modifier
+ * keys, a hotkey the game uses and a hotkey that two actions share, except for the `toggle-overlay` action.
  */
 export function registrableActions(
   actions: ShortcutAction[],
   logger: Logger,
 ): RegistrableActions {
   const unregistered: UnregisteredHotkey[] = [];
-  const known = withKnownKeys(actions, logger);
-  for (const action of actions) {
-    if (!known.includes(action)) {
-      unregistered.push({ shortcut: action.shortcut, reason: "unknown-key" });
-    }
-  }
-  actions = known;
+  actions = actions.filter(({ shortcut }) => {
+    const reason = keyFailure(shortcut);
+    if (reason === null) return true;
+    logger.write(
+      `error [Shortcuts] Hotkey "${shortcut}" ${KEY_FAILURES[reason]} and will not be registered.`,
+    );
+    unregistered.push({ shortcut, reason });
+    return false;
+  });
   const allShortcuts = new Set([
     "Ctrl + C",
     "Ctrl + V",

@@ -63,6 +63,7 @@ describe("the address of Host.init()", () => {
   it.each([
     ["", "ws://localhost:4000/events"],
     ["#settings", "ws://localhost:4000/events?settings"],
+    ["#setup", "ws://localhost:4000/events?settings"],
   ])("for a page that ends in %j is %s", async (hash, url) => {
     vi.resetModules();
     vi.stubGlobal("window", { location: { host: "localhost:4000", hash } });
@@ -309,11 +310,11 @@ describe("Host.getConfig", () => {
       contents: '{"configVersion":1}',
       configProblem: null,
     };
-    vi.stubGlobal("fetch", async (input: RequestInfo | URL) =>
+    const fetch = async (input: RequestInfo | URL) =>
       String(input) === "/config"
         ? new Response(JSON.stringify(state))
-        : new Response(null, { status: 404 }),
-    );
+        : new Response(null, { status: 404 });
+    vi.stubGlobal("window", { fetch });
 
     expect(await Host.getConfig()).toBe('{"configVersion":1}');
     expect(Host.version.value).toBe("1.2.3");
@@ -335,7 +336,9 @@ describe("Host.getConfig", () => {
       contents: null,
       configProblem: problem,
     };
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(state)));
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(JSON.stringify(state)),
+    });
 
     expect(await Host.getConfig()).toBeNull();
     expect(Host.configProblem.value).toEqual(problem);

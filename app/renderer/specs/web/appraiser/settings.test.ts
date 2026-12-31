@@ -73,17 +73,27 @@ describe("the settings of the appraiser", () => {
     expect((await render("Linux")).html).toContain("Quad tab");
   });
 
+  it("shows the searches in 5 minutes above those in 6 hours", async () => {
+    await useServerSwitch().check();
+    appraiserWidget().enabled = true;
+    const { html } = await render();
+    expect(html).toMatch(
+      /Max trade searches per 5 minutes[^]*halves its limit without the browser extension[^]*Max trade searches per 6 hours/,
+    );
+  });
+
   it("limits the numbers", async () => {
     const { page } = await render();
     for (const { model } of page.numbers) model.value = -1;
     expect(appraiserWidget()).toMatchObject({
       intervalMinutes: 5,
       maxItems: 144,
+      searchPace: 1,
       searchBudget: 0,
     });
   });
 
-  describe("the choice on the Price overlay page", () => {
+  describe("the choice on the Appraiser Overlay page", () => {
     type Choice = ComponentPublicInstance & { onlyClicks: boolean };
 
     async function choice() {

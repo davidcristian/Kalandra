@@ -1,6 +1,6 @@
-# ADR-0013: Kalandra reads the game window once per key press, and keeps no picture
+# ADR-0013: Kalandra reads the game window once per key press, and stores no picture
 
-**Status:** Accepted (2026-12-28)
+**Status:** Accepted (2026-12-30)
 
 ## Context
 
@@ -19,8 +19,8 @@ happens to the pixels must be fixed, and a review must find every place that cap
 
 ## Decision
 
-**1. One press of the hotkey is one picture.** `screenReading.key` of the config, F6 by default, is the one key that reads
-the game window. Main enforces it: `GameCapture.allowOnce()` allows one capture for a press, `GameCapture` grants it
+**1. One press of a hotkey is one picture.** Two keys of the config read the game window: `screenReading.key`, F6 by default, for
+the prices, and `screenReading.flipKey`, F7, for a currency flip ([ADR-0023](ADR-0023-currency-flip.md)). Main enforces it for both together: `GameCapture.allowOnce()` allows one capture for a press, `GameCapture` grants it
 within 5 seconds, and denies every other request. A key held down repeats its event, so an event less than 1.1 seconds
 after the last one is no new press. Nothing else starts a reading: no timer, no line of the log, and no click but those of decisions 10 and 10a. Another use
 of the capture needs a new decision. Reason: the rule above, and a check in main that no change of the page can remove.
@@ -38,12 +38,15 @@ The page reads all it needs from that copy. Reason: a stream that stays open is 
 
 **3. The game window alone, for the overlay page, on Windows, while the user turned it on.** Main grants the window that
 `desktopCapturer.getSources()` lists under the window title setting, the title `electron-overlay-window` attaches to. It
-grants it only to the main frame of the overlay window's page, and only while the stash prices, the Ritual prices or the Expedition prices are on (`stashCapture` and `expeditionPrices` of
-`HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
+grants it only to the main frame of the overlay window's page, and only while the stash prices, the Ritual prices, the Expedition prices or the currency flip are on (`stashCapture`, `expeditionPrices`
+and `currencyFlip` of `HostConfig`). A window capture shows the window's own content, so the overlay over it is not in the picture.
 
 **4. The picture stays in memory, and only the result leaves.** The page keeps the place and kind of the grid, the places of the
-items, and the rewards. No picture is stored or logged, and main gets only the image of the reward names
-([ADR-0014](ADR-0014-expedition-capture.md)). Reason: the pixels can show other players' names.
+items, the rewards, and the pairs of the exchange with their ratios. It drops each picture once it has read it, except that
+of a Ritual, which stays in memory while its boxes show, since each click finds the items in it again. It goes when they hide
+or with the next picture. No picture is stored, logged or sent. Main gets only the image of the reward names
+([ADR-0014](ADR-0014-expedition-capture.md)), and for a currency flip the upper half of the picture, which has no chat.
+Reason: the pixels can show other players' names, and a click in a Ritual already uses its one reading for the copied text.
 
 **5. It reads, and never acts.** Kalandra presses no key and clicks nothing to open the stash, to change tabs or to check
 what it read. Reason: an input that the user did not make could break the game's rules on automation.
@@ -51,7 +54,7 @@ what it read. Reason: an input that the user did not make could break the game's
 **6. The page is told what it cannot see.** Without a second look, nothing shows that the panel or the stash closed. So
 `ReadingInput` in main follows the mouse and the `Esc` key while something is shown: `Esc` closes it, and so does each
 click and each turn of the wheel for the rewards, and a turn with `Ctrl`, which changes the stash tab, for the marks.
-Entering another area closes both. Reason: a price beside another row is wrong, and one that goes early costs one key
+Only `Esc` closes the panel of a currency flip, since the player picks the next pair meanwhile. Entering another area closes all of them. Reason: a price beside another row is wrong, and one that goes early costs one key
 press.
 
 **7. A press that finds no stash grid shows nothing.** A note then says so. Reason: boxes beside the items would price others.
@@ -81,7 +84,7 @@ selection of the game would need more pictures. `SetCursorPos` of Windows moves 
 
 ## Consequences
 
-- The user pages say what is captured, when, and that nothing is kept.
+- The user pages say what is captured, when, and that no picture is saved or sent.
 - Prices do not follow a list that scrolls or a stash that closes with a controller, of which Kalandra uses only the set
   buttons.
 - After the user moves items, the boxes are at the old places until the next press.

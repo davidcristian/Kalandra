@@ -50,7 +50,7 @@ describe("the filters of an item that sells by its base", () => {
     const { presets } = createPresets(item, createTestCreateOptions());
 
     expect(presets.map(({ filters }) => filters.rarity)).toEqual([
-      { value: "magic" },
+      { value: "magic", disabled: false },
     ]);
   });
 

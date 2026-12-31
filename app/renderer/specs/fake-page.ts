@@ -1,4 +1,5 @@
 import { createRenderer } from "vue";
+import { FakeInput } from "./fake-input";
 
 /** An element, text or comment of the fake page, with the props and the display that Vue sets on it. */
 export interface FakeNode {
@@ -22,7 +23,7 @@ function detach(node: FakeNode) {
 }
 
 export const { createApp } = createRenderer<FakeNode, FakeNode>({
-  createElement: (tag) => fakeNode(tag),
+  createElement: (tag) => (tag === "input" ? new FakeInput() : fakeNode(tag)),
   createText: (text) => fakeNode("#text", text),
   createComment: (text) => fakeNode("#comment", text),
   insert(node, parent, anchor) {
@@ -50,6 +51,9 @@ export const { createApp } = createRenderer<FakeNode, FakeNode>({
   },
   patchProp(element, key, _prev, next) {
     element.props[key] = next;
+    if (element instanceof FakeInput && key === "value") {
+      element.value = String(next);
+    }
   },
 });
 

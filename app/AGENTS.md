@@ -36,10 +36,12 @@ default instead, so its result stays the same. A setting that `main` needs also 
   picture of the game window per key press, as the game's rules say ([ADR-0013](../docs/dev/adr/ADR-0013-game-capture.md)).
 - **The boundary is [app/ipc/types.ts](ipc/types.ts).** The two processes talk only through `IpcEvent` messages on the
   `/events` WebSocket and the `/config`, `/uploads` and `/proxy` HTTP routes of `app/main/src/server.ts`. A route
-  listens on `httpRoutes`, behind its Host and Origin check
+  listens on `httpRoutes`, behind its check of Host, Origin and the key of the run, and the page sends each request to it
+  through `app/renderer/src/web/background/own-server.ts`, which adds the key in a browser
   ([ADR-0009](../docs/dev/adr/ADR-0009-local-server-accepts-only-its-own-page.md)). An event name states its direction
   (`CLIENT->MAIN::save-config`). A new message starts as a new member of the `IpcEvent` union, then gets its sender
-  and its handler ([ADR-0004](../docs/dev/adr/ADR-0004-process-boundary.md)).
+  and its handler ([ADR-0004](../docs/dev/adr/ADR-0004-process-boundary.md)). A message of a page also gets a reader in
+  `app/main/src/client-events.ts`, which checks its payload before any handler runs ([ipc.md](../docs/dev/modules/ipc.md#invariants)).
 - **Other hosts are reached only through the proxy, except the item icons on `web.poecdn.com`.** The renderer requests
   `/proxy/<host>/...`, and `app/main/src/proxy.ts` forwards only to the hosts in `PROXY_HOSTS`. Adding a host is a
   deliberate change to that list. Main itself requests only Kalandra's website, for the user's account

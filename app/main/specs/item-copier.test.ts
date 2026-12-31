@@ -11,6 +11,8 @@ let server: FakeServer;
 let steps: string[];
 let isGameActive: boolean;
 let canMove: boolean;
+let moveFailure: Error | null;
+let lines: string[];
 let copy: () => Promise<string | null>;
 
 const ask = async (id: string, at: typeof cursor | null = null) => {
@@ -26,6 +28,8 @@ beforeEach(() => {
   steps = [];
   isGameActive = true;
   canMove = true;
+  moveFailure = null;
+  lines = [];
   Object.assign(cursor, { x: 10, y: 20 });
   copy = async () => {
     steps.push("copy");
@@ -45,10 +49,12 @@ beforeEach(() => {
     {
       move: async ({ x, y }) => {
         steps.push(`move ${x},${y}`);
+        if (moveFailure) throw moveFailure;
         if (canMove) Object.assign(cursor, { x, y });
         return canMove;
       },
     },
+    { write: (line) => lines.push(line) },
   );
 });
 
@@ -132,6 +138,39 @@ describe("ItemCopier", () => {
       { id: "a" },
       { id: "b" },
     ]);
+  });
+
+  it("logs an error of the mouse, sends no text for that item, and copies the next one", async () => {
+    moveFailure = new Error("no screen");
+    await ask("a", { x: 300, y: 400 });
+    await wait(0);
+
+    expect(steps).toEqual(["game", "move 296,396", "overlay"]);
+    expect(server.sent.map((event) => event.payload)).toEqual([
+      { id: "a", text: null, area: { left: 0, top: 0, right: 0, bottom: 0 } },
+    ]);
+    expect(lines).toEqual([
+      "error [ItemCopier] Cannot copy an item: no screen",
+    ]);
+
+    moveFailure = null;
+    await ask("b", { x: 300, y: 400 });
+    await wait(HOVER_MS);
+
+    expect(server.sent[1].payload).toMatchObject({ id: "b", text: "an item" });
+    expect(lines).toHaveLength(1);
+  });
+
+  it("gives the focus back and stops following the mouse after an error in the copy", async () => {
+    copy = async () => {
+      throw new Error("access denied");
+    };
+    await ask("a");
+    await wait(HOVER_MS);
+
+    expect(steps).toEqual(["game", "overlay"]);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(server.sent[0].payload).toMatchObject({ id: "a", text: null });
   });
 
   it("presses no key while the game cannot get the focus, and says that it copied nothing", async () => {

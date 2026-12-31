@@ -1,25 +1,24 @@
 # Source files that were over 300 lines when linecap.py was added, with their line counts.
 # Each file must have exactly the count written here. Lower a count when a file shrinks, and remove the
 # file once it is within the limit. Raising a count needs its reason in the commit body.
-519 tools/gamedata/src/services/nd_builder_service.py
-331 app/ipc/types.ts
-500 app/renderer/src/assets/data/index.ts
-1732 app/renderer/src/parser/Parser.ts
-356 app/renderer/src/parser/stat-translations.ts
-991 app/renderer/src/web/Config.ts
-565 app/renderer/src/web/background/Prices.ts
+523 tools/gamedata/src/services/nd_builder_service.py
+327 app/ipc/types.ts
+471 app/renderer/src/assets/data/index.ts
+1578 app/renderer/src/parser/Parser.ts
+355 app/renderer/src/parser/stat-translations.ts
+1033 app/renderer/src/web/Config.ts
+563 app/renderer/src/web/background/Prices.ts
 368 app/renderer/src/web/item-search/WidgetItemSearch.vue
-373 app/renderer/src/web/overlay/OverlayWindow.vue
+381 app/renderer/src/web/overlay/OverlayWindow.vue
 337 app/renderer/src/web/overlay/Widget.vue
 309 app/renderer/src/web/price-check/CheckedItem.vue
 410 app/renderer/src/web/price-check/PriceCheckWindow.vue
 602 app/renderer/src/web/price-check/filters/FilterModifier.vue
-434 app/renderer/src/web/price-check/filters/FiltersBlock.vue
-441 app/renderer/src/web/price-check/filters/create-item-filters.ts
-858 app/renderer/src/web/price-check/filters/create-stat-filters.ts
+433 app/renderer/src/web/price-check/filters/FiltersBlock.vue
+438 app/renderer/src/web/price-check/filters/create-item-filters.ts
+848 app/renderer/src/web/price-check/filters/create-stat-filters.ts
 457 app/renderer/src/web/price-check/filters/pseudo/index.ts
 668 app/renderer/src/web/price-check/filters/pseudo/item-property.ts
-365 app/renderer/src/web/price-check/settings-price-check.vue
 400 app/renderer/src/web/price-check/trade/TooltipItem.vue
-1596 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
-584 app/renderer/src/web/settings/SettingsWindow.vue
+1595 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
+594 app/renderer/src/web/settings/SettingsWindow.vue

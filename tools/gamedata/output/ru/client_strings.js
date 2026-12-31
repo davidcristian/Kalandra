@@ -17,6 +17,7 @@ export default {
   TALISMAN_TIER: 'Уровень талисмана: ',
   GEM_LEVEL: 'Уровень: ',
   STACK_SIZE: 'Размер стопки: ',
+  EXPEDITION_REWARD: ' ()',
   SOCKETS: 'Гнезда: ',
   QUALITY: 'Качество: ',
   PHYSICAL_DAMAGE: 'Физический урон: ',

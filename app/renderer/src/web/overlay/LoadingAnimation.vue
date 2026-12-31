@@ -19,36 +19,55 @@
 import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ConfigProblem } from "@ipc/config-problem";
+import { waitsForChangedTexts } from "@/web/account/changed-texts";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
 
 const { t } = useI18n();
 
+const SHOWN_MS = 2500;
+/** A sentence takes longer to read than the usual two words. */
+const NOTICE_MS = 20_000;
+
 const show = shallowRef(false);
 const notice = shallowRef<string | null>(null);
 let noticeShown = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function showMessage(text: string | null) {
+  notice.value = text;
+  show.value = true;
+  clearTimeout(timer);
+  timer = setTimeout(
+    () => {
+      show.value = false;
+    },
+    text === null ? SHOWN_MS : NOTICE_MS,
+  );
+}
 
 function configNotice(problem: ConfigProblem): string {
-  if (problem.reason === "not-json") {
-    return t("config_not_json", [problem.file, problem.backup]);
+  if (problem.reason === "no-config") {
+    return t("config_not_valid", [problem.file, problem.backup]);
   }
   return t("config_unreadable", [problem.file, problem.message]);
+}
+
+async function noticeChangedTexts() {
+  try {
+    if (await waitsForChangedTexts()) showMessage(t("account.texts_changed"));
+  } catch (error) {
+    console.warn("[start message] Cannot read the account:", error);
+  }
 }
 
 Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
   if (show.value) return;
   const problem = noticeShown ? null : Host.configProblem.value;
   if (!problem && !AppConfig().showAttachNotification) return;
-  notice.value = problem ? configNotice(problem) : null;
   noticeShown = true;
-  show.value = true;
-  // A path takes longer to read than the usual two words
-  setTimeout(
-    () => {
-      show.value = false;
-    },
-    problem ? 20000 : 2500,
-  );
+  showMessage(problem && configNotice(problem));
+  if (!problem) void noticeChangedTexts(); // It never rejects
 });
 </script>
 

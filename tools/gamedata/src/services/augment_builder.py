@@ -5,6 +5,7 @@ import pandas as pd
 
 from constants.filenames import (
     BASE_ITEM_TYPES,
+    ITEM_CLASS_CATEGORIES,
     ITEM_CLASSES,
     SOUL_CORE_STAT_CATEGORIES,
     SOUL_CORE_STATS,
@@ -17,7 +18,7 @@ from stores.game_store import GameStore
 from stores.helpers.hash_computer import HashComputer
 from stores.trade_store import TradeStore
 
-# The item classes of the soul core stat categories whose TargetItemClasses is empty
+# The item categories of the soul core stat categories whose TargetItemClasses is empty
 SOUL_CORE_CLASS_MAPPINGS = {
     "All": [
         "Bow",
@@ -180,16 +181,23 @@ class AugmentBuilder:
         )
 
     def get_categories(self) -> dict[str, list[str]]:
+        """Returns the item categories of each soul core stat category, named as items.ndjson names them."""
         soul_core_categories = self.ref_game_store.get(SOUL_CORE_STAT_CATEGORIES).drop(
             columns=["_index"]
         )
         item_classes = self.ref_game_store.get(ITEM_CLASSES)
-        class_ids = dict(zip(item_classes["_index"], item_classes["Id"]))
+        class_categories = dict(
+            zip(item_classes["_index"], item_classes["ItemClassCategory"])
+        )
+        item_categories = self.ref_game_store.get(ITEM_CLASS_CATEGORIES)
+        category_ids = dict(zip(item_categories["_index"], item_categories["Id"]))
 
         def classes(row: pd.Series) -> list[str]:
             targets: list[int] = row["TargetItemClasses"]
             if targets:
-                return [str(class_ids[target]) for target in targets]
+                return [
+                    str(category_ids[class_categories[target]]) for target in targets
+                ]
             return SOUL_CORE_CLASS_MAPPINGS.get(row["Id"], [row["Id"]])
 
         soul_core_categories["Classes"] = soul_core_categories.apply(classes, axis=1)

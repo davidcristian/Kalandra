@@ -1,4 +1,5 @@
 import { createGlobalState } from "@vueuse/core";
+import { onMounted } from "vue";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
@@ -18,6 +19,13 @@ export function isAvailable(): boolean {
     return true;
   }
   return useServerSwitch().isAllowed();
+}
+
+/** Asks the server when a component mounts. The settings can be in a window of their own, which has no answer yet. */
+export function checkSwitchOnMount(): void {
+  onMounted(() => {
+    if (!isAvailable()) void useServerSwitch().check(); // logs its own failure
+  });
 }
 
 /** Returns whether the pricing may run: the user wants it, and the server allows it. */

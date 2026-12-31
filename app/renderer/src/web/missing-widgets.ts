@@ -1,6 +1,7 @@
 import type { Config } from "./Config";
 import type { Widget } from "./overlay/widgets";
 import { libraryDefaultWithModOptions } from "./library/saved-mod-options";
+import { delveGridDefault, mapCheckDefault } from "./removed-widgets";
 
 // The first version whose saved config has each single instance widget. The step of that
 // version adds the widget to an older config. Before version 7 the item check was the map check.
@@ -16,23 +17,32 @@ const SAVED_SINCE = new Map<string, number>([
   ["appraiser", 77],
 ]);
 
-// The < 33 step sets the modOpts of the library profile, which the current default lacks
-function savedDefault(widget: Widget, configVersion: number): Widget {
+/** Returns the default of a widget for a config of this version: the < 33 step sets the modOpts of the library profile, which the current default lacks. */
+export function savedDefault(widget: Widget, configVersion: number): Widget {
   if (widget.wmType === "library" && configVersion < 33) {
     return libraryDefaultWithModOptions();
   }
   return widget;
 }
 
-/** Adds each single instance widget of `defaults` that a config of its version has and this one lacks, and logs their types. */
+/** Returns the widgets that `defaultConfig()` no longer has and a step reads: the map check below version 7, and the Delve grid, which the < 3 step adds, below 16. */
+function removedWidgets(configVersion: number): Widget[] {
+  if (configVersion < 3) return [mapCheckDefault()];
+  if (configVersion < 7) return [mapCheckDefault(), delveGridDefault()];
+  return configVersion < 16 ? [delveGridDefault()] : [];
+}
+
+/** Adds each single instance widget that a config of its version has and this one lacks, and logs their types. */
 export function addMissingWidgets(
   config: Pick<Config, "configVersion" | "widgets">,
   defaults: Widget[],
 ): void {
   const added: string[] = [];
-  for (const widget of defaults) {
-    const since = SAVED_SINCE.get(widget.wmType);
-    if (since === undefined || config.configVersion < since) continue;
+  const current = defaults.filter(
+    ({ wmType }) =>
+      config.configVersion >= (SAVED_SINCE.get(wmType) ?? Infinity),
+  );
+  for (const widget of [...current, ...removedWidgets(config.configVersion)]) {
     if (config.widgets.some((w) => w.wmType === widget.wmType)) continue;
 
     const wmId = Math.max(0, ...config.widgets.map((w) => w.wmId)) + 1;

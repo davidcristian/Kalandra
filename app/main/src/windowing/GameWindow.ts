@@ -6,10 +6,15 @@ export class GameWindow extends EventEmitter<{
   "active-change": [isActive: boolean];
 }> {
   private _isActive = false;
-  private _isTracking = false;
+  private _title: string | undefined;
 
   get bounds() {
     return OverlayController.targetBounds;
+  }
+
+  /** The title of the window that the overlay follows, which stays the same until Kalandra restarts. */
+  get title() {
+    return this._title;
   }
 
   get isActive() {
@@ -30,7 +35,7 @@ export class GameWindow extends EventEmitter<{
   }
 
   attach(window: BrowserWindow | undefined, title: string) {
-    if (!this._isTracking) {
+    if (this._title === undefined) {
       OverlayController.events.on("focus", () => {
         this.isActive = true;
       });
@@ -40,7 +45,7 @@ export class GameWindow extends EventEmitter<{
       OverlayController.attachByTitle(window, title, {
         hasTitleBarOnMac: true,
       });
-      this._isTracking = true;
+      this._title = title;
     }
   }
 

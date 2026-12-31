@@ -26,6 +26,8 @@ const COMPUTED_PREFIXES = [
   "item.mod_",
   "browser.reason_",
   "item_category.",
+  "settings.font_",
+  "settings.theme_",
   "tips.tip_",
 ];
 

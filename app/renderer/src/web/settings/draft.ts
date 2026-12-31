@@ -1,7 +1,11 @@
 import { reactive, shallowRef } from "vue";
 import type { Config } from "@/web/Config";
 
-type PreviewKey = "language" | "preferredTradeSite";
+export type PreviewKey =
+  | "language"
+  | "preferredTradeSite"
+  | "theme"
+  | "fontFamily";
 
 /** Holds the copy of the config that the Settings window edits, and the live values it changes before Save. */
 export function createSettingsDraft() {
@@ -26,7 +30,7 @@ export function createSettingsDraft() {
       isImported.value = true;
       copy.value = reactive(config);
     },
-    /** Writes the value into the live config too, so the open window uses the new language and trade site. */
+    /** Writes the value into the live config too, so the open window uses it before Save. */
     preview<K extends PreviewKey>(key: K, value: Config[K]) {
       if (live === null) return;
       if (!(key in replaced)) replaced[key] = live[key];

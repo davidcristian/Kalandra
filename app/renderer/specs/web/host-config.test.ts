@@ -91,6 +91,7 @@ describe("the settings that pushHostConfig() sends to main", () => {
       hideOverlayOnBlur: true,
       stashCapture: false,
       expeditionPrices: true,
+      currencyFlip: true,
       language: "de",
       browserLink: false,
     } satisfies HostConfig);
@@ -102,6 +103,30 @@ describe("the settings that pushHostConfig() sends to main", () => {
 
     expect(pushedHostConfig(config).expeditionPrices).toBe(false);
   });
+
+  it.each([
+    { priceOverlay: true, flipKey: "F7", buttons: [], currencyFlip: true },
+    { priceOverlay: true, flipKey: null, buttons: [], currencyFlip: false },
+    { priceOverlay: true, flipKey: null, buttons: [4], currencyFlip: true },
+    { priceOverlay: false, flipKey: "F7", buttons: [4], currencyFlip: false },
+  ])(
+    "sends currencyFlip $currencyFlip with the price overlay on: $priceOverlay, the hotkey $flipKey and the buttons $buttons",
+    ({ priceOverlay, flipKey, buttons, currencyFlip }) => {
+      const config = actual.defaultConfig();
+      config.priceOverlay = priceOverlay;
+      config.screenReading.flipKey = flipKey;
+      config.controller = {
+        enabled: true,
+        bindings: { "read-exchange": buttons },
+      };
+
+      expect(pushedHostConfig(config)).toMatchObject({
+        currencyFlip,
+        stashCapture: false,
+        expeditionPrices: false,
+      });
+    },
+  );
 
   it.each([
     { enabled: false, ritualPrices: false, stashCapture: false },

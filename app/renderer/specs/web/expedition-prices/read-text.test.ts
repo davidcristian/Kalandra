@@ -9,7 +9,9 @@ import {
 } from "@/web/expedition-prices/read-text";
 
 const IMAGE = { width: 1, height: 1, data: new Uint8ClampedArray(4) };
-const LINES = [{ text: "1x Chaos Orb", top: 1, bottom: 9 }];
+const LINES = [
+  { text: "1x Chaos Orb", left: 2, right: 90, top: 1, bottom: 9, words: [] },
+];
 
 let sent: IpcEvent[];
 let listeners: Set<(payload: IpcTextRead["payload"]) => void>;

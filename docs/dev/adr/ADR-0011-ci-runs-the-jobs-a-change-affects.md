@@ -1,6 +1,6 @@
 # ADR-0011: CI runs the test jobs a change can affect
 
-**Status:** Accepted (2026-10-21)
+**Status:** Accepted (2026-12-30)
 
 ## Context
 
@@ -27,8 +27,9 @@ Each job's `if` starts with `!cancelled()` and runs the job when `needs.changes.
 path that nobody listed, such as a new top-level folder, must not skip the tests it can break, and a failed Changed
 paths job must not skip the jobs that a required check names.
 
-**3. A change to a workflow or to `tools/scripts/` runs every job.** Reason: those files decide what CI runs, including
-this script.
+**3. A change to a workflow or to `tools/scripts/` runs every job.** Reason: those files decide what CI runs. For a
+change in `tools/scripts/`, the Changed paths job sets every job itself and does not call `ci_paths.py`, so a new
+version of the script picks no jobs before it is merged. `test_ci_workflow.py` runs that step in a temporary repo.
 
 **4. Lint & Format runs on every push.** Reason: its pre-commit hooks include the checks that read every file of the
 repo (line limits, dashes, prose, links and the backlog indexes), so no path is outside it.
@@ -42,14 +43,15 @@ workflow with `all_jobs: true`, which skips `ci_paths.py`, and its `package` job
 uploads into the draft release, so its files come from a commit on which every job passed, and the paths of one push
 do not show what an earlier push broke.
 
-**7. The repository variable `CI_RUNS_ON` chooses the runners of `test.yml`.** Each job runs on the runners whose
-labels the variable lists as JSON (for example `["self-hosted","linux"]`), and on `ubuntu-latest` when the variable is
-empty. Reason: moving the tests to another runner is then a setting on the repository and not a change to the
-workflow. A run that Dependabot starts uses GitHub's runners whatever the variable says, so the code of a new
-dependency version reaches such a runner only after a person merges it. While the repository is public, a runner
-registered to it also runs the code of pull requests from forks, within GitHub's approval setting for them. The jobs
-use no `sudo` and set up their own Node.js and Python, and Changed paths runs the `git` and `python3` of the machine
-before any setup.
+**7. The repository variable `CI_RUNS_ON` chooses the runners of `test.yml` for the code of this repository.** For a
+push, and for a pull request whose head repository is this one, each job runs on the runners whose labels the variable
+lists as JSON (for example `["self-hosted","linux"]`). Reason: moving the tests to another runner is then a setting on
+the repository and not a change to the workflow. A pull request from a fork, any other event and a run without the
+variable use `ubuntu-latest`. So does a run that Dependabot starts, and every run for a pull request that it opened,
+whoever starts the run, so the code of a new dependency version reaches the runners of the variable only after a
+person merges it. `test_ci_workflow.py` computes the `runs-on` of every job for each of these runs. The jobs use no
+`sudo` and set up their own Node.js and Python, and Changed paths runs the `git` and `python3` of the machine before
+any setup.
 
 ## Consequences
 

@@ -46,12 +46,14 @@ a check that waits for the maintainer is a task in [docs/dev/host/](../host/inde
   - `Kalandra cannot start` is not sent: the page shows it before it connects to main.
 - **The config folder** opens from the tray item Open config folder.
 
-Four lines from `app/main/src/shortcuts/` apply to every key below:
+Six lines from `app/main/src/shortcuts/` apply to every key below:
 
 - `error [Shortcuts] Failed to register a shortcut "<key>". It is already registered by another application.`
+- `error [Shortcuts] Cannot register the hotkey "<key>": <message>`, when Electron throws for it.
 - `error [Shortcuts] Hotkey "<key>" reserved by the game will not be registered.`
 - `error [Shortcuts] It is not possible to use the same hotkey "<key>" for multiple actions.`
 - `error [Shortcuts] Hotkey "<key>" has an unknown key name and will not be registered.`
+- `error [Shortcuts] Hotkey "<key>" has only modifier keys and will not be registered.`
 
 ## 1. The overlay attaches to the game
 
@@ -59,7 +61,7 @@ Four lines from `app/main/src/shortcuts/` apply to every key below:
 - **See:** a banner with `Kalandra` and `Is ready and running in background` for 2.5 seconds
   (`app/renderer/src/web/overlay/LoadingAnimation.vue`). It shows when "Show a notification when the
   Overlay detects a PoE window" in Settings, General is ticked, as it is by default. When main
-  could not read `config.json` at start, or moved it aside because it was not JSON, the banner also names the file and the reason for 20
+  could not read `config.json` at start, or moved it aside because it was no config, the banner also names the file and the reason for 20
   seconds, even with that setting off.
 - **Logs:** when the game runs as administrator and Kalandra does not, main logs
   `error [Overlay] PoE2 is running with administrator rights` and shows a dialog titled
@@ -131,7 +133,8 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
   league id becomes that file name is in [price-service.md](../modules/price-service.md#the-files).
   The file's categories are in `app/renderer/public/data/namespaceMap.json`. With "Show an estimated
   value (experimental)" on in Settings, Price check, as it is by default, a normal, magic or
-  rare item searches at once, a rare with its valuable stats such as crit ticked, and the
+  rare item searches at once, a rare with its valuable stats such as crit ticked, a magic one
+  with **Magic** on and on its **Base item** tab if it has one, such stats ticked there too, and the
   line "Estimated value:" over the listings shows a price, a range and a reliability, or "too few
   listings" ([suggested-price.md](../../suggested-price.md)). Keep Ctrl held and move
   the cursor into the window: it takes focus, and Ctrl can be released. Release Ctrl and move the
@@ -164,6 +167,8 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 - **Keys main presses:** the keys for a command with and without `@last` are listed under
   `text-box.ts` in [main.md](../modules/main.md#public-contract). Main drops a second command
   pressed within 120 ms of the first.
+- **On Linux**, through Proton, press F5 ten times, also with the inventory and the passive tree open: each sends `/hideout`, and the
+  chat is closed in the hideout. Press F5 and switch to a text editor at once: nothing is typed there.
 - **Restore clipboard:** with it ticked, copy a word in another program and press F5, once in an
   area and once during a loading screen. The chat never shows the word, and a paste in another
   program afterwards gives `/hideout`.
@@ -214,7 +219,7 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 ## 8. Stash prices
 
 - **Setting:** **Account name** on the Price check page, **Enable price overlay** and **Enable stash prices** on their pages, and **Allow reading of
-  Client.txt file** on the General page. On the Price overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
+  Client.txt file** on the General page. On the Appraiser Overlay page, a key in **Show / hide prices**. Save. A stash tab holds items
   without a price ([stash-prices.md](../../stash-prices.md)).
 - **The appraiser:** with **Use alternative Stash / Expedition price checking** off, the items of the public tab have marks on the hotkey without a click, and the
   gems of a Remnant are searched ([how to try it without the server](../modules/appraiser.md#try-it-without-the-servers-file)).
@@ -232,6 +237,12 @@ Every key that reads an item makes main press Ctrl + C, and the game copies the 
 - **Press and see:** the steps of [host task 022](../host/tasks/022-expedition-prices.md#steps).
 - **Logs:** `warn [renderer] Cannot read the game window: <message>`, and `error [TextReader]` lines. As administrator,
   `warn [GameCapture] Kalandra runs as administrator` comes at the start.
+
+## 10. Currency flip
+
+- **Setting:** **Enable price overlay**, and a key in **Currency flip** (F7) on the Appraiser Overlay page. Save.
+- **Press and see:** the steps of [host task 025](../host/tasks/025-currency-flip.md#steps), at the open Currency Exchange.
+- **Logs:** those of [section 9](#9-expedition-prices).
 
 ## After the check
 

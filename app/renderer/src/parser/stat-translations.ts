@@ -8,9 +8,7 @@ import type { StatMatcher, Stat, BaseType } from "@/assets/data";
 import { ModifierType } from "./modifiers";
 import { idsFitType, statFitsModifier, statMatchForLine } from "./match-stats";
 import type { StatLineItem } from "./stat-groups";
-
-// This file is a little messy and scary,
-// but that's how stats translations are parsed :-D
+import { MOST_STAT_LINES } from "./item-text-limits";
 
 const LOCALIZED_PAREN_LEFT = /^\s*(?:\(|（)/;
 const LOCALIZED_PAREN_RIGHT = /(?:\)|）)\s*$/;
@@ -27,6 +25,8 @@ export interface ParsedStat {
     max: number;
     option?: number;
   };
+  /** The numbers of the line, of which the roll has the average. */
+  numbers?: number[];
   fromAddedAugment?: BaseType;
 }
 
@@ -54,7 +54,8 @@ export function* linesToStatStrings(
       continue;
     }
 
-    for (let end = start; end < lines.length; end += 1) {
+    const stop = Math.min(lines.length, start + MOST_STAT_LINES);
+    for (let end = start; end < stop; end += 1) {
       let str = lines.slice(start, end + 1).join("\n");
 
       const unscalable = str.endsWith(_$.UNSCALABLE_VALUE);
@@ -196,13 +197,11 @@ export function tryParseTranslation(
       continue;
     }
 
-    // Modifiers must be upgraded to the new values with a Divine Orb
-    const roll = parseRoll(found, combination, stat);
-
     return {
       stat: found.stat,
       translation: found.matcher,
-      roll,
+      roll: parseRoll(found, combination, stat),
+      numbers: combination.values.map(({ roll }) => roll),
     };
   }
   if (backupParsedStat && backupParsedCombination) {

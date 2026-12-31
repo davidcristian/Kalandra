@@ -4,7 +4,7 @@
 ends of every message are checked against one definition ([ADR-0004](../adr/ADR-0004-process-boundary.md)). It
 has no `package.json`. main imports it by relative path (`../../ipc/types`), the renderer through the `@ipc/*`
 alias in `app/renderer/tsconfig.json` and `app/renderer/vite.config.mts`, and each process's type check covers the files it
-imports. `uploads.ts` has the largest image for the image strip. `app/ipc/tsconfig.json` extends `app/main/tsconfig.json` and gives ESLint's typed rules a project for `app/ipc/`;
+imports. `uploads.ts` has the largest image for the image strip, and `page-link.ts` the path and the code of the links that open the page, and how a request has the run key. `app/ipc/tsconfig.json` extends `app/main/tsconfig.json` and gives ESLint's typed rules a project for `app/ipc/`;
 neither process's type check reads it. The routes that move the messages are in
 [architecture.md](../architecture.md#the-boundary-between-the-processes), and the code on each end is in
 [main.md](main.md) and `app/renderer/src/web/background/IPC.ts`.
@@ -25,15 +25,16 @@ neither process's type check reads it. The routes that move the messages are in
 
 | Event | Payload | Sent by | Handled by |
 | --- | --- | --- | --- |
-| `CLIENT->MAIN::save-config` | `contents` | `saveConfig()` in `Config.ts` | `ConfigStore` |
+| `CLIENT->MAIN::save-config` | `contents`, `isFileUnread?` | `saveConfig()` in `Config.ts` | `ConfigStore` |
+| `CLIENT->MAIN::config-repaired` | none | `readableConfig()` in `readable-config.ts`, when it replaced a part of the saved config | `ConfigStore`, which copies the file before the next save ([config.md](config.md#public-contract)) |
 | `CLIENT->MAIN::update-host-config` | `HostConfig` | `pushHostConfig()` in `Config.ts` | `passHostConfig()` in `host-config.ts` |
 | `CLIENT->MAIN::used-recently` | `isOverlay` | `OverlayWindow.vue`, on mount and on focus; `server.ts`, for the one client left after a close | `server.ts` (the last active client), `OverlayWindow` |
-| `CLIENT->MAIN::user-action` | `action`: `check-for-update`, `update-and-restart` or `quit`; or `stash-search` with `text` | `about.vue`, `SettingsWindow.vue`, `WidgetStashSearch.vue`, `hotkeyable-actions.ts` | `AppUpdater`, `AppTray`, `Shortcuts` |
+| `CLIENT->MAIN::user-action` | `action`: `check-for-update`, `update-and-restart`, `quit` or `open-setup`; or `stash-search` with `text` | `about.vue`, `SettingsWindow.vue`, `WidgetStashSearch.vue`, `hotkeyable-actions.ts`, `open-setup.ts` | `AppUpdater`, `AppTray`, `SettingsWindow`, `Shortcuts` |
 | `CLIENT->MAIN::log-entry` | `level`: `error`, `warn` or `info`; `message` | `logToMain()` in `log-to-main.ts`, called when a load fails in `Prices.ts`, `Leagues.ts` or `TradeData.ts`, for the first `Client.txt` line that fails in `client-log.ts`, for a saved config from a newer version in `newer-config.ts`, and once a run for each rate limit rule or `Retry-After` header that `trade/common.ts` cannot read | `logRendererEntries()` in `renderer-log.ts`, which writes the line through `Logger` |
 | `CLIENT->MAIN::write-data` | `action`: `log-item` with `text`; `session` with `start: true`, `name` and `header`, or `start: false`; `client-log-event` with `data` | `WidgetLibrary.vue` (through `library/session.ts`), `SingleItemSession.vue`, `client-log.ts` | `FileWriter` |
 | `MAIN->CLIENT::item-text` | `target`, `clipboard`, `item?`, `position`, `focusOverlay` | `Shortcuts` (`copy-item`), to the last active client | `PriceCheckWindow.vue`, `WidgetItemCheck.vue`, `hotkeyable-actions.ts`, `SingleItemSession.vue` |
 | `MAIN->CLIENT::widget-action` | `target` | `Shortcuts` (`trigger-event`) | `WidgetTimer.vue`, `useScreenReader()` |
-| `MAIN->CLIENT::config-changed` | `contents` | `ConfigStore` | `initConfig()` in `Config.ts` |
+| `MAIN->CLIENT::config-changed` | `contents`, `isFileUnread?` | `ConfigStore` | `initConfig()` in `Config.ts` |
 | `MAIN->CLIENT::log-entry` | `message` | `Logger.write()`; `server.ts` sends the history, the last 1000 entries, to a new client | `Host` (`Host.logs`, the last 1000 lines, cleared when the socket opens) |
 | `MAIN->CLIENT::updater-state` | `UpdateInfo` | `AppUpdater`; `server.ts` sends the current state to a new client | `Host` (`Host.updateInfo`) |
 | `MAIN->CLIENT::last-area` | `line`, from before main followed the log | `GameLogWatcher` | `useScreenReader()`, `handleLastArea()` of the client log |
@@ -44,7 +45,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->CLIENT::log-problem` | `problem`: `not-found`, `outdated`, or null, also while the user does not let main read the log | `GameLogWatcher`, after each `update-host-config`, which every page sends when it loads, and when the game writes to an outdated log | `Host` (`Host.logProblem`) |
 | `MAIN->CLIENT::game-log` | `lines` | `GameLogWatcher` | `OverlayWindow.vue` |
 | `MAIN->CLIENT::library-session` | `sessionName`, `result`: `started`, `invalid-name` or `failed` | `FileWriter`, after each `session` start | `library/session.ts` |
-| `MAIN->CLIENT::unregistered-hotkeys` | `hotkeys`, each a `shortcut` and a `reason`: `unknown-key`, `game-key` or `taken` | `Shortcuts`, after each `update-host-config`, which every page sends when it loads, and when the keys another program holds change | `Host` (`Host.unregisteredHotkeys`) |
+| `MAIN->CLIENT::unregistered-hotkeys` | `hotkeys`, each a `shortcut` and a `reason`: `unknown-key`, `only-modifiers`, `game-key` or `taken` | `Shortcuts`, after each `update-host-config`, which every page sends when it loads, and when the keys another program holds change | `Host` (`Host.unregisteredHotkeys`) |
 | `MAIN->OVERLAY::overlay-attached` | none | `OverlayWindow` | `LoadingAnimation.vue` |
 | `MAIN->OVERLAY::focus-change` | `game`, `overlay` | `OverlayWindow`; `server.ts` sends the current focus (`OverlayWindow.focus`) to a new client | `OverlayWindow.vue`, `Host` (`Host.focus`, which `OpenButton.vue` reads) |
 | `MAIN->OVERLAY::visibility` | `isVisible` | `OverlayVisibility` | `OverlayWindow.vue` |
@@ -58,7 +59,7 @@ neither process's type check reads it. The routes that move the messages are in
 | `MAIN->OVERLAY::close-reading` | none | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-overlay` | `byController` | `usePricingMode()`, `useControllerPrices()` | `OverlayWindow.assertOverlayActive()`, and `ItemCopier` for a controller |
 | `OVERLAY->MAIN::copy-item` | `id` of the clicked item, `at`: where main puts the mouse for a controller, or null | `usePricingMode()` | `ItemCopier` ([stash-pricing-mode.md](stash-pricing-mode.md)) |
-| `MAIN->OVERLAY::item-copied` | `id`, `text` or null, `x` and `y` of the cursor | `ItemCopier` | `useScreenReader()` |
+| `MAIN->OVERLAY::item-copied` | `id`, `text` or null, `area` of the cursor | `ItemCopier`, once for each `copy-item`, also after an error | `useScreenReader()` |
 | `MAIN->OVERLAY::reading-button` | `id` of the button in `buttons`, `canRead` for a click that allows one picture | `ReadingInput` | `useScreenReader()` |
 | `OVERLAY->MAIN::focus-game` | none | `OverlayWindow.vue`, `PriceCheckWindow.vue` | `OverlayWindow.assertGameActive()` |
 | `OVERLAY->MAIN::render-state` | `shouldShow` | `OverlayWindow.vue` | `OverlayWindow` |
@@ -79,8 +80,9 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `clientLog`, `readClientLog` | `clientLog` (`null` for the default path), `readClientLog` | `GameLogWatcher.restart()` |
 | `logItems` | the setting of the same name | `FileWriter.restart()` |
 | `libraryOutputPath` | the library widget's `libraryOutputPath` | `FileWriter.restart()` |
-| `stashCapture` | `overlayPrices()`: the stash prices or the Ritual prices | `GameCapture.update()`, with `windowTitle` ([stash-detection.md](stash-detection.md)) |
+| `stashCapture` | `overlayPrices()`: the stash prices or the Ritual prices | `GameCapture.update()` ([stash-detection.md](stash-detection.md)) |
 | `expeditionPrices` | `overlayPrices()`: the Expedition prices | `GameCapture.update()` and `TextReader.update()` ([expedition-prices.md](expedition-prices.md)) |
+| `currencyFlip` | `isFlipOn()`: a hotkey or controller buttons for a currency flip, while the price overlay is on | `GameCapture.update()` and `TextReader.update()` ([currency-flip.md](currency-flip.md)) |
 | `browserLink` | the price check's "Use my browser's sign-in to the trade site" | `BrowserLink.update()` |
 
 - `ShortcutAction` is one hotkey and what it does. `shortcut` is key names joined by ` + `, with the modifiers first
@@ -90,7 +92,7 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 | `type` | Fields | What main does | Built from |
 | --- | --- | --- | --- |
 | `copy-item` | `target`, `focusOverlay?` | presses the copy keys and sends `item-text` with `target` | the price check (`price-check`), the item check widget (`item-check`, `open-wiki`, `open-craft-of-exile`, `open-filterblade`, `open-poedb`, `search-similar`, `search-same-priced`), the library (`log-item`) |
-| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while the stash, Ritual or Expedition prices are on |
+| `trigger-event` | `target` | broadcasts `widget-action` with `target` | `stopwatch-start-stop:<wmId>` and `stopwatch-reset:<wmId>` per stopwatch, `read-screen` for `screenReading.key` while the stash, Ritual or Expedition prices are on, `read-exchange` for `screenReading.flipKey` while the price overlay is on |
 | `stash-search` | `text` | types `text` into the stash search | the stash search widget's entries, when its hotkeys are on |
 | `toggle-overlay` | none | moves the focus between the overlay and the game | `overlayKey` |
 | `paste-in-chat` | `text`, `send` | types a chat command | each entry in `commands` with a hotkey |
@@ -111,8 +113,8 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 - `KeyToCode` maps a key name to its numeric key code (`Backspace` is 8, `Enter` is 13), and `KeyToElectron`
   to Electron's accelerator name. `hotkeyToString(keys, ctrl, shift, alt)` writes a hotkey string, and
-  `isModKey(key)` is true for `Ctrl`, `Shift` and `Alt`. `HotkeyInput.vue` in the renderer records a hotkey with
-  `KeyToCode` and `hotkeyToString()`.
+  `isModKey(key)` is true for `Ctrl`, `Shift` and `Alt`. `settings/hotkey-recorder.ts` in the renderer records
+  a hotkey with `KeyToCode` and `hotkeyToString()`, from the keys that are down when the first one comes up.
 
 `library.ts`:
 
@@ -124,9 +126,9 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 - `IpcUnregisteredHotkeys` is the `MAIN->CLIENT::unregistered-hotkeys` member of `IpcEvent`, kept out of `types.ts`
   for the same reason. Each `UnregisteredHotkey` is a hotkey of the saved config that main did not register, with its
-  `HotkeyFailure`: `unknown-key` (a key name without an accelerator), `game-key` (a key the game uses) or `taken` (a
-  key another program holds, found when the game window becomes active). A hotkey that two actions share is not
-  listed, since the Settings window finds those in the config it edits.
+  `HotkeyFailure`: `unknown-key` (a key name without an accelerator), `only-modifiers`, `game-key` (a key the game
+  uses) or `taken` (a key that another program holds or Electron throws for, found when the game window becomes active). A
+  hotkey that two actions share is not listed, since the Settings window finds those in the config it edits.
 
 `renderer-log.ts`:
 
@@ -142,26 +144,29 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
 
 - `ConfigProblem` is the `configProblem` of `HostState`, kept out of `types.ts` for the same reason. It says why
   `contents` is `null` although `config.json` exists: reason `unreadable` with the `file` path and the read error's
-  `message`, or reason `not-json` with the `file` path and the `backup` path main moved the file to.
+  `message`, or reason `no-config` with the `file` path and the `backup` path main moved the file to.
+- `SavedConfig` is the payload of `save-config` and `config-changed`. `isFileUnread` marks the settings of a page that started without the file.
 
 ## Invariants
 
 - Every message is a member of `IpcEvent`. The send and listen functions on both ends take only its names and
   payloads, so `tsc` fails on an unknown name or a wrong payload. A new message starts as a new union member, then
-  gets its sender and its handler ([app/AGENTS.md](../../../app/AGENTS.md#architecture-rules)).
+  gets its sender, its handler and, when a page sends it, its reader ([app/AGENTS.md](../../../app/AGENTS.md#architecture-rules)).
 - The name states the direction. In a page outside Electron, `Host.onEvent()` does not listen for a `MAIN->OVERLAY::`
   message and `Host.sendEvent()` does not send an `OVERLAY->MAIN::` message, so a browser tab never acts on focus,
   visibility or area tracking. `server.ts` also ignores and logs an `OVERLAY->MAIN::` message from a client whose
-  WebSocket upgrade request has no `Electron` in its User-Agent, so a browser tab cannot move the focus to the game
-  or show the overlay window.
+  WebSocket upgrade request has no `kalandra-overlay` at the end of its User-Agent, so a browser tab or a page in a web
+  view cannot move the focus to the game or show the overlay window.
 - Every page handles `MAIN->CLIENT::game-log` and sends the same `client-log-event` entries, so `server.ts` passes
   on those of one client only: the newest overlay window, or the last active client when no overlay window is
   connected (`clientLogWriter()` in `app/main/src/client-log-writer.ts`).
-- Sockette in `IPC.ts` opens the socket again one second after it closes with a code other than 1000, 1001 or
+- Sockette, which `ownSocket()` in `own-server.ts` creates, opens the socket again one second after it closes with a code other than 1000, 1001 or
   1005, and main treats the reopened socket as a new client and the last active one. The page does not send its
   `HostConfig` again: main keeps it for its whole run, and a main that starts again opens a new page, which sends
   its own. The page clears `Host.logs` when the socket opens, so the history main sends to the new client replaces
-  the page's copy rather than repeating it.
+  the page's copy rather than repeating it. `Host` also reads the config again then, and passes it on as `config-changed` when another page saved one meanwhile. A page in a
+  browser loads again when main no longer accepts its key, or when another tab of that browser opened a new link. It asks main with a `HEAD` of `/config` before each new
+  connection, since Firefox lets a new WebSocket to the same host wait up to a minute after failed ones, also in other tabs.
 - `Host.sendEvent()` keeps the events sent before `init()` or after the socket's close event, and sends them in
   order when the socket opens. It keeps at most `QUEUED_EVENTS` (100) and drops the oldest past that with a console
   warning. After a close with code 1000, 1001 or 1005, which Sockette does not reopen, no event reaches main. An
@@ -169,10 +174,20 @@ Every `MAIN->CLIENT::` and `MAIN->OVERLAY::` message not marked otherwise is sen
   not expose the socket's state.
 - A message crosses as JSON text, so a payload holds only values that survive `JSON.stringify()`. `item` in
   `item-text` is set only through `selfDispatch()`, which does not serialize, to pass an already parsed item.
-- Neither end checks a payload, except main's `CLIENT->MAIN::log-entry` handler, which writes the page's text to
-  its log. `server.ts` ignores and logs a message that is not JSON, has no string `name` or names an event main has
-  no handler for, and logs a handler that throws; `IPC.ts` passes the untyped result of `JSON.parse()` to
-  `selfDispatch()`. main serves the renderer files it was packaged with, so both ends come from one build.
+- main checks every message of a page before a handler runs. `readClientMessage()` in `app/main/src/client-events.ts`
+  has one reader per `CLIENT->MAIN::` and `OVERLAY->MAIN::` event, in a table whose type fails for an event without
+  one, and `client-events.test.ts` compares the table with the names in `app/ipc/`. A reader returns the payload with
+  only the fields of its type, each with its type, range and longest length, or the reason main ignores the message,
+  which `server.ts` logs as `warn [server] Ignored <name>, because <reason>`. `save-config` passes only contents
+  that are a config (`configFault()`), since main moves any other config.json aside at the next start. `update-host-config` is
+  repaired instead (`host-config-check.ts`): a switch that is no boolean counts as off, a path, key, title, delay or
+  language with the wrong form gets its default, and a hotkey with the wrong form is left out, each with a
+  `warn [server] In <name>, ...` line, because the settings come from a config that can be edited by hand and
+  without them the overlay never attaches. `price-sample` passes with the fields main can check and at most 512 KiB;
+  the website checks the rest. `server.ts` also ignores and logs a message that is not JSON, has no string `name` or
+  names an event without a reader or a handler, and logs a handler that throws. The page checks no payload of main:
+  `IPC.ts` passes the untyped result of `JSON.parse()` to `selfDispatch()`, and main serves the renderer files it was
+  packaged with, so both ends come from one build.
 - A new `HostConfig` field is set in `getConfigForHost()` and in the expected payload of
   `app/renderer/specs/web/host-config.test.ts`, whose types make `tsc` fail until it is, and is read in
   `passHostConfig()`. A new switch also goes into `SWITCHES` in `app/main/specs/host-config.test.ts`, whose type makes

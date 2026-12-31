@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import { app, safeStorage } from "electron";
 import type { Logger } from "../RemoteLogger";
+import { isKey } from "./website";
 
 /** The part of Electron's safeStorage that encrypts with a key of the system. */
 export type Encryption = Pick<
@@ -34,12 +35,17 @@ export class KeyStore {
       }
       return null;
     }
+    let key: string;
     try {
-      return this.encryption.decryptString(encrypted);
+      key = this.encryption.decryptString(encrypted);
     } catch (error) {
       this.report("decrypt", error);
       return null;
     }
+    if (isKey(key)) return key;
+    // Its text is not logged: an edited file can still hold most of a key
+    this.report("use", new Error("the file does not hold a key"));
+    return null;
   }
 
   /** Stores the key. Without encryption by the system it stores nothing, so the sign-in ends with the app. */

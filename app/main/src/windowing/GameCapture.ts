@@ -1,5 +1,11 @@
-import { MODE_BUTTON, OPEN_BUTTON } from "../../../ipc/screen-reading";
+import {
+  MODE_BUTTON,
+  OPEN_BUTTON,
+  READ_EXCHANGE_TARGET,
+  READ_SCREEN_TARGET,
+} from "../../../ipc/screen-reading";
 import type { Logger } from "../RemoteLogger";
+import type { GameWindow } from "./GameWindow";
 import type { ClickResult } from "./ReadingInput";
 
 /** The frame of a page, by the two numbers Electron gives each frame. */
@@ -44,18 +50,20 @@ export function isSameFrame(
   );
 }
 
+/** The targets of the hotkeys that read the game window. */
+const READING_TARGETS = [READ_SCREEN_TARGET, READ_EXCHANGE_TARGET];
+
 /** How long after a key press the page can ask for its capture. */
 export const PRESS_MS = 5000;
 /** Below this time after the last event, another one is the key held down: Windows repeats it after at most a second. */
 export const REPEAT_MS = 1100;
 
 /**
- * Handles the page's requests to capture the game window, and grants one for each press of the hotkey, on Windows and
+ * Handles the page's requests to capture the game window, and grants one for each press of a hotkey, on Windows and
  * while a setting that captures is on. The game's rules allow one reading of the screen per key press.
  */
 export class GameCapture {
   private enabled = false;
-  private windowTitle = "";
   private lastLine: string | null = null;
   private pressedAt = -Infinity;
   private isGranted = true;
@@ -63,12 +71,12 @@ export class GameCapture {
   constructor(
     private readonly logger: Pick<Logger, "write">,
     private readonly overlay: { readonly pageFrame: PageFrame | undefined },
+    private readonly gameWindow: Pick<GameWindow, "title">,
     private readonly windows: WindowLister,
   ) {}
 
-  update(enabled: boolean, windowTitle: string): void {
+  update(enabled: boolean): void {
     this.enabled = enabled;
-    this.windowTitle = windowTitle;
   }
 
   /** Allows one capture for a press of the hotkey, and returns false for the repeats of a key held down. */
@@ -80,6 +88,10 @@ export class GameCapture {
     this.isGranted = false;
     return true;
   }
+
+  /** Returns whether a hotkey runs, by its `trigger-event` target. One that reads the window allows one capture. */
+  readonly takeTrigger = (target: string): boolean =>
+    !READING_TARGETS.includes(target) || this.allowOnce();
 
   /** Allows one capture for a click on a button that reads the window, which counts as a press of the hotkey. */
   readonly takeClick = (id: string): ClickResult => {
@@ -96,7 +108,7 @@ export class GameCapture {
       return;
     }
     this.isGranted = true;
-    const title = this.windowTitle;
+    const title = this.gameWindow.title;
     // A thumbnail size of 0 lists the windows without capturing each of them
     this.windows
       .getSources({ types: ["window"], thumbnailSize: { width: 0, height: 0 } })

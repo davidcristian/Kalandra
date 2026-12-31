@@ -64,8 +64,8 @@ The log line names the cause when a setting behaves differently in the older ver
 
 - The current `configVersion`, the next step, the gaps in the step numbers, the checks that run on every start and
   what an older version does with a newer file are in [config.md](../modules/config.md#invariants).
-- A file that is not a JSON object is moved to a backup beside it, never deleted, and the page starts from
-  `defaultConfig()`. A file that cannot be read stays as it was, and no save replaces it until a read succeeds
+- A file that is no config is moved to a backup beside it, never deleted, and the page starts from
+  `defaultConfig()`. A file that cannot be read stays as it was: no save of a page that started without it replaces it
   ([config.md](../modules/config.md#public-contract)).
 - `app/renderer/specs/web/config-upgrade.test.ts` upgrades saved configs of six older versions, so a step that leaves out
   a key of `defaultConfig()`, writes the wrong version or runs again on a current config fails the renderer tests.
@@ -80,7 +80,7 @@ The log line names the cause when a setting behaves differently in the older ver
 - **Stopping with a message when the file is from a newer version.** The user has no overlay until they install the
   newer version again.
 - **Starting a newer version's file from the defaults and moving the file aside**, as main does with a file that is
-  not JSON. The user loses every setting while the older version runs, and its first save replaces `config.json`.
+  no config. The user loses every setting while the older version runs, and its first save replaces `config.json`.
 
 ## Related
 

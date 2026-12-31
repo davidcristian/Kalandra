@@ -17,6 +17,8 @@ not distinguish, so the parser takes the first in file order:
   `# to Level of Despair Skills`, `# to Level of Enfeeble Skills`,
   `# to Level of Temporal Chains Skills` and `# to Level of Vulnerability Skills` (picked), and the
   option stat `# to Level of all # Skills`, whose English texts differ by the word `all`.
+- Spanish `Otorga Afinidad de desgaste menor` and `Otorga Afinidad de resiliencia menor`: the trade site has these
+  texts for the option of both `Grants Greater # Affinity` (picked) and `Grants Lesser # Affinity`.
 - Spanish `Tiene Esquirla de cristal`: the Sanctum stats `Has Crystal Shard` (picked) and
   `Has Glass Shard`.
 - German `+# gesamt zu allen Attributen`, and Traditional Chinese `+# 全能力 ` and `#% 元素抗性 `:
@@ -36,3 +38,4 @@ for one such line.
 
 - 2026-10-20: Found while the stat lookup by a matcher text was changed to return every stat with
   that text, which fixed the keystone rune lines and the keystone lines without a range.
+- 2026-12-30: Added the two Spanish texts of the affinities, which came with the data of that day.

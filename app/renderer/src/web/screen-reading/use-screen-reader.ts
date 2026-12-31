@@ -3,6 +3,7 @@ import { computed, shallowRef, watch } from "vue";
 import {
   MODE_BUTTON,
   OPEN_BUTTON,
+  READ_EXCHANGE_TARGET,
   READ_SCREEN_TARGET,
   type ReadingButton,
   type ShownReading,
@@ -12,13 +13,13 @@ import { useAppraiser } from "@/web/appraiser/use-appraiser";
 import { boundButtons } from "@/web/controller/bindings";
 import { queueBlocks } from "@/web/appraiser/queue-block";
 import { Host } from "@/web/background/IPC";
-import { logToMain } from "@/web/background/log-to-main";
 import {
   isHideout,
   isLogbook,
   isTownOrHideout,
   useClientLog,
 } from "@/web/client-log/client-log";
+import { useCurrencyFlip } from "@/web/currency-flip/use-currency-flip";
 import { buttonRect } from "@/web/expedition-prices/price-place";
 import {
   hasButton,
@@ -31,6 +32,7 @@ import { canCapture } from "./can-capture";
 import { openButton } from "./open-button";
 import { overlayPrices } from "./price-overlay";
 import { readOpenTab } from "./read-open-tab";
+import { readingFailure } from "./reading-failure";
 import type { ScreenNote } from "./screen-note";
 import { useControllerPrices } from "./use-controller-prices";
 import { useViewport } from "./viewport";
@@ -53,6 +55,7 @@ export const useScreenReader = createGlobalState(() => {
   const { area, handleLastArea } = useClientLog();
   const detector = useStashDetector();
   const expedition = useExpeditionPrices();
+  const flip = useCurrencyFlip();
   const highlights = useStashHighlights();
   const pricingMode = usePricingMode();
   const appraiser = useAppraiser();
@@ -94,6 +97,7 @@ export const useScreenReader = createGlobalState(() => {
   function close() {
     detector.hide();
     expedition.hide();
+    flip.hide();
   }
 
   /** Shows what one picture of the game window holds, and returns the note for one that holds nothing. */
@@ -133,17 +137,7 @@ export const useScreenReader = createGlobalState(() => {
       if (missing) showNote(missing, RESULT_MS);
       return missing === null;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      logToMain("warn", `Cannot read the game window: ${message}`);
-      // Chromium's error for a window that main found and Windows gives no picture of
-      const isRefused =
-        error instanceof Error && error.name === "NotReadableError";
-      showNote(
-        isRefused && Host.isAdministrator.value
-          ? { text: "screen_reading.administrator" }
-          : { text: "screen_reading.failed", error: message },
-        RESULT_MS,
-      );
+      showNote(readingFailure(error), RESULT_MS);
       return false;
     } finally {
       reading.value = false;
@@ -217,13 +211,15 @@ export const useScreenReader = createGlobalState(() => {
       };
     }
     const buttons = button.value ? [onScreen(button.value)] : [];
-    return buttons.length > 0
+    // The panel of a flip stays while the player picks the next pair
+    return buttons.length > 0 || flip.isShown.value
       ? { buttons, closeOnClick: false, closeOnWheel: "never" }
       : null;
   });
 
   Host.onEvent("MAIN->CLIENT::widget-action", ({ target, byController }) => {
     if (target === READ_SCREEN_TARGET) void press(byController); // press() handles its own failure
+    if (target === READ_EXCHANGE_TARGET) void flip.press(); // as above
   });
   Host.onEvent("MAIN->CLIENT::last-area", ({ line }) => {
     handleLastArea(line);

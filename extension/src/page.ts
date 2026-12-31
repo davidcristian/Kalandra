@@ -2,6 +2,7 @@
 
 import {
   type Answer,
+  LONGEST_NEXT,
   PROTOCOL,
   type Reply,
   TO_EXTENSION,
@@ -10,6 +11,8 @@ import {
 
 /** The browser stops a service worker that gets no message for 30 seconds, and the page gives up after the same time. */
 const ALIVE_MS = 20_000;
+/** The longest plan as JSON, where a quote in it takes two characters, and the other fields. */
+const LONGEST_MESSAGE = 2 * LONGEST_NEXT + 50_000;
 
 const { version } = chrome.runtime.getManifest();
 const open = new Set<number>();
@@ -32,14 +35,33 @@ function connect(): chrome.runtime.Port {
   return opened;
 }
 
+/** Returns the length of a message as JSON, which the browser sends to the service worker, or null when it has none. */
+function lengthOf(message: object): number | null {
+  try {
+    return JSON.stringify(message).length;
+  } catch (error) {
+    console.warn("Cannot write a message of the page as JSON:", error);
+    return null;
+  }
+}
+
 function receive({ data, source, origin }: MessageEvent<unknown>): void {
   if (source !== window || origin !== window.location.origin) return;
   if (typeof data !== "object" || data === null) return;
-  const { to, id, ask } = data as Partial<Record<"to" | "id" | "ask", unknown>>;
+  const { to, id, ask, from } = data as Partial<
+    Record<"to" | "id" | "ask" | "from", unknown>
+  >;
   if (to !== TO_EXTENSION || typeof id !== "number") return;
   // After an update of the extension, this script stays on the page without its service worker
   if (!chrome.runtime?.id) {
     window.removeEventListener("message", receive);
+    return;
+  }
+  const length = lengthOf(data);
+  if (length === null) return;
+  const isLongPlan = typeof from === "string" && from.length > LONGEST_NEXT;
+  if (isLongPlan || length > LONGEST_MESSAGE) {
+    toPage({ id, answer: "failed", reason: "trade-site", until: null });
     return;
   }
   port ??= connect();

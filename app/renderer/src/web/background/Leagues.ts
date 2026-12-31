@@ -10,6 +10,15 @@ interface TradeLeague {
   text: string;
 }
 
+const PERMANENT_LEAGUES = ["Standard", "Hardcore"];
+
+/** Returns the newest league, which the site lists before its Hardcore one, or the first league while there is none. */
+function currentLeague(leagues: TradeLeague[]): TradeLeague {
+  const isCurrent = ({ id }: TradeLeague) =>
+    !PERMANENT_LEAGUES.includes(id) && !isPrivateLeague(id);
+  return leagues.find(isCurrent) ?? leagues[0];
+}
+
 export const useLeagues = createGlobalState(() => {
   const isLoading = shallowRef(false);
   const error = shallowRef<string | null>(null);
@@ -51,13 +60,7 @@ export const useLeagues = createGlobalState(() => {
         (league) => league.id === selectedId.value,
       );
       if (!leagueIsAlive && !isPrivateLeague(selectedId.value ?? "")) {
-        if (tradeLeagues.value.length > 2) {
-          const TMP_CHALLENGE = 2;
-          selectedId.value = tradeLeagues.value[TMP_CHALLENGE].id;
-        } else {
-          const STANDARD = 0;
-          selectedId.value = tradeLeagues.value[STANDARD].id;
-        }
+        selectedId.value = currentLeague(tradeLeagues.value).id;
       }
     } catch (e) {
       console.warn("Cannot load the trade leagues:", e);

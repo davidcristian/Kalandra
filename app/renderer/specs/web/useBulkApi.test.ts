@@ -5,6 +5,7 @@ import {
   useBulkApi,
   useShownRows,
 } from "@/web/price-check/trade/bulk-api";
+import type * as Bulk from "@/web/price-check/trade/pathofexile-bulk";
 import {
   BulkSearch,
   PricingResult,
@@ -13,6 +14,10 @@ import {
 import { createTestFilters, createTestItemWithInfo } from "@specs/helper";
 import { setupTests } from "@specs/vitest.setup";
 import { settle } from "./held-requests";
+import {
+  answerTradeRequests,
+  mainLog,
+} from "./price-check/trade/fake-trade-api";
 
 vi.mock("@/web/price-check/trade/pathofexile-bulk", () => ({
   execBulkSearch: vi.fn(),
@@ -98,6 +103,26 @@ describe("useBulkApi", () => {
     expect(bulk.result.value?.xchgStable.listed.value?.total).toBe(30);
   });
 
+  it("shows neither the result nor the error of a search that was cleared", async () => {
+    const shown = search(bulk, "shown");
+    held[0].resolve(withoutExalted());
+    await shown;
+    bulk.clear();
+    expect(bulk.result.value).toBeNull();
+
+    const answered = search(bulk, "answered");
+    bulk.clear();
+    held[1].resolve(withoutExalted());
+    await answered;
+    expect(bulk.result.value).toBeNull();
+
+    const failed = search(bulk, "failed");
+    bulk.clear();
+    held[2].reject(new Error("Rate limit exceeded"));
+    await failed;
+    expect(bulk.error.value).toBeNull();
+  });
+
   it("subtracts the total of a tab loaded later from the Divine Orb tab", async () => {
     const current = search(bulk, "league");
     held[0].resolve(withoutExalted());
@@ -146,11 +171,87 @@ describe("useBulkApi", () => {
   );
 });
 
+describe("useBulkApi with the answers of the trade site", () => {
+  let bulk: ReturnType<typeof useBulkApi>;
+
+  beforeEach(async () => {
+    setupTests();
+    const real = await vi.importActual<typeof Bulk>(
+      "@/web/price-check/trade/pathofexile-bulk",
+    );
+    vi.mocked(execBulkSearch).mockImplementation(real.execBulkSearch);
+    bulk = useBulkApi();
+  });
+
+  const exchangeListing = (id: string, offers: unknown) => ({
+    id,
+    listing: {
+      indexed: "2026-10-25T18:00:00Z",
+      account: { name: "Seller01#0001", lastCharacterName: "Seller01" },
+      offers,
+    },
+  });
+  const offer = {
+    exchange: { currency: "divine", amount: 3 },
+    item: { amount: 1, stock: 40 },
+  };
+
+  it.each([
+    ["an answer of another form", {}],
+    [
+      "an answer without a readable listing",
+      { id: "query", total: 1, result: { a: exchangeListing("a", undefined) } },
+    ],
+  ])(
+    "shows %s as a failed request, and Retry asks again",
+    async (league, unreadable) => {
+      const answer = {
+        id: "query",
+        total: 1,
+        result: { a: exchangeListing("a", [offer]) },
+      };
+      const asked = answerTradeRequests(unreadable, answer);
+
+      await search(bulk, league);
+      expect(bulk.error.value).toBe(
+        "The trade site request failed (status 200).",
+      );
+      expect(mainLog()).toHaveLength(1);
+
+      await search(bulk, league);
+      expect(bulk.error.value).toBeNull();
+      expect(bulk.result.value?.xchgStable.listed.value?.listed).toHaveLength(
+        1,
+      );
+      expect(asked).toEqual(["exchange", "exchange"]);
+    },
+  );
+
+  it("shows the others when one listing has no offers", async () => {
+    answerTradeRequests({
+      id: "query",
+      total: 2,
+      result: {
+        a: exchangeListing("a", undefined),
+        b: exchangeListing("b", [offer]),
+      },
+    });
+
+    await search(bulk, "One unreadable listing");
+
+    expect(bulk.error.value).toBeNull();
+    expect(
+      bulk.result.value?.xchgStable.listed.value?.listed.map(({ id }) => id),
+    ).toEqual(["b"]);
+    expect(mainLog()).toHaveLength(1);
+  });
+});
+
 describe("useShownRows", () => {
   let bulk: ReturnType<typeof useBulkApi>;
   let held: Answer[];
   let selected: ShallowRef<keyof BulkSearchExtended>;
-  let ready: ShallowRef<boolean>;
+  let canLoad: ShallowRef<boolean>;
   let rows: ComputedRef<Array<PricingResult | undefined>>;
 
   beforeEach(() => {
@@ -158,8 +259,8 @@ describe("useShownRows", () => {
     held = holdSearches();
     bulk = useBulkApi();
     selected = shallowRef("xchgChaos");
-    ready = shallowRef(true);
-    rows = useShownRows(bulk.result, selected, ready);
+    canLoad = shallowRef(true);
+    rows = useShownRows(bulk.result, selected, canLoad);
   });
 
   it("loads a tab that the first search left out when it is shown", async () => {
@@ -175,22 +276,27 @@ describe("useShownRows", () => {
     expect(rows.value[0]).toEqual(LISTING);
   });
 
-  it("loads the shown tab only once the results show", async () => {
-    ready.value = false;
-    selected.value = "xchgExalted";
+  it("shows the rows at once, and loads a tab that the first search left out only once it may", async () => {
+    canLoad.value = false;
     const current = search(bulk, "league");
-    held[0].resolve(withoutExalted());
+    held[0].resolve([
+      offers("divine", 30),
+      null,
+      offers("chaos", 7, [LISTING]),
+    ]);
     await current;
     await settle();
+    expect(rows.value[0]).toEqual(LISTING);
 
+    selected.value = "xchgExalted";
+    await settle();
     expect(held).toHaveLength(1);
     expect(rows.value[0]).toBeUndefined();
 
-    ready.value = true;
+    canLoad.value = true;
     await settle();
     held[1].resolve([offers("exalted", 12, [LISTING])]);
     await settle();
-
     expect(rows.value[0]).toEqual(LISTING);
   });
 

@@ -10,8 +10,10 @@ export interface RewardText {
   name: string;
   /** The number in `(Level 19)` or `Skill Level 20:`; null when it cannot be read, undefined when there is none. */
   level: number | null | undefined;
-  /** Whether the row names a gem, as in `Skill Level 20: Rain of Blades`. */
+  /** Whether the row has a colon, as a gem has in `Skill Level 20: Rain of Blades`. */
   gem: boolean;
+  /** The same row read as an item with a colon in its name, such as `Zarokh's Reliquary Key: Temporalis`. */
+  item?: RewardText;
 }
 
 /** An item name of the game data that a reward's text matches. */
@@ -24,9 +26,10 @@ interface IndexEntry extends RewardName {
   level: number | undefined;
 }
 
-/** The names of the game data by their letters, and every longer word in them. */
+/** The names of the game data by their letters, those of them with a colon, and every longer word in them. */
 export interface RewardIndex {
   names: Map<string, IndexEntry[]>;
+  withColon: Map<string, IndexEntry[]>;
   words: Set<string>;
 }
 
@@ -44,8 +47,22 @@ const DIGIT_LOOKALIKES: Record<string, string> = {
   "о": "0",
 };
 const DIGIT = String.raw`[\dIl|iOoЗОо]`;
+const ZERO = "[0OoОо]";
 
-/** Where a row has its quantity: `unread` finds one that is no number, such as `DIX` or `'x`, which still ends in an x. */
+// The game writes a thousand as 1,000, 1.000, 1 000 or 1000, by its language. Recognition can take one mark for the
+// other, leave it out, or put a space after it
+const QUANTITY = String.raw`${DIGIT}{1,3}(?:[.,]?\s?${DIGIT}{3})*`;
+// At the start of a row, the edge of a rune can read as a digit too. Without a mark, only three digits that start with 0,
+// as no quantity does, are sure to continue the digits before them
+const FIRST_QUANTITY = String.raw`${DIGIT}{1,3}(?:(?:[.,]\s?|\s?(?=${ZERO}))${DIGIT}{3})*`;
+/** A word that can be the first digits of a quantity, before its mark or its last three digits. */
+const FIRST_DIGITS = String.raw`\S*${DIGIT}(?:[.,]|\s+${DIGIT}{3}(?!${DIGIT}))`;
+/** A word that is the whole quantity, since the name after it starts as one does: `3x Ox Idol`, `3x Ixchel's Torment`. */
+const BEFORE_NAME = String.raw`\S*[xX×]\s+(?:${ZERO}[xX×]\s|[1Il|][xX×][a-z])`;
+/** The edge of a rune, which can read as a short word. */
+const RUNE_EDGE = String.raw`(?!${FIRST_DIGITS}|${BEFORE_NAME})\S{1,3}\s+`;
+
+/** Where a row has its quantity: `unread` finds one that is no sure number, such as `DIX`, `'x` or `1.5x`. */
 interface QuantityPlace {
   read: RegExp;
   unread?: RegExp;
@@ -54,20 +71,25 @@ interface QuantityPlace {
 // The game's `EXPEDITION_REWARD` text without the quantity {0} and the name {1}, by whether the quantity is first
 const QUANTITY_FIRST: Partial<Record<string, QuantityPlace>> = {
   "x": {
-    // The edge of a rune can read as a short word before it
-    read: new RegExp(`^(?:\\S{1,3}\\s+)?(${DIGIT}{1,3})\\s*[xX×]\\s*(?=\\S)`),
-    unread: /^\S{1,3}[xX×]\s+(?=\S)/,
+    read: new RegExp(
+      `^(?:${RUNE_EDGE})?(${FIRST_QUANTITY})\\s*[xX×]\\s*(?=\\S)`,
+    ),
+    unread: /^(?:\S{1,3}|(?:\S{1,3}\s+)?\S*\d\S*\s*)[xX×]\s+(?=\S)/,
   },
-  "": { read: new RegExp(`^(${DIGIT}{1,3})\\s+(?=\\S)`) },
+  "": {
+    // A name starts with no digit, so digits after the quantity belong to it
+    read: new RegExp(`^(${FIRST_QUANTITY})\\s+(?=[^\\s\\d])(?!${DIGIT}{3}\\s)`),
+    unread: new RegExp(`^\\S*\\d\\S*(?:\\s+${DIGIT}{3})?\\s+(?=\\S)`),
+  },
 };
 const QUANTITY_LAST: Partial<Record<string, QuantityPlace>> = {
   "x": {
-    read: new RegExp(`\\s[xX×]\\s*(${DIGIT}{1,3})$`),
-    unread: /\s[x×]\S{1,2}$/,
+    read: new RegExp(`\\s[xX×]\\s*(${QUANTITY})$`),
+    unread: /\s(?:[x×]\S{1,2}|[xX×]\s*\S*\d[\d\s.,]*)$/,
   },
   "()": {
-    read: new RegExp(`\\(\\s*(${DIGIT}{1,3})\\s*\\)$`),
-    unread: /\(\S{1,3}\)$/,
+    read: new RegExp(`\\(\\s*(${QUANTITY})\\s*\\)$`),
+    unread: /\((?:\S{1,3}|[\d\s.,]+)\)$/,
   },
 };
 // Recognition can put a space between two digits, and the last one alone would be another level
@@ -142,7 +164,7 @@ function cutQuantity(
   const found = read ?? place?.unread?.exec(line);
   if (!found) return { quantity: null, rest: line };
   return {
-    quantity: read ? readNumber(read[1]) : null,
+    quantity: read ? readNumber(read[1].replace(/[.,\s]/g, "")) : null,
     rest: line.replace(found[0], "").trim(),
   };
 }
@@ -153,13 +175,15 @@ export function parseReward(line: string, format: string): RewardText {
     line.normalize("NFKC").trim(),
     format.trim(),
   );
+  const item = { quantity, ...splitLevel(rest), gem: false };
   const colon = rest.indexOf(":");
-  if (colon === -1) return { quantity, ...splitLevel(rest), gem: false };
+  if (colon === -1) return item;
   return {
     quantity,
     name: rest.slice(colon + 1).trim(),
     level: readLevel(rest.slice(0, colon)),
     gem: true,
+    item,
   };
 }
 
@@ -174,7 +198,11 @@ function longWords(name: string): string[] {
 export function buildRewardIndex(
   namesOf: (namespace: RewardNamespace) => Iterable<string>,
 ): RewardIndex {
-  const index: RewardIndex = { names: new Map(), words: new Set() };
+  const index: RewardIndex = {
+    names: new Map(),
+    withColon: new Map(),
+    words: new Set(),
+  };
   for (const namespace of ["ITEM", "UNIQUE", "GEM"] as const) {
     for (const name of namesOf(namespace)) {
       const parsed = splitLevel(name.normalize("NFKC"));
@@ -184,6 +212,7 @@ export function buildRewardIndex(
       const entries = index.names.get(key);
       if (entries) entries.push(entry);
       else index.names.set(key, [entry]);
+      if (parsed.name.includes(":")) index.withColon.set(key, [entry]);
     }
   }
   return index;
@@ -242,13 +271,17 @@ function hasOtherWord(index: RewardIndex, name: string, key: string): boolean {
 }
 
 /**
- * Returns the name of the game data that a reward's text matches, or null. A level must be equal: the price of one
- * level says nothing about the next.
+ * Returns the name of the game data that a reward's text matches, or null. A row with a colon is a gem only when no
+ * name with a colon matches it. A level must be equal: the price of one level says nothing about the next.
  */
 export function findRewardName(
   index: RewardIndex,
   reward: RewardText,
 ): RewardName | null {
+  const item =
+    reward.item &&
+    findRewardName({ ...index, names: index.withColon }, reward.item);
+  if (item) return item;
   const key = letters(reward.name);
   const minLength =
     key.search(EAST_ASIAN) === -1 ? MIN_NAME_LENGTH : MIN_EAST_ASIAN_LENGTH;

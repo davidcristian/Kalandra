@@ -33,7 +33,7 @@ the box.
 
 On Windows it is `%APPDATA%\kalandra\apt-data\config.json`. The tray menu item **Open config folder** opens its
 folder. [Where Kalandra keeps your settings](/download#where-kalandra-keeps-your-settings) describes this folder and
-the other files in it, and what Kalandra does with a `config.json` it cannot read or that is not valid JSON.
+the other files in it, and what Kalandra does with a `config.json` it cannot read or that is not valid.
 
 ## Safety and sources
 
@@ -42,8 +42,8 @@ the other files in it, and what Kalandra does with a `config.json` it cannot rea
 Grinding Gear Games, the developer of Path of Exile 2, does not approve community tools. Kalandra does not read or
 change the game's memory and does not change the game's files. It reads the item text that the game copies to the
 clipboard. With **Allow reading of Client.txt file** on, it also reads the game's log file. With
-[Stash prices](/stash-prices), [Expedition prices](/expedition-prices) or [Ritual prices](/ritual-prices) on, on Windows, it takes one picture of the game
-window each time you press their hotkey, and keeps none. The
+[Stash prices](/stash-prices), [Expedition prices](/expedition-prices), [Ritual prices](/ritual-prices) or the [currency flip](/currency-flip) on, on Windows, it takes one picture of the game
+window each time you press their hotkey, and stores none. The picture of a Ritual stays in memory while its boxes show. The
 [rules for apps](https://www.pathofexile.com/developer/docs) of Grinding Gear Games allow one reading of the screen per
 key press.
 
@@ -51,6 +51,9 @@ Kalandra sends key presses to the game only after you press a key, click or turn
 presses `Ctrl + C` to copy an item when you press the price check hotkey, and an arrow key for each mouse wheel
 step when stash tab scrolling is on. Read the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy)
 to decide.
+
+Grinding Gear Games has not approved Kalandra and alone decides what it does about your game account. In this
+respect you use Kalandra at your own risk.
 
 If your account is banned, contact [Path of Exile support](https://www.pathofexile.com/support).
 
@@ -64,7 +67,7 @@ first. The cookie of that sign-in stays on your computer, and Kalandra sends it 
 
 ### Does Kalandra search the trade site when I press no key?
 
-Only with the [appraiser](/stash-prices#price-a-whole-tab), which searches in the background once you turn on the price overlay. The checkbox **Use alternative Stash / Expedition price checking** turns it off. Every other trade search follows a hotkey or a click: a price check, or an item or gem that you click in the
+Only with the [appraiser](/stash-prices#price-a-whole-tab), which searches in the background once you turn on the price overlay. Its searches use the same sign-in to the trade site as your price checks. The checkbox **Use alternative Stash / Expedition price checking** turns it off. Every other trade search follows a hotkey or a click: a price check, or an item or gem that you click in the
 [stash](/stash-prices), a [Ritual](/ritual-prices) or an [Expedition](/expedition-prices). These items are searched one
 after another, at most one every 3 seconds. All of them wait while the price check window is open or your own searches wait for the rate
 limit.
@@ -80,9 +83,8 @@ harmful code.
 
 The price estimate comes from Kalandra's own price service at `kalandra.ashoal.com`. Once an hour, the service reads
 poe.ninja's economy data and builds one price file per league. Kalandra downloads that file and never contacts
-poe.ninja itself, so an estimate can be more than an hour old. The price check shows "Getting price from poe.ninja …"
-before the estimate appears, because the numbers are poe.ninja's. [Price check](/price-check) describes the estimate
-and lists when none shows.
+poe.ninja itself, so an estimate can be more than an hour old. [Price check](/price-check) describes the estimate and
+lists when none shows.
 
 ## Price check
 

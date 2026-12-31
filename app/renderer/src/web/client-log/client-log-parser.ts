@@ -35,14 +35,14 @@ const KNOWN_NPC_NAMES = new Set([
   "Mortimer",
   "Wounded Man",
 ]);
-const SLAIN_REGEX = /(?<char_name>.+) has been slain./;
+const SLAIN_REGEX = /^(?<char_name>\S+) has been slain\./;
 const PASSIVE_SKILL_REGEX_REF =
-  /Successfully (?<direction>(un)?allocated) passive skill id: (?<node_id>.+), name: (?<node_name>.+)/;
-const PERMANENT_BONUS_REGEX = /(?<char_name>.+) has received (?<bonus>.+)/;
+  /^Successfully (?<direction>(un)?allocated) passive skill id: (?<node_id>.+), name: (?<node_name>.+)/;
+const PERMANENT_BONUS_REGEX = /^(?<char_name>\S+) has received (?<bonus>.+)/;
 const SKILL_POINT_REGEX =
-  /You have received (?<points>(\d+|an?)) (?<point_type>.*) Skill Points?\./;
+  /^You have received (?<points>(\d+|an?)) (?<point_type>.*) Skill Points?\./;
 
-const MAP_NAV_REGEX = /Set Source \[(?<map_name>.+)\]/;
+const MAP_NAV_REGEX = /^Set Source \[(?<map_name>.+)\]/;
 
 const AFK_MODE_ON = 'AFK mode is now ON. Autoreply "This player is AFK."';
 const AFK_MODE_OFF = "AFK mode is now OFF.";
@@ -204,6 +204,8 @@ export function parseClientLogText(
       // some guild message
     } else if (text[0] === "$") {
       // some trade message
+    } else if (text[0] === "%") {
+      // some party message
     } else if ((groups = text.match(_$.LOG_ZONE_GEN)?.groups)) {
       // zone load
 

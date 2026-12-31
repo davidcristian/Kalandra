@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screenReadingDefault } from "@/web/screen-reading/settings";
-import { readKeyText } from "@/web/controller/binding-text";
+import { flipKeyText, readKeyText } from "@/web/controller/binding-text";
 import {
   heldButtons,
   isRecording,
@@ -177,5 +177,16 @@ describe("readKeyText", () => {
 
     config.controller.enabled = false;
     expect(readKeyText(config, t)).toBe(key ?? "");
+  });
+
+  it("does not name what checks a currency flip, which has a text of its own", () => {
+    const config = {
+      screenReading: { ...screenReadingDefault(), key: "F6", flipKey: "F8" },
+      controller: { enabled: true, bindings: { "read-exchange": [10] } },
+    };
+    expect(readKeyText(config, t)).toBe("F6");
+    expect(flipKeyText(config, t)).toBe(
+      'key_or_buttons{"key":"F8","buttons":"button_10"}',
+    );
   });
 });

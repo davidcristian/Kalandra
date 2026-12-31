@@ -47,6 +47,22 @@
       </div>
     </div>
     <div class="mb-4">
+      <div class="flex-1 mb-1">{{ t(":font") }}</div>
+      <select v-model="fontFamily" class="p-1 rounded bg-gray-700">
+        <option v-for="font of FONTS" :key="font" :value="font">
+          {{ t(`settings.font_${font}`) }}
+        </option>
+      </select>
+    </div>
+    <div class="mb-4">
+      <div class="flex-1 mb-1">{{ t(":theme") }}</div>
+      <select v-model="theme" class="p-1 rounded bg-gray-700">
+        <option v-for="name of THEMES" :key="name" :value="name">
+          {{ t(`settings.theme_${name}`) }}
+        </option>
+      </select>
+    </div>
+    <div class="mb-4">
       <div class="flex-1 mb-1">
         {{ t(":window_title") }}
         <span class="bg-gray-200 text-gray-900 rounded px-1">{{
@@ -132,13 +148,16 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import ImportSettings from "./ImportSettings.vue";
 import { Host } from "@/web/background/IPC";
+import type { Config } from "@/web/Config";
 import type { LibraryWidget } from "@/web/library/widget";
 import type { WidgetMenu } from "@/web/overlay/widgets";
 import { configModelValue, configProp, requireWidget } from "./utils";
 import { fontSizeFromInput, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./font-size";
-import { settingsDraft } from "./draft";
+import { FONTS, THEMES } from "./appearance";
+import { type PreviewKey, settingsDraft } from "./draft";
 import { readLogModel } from "@/web/screen-reading/price-overlay";
 import { tradeHost } from "@/web/trade-host";
+import { pathModel } from "@/web/typed-values";
 
 export default defineComponent({
   name: "settings.general",
@@ -147,8 +166,20 @@ export default defineComponent({
   setup(props) {
     const { t } = useI18nNs("settings");
 
+    function previewModel<K extends PreviewKey>(key: K) {
+      return computed<Config[K]>({
+        get: () => props.config[key],
+        set(value) {
+          props.config[key] = value;
+          settingsDraft.preview(key, value);
+        },
+      });
+    }
+
     return {
       t,
+      FONTS,
+      THEMES,
       MIN_FONT_SIZE,
       MAX_FONT_SIZE,
       setFontSize(e: Event) {
@@ -167,7 +198,7 @@ export default defineComponent({
         () => props.config,
         "overlayBackground",
       ),
-      clientLog: configModelValue(() => props.config, "clientLog"),
+      clientLog: pathModel(() => props.config, "clientLog"),
       language: computed<typeof props.config.language>({
         get() {
           return props.config.language;
@@ -183,15 +214,9 @@ export default defineComponent({
       tradeUrl: computed(() =>
         tradeHost(props.config.language, props.config.realm),
       ),
-      preferredTradeSite: computed<typeof props.config.preferredTradeSite>({
-        get() {
-          return props.config.preferredTradeSite;
-        },
-        set(value) {
-          props.config.preferredTradeSite = value;
-          settingsDraft.preview("preferredTradeSite", value);
-        },
-      }),
+      preferredTradeSite: previewModel("preferredTradeSite"),
+      theme: previewModel("theme"),
+      fontFamily: previewModel("fontFamily"),
 
       realm: configModelValue(() => props.config, "realm"),
       showAttachNotification: configModelValue(

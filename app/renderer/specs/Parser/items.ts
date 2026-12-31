@@ -2201,6 +2201,16 @@ RareWand.rarity = ItemRarity.Rare;
 RareWand.itemLevel = 81;
 // #endregion RareWand
 
+// #region WandOfTheSanguar
+// No copied text exists here: this is RareWand with a suffix replaced by the one
+// that Essence of the Sanguar adds, whose name and text are in the game data.
+export const WandOfTheSanguar = itemWithLine(
+  RareWand,
+  '{ Suffix Modifier "of Rot" (Tier: 2) }\n33(31-37)% increased Decay inflicted',
+  '{ Suffix Modifier "of the Sanguar" (Tier: 1) }\nEmpowered Spells are Corrupting',
+);
+// #endregion WandOfTheSanguar
+
 // #region RareRubyRing
 export const RareRubyRing = new TestItem(`Item Class: Rings
 Rarity: Rare
@@ -2408,6 +2418,64 @@ Wombgift.category = ItemCategory.Wombgift;
 Wombgift.itemLevel = 65;
 // #endregion Wombgift
 
+// #region Headhunter
+// Copied by a player for a bug report
+export const Headhunter = new TestItem(`Item Class: Belts
+Rarity: Unique
+Headhunter
+Heavy Belt
+--------
+Requires: Level 50
+--------
+Item Level: 83
+--------
+{ Enhancement }
+When stealing Slow Resistant, instead become possessed by a random Azmerian Spirit for 20 seconds
+--------
+{ Implicit Modifier }
+21(20-30)% increased Stun Threshold
+{ Implicit Modifier — Charm }
+Has 2(1-2) Charm Slots
+--------
+{ Unique Modifier — Life }
++52(40-60) to maximum Life
+{ Unique Modifier — Attribute }
++11(10-20) to Strength
+{ Unique Modifier — Attribute }
++20(10-20) to Dexterity
+{ Unique Modifier }
+When you kill a Rare monster, you gain its Modifiers for 60 seconds
+--------
+"A man's soul rules from a cavern of bone, learns and
+judges through flesh-born windows. The heart is meat.
+The head is where the Man is."
+- Lavianga, Advisor to Kaom
+--------
+Corrupted
+--------
+Note: ~b/o 390 divine
+`);
+Headhunter.category = ItemCategory.Belt;
+Headhunter.rarity = ItemRarity.Unique;
+Headhunter.itemLevel = 83;
+// #endregion Headhunter
+
+// #region EssenceOfTheSanguar
+// No copied text exists here: this is written by hand in the format of other stackable currency.
+export const EssenceOfTheSanguar = new TestItem(`Item Class: Stackable Currency
+Rarity: Currency
+Essence of the Sanguar
+--------
+Stack Size: 1/10
+--------
+Right click this item then left click a valid item to apply it.
+`);
+EssenceOfTheSanguar.category = ItemCategory.Currency;
+EssenceOfTheSanguar.rarity = undefined;
+EssenceOfTheSanguar.info.refName = "Essence of the Sanguar";
+EssenceOfTheSanguar.stackSize = { value: 1, max: 10 };
+// #endregion EssenceOfTheSanguar
+
 // #region RareMinionAmulet
 export const RareMinionAmulet = new TestItem(`Item Class: Amulets
 Rarity: Rare
@@ -2465,3 +2533,109 @@ RareManaBoots.category = ItemCategory.Boots;
 RareManaBoots.rarity = ItemRarity.Rare;
 RareManaBoots.itemLevel = 81;
 // #endregion RareManaBoots
+
+// #region IncreasedEffectBoots
+export const IncreasedEffectBoots = new TestItem(`Item Class: Boots
+Rarity: Rare
+Golem Tread
+Noble Sabatons
+--------
+Armour: 391 (augmented)
+Evasion Rating: 355 (augmented)
+--------
+Requires: Level 70, 51 (unmet) Str, 51 Dex
+--------
+Sockets: S S
+--------
+Item Level: 81
+--------
+56% increased Armour, Evasion and Energy Shield (rune)
+--------
+{ Fractured Prefix Modifier "Magnate's" (Tier: 4) }
+22(21-26)% increased Armour and Evasion
++40(25-40) to Stun Threshold
+{ Prefix Modifier "Legend's" (Tier: 1) — Armour, Evasion }
+99(92-100)% increased Armour and Evasion
+{ Desecrated Prefix Modifier "Athlete's" (Tier: 1) — Life }
++153(140-159) to maximum Life
+{ Suffix Modifier "of the Ice" (Tier: 2) — Elemental, Cold, Resistance }
++38(36-40)% to Cold Resistance
+{ Suffix Modifier "of Grounding" (Tier: 1) — Elemental, Lightning, Ailment }
+58(56-60)% reduced Shock duration on you
+{ Crafted Suffix Modifier "of the Essence" (Tier: 1) }
+60% increased effect of Socketed Augment Items — Unscalable Value
+--------
+Fractured Item
+`);
+IncreasedEffectBoots.category = ItemCategory.Boots;
+IncreasedEffectBoots.rarity = ItemRarity.Rare;
+IncreasedEffectBoots.itemLevel = 81;
+IncreasedEffectBoots.armourAR = 391;
+IncreasedEffectBoots.armourEV = 355;
+IncreasedEffectBoots.requires = { level: 70, str: 51, dex: 51, int: 0 };
+IncreasedEffectBoots.info.refName = "Noble Sabatons";
+IncreasedEffectBoots.isFractured = true;
+IncreasedEffectBoots.prefixCount = 3;
+IncreasedEffectBoots.suffixCount = 3;
+IncreasedEffectBoots.augmentSockets = {
+  empty: 0,
+  current: 2,
+  normal: 1,
+  augments: [
+    createEditorItem(
+      "Greater Iron Rune",
+      "18% increased Armour, Evasion and Energy Shield",
+      18,
+    ),
+    createEditorItem(
+      "Greater Iron Rune",
+      "18% increased Armour, Evasion and Energy Shield",
+      18,
+    ),
+  ],
+};
+// #endregion IncreasedEffectBoots
+
+// #region RuneseekersCall
+// Copied before version 1.0 of the game: no rune in the data gives 35% Spell Damage any more
+export const RuneseekersCall = new TestItem(`Item Class: Wands
+Rarity: Unique
+Runeseeker's Call
+Runemastered Runic Fork
+--------
+Quality: +20% (augmented)
+--------
+Requires: Level 84 (unmet)
+--------
+Sockets: S S S S S
+--------
+Item Level: 86
+--------
+105% increased Spell Damage (rune)
++3 to Level of all Spell Skills (rune)
+84% increased Critical Hit Chance for Spells (rune)
+Gain 39% of Damage as Extra Chaos Damage (rune)
+75% chance for Spell Skills to fire 2 additional Projectiles (rune)
+--------
+{ Implicit Modifier }
++300 to maximum Runic Ward
+--------
+Grants Skill: Level 19 The Stars Answer
+--------
+{ Unique Modifier }
+Only Runes can be Socketed in this item — Unscalable Value
+{ Unique Modifier }
+200% increased effect of Socketed Runes — Unscalable Value
+--------
+Smithed from ancient metal
+wrought from the very stars.
+It is a means to call upon them,
+for one capable of wielding it.
+--------
+Corrupted
+--------
+Note: ~b/o 195 divine
+`);
+RuneseekersCall.category = ItemCategory.Wand;
+RuneseekersCall.rarity = ItemRarity.Unique;
+// #endregion RuneseekersCall

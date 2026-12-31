@@ -105,6 +105,33 @@ describe("createStashDetector", () => {
     },
   );
 
+  it.each<[string, () => void]>([
+    ["they hide", () => detector.hide()],
+    [
+      "the Ritual prices turn off",
+      () => {
+        ritualOn = false;
+        detector.update();
+      },
+    ],
+    ["a picture shows a tab", () => detector.show(tab(NORMAL_TAB))],
+  ])("keeps the picture of a Ritual only until %s", (_, end) => {
+    const image = new SyntheticFrame(view.width, view.height)
+      .gameWorld()
+      .stash(ritualGrid(view, RITUAL_PLACES[0]), 12, [
+        { x: 0, y: 0, w: 2, h: 3 },
+      ]);
+    const clicked = { x: 0, y: 0, w: 1, h: 1, text: "a ring" };
+    detector.showRitual(fakeFrame(image));
+    detector.correctRitual([clicked]);
+    expect(detector.state.items).toContainEqual({ x: 0, y: 0, w: 1, h: 1 });
+
+    end();
+    const { items } = detector.state;
+    detector.correctRitual([{ ...clicked, w: 2, h: 2 }]);
+    expect(detector.state.items).toBe(items);
+  });
+
   it("places the grid of a normal tab until a picture shows another one, and keeps that one", () => {
     const placeOf = () => {
       const { quad, folder, controller, grid } = detector.state;

@@ -94,6 +94,8 @@ export class FakeBrowser {
   readonly site = new FakeSite();
   readonly requests: Array<{ url: string; init?: RequestInit }> = [];
   stored: Record<string, unknown> = {};
+  /** How often the extension called a function only to keep running, which Firefox needs. */
+  calls = 0;
   /** The answer for the price file of a league. */
   priceFile = (file: string): Response =>
     file === "standard.json"
@@ -103,6 +105,11 @@ export class FakeBrowser {
   constructor() {
     vi.stubGlobal("fetch", this.fetch);
     vi.stubGlobal("chrome", {
+      runtime: {
+        getPlatformInfo: async () => {
+          this.calls += 1;
+        },
+      },
       storage: {
         session: {
           get: async () => structuredClone(this.stored),

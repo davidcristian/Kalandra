@@ -10,7 +10,7 @@ describe("the pages the Settings window menu lists", () => {
       ["price-overlay", "stash-prices", "expedition-prices", "ritual-prices"],
       ["maps", "item-check"],
       ["leveling"],
-      ["help", "debug", "about"],
+      ["setup", "help", "debug", "about"],
     ]);
   });
 
@@ -28,7 +28,7 @@ describe("the pages the Settings window menu lists", () => {
     expect(menuPages("experience-tracker")).toEqual([["leveling"]]);
   });
 
-  it("puts the estimated value under Price check and each kind of prices under Price overlay", () => {
+  it("puts the estimated value under Price check and each kind of prices under Appraiser Overlay", () => {
     const subPages = (type?: string) =>
       menuPages(type).flatMap((group) =>
         group.filter((page) => isSubPage(page, group)),

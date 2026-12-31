@@ -3,8 +3,24 @@
 /** The port of this computer where main waits for the extension. */
 export const LINK_PORT = 28413;
 export const LINK_PATH = "/browser-link";
-/** The extension's ID, which the browser makes from the `key` in its manifest. */
-export const EXTENSION_ID = "ogicfdehlhdchionbepebglopmhmebdi";
+/** Where the user signs in, so that the browser sends the sign-in with the searches. */
+export const LOGIN_PAGE = "https://www.pathofexile.com/login";
+/** The extension's ID in Chrome and Edge, from its store or from the `key` in its manifest. */
+export const EXTENSION_ID = "akkeefbnmcegcbflkbidldcedmijkbhh";
+/** The ID of the zip in version 1.0.0, which had another `key`. */
+const FIRST_ID = "ogicfdehlhdchionbepebglopmhmebdi";
+/** Firefox gives an extension a new random ID in each profile, so its origin does not say which one it is. */
+const FIREFOX_ORIGIN =
+  /^moz-extension:\/\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
+
+/** Returns whether a browser sends this origin for the extension. No web page can have one like it. */
+export function isExtensionOrigin(origin: string): boolean {
+  return (
+    origin === `chrome-extension://${EXTENSION_ID}` ||
+    origin === `chrome-extension://${FIRST_ID}` ||
+    FIREFOX_ORIGIN.test(origin)
+  );
+}
 
 /** The trade site in each language that shares the sign-in of www.pathofexile.com. */
 const LINKED_SITE = /^(?:www|ru|jp|de|es|br|fr)\.pathofexile\.com$/;
@@ -20,6 +36,8 @@ export interface LinkRequest {
   url: string;
   method: string;
   body?: string;
+  /** Whether it is one of the appraiser's searches, which no click started. The extension names those to the trade site. */
+  isAppraiser?: boolean;
 }
 
 /** The trade site's answer to the request with the same `id`, or why there is none. */
@@ -31,6 +49,9 @@ export type LinkReply =
       body: string;
     }
   | { id: number; error: string };
+
+/** How the extension's `error` starts for an address that it does not request, so the trade site did not get the request. */
+export const ADDRESS_ERROR = "AddressError:";
 
 /** Returns whether the extension passes a header of the trade site's answer on, and main to the page. */
 export function isPassedHeader(name: string): boolean {

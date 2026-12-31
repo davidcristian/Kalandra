@@ -25,7 +25,7 @@ export interface EditorItem {
   name: string;
   refName: string;
   icon: string;
-  displayString: string;
+  displayString: string; // Without the increases that an item gives to the effect
   stats: AugmentLineData[];
   baseItem: BaseType;
 }

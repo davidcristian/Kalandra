@@ -51,14 +51,14 @@
           >
             <input
               type="file"
-              id="file"
+              :id="fileFieldId"
               class="hidden"
               accept="image/*"
               @input="handleFile"
             />
             <label
               class="text-gray-400 hover:bg-gray-700 py-1 px-2 rounded cursor-pointer"
-              for="file"
+              :for="fileFieldId"
               ><i class="fas fa-file-import"></i> {{ t("choose_file") }}</label
             >
             <p
@@ -104,6 +104,7 @@ const props = defineProps<{
 const { t } = useI18n();
 
 const wm = injectWidgetManager();
+const fileFieldId = `image-strip-file-${props.config.wmId}`;
 
 if (props.config.wmFlags[0] === "uninitialized") {
   props.config.wmFlags = ["invisible-on-blur"];
@@ -118,8 +119,9 @@ if (props.config.wmFlags[0] === "uninitialized") {
   }); // Nothing waits for the widget to show
 }
 
-const { failed, addImage } = useImageImport(props.config, (file) =>
-  Host.importFile(file),
+const { failed, addImage } = useImageImport(
+  () => props.config,
+  (file) => Host.importFile(file),
 );
 
 async function handleFile(e: Event) {

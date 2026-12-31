@@ -16,6 +16,7 @@ import type { Config } from "@/web/Config";
 import type { TextImage } from "@/web/expedition-prices/reward-text-image";
 import { screenReadingDefault } from "@/web/screen-reading/settings";
 import type { PixelImage } from "@/web/stash-prices/cell-classifier";
+import { RareItem } from "@specs/Parser/items";
 import { RITUAL_PLACES, ritualGrid } from "@/web/stash-prices/ritual-grid";
 import { stashGrid } from "@/web/stash-prices/stash-grid";
 import {
@@ -668,6 +669,132 @@ describe("the pricing mode after the player changed the tab", () => {
     expect([marks.ritual, isOn.value]).toEqual([true, true]);
     expect(game.readings).toBe(3);
   });
+
+  it("copies the item at a cell of a Ritual without a box, and draws its box around it", async () => {
+    const { marks } = await open();
+    (await import("@/web/parser-settings")).connectParserSettings();
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await enter("MapWharf");
+    await press(RITUAL);
+    await click();
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { pressAt } = usePricingMode();
+    const { left, top, cell } = marks.grid;
+    const at = { x: left + 11.5 * cell, y: top + 9.5 * cell };
+    sent = [];
+    pressAt(at.x, at.y);
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: { id: "item-11-9", at: null },
+    });
+
+    const [x, y] = [window.screenX + at.x, window.screenY + at.y];
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-11-9",
+      text: RareItem.rawText,
+      area: { left: x, top: y, right: x, bottom: y },
+    });
+    expect(marks.items).toEqual([
+      { x: 0, y: 0, w: 2, h: 3 },
+      { x: 10, y: 6, w: 2, h: 4 },
+    ]);
+    const { usePicturePricer } = await import(
+      "@/web/stash-prices/use-picture-pricer"
+    );
+    const { prices } = usePicturePricer();
+    await nextTick();
+    expect([...prices.value.keys()]).toEqual(["item-10-6"]);
+
+    await press(RITUAL);
+    await press(RITUAL);
+    expect(prices.value.size).toBe(0);
+  });
+
+  /** Turns the pricing mode on in a Ritual with an item of 2 x 3 cells in its first corner. */
+  async function openRitual() {
+    const { marks } = await open();
+    (await import("@/web/parser-settings")).connectParserSettings();
+    const { AppConfig } = await import("@/web/Config");
+    AppConfig().ritualPrices = true;
+    await enter("MapWharf");
+    await press(RITUAL);
+    await click();
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    sent = [];
+    return { marks, mode: usePricingMode() };
+  }
+
+  it("keeps the boxes of a new picture of a Ritual when the copy of an earlier click ends late", async () => {
+    const { marks, mode } = await openRitual();
+    mode.press("item-0-0");
+    await press(RITUAL);
+    await press(RITUAL);
+    const { items } = marks;
+    expect(items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+
+    const { left, top, cell } = marks.grid;
+    const [x, y] = [
+      window.screenX + left + cell / 2,
+      window.screenY + top + cell / 2,
+    ];
+    await receive("MAIN->OVERLAY::item-copied", {
+      id: "item-0-0",
+      text: RareItem.rawText,
+      area: { left: x, top: y, right: x, bottom: y },
+    });
+    expect(marks.items).toBe(items);
+  });
+
+  it.each([
+    ["the first column", -0.01, 5.5, "item-0-5"],
+    ["the first row", 5.5, -0.01, "item-5-0"],
+    ["another column", 7.99, 5.5, "item-8-5"],
+    ["another row", 5.5, 7.99, "item-5-8"],
+  ])(
+    "copies the item of a Ritual whose first pixel has a click, which starts before its cell: %s",
+    async (_, right, down, id) => {
+      const { marks, mode } = await openRitual();
+      const { left, top, cell } = marks.grid;
+      mode.pressAt(left + right * cell, top + down * cell);
+      expect(sent).toEqual([
+        { name: "OVERLAY->MAIN::copy-item", payload: { id, at: null } },
+      ]);
+    },
+  );
+
+  it.each([
+    [-0.1, 5.5],
+    [5.5, -0.1],
+    [12.1, 5.5],
+    [5.5, 10.1],
+  ])(
+    "copies nothing outside the window of a Ritual: %d, %d",
+    async (right, down) => {
+      const { marks, mode } = await openRitual();
+      const { left, top, cell } = marks.grid;
+      const { items } = marks;
+      mode.pressAt(left + right * cell, top + down * cell);
+      expect([sent, marks.items]).toEqual([[], items]);
+    },
+  );
+
+  it("copies nothing at a cell of a stash tab without a box", async () => {
+    const { marks } = await open();
+    await click();
+    const { usePricingMode } = await import(
+      "@/web/stash-prices/use-pricing-mode"
+    );
+    const { left, top, cell } = marks.grid;
+    const { items } = marks;
+    sent = [];
+    usePricingMode().pressAt(left + 11.5 * cell, top + 9.5 * cell);
+    expect([sent, marks.items]).toEqual([[], items]);
+  });
 });
 
 describe("the button above the experience bar", () => {
@@ -994,6 +1121,30 @@ describe("the prices that a controller asks for", () => {
     });
   });
 
+  it("send the mouse to the middle of a cell in a Ritual, since the middle of a box can be between two items", async () => {
+    const cursor = await import("@/web/controller/cursor");
+    const { marks } = await start({ config: { ritualPrices: true } });
+    await enter("MapWharf");
+    await press(RITUAL, true);
+    const { mode } = await use();
+    mode.press("pricing-mode");
+    sent = [];
+    const selected = vi.spyOn(cursor, "cursorElement");
+    selected.mockReturnValue(Object.create(null));
+    mode.press("item-0-0");
+    const { left, top, cell } = marks.grid;
+    expect(sent).toContainEqual({
+      name: "OVERLAY->MAIN::copy-item",
+      payload: {
+        id: "item-0-0",
+        at: {
+          x: Math.round(window.screenX + left + 0.5 * cell),
+          y: Math.round(window.screenY + top + 1.5 * cell),
+        },
+      },
+    });
+  });
+
   it("leave the focus with the game with a key", async () => {
     await showStash(false);
     expect(focusEvents()).toEqual([]);
@@ -1023,5 +1174,62 @@ describe("the prices that a controller asks for", () => {
     pricesUse.value?.close();
     await nextTick();
     expect([rows.value, focusEvents()]).toEqual([[], [TO_GAME]]);
+  });
+});
+
+describe("the panel of a currency flip", () => {
+  const setup = {
+    config: {
+      priceOverlay: true,
+      screenReading: { ...screenReadingDefault(), showButton: false },
+    },
+  };
+  const flipKey = async () => {
+    await receive("MAIN->CLIENT::widget-action", {
+      target: "read-exchange",
+      byController: false,
+    });
+  };
+  const startWithFlip = async () => {
+    const reader = await start(setup);
+    const { useCurrencyFlip } = await import(
+      "@/web/currency-flip/use-currency-flip"
+    );
+    return { ...reader, flip: useCurrencyFlip() };
+  };
+
+  it("comes with one reading of its own hotkey, which shows no prices", async () => {
+    const { rows, marks, note, flip } = await startWithFlip();
+    game.image = STASH;
+    await flipKey();
+    expect(flip.isShown.value).toBe(true);
+    expect(game.readings).toBe(1);
+    expect([marks.open, rows.value, note.value]).toEqual([false, [], null]);
+  });
+
+  it("does not come with the hotkey of the prices, which work beside it", async () => {
+    const { rows, flip } = await startWithFlip();
+    await press(PANEL);
+    expect(flip.isShown.value).toBe(false);
+    expect(rows.value).toHaveLength(LINES.length);
+    expect(lastShown()?.closeOnClick).toBe(true);
+  });
+
+  it("stays at a click and the wheel, and goes when main sends Escape or the player enters an area", async () => {
+    const { flip } = await startWithFlip();
+    game.image = NOTHING;
+    await flipKey();
+    expect(lastShown()).toEqual({
+      buttons: [],
+      closeOnClick: false,
+      closeOnWheel: "never",
+    });
+    await receive("MAIN->OVERLAY::close-reading", undefined);
+    expect(flip.isShown.value).toBe(false);
+    expect(lastShown()).toBeNull();
+
+    await flipKey();
+    await enter("HideoutShrine");
+    expect(flip.isShown.value).toBe(false);
   });
 });

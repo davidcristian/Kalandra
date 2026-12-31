@@ -23,6 +23,9 @@ export const DEFAULT_THRESHOLD_AMOUNT = 1;
 // The price file prices each item in Divine Orbs, so a Divine Orb needs no price of its own
 const CURRENCY_NAMES = { chaos: "Chaos Orb", exalted: "Exalted Orb" } as const;
 
+/** From this share of a Divine Orb on, `autoCurrency()` writes a value as one. */
+const ONE_DIVINE = 0.94;
+
 /** The progress bar's height and its gap to the grid, in cells of a normal tab. */
 const BAR_HEIGHT = 0.45;
 const BAR_GAP = 0.1;
@@ -94,12 +97,22 @@ export function clampThresholdAmount(value: number): number {
   return Math.max(0, value);
 }
 
-/** Returns the threshold in Divine Orbs from the unit prices of the price file, or null when it has no price. */
+/** Returns the lowest amount that is written as `amount` over the stash. An item with that price is not below the threshold. */
+function lowestWrittenAs(amount: number, currency: ThresholdCurrency): number {
+  if (currency === "div" && amount === 1) return ONE_DIVINE;
+  if (amount < 0.1) return amount;
+  return amount - (amount > 10 ? 0.5 : 0.05);
+}
+
+/** Returns the value below which an item is trash, in Divine Orbs, or null when the price file has no price for it. */
 export function thresholdInDivine(
   threshold: TrashThreshold,
   unitPrice: (name: string) => number | undefined,
 ): number | null {
-  const amount = clampThresholdAmount(threshold.amount);
+  const amount = lowestWrittenAs(
+    clampThresholdAmount(threshold.amount),
+    threshold.currency,
+  );
   if (threshold.currency === "div") return amount;
   const price = unitPrice(CURRENCY_NAMES[threshold.currency]);
   if (price === undefined || !Number.isFinite(price) || price <= 0) return null;

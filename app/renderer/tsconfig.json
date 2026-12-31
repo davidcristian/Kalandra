@@ -19,6 +19,9 @@
     "types": ["vite/client", "node"],
     "lib": ["esnext", "dom", "dom.iterable"]
   },
+  "vueCompilerOptions": {
+    "checkUnknownComponents": true
+  },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",

@@ -1,6 +1,7 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed, watch } from "vue";
 import { AppConfig } from "@/web/Config";
+import { Host } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { isHideout, useClientLog } from "@/web/client-log/client-log";
 import type { ItemPlace } from "@/web/stash-prices/picture-items";
@@ -68,6 +69,12 @@ export const useAppraiser = createGlobalState(() => {
     () => (AppConfig().readClientLog ? area.value : null),
     (entered) => {
       if (entered !== null && isHideout(entered)) reader.enterHideout();
+    },
+  );
+  watch(
+    () => Host.browserLink.value.isConnected,
+    (isConnected) => {
+      if (isConnected) reader.browserConnected();
     },
   );
 

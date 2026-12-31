@@ -88,9 +88,9 @@ hand. The developer index is [docs/dev/index.md](../index.md).
 
 The Docs workflow, `.github/workflows/pages.yml`, deploys the site.
 [architecture.md](../architecture.md#ci) lists which pushes start it and which start the Build
-workflow. To start it by hand: Actions, Docs, Run workflow, with `master` as the branch. Its one
-job runs `npm ci` and `npm run build` in `docs/`, then `actions/configure-pages`,
-`actions/upload-pages-artifact` with `docs/.vitepress/dist`, and `actions/deploy-pages` into the
+workflow. To start it by hand: Actions, Docs, Run workflow, with `master` as the branch. Its `build`
+job runs `npm ci` and `npm run build` in `docs/`, then `actions/upload-pages-artifact` with
+`docs/.vitepress/dist`. Its `deploy` job runs `actions/configure-pages` and `actions/deploy-pages` into the
 `github-pages` environment. One run deploys at a time: a new run waits for the running one, and a
 newer run replaces a run that waits (the `pages` concurrency group), so the newest commit deploys
 last.
@@ -100,8 +100,8 @@ pages a short time later.
 
 ## When it fails
 
-- **`Found dead link`.** Fix the link the message names and push again. The deploy job stops
-  before it uploads anything, so the site keeps the last deployed version.
+- **`Found dead link`.** Fix the link the message names and push again. The build job stops
+  before it uploads anything and the deploy job is skipped, so the site keeps the last deployed version.
 - **`npm ci` reports that `package.json` and `package-lock.json` are not in sync.** A dependency
   in `docs/package.json` changed without its lock file. Run `npm install` in `docs/` and commit
   `package-lock.json` together with `package.json`.

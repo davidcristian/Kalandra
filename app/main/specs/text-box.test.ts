@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Logger } from "../src/RemoteLogger";
 import { HostClipboard } from "../src/shortcuts/HostClipboard";
 import { typeInChat } from "../src/shortcuts/text-box";
@@ -15,16 +15,35 @@ vi.mock("uiohook-napi", async () => {
   return { uIOhook: chat, UiohookKey: Key };
 });
 
-// A new clipboard for each command, because throttle() skips a command within 120 ms of the last
+const PLATFORM = process.platform;
+const overlay = { hasGameFocusFor: () => true };
+
+/** Types a command, with the waits of its platform, and returns once the next one would be typed. */
+async function typeWith(clipboard: HostClipboard, text: string, send: boolean) {
+  const typed = typeInChat(text, send, clipboard, overlay);
+  await vi.runAllTimersAsync();
+  await typed;
+}
+
 async function type(text: string, send: boolean) {
-  await typeInChat(text, send, new HostClipboard(new Logger(new FakeServer())));
+  await typeWith(new HostClipboard(new Logger(new FakeServer())), text, send);
 }
 
 beforeEach(() => {
+  vi.useFakeTimers();
   chat.reset();
 });
 
-describe("typeInChat", () => {
+afterEach(() => {
+  vi.useRealTimers();
+  Object.defineProperty(process, "platform", { value: PLATFORM });
+});
+
+describe.each(["win32", "darwin", "linux"])("typeInChat on %s", (platform) => {
+  beforeEach(() => {
+    Object.defineProperty(process, "platform", { value: platform });
+  });
+
   it("whispers the last whisperer the text after @last and a space", async () => {
     await type("@last Good luck!", true);
     expect(chat.sent).toEqual(["@UltraSkillPlayer Good luck!"]);
@@ -64,7 +83,7 @@ describe("typeInChat", () => {
     clipboard.updateOptions(true);
     chat.stall();
 
-    await typeInChat("hi", true, clipboard);
+    await typeWith(clipboard, "hi", true);
     chat.resume();
 
     expect(chat.sent).toEqual(["hi"]);
@@ -77,7 +96,7 @@ describe("typeInChat", () => {
     clipboard.updateOptions(true);
     chat.stall();
 
-    await typeInChat("#trade WTB", false, clipboard);
+    await typeWith(clipboard, "#trade WTB", false);
     chat.resume();
 
     expect(chat.input).toBe("#trade WTB");
@@ -86,9 +105,8 @@ describe("typeInChat", () => {
   it("drops a command that comes before the last one ends", async () => {
     const clipboard = new HostClipboard(new Logger(new FakeServer()));
 
-    const first = typeInChat("first", true, clipboard);
-    await typeInChat("second", true, clipboard);
-    await first;
+    void typeInChat("first", true, clipboard, overlay);
+    await typeWith(clipboard, "second", true);
 
     expect(chat.sent).toEqual(["first"]);
   });
@@ -98,8 +116,8 @@ describe("typeInChat", () => {
     const clipboard = new HostClipboard(logger);
     chat.clipboardError = new Error("The clipboard is locked");
 
-    await typeInChat("first", true, clipboard);
-    await typeInChat("second", true, clipboard);
+    await typeWith(clipboard, "first", true);
+    await typeWith(clipboard, "second", true);
 
     expect(logger.history).toContain(
       "error [Clipboard] The clipboard is locked",

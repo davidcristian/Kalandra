@@ -7,9 +7,11 @@ component.
 ## Files
 
 - [SettingsWindow.ts](../../../app/main/src/windowing/SettingsWindow.ts): `open()` creates the window, or brings the open
-  one to the front. `pageUrl` is set once the server listens. It keeps the app running when it was the last window, as
+  one to the front. `pageUrl` is set once the server listens, and main adds the key of the run to the requests of the
+  window ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)). It keeps the app running when it was the last window, as
   with `--no-overlay`.
-- [settings-window.ts](../../../app/ipc/settings-window.ts): the end of the page's address, `#settings`, and the path of its
+- [settings-window.ts](../../../app/ipc/settings-window.ts): the end of the page's address, `#settings`, or `#setup` for the
+  [guided setup](guided-setup.md), which the message `open-setup` of the overlay opens, and the path of its
   WebSocket, `/events?settings`.
 - [SettingsPage.vue](../../../app/renderer/src/web/settings/SettingsPage.vue): what `App.vue` shows for that address, in
   place of `OverlayWindow.vue`. It provides the widget manager that `SettingsWindow.vue` needs.

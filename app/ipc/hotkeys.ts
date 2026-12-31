@@ -1,7 +1,14 @@
 import type { ShortcutAction } from "./types";
 
-/** Why main did not register a hotkey: a key name it has no accelerator for, a key the game uses, or a key another program holds. */
-export type HotkeyFailure = "unknown-key" | "game-key" | "taken";
+/**
+ * Why main did not register a hotkey: a key name it has no accelerator for, only modifier keys, a key the game uses, or
+ * a key that another program holds or Electron throws for.
+ */
+export type HotkeyFailure =
+  | "unknown-key"
+  | "only-modifiers"
+  | "game-key"
+  | "taken";
 
 export interface UnregisteredHotkey {
   shortcut: string;

@@ -1,5 +1,6 @@
 import { shallowReactive } from "vue";
 import type { GameFrame } from "@/web/screen-reading/game-frame";
+import type { PixelImage } from "./cell-classifier";
 import { readGridLayout, readGridPlace } from "./grid-lines";
 import {
   RITUAL_PLACES,
@@ -21,7 +22,7 @@ import {
   type Viewport,
 } from "./stash-grid";
 import { findItems, type ItemPlace } from "./picture-items";
-import { findRitualItems } from "./ritual-items";
+import { type ClickedItem, findRitualItems } from "./ritual-items";
 
 /** `quad`, `folder` and `controller` are those of the last tab in a picture. */
 export interface DetectorState extends TabLayout {
@@ -37,6 +38,8 @@ export interface DetectorState extends TabLayout {
   size: GridSize;
   /** The items that the last picture showed, none without one. */
   items: readonly ItemPlace[];
+  /** How often the items were read anew, which forgets their prices. A correction of `items` keeps them. */
+  reads: number;
 }
 
 /** A tab whose items are known without a picture. */
@@ -71,12 +74,21 @@ export function createStashDetector(sources: DetectorSources) {
     ritual: false,
     size: tabSize(false),
     items: [],
+    reads: 0,
   });
   // Where the last picture showed the window of a Ritual, or null when it showed none
   let ritual: RitualPlace | null = null;
+  // The picture that its items are found in again after a click
+  let picture: { image: PixelImage; grid: Grid } | null = null;
+
+  function takeItems(items: readonly ItemPlace[]) {
+    state.items = items;
+    state.reads += 1;
+  }
 
   function placeRitual(found: RitualPlace | null) {
     ritual = found;
+    picture = null;
     state.ritual = found !== null;
     update();
   }
@@ -99,10 +111,19 @@ export function createStashDetector(sources: DetectorSources) {
     const image = frame.read(area);
     const found = readGridPlace(image, RITUAL_PLACES, gridOf, RITUAL_SIZE);
     if (found === null) return false;
-    state.items = findRitualItems(image, gridOf(found));
+    const grid = gridOf(found);
+    takeItems(findRitualItems(image, grid));
     placeRitual(found);
+    picture = { image, grid };
     state.open = true;
     return true;
+  }
+
+  /** Finds the items of a Ritual again in its last picture, with what the clicks showed of them. */
+  function correctRitual(clicked: readonly ClickedItem[]) {
+    if (picture) {
+      state.items = findRitualItems(picture.image, picture.grid, clicked);
+    }
   }
 
   /** Takes the layout and the items of the stash tab that a frame shows, and returns whether it shows one. */
@@ -122,14 +143,17 @@ export function createStashDetector(sources: DetectorSources) {
     const shown = readGridLayout(image, gridOf);
     if (!shown) return false;
     Object.assign(state, shown);
-    state.items = findItems(image, gridOf(shown), tabSize(shown.quad));
+    takeItems(findItems(image, gridOf(shown), tabSize(shown.quad)));
     return true;
   }
 
   /** Places the grid for the current settings and window size, and hides the marks when the feature is off. */
   function update() {
     const view = sources.viewport();
-    if (!(ritual ? sources.ritualOn() : sources.stashOn())) state.open = false;
+    if (!(ritual ? sources.ritualOn() : sources.stashOn())) {
+      state.open = false;
+      picture = null;
+    }
     state.size = ritual ? RITUAL_SIZE : tabSize(state.quad);
     state.grid = ritual
       ? ritualGrid(view, ritual)
@@ -151,7 +175,7 @@ export function createStashDetector(sources: DetectorSources) {
   function showWithoutPicture(isRitual: boolean, tab: KnownTab = NO_TAB) {
     Object.assign(state, tab.layout);
     // A new list each time, which makes the pricers forget the last tab
-    state.items = [...tab.items];
+    takeItems([...tab.items]);
     placeRitual(isRitual ? RITUAL_PLACES[0] : null);
     state.open = true;
     update();
@@ -162,5 +186,13 @@ export function createStashDetector(sources: DetectorSources) {
     if (ritual) placeRitual(null);
   }
 
-  return { state, update, show, showRitual, showWithoutPicture, hide };
+  return {
+    state,
+    update,
+    show,
+    showRitual,
+    correctRitual,
+    showWithoutPicture,
+    hide,
+  };
 }

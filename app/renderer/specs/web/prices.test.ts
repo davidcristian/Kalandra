@@ -106,6 +106,48 @@ describe("the price file reader", () => {
     ).toBeNull();
   });
 
+  it.each([
+    [
+      "a line without its sparkline, so the text is cut in the next line",
+      '"sparkline":null}',
+    ],
+    [
+      "a negative price",
+      '"primaryValue":-5,"detailsId":"x","sparkline":{"totalChange":0,"data":[]}}',
+    ],
+    [
+      "a price that is text",
+      '"primaryValue":"5","detailsId":"x","sparkline":{"totalChange":0,"data":[]}}',
+    ],
+    [
+      "a price that JSON reads as infinity",
+      '"primaryValue":1e999,"detailsId":"x","sparkline":{"totalChange":0,"data":[]}}',
+    ],
+  ])("finds no price in %s, and the other items keep theirs", (_, rest) => {
+    const { findInDatabase } = __testExports;
+    const good =
+      '{"name":"Chaos Orb","primaryValue":0.1,"detailsId":"chaos-orb","sparkline":{"totalChange":0,"data":[]}}';
+    const start = rest.startsWith('"sparkline"')
+      ? '{"name":"Exalted Orb","primaryValue":0.0018,"detailsId":"exalted-orb",'
+      : '{"name":"Exalted Orb",';
+    const database = [
+      {
+        ns: "ITEM",
+        cx: true,
+        url: "currency",
+        lines: `${start}${rest},${good}`,
+      },
+    ];
+
+    expect(
+      findInDatabase(database, { ns: "ITEM", name: "Exalted Orb" }),
+    ).toBeNull();
+    expect(
+      findInDatabase(database, { ns: "ITEM", name: "Chaos Orb" })?.info
+        .primaryValue,
+    ).toBe(0.1);
+  });
+
   it("throws on a file without rates", () => {
     const blob = readText(path.join(SERVICE_FIXTURES, "price_file.json"));
 

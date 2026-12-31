@@ -8,7 +8,12 @@ import {
 import { FakeServer } from "./fake-server";
 
 const PLATFORM = process.platform;
-const LINE = { text: "1x Chaos Orb", top: 4, bottom: 16 };
+const PLACE = { left: 2, right: 90, top: 4, bottom: 16 };
+const LINE = {
+  text: "Orb",
+  ...PLACE,
+  words: [{ text: "Orb", ...PLACE }],
+};
 const IMAGE = "cG5n";
 
 function onPlatform(platform: NodeJS.Platform) {
@@ -115,6 +120,20 @@ describe("TextReader", () => {
     expect(processes).toMatchObject({ started: 1, running: 0 });
   });
 
+  it("starts the process at the first image when nothing needs it sooner", async () => {
+    const { reader, processes, ask } = createReader();
+    reader.update(false, "en");
+    reader.update(true, "de", false);
+    expect(processes).toMatchObject({ started: 1, running: 0 });
+
+    expect(await ask(1)).toEqual([{ id: 1, result: { lines: [LINE] } }]);
+    expect(processes).toMatchObject({ started: 2, running: 1 });
+    expect(processes.language).toBe("de");
+    reader.update(true, "de", false);
+    await ask(2);
+    expect(processes).toMatchObject({ started: 2, running: 1 });
+  });
+
   it("starts another process for another language", async () => {
     const { reader, processes, ask } = createReader();
     reader.update(true, "ru");
@@ -130,7 +149,7 @@ describe("TextReader", () => {
     reader.update(false, "en");
 
     expect(await answer).toEqual([
-      { id: 1, result: { error: "the Expedition prices are off" } },
+      { id: 1, result: { error: "no setting that reads text is on" } },
     ]);
     expect(logger.lines).toEqual([]);
   });
@@ -139,7 +158,7 @@ describe("TextReader", () => {
     const { reader, processes, ask } = createReader();
     reader.update(false, "en");
     expect(await ask(1)).toEqual([
-      { id: 1, result: { error: "the Expedition prices are off" } },
+      { id: 1, result: { error: "no setting that reads text is on" } },
     ]);
 
     reader.update(true, "en");

@@ -8,6 +8,7 @@ import { init } from "@/web/i18n";
 import { Host } from "@/web/background/IPC";
 import { libraryDefaultWithModOptions } from "@/web/library/saved-mod-options";
 import type { WidgetMenu } from "@/web/overlay/widgets";
+import { settingsDraft } from "@/web/settings/draft";
 import General from "@/web/settings/general.vue";
 
 type Page = ComponentPublicInstance & {
@@ -74,6 +75,32 @@ it("has the settings of the game together, and changes whether the main button b
   expect(page.showOpenWidgets).toBe(false);
   page.showOpenWidgets = true;
   expect(AppConfig().widgets).toMatchObject([{ alwaysShow: true }, {}]);
+});
+
+it("shows a theme and a font at once, and puts the old ones back without Save", async () => {
+  await renderPage();
+  const live = AppConfig();
+  settingsDraft.open(live);
+  const config = present(settingsDraft.copy.value);
+  let page: Page | undefined;
+  const app = createSSRApp(General, { config }).use(plugin);
+  app.mixin({
+    created(this: ComponentPublicInstance) {
+      if ("showOpenWidgets" in this) page = this as Page;
+    },
+  });
+  const html = await renderToString(app);
+
+  expect(html).toContain("Color theme");
+  expect(html).toContain("Midnight");
+  expect(html).toContain("Exo 2");
+  Object.assign(present(page), { theme: "midnight", fontFamily: "exo2" });
+  const chosen = { theme: "midnight", fontFamily: "exo2" };
+  expect(config).toMatchObject(chosen);
+  expect(live).toMatchObject(chosen);
+
+  settingsDraft.close(live);
+  expect(live).toMatchObject({ theme: "slate", fontFamily: "fontin" });
 });
 
 it.each([

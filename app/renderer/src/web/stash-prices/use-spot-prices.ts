@@ -1,9 +1,8 @@
 import { createGlobalState } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import type { CursorArea } from "@ipc/screen-reading";
-import { parseClipboard } from "@/parser";
 import { useViewport } from "@/web/screen-reading/viewport";
-import type { ItemPlace } from "./picture-items";
+import { sizeOfText } from "./item-size";
 import { GRID_CELL } from "./stash-grid";
 import { usePicturePricer } from "./use-picture-pricer";
 import { useStashDetector } from "./use-stash-detector";
@@ -16,12 +15,6 @@ interface Spot {
   text: string | null;
   /** Whether it replaces an earlier click on the same item. */
   isAgain: boolean;
-}
-
-function sizeOf(text: string): Pick<ItemPlace, "w" | "h"> {
-  const item = parseClipboard(text);
-  const { w = 1, h = 1 } = item.isOk() ? item.value.info : {};
-  return { w, h };
 }
 
 /** Returns the items that the user clicked in the pricing mode where no picture shows them, each at the place of its click. */
@@ -99,7 +92,7 @@ export const useSpotPrices = createGlobalState(() => {
       } else if (text === null) {
         remove(id);
       } else {
-        const { w, h } = sizeOf(text);
+        const { w, h } = sizeOfText(text) ?? { w: 1, h: 1 };
         const isKnown = replace(
           id,
           (old) =>

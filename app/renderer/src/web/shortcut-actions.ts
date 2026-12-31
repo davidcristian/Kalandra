@@ -7,8 +7,8 @@ import type { StashSearchWidget } from "./stash-search/widget";
 import { entrySearchText } from "./stash-search/presets";
 import type { ItemCheckWidget } from "./item-check/widget";
 import type { LibraryWidget } from "./library/widget";
-import { READ_SCREEN_TARGET } from "@ipc/screen-reading";
-import { overlayPrices } from "./screen-reading/price-overlay";
+import { READ_EXCHANGE_TARGET, READ_SCREEN_TARGET } from "@ipc/screen-reading";
+import { isFlipOn, overlayPrices } from "./screen-reading/price-overlay";
 import { offersItemImport } from "./item-check/item-import";
 
 function widgetOfType<T extends widget.Widget | undefined>(
@@ -113,6 +113,14 @@ export function hotkeyActions(config: Config): HotkeyActions {
       config.screenReading.key,
       "read-screen",
       { type: "trigger-event", target: READ_SCREEN_TARGET },
+      true,
+    );
+  }
+  if (isFlipOn(config)) {
+    add(
+      config.screenReading.flipKey,
+      "read-exchange",
+      { type: "trigger-event", target: READ_EXCHANGE_TARGET },
       true,
     );
   }

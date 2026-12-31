@@ -20,7 +20,7 @@ exchanges and fetches (`pathofexile-trade.ts`, `pathofexile-bulk.ts`) and the pr
 icons are the exception, described under Consequences. Reason: network access to other hosts belongs to the main
 process ([ADR-0004](ADR-0004-process-boundary.md)).
 
-**2. `HttpProxy` forwards only to the hosts in `PROXY_HOSTS`.** A request for any other host is closed with no response.
+**2. `HttpProxy` forwards only to the hosts in `PROXY_HOSTS`, and only to the path of each.** A request for any other host is closed with no response. A request for another path than the entry's (`/api/trade2/` on a trade site, `/api/trade/` on `pathofexile2.com`, `/prices/` on Kalandra's host), also through `..` or an encoded slash, or with another method than `GET` and `POST`, gets 403 and a `warn [proxy]` line: with the session's cookies, any other address of a trade site is a page of the user's account.
 Before forwarding, it removes the `sec-*`, `host`, `origin`, `content-length`, `cookie` and `x-kalandra-proxy` request
 headers and sends the User-Agent of decision 7. Each entry also marks whether the host is an
 official trade site: only those get the default session's cookies, which hold the sign-in of the built-in browser, and
@@ -67,15 +67,15 @@ minutes, far fewer than the one request per 5 seconds that each limiter set allo
 rules. A click starts one load and no second one while it runs, so the rest of the rate is the speed of the user's
 own clicks.
 
-**7. The User-Agent names what sends a request**, but for one through the browser extension, which names itself in a header. It is Electron's own, with `kalandra-queue` in place of the app's name for the searches and fetches of the
+**7. The User-Agent names what sends a request**, but for one through the browser extension, which names itself in a header. It is Electron's own, with `kalandra-appraiser` in place of the app's name for the searches and fetches of the
 [appraiser](../modules/appraiser.md), and `kalandra-main` for every other request and the built-in browser (`user-agent.ts` in
 `app/main/src/`). The page names the sender in the `x-kalandra-proxy` header, by the third argument of `Host.proxy`. Reason: Grinding Gear Games can
-block the searches that no click started and leave the others. A new feature that searches without a key press or a click for each item sends as the queue.
+block the searches that no click started and leave the others. A new feature that searches without a key press or a click for each item sends as the appraiser.
 
 ## Consequences
 
 - Cloudflare accepts a passed bot check only with the User-Agent that passed it. The built-in browser sends the one
-  of `kalandra-main`, so a check passed there counts for the price check, and may not count for the queue.
+  of `kalandra-main`, so a check passed there counts for the price check, and may not count for the appraiser.
 - Search, exchange and fetch results are cached for 300 seconds (`CACHE_TTL` in
   `app/renderer/src/web/price-check/trade/Cache.ts`), so the same query repeated within that time sends no new request.
 - A change that sends the league, stat or item list requests more often than decision 6 lists updates that decision

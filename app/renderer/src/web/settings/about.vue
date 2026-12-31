@@ -38,6 +38,9 @@
         {{ info.actionText }}
       </button>
     </div>
+    <ui-checkbox class="mt-4" v-model="showCredits">{{
+      t("settings.show_credits")
+    }}</ui-checkbox>
     <div class="text-center mt-auto py-8">
       <ul class="flex gap-4">
         <li>
@@ -68,6 +71,8 @@ import { defineComponent, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { DateTime } from "luxon";
+import UiCheckbox from "@/web/ui/UiCheckbox.vue";
+import { configModelValue, configProp } from "./utils";
 
 function checkForUpdates() {
   Host.sendEvent({
@@ -93,8 +98,10 @@ function fmtTime(millis: number) {
 
 export default defineComponent({
   name: "settings.about",
+  components: { UiCheckbox },
   inheritAttrs: false,
-  setup() {
+  props: configProp(),
+  setup(props) {
     const { t } = useI18n();
 
     const info = computed(() => {
@@ -151,6 +158,7 @@ export default defineComponent({
     return {
       t,
       info,
+      showCredits: configModelValue(() => props.config, "showCredits"),
       version: Host.version,
     };
   },

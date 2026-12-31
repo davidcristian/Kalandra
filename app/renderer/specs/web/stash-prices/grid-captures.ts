@@ -8,7 +8,11 @@ import {
   stashGrid,
   type TabLayout,
 } from "@/web/stash-prices/stash-grid";
-import { ritualGrid, type RitualPlace } from "@/web/stash-prices/ritual-grid";
+import {
+  RITUAL_PLACES,
+  ritualGrid,
+  type RitualPlace,
+} from "@/web/stash-prices/ritual-grid";
 
 // Crops of the maintainer's stash grid from 2560 x 1440 screenshots, scaled down to a window height of 1125.
 const VIEW = { width: 2000, height: 1125, dpr: 1 };
@@ -161,5 +165,18 @@ export function realRitual(shown: "keyboard" | "controller" | "no-tribute"): {
         top: grid.top - cropTop,
       };
     },
+  };
+}
+
+/**
+ * Returns the left part of the Favours window of a Ritual in a 5120 x 1440 screenshot, with a shield whose art covers the
+ * ornament in its bottom right corner, and the window's grid in it.
+ */
+export function realRitualShield(): { image: PixelImage; grid: Grid } {
+  const view = { width: 5120, height: 1440, dpr: 1 };
+  const grid = ritualGrid(view, RITUAL_PLACES[0]);
+  return {
+    image: readRgbPng("ritual-shield-1440.png"),
+    grid: { ...grid, left: grid.left - 1677, top: grid.top - 344 },
   };
 }

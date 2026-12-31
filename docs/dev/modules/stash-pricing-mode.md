@@ -2,7 +2,7 @@
 
 **Purpose.** The user prices the items of any stash tab with a click each
 ([ADR-0012](../adr/ADR-0012-background-trade-searches.md)). The items come from the hotkey's one picture and their text from the game, so the tab
-needs no name, no account and no listing on the trade site. The Price overlay page (`settings-price-overlay.vue`) shows **Use alternative Stash /
+needs no name, no account and no listing on the trade site. The Appraiser Overlay page (`settings-price-overlay.vue`) shows **Use alternative Stash /
 Expedition price checking** checked and disabled, since no other way is left. Only Windows has the picture.
 
 ## The items in the picture (`picture-items.ts`)
@@ -31,15 +31,36 @@ Expedition price checking** checked and disabled, since no other way is left. On
 - `showRitual()` of the detector looks for this window with `readGridPlace()`, which
   counts lines as for a tab, but returns null when 20% of the lines between the cells show, not 35%: at 1680 x 1050 and
   2560 x 1080, only about 40% of them show in a quad tab of the controller layout. It has 12 x 10 cells of a normal
-  tab's size, at one place with mouse and keyboard and at another with a controller, both from 2000 x 1124 screenshots. On a wider screen it is tried from the left and from the middle, which no screenshot
-  has confirmed.
+  tab's size, at one place with mouse and keyboard and at another with a controller, both from 2000 x 1124 screenshots. On a wider screen it is tried from the left and from the middle. A 5120 x 1440
+  screenshot has it from the middle with mouse and keyboard, and none has confirmed the other places there.
 - The key looks for it outside towns and hideouts, after the Expedition rewards and before the stash.
-- The game draws an ornament in the top left and the bottom right corner of each item larger than one cell. `findRitualItems()`
-  (`ritual-items.ts`) compares those parts of each cell with `ORNAMENTS`, whatever their brightness, so it also works for the
-  items that the game dims, since they cost more tribute than the player has, and with HDR on. The first corner had a likeness of 0.95 or
-  more on 12 items in four screenshots, and 0.45 or less in their other cells. The size is the one whose last cell is most like the second.
-- The other items, such as those of one cell, come from `itemsIn()`, as in a tab. The frame of the selected item hides its
-  background near the corners, so an unclear cell is read again further inside.
+- `findRitualItems()` (`ritual-items.ts`) divides the used cells into items: `divideCells()` (`divide-cells.ts`) tries every
+  way to do so and returns the one with the least cost. Each used cell is in exactly one place, so no two places overlap.
+  Two on the same first cell would have the same `itemId()`, and a click would count only in the smaller one.
+- `createPlaceCost()` (`place-cost.ts`) gives the cost of a place. It is higher when art crosses the outline, when no art crosses a line
+  through the place, when the art is not in the middle or missing, and when the backgrounds differ. No sign is enough alone: one in five
+  lines through real items has no art on it, such as in a thin weapon.
+- The game draws an ornament in the top left and the bottom right corner of an item, which lowers the cost. `cornerLikeness()`
+  (`corner-marks.ts`) compares them whatever their brightness, so it also works for items that the game dims, since they cost more
+  tribute than the player has, and with HDR on. Art can cover an ornament, so one alone counts too. Three of the real windows had none.
+- A deferred item has a gold frame along the inside of its cells, a stack size and a badge, which can hide all of its background.
+  `findFramedItems()` (`framed-items.ts`) finds these first, by that frame and the dark gap around it, which also gives their size.
+  Only items of one cell were in a screenshot; the larger ones in the tests are drawn. The frames are brighter than the lines, so
+  `onTheLines()` leaves out their color here. The lines have a paler gold in some windows (`isFrameColor()`).
+- The gray frame of a deferred item that costs too much tribute is not looked for. Such an item can show no background, so a place of
+  one cell needs none. A larger one does, since an item's description over the window has none.
+- The frame of the selected item hides its background near the corners, so an unclear cell is read again further inside.
+- The picture is only the first guess of the items: no sign in it gives the size of all of them. The text that a click copies has the exact size
+  (`sizeOfText()`), so `createRitualClicks()` (`ritual-clicks.ts`) finds the items again after each copy. `findRitualItems()` then gives each
+  clicked item a place of its own size around the clicked cell, also where the picture shows no item, and divides the other cells anew.
+  In 11 real windows and 240 packed at random from their items, one click on any wrong item gave its right place and moved no right one.
+- An item's description over the window hides others. A clicked item there takes cells that the picture shows as empty rather than those of its neighbors, but
+  nothing shows where it starts: in a picture whose description hid eight items, 21 of 32 single clicks gave the right place. With a click on each item, all were right.
+- A click on a cell without a box adds a box of one cell there and copies the item. The box goes when the game copies nothing.
+- A box can get another first cell, and so another `itemId()`. `move()` of the pricer moves the prices, and the correction waits until no other copy
+  is running, whose answer has the id of the old box. `reads` of the detector tells the pricer a new picture from a correction.
+- When the mouse went from one cell to another during a copy in a box of the wrong size, the text can be that of another item, so the box shows a warning sign. In a box of the right size it is
+  priced, but does not count as a sign for the place.
 - `highlightView()` puts the bar and its buttons above the title of the window.
 
 ## A click
@@ -58,7 +79,9 @@ picked the item up, although `ButtonShield` covered the button.
    the game: only a hook on the mouse could stop both.
    For a press of a controller (`at` is set) it first puts the mouse on the item with `CursorMover`, after the game has the focus.
 4. `MAIN->OVERLAY::item-copied` has the text, or null, and the area the cursor was in. `copied()` drops the text when
-   that area is not inside the item, since it can be another item's, and the box shows a warning sign.
+   that area is not inside the item, since it can be another item's, and the box shows a warning sign. After an error in a
+   copy, main logs `error [ItemCopier] Cannot copy an item: <message>`, gives the overlay the focus back, sends null and the
+   corner of the screen as the area, and then copies the next item.
 5. `createPicturePricer()` parses the text and prices it from the price file, or puts it into its search queue. The file loads
    when the items show, and a click waits up to 5 seconds for its first download, so an item in it is never searched.
 
@@ -112,6 +135,6 @@ ends when the game gets the focus back for more than a copy, or when the marks h
 items that wait can then be clicked again. `PricingBoxes.vue` draws the boxes.
 
 **Tests.** `picture-items.test.ts` reads crops of the two screenshots, `ritual-grid.test.ts` those of a Ritual, `picture-pricer.test.ts` prices real item texts with a fake
-search, `use-spot-prices.test.ts` clicks without a picture, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
-click, and `item-copier.test.ts` in main the order of a copy. Whether the game sees the cursor in time needs the game. On 2026-12-23
+search, `ritual-clicks.test.ts` corrects the boxes of a Ritual, `use-spot-prices.test.ts` clicks without a picture, `stash-highlights.test.ts` checks the boxes, the buttons and the end of the mode, `use-screen-reader.test.ts` the messages of a
+click, and `item-copier.test.ts` in main the order of a copy and the copy after one that fails. Whether the game sees the cursor in time needs the game. On 2026-12-23
 the maintainer priced items in the window of a Ritual there.

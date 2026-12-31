@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, nextTick, reactive, watch } from "vue";
+import { createSSRApp, nextTick, reactive, shallowRef, watch } from "vue";
 import { renderToString } from "vue/server-renderer";
 import {
   makeConfigReactive,
   priceCheckWidgetMock,
   setupTests,
 } from "@specs/vitest.setup";
+import { NO_LINK } from "@ipc/browser-link";
 import { CHECK_MS } from "@/web/appraiser/server-switch";
 import type * as UseAppraiser from "@/web/appraiser/use-appraiser";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
@@ -14,7 +15,7 @@ import {
   stashPricesDefault,
   type StashPricesWidget,
 } from "@/web/stash-prices/widget";
-import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
+import { copyOf, FakeTradeSite, SAVED, TOO_COMPLEX } from "./fake-trade-site";
 import { filledTab } from "./filled-tab";
 
 vi.mock("@/web/background/Leagues", async () => {
@@ -100,10 +101,10 @@ describe("the appraiser", () => {
     vi.useRealTimers();
   });
 
-  it("reads the tab once the server allows it, and sends as the queue", async () => {
+  it("reads the tab once the server allows it, and sends as the appraiser", async () => {
     await start();
     expect(site.searches).toHaveLength(1);
-    expect(new Set(site.senders)).toEqual(new Set(["queue"]));
+    expect(new Set(site.senders)).toEqual(new Set(["appraiser"]));
   });
 
   it.each([
@@ -177,6 +178,25 @@ describe("the appraiser", () => {
     const { length } = site.searches;
     await enter("hideoutfelled");
     expect(site.searches.length).toBe(length + 1);
+  });
+
+  it("reads the tab as soon as a browser connects that is signed in to the trade site", async () => {
+    const { Host } = await import("@/web/background/IPC");
+    const { browserLink } = Host;
+    Object.assign(Host, { browserLink: shallowRef(NO_LINK) });
+    site.signedIn = ["browser-appraiser"];
+    site.refusal = TOO_COMPLEX;
+    await start();
+    // The extension looks for Kalandra every 5 seconds
+    await vi.advanceTimersByTimeAsync(5000);
+    const { useStashReader } = await import("@/web/appraiser/use-stash-reader");
+    expect(useStashReader().state.status).toBe("error");
+
+    Host.browserLink.value = { ...NO_LINK, isConnected: true };
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(useStashReader().state).toMatchObject({ status: "waiting" });
+    expect(useStashReader().state.listings).toHaveLength(3);
+    Object.assign(Host, { browserLink });
   });
 
   it("gives the items of the user's tab their prices, and those of another tab none", async () => {

@@ -22,6 +22,13 @@ export class FakeChat {
   // The text in the open box, or null while the box is closed
   input: string | null = null;
   sent: string[] = [];
+  // The time after its Enter at which the box opens, as under Proton
+  openDelay = 0;
+  // Whether the game gets the keys, and those it did not get
+  hasFocus = true;
+  elsewhere: string[] = [];
+  // Each key press with its time
+  pressed: Array<[at: number, keys: string]> = [];
   private cursor = 0;
   private selected = false;
   // The key presses that wait while the game stalls, or null while it handles each one at once
@@ -47,6 +54,10 @@ export class FakeChat {
     this.input = null;
     this.sent = [];
     this.stalled = null;
+    this.openDelay = 0;
+    this.hasFocus = true;
+    this.elsewhere = [];
+    this.pressed = [];
   }
 
   /** Makes the game keep each key press until `resume()`, as a game does while it stalls. */
@@ -58,10 +69,20 @@ export class FakeChat {
   resume() {
     const presses = this.stalled ?? [];
     this.stalled = null;
-    for (const [key, modifiers] of presses) this.keyTap(key, modifiers);
+    for (const [key, modifiers] of presses) this.handle(key, modifiers);
   }
 
   keyTap = (key: KeyName, modifiers: KeyName[] = []) => {
+    const keys = [...modifiers, key].join(" + ");
+    this.pressed.push([Date.now(), keys]);
+    if (!this.hasFocus) {
+      this.elsewhere.push(keys);
+      return;
+    }
+    this.handle(key, modifiers);
+  };
+
+  private handle(key: KeyName, modifiers: KeyName[]) {
     if (this.stalled) {
       this.stalled.push([key, modifiers]);
       return;
@@ -89,7 +110,7 @@ export class FakeChat {
       this.draft = this.input;
       this.input = null;
     }
-  };
+  }
 
   private throwClipboardError() {
     const error = this.clipboardError;
@@ -98,6 +119,16 @@ export class FakeChat {
   }
 
   private open(text: string) {
+    if (this.openDelay > 0) {
+      setTimeout(() => {
+        this.show(text);
+      }, this.openDelay);
+    } else {
+      this.show(text);
+    }
+  }
+
+  private show(text: string) {
     this.input = text;
     this.cursor = text.length;
     this.selected = false;

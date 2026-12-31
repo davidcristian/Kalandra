@@ -15,6 +15,7 @@ import {
   createSSRApp,
 } from "vue";
 import { renderToString } from "vue/server-renderer";
+import { SIGNED_OUT } from "@ipc/account";
 import { present } from "@specs/present";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
 import { AppConfig } from "@/web/Config";
@@ -27,9 +28,12 @@ import StashPrices from "@/web/stash-prices/settings-stash-prices.vue";
 import ExpeditionPrices from "@/web/expedition-prices/settings-expedition-prices.vue";
 import RitualPrices from "@/web/stash-prices/settings-ritual-prices.vue";
 import { stashPricesDefault } from "@/web/stash-prices/widget";
+import { signIn } from "../price-check/sharing/fake-trade-site";
 
 type Shared = ComponentPublicInstance & {
   key: string | null;
+  flipKey: string | null;
+  flipButtons: number[];
   showButton: boolean;
   buttonOnRight: boolean;
 };
@@ -69,7 +73,7 @@ async function render<T>(
   return { html: await renderToString(app), model: present(model) };
 }
 
-describe("the Price overlay page", () => {
+describe("the Appraiser Overlay page", () => {
   it("asks for the league and the account name above its settings", async () => {
     const { html } = await render<Shared>(PriceOverlay, "showButton");
 
@@ -78,14 +82,28 @@ describe("the Price overlay page", () => {
     );
   });
 
+  it("has a hotkey for a currency flip under the one of the prices", async () => {
+    const { html } = await render<Shared>(PriceOverlay, "flipKey");
+
+    expect(html).toMatch(/Show \/ hide prices[\s\S]*Currency flip/);
+  });
+
   it("changes the settings that both features share", async () => {
     const { model } = await render<Shared>(PriceOverlay, "showButton");
     model.key = "F4";
+    model.flipKey = "F8";
+    model.flipButtons = [4, 5];
     model.showButton = true;
     model.buttonOnRight = true;
 
     expect(AppConfig()).toMatchObject({
-      screenReading: { key: "F4", showButton: true, buttonOnRight: true },
+      screenReading: {
+        key: "F4",
+        flipKey: "F8",
+        showButton: true,
+        buttonOnRight: true,
+      },
+      controller: { bindings: { "read-exchange": [4, 5] } },
     });
   });
 });
@@ -317,7 +335,7 @@ describe("the Ritual prices page", () => {
 
 it.each([
   [
-    "Price overlay",
+    "Appraiser Overlay",
     PriceOverlay,
     "showButton",
     /Use alternative/,
@@ -348,7 +366,7 @@ it.each([
     "suggestedPrice",
     "Required for the price",
   ],
-  ["Price overlay", PriceOverlay, "showButton", "Show / hide prices"],
+  ["Appraiser Overlay", PriceOverlay, "showButton", "Show / hide prices"],
 ])(
   "warns about the estimated value on the %s page, and links the issue form with the version",
   async (_, page, field, above) => {
@@ -387,5 +405,16 @@ describe("the Estimated value page", () => {
       priceOverlay: false,
       widgets: [{ suggestedPrice: false }, { enabled: true }],
     });
+  });
+
+  it("says that sharing price checks is coming soon, also to a user who is signed in", async () => {
+    signIn();
+    const { html } = await render<Estimate>(EstimatedValue, "suggestedPrice");
+    Host.account.value = SIGNED_OUT;
+
+    const [above, below] = html.split("Share price checks to improve");
+    expect(below).toContain("Coming soon");
+    expect(below).not.toContain("<button");
+    expect(above.match(/<button/g)).toHaveLength(3);
   });
 });

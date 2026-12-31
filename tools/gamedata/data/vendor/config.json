@@ -304,6 +304,19 @@
                 "Id",
                 "Name"
             ]
+        },
+        {
+            "name": "ArchnemesisMods",
+            "columns": [
+                "Mod",
+                "Name"
+            ]
+        },
+        {
+            "name": "IndexableMonsterMods",
+            "columns": [
+                ""
+            ]
         }
     ]
 }

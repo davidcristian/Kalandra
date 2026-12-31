@@ -2,8 +2,9 @@
 
 import { computed, ref, shallowRef, watch } from "vue";
 import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
-import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
+import { ownFetch } from "@/web/background/own-server";
+import { FROM_PAGE, readPriceSharing } from "./price-sharing-state";
 
 /** The website has another text than the one that the user agreed to. */
 const OTHER_TEXT = 409;
@@ -25,13 +26,7 @@ export function usePriceSharing() {
   async function load(): Promise<void> {
     loads += 1;
     const load = loads;
-    const query = new URLSearchParams({ language: AppConfig().language });
-    const response = await window.fetch(
-      `${PRICE_SHARING_ROUTE}?${query.toString()}`,
-    );
-    const loaded = response.ok
-      ? ((await response.json()) as PriceSharing | null)
-      : null;
+    const loaded = await readPriceSharing();
     if (load !== loads) return;
     state.value = loaded;
     failed.value = loaded === null;
@@ -51,8 +46,11 @@ export function usePriceSharing() {
     }
   }
 
-  async function change(method: "PUT" | "DELETE", path: string) {
-    const { ok, status } = await window.fetch(path, { method });
+  async function change(method: "PUT" | "DELETE", path: `/${string}`) {
+    const { ok, status } = await ownFetch(path, {
+      method,
+      headers: FROM_PAGE,
+    });
     // It also gets the new text, which the user can then agree to
     await load();
     if (!ok && status !== OTHER_TEXT) failed.value = true;
@@ -102,8 +100,8 @@ export function usePriceSharing() {
         const { isOn, agreement } = state.value;
         if (isOn) await change("DELETE", PRICE_SHARING_ROUTE);
         else {
-          const path = `${PRICE_SHARING_ROUTE}?version=${agreement.version}`;
-          await change("PUT", path);
+          const { version } = agreement;
+          await change("PUT", `${PRICE_SHARING_ROUTE}?version=${version}`);
         }
       });
     },

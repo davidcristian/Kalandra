@@ -17,6 +17,7 @@ export default {
   TALISMAN_TIER: '부적 등급: ',
   GEM_LEVEL: '레벨: ',
   STACK_SIZE: '중첩 개수: ',
+  EXPEDITION_REWARD: 'x ',
   SOCKETS: '홈: ',
   QUALITY: '퀄리티: ',
   PHYSICAL_DAMAGE: '물리 피해: ',

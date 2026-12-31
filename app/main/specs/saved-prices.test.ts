@@ -10,6 +10,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { ACCOUNT_HEADER } from "../../ipc/account";
 import {
   type PriceToSave,
   SAVED_PRICES_ROUTE,
@@ -19,7 +20,11 @@ import {
 } from "../../ipc/saved-prices";
 import { AccountLink } from "../src/account/AccountLink";
 import type { KeyStore } from "../src/account/key-store";
-import { addSavedPriceRoutes, codeOf } from "../src/account/saved-prices";
+import {
+  addSavedPriceRoutes,
+  codeOf,
+  MOST_ITEMS,
+} from "../src/account/saved-prices";
 import { Website } from "../src/account/website";
 import { Logger } from "../src/RemoteLogger";
 import type { HttpRoutes } from "../src/server";
@@ -43,6 +48,7 @@ const UNIQUE: SavedPrice = {
   atLeast: true,
 };
 const ITEM = '["Standard","Rarity: Rare\\nDoom Arch"]';
+const FROM_PAGE: Record<string, string> = { [ACCOUNT_HEADER]: "1" };
 
 /** Stands in for the file with the key. */
 const keys: Pick<KeyStore, "load" | "save" | "remove"> = {
@@ -82,9 +88,10 @@ beforeEach(async () => {
   addSavedPriceRoutes(routes, link, logger);
 });
 
-const send = async (method: string, body?: string) =>
+const send = async (method: string, body?: string, headers = FROM_PAGE) =>
   await fetch(`http://127.0.0.1:${port}${SAVED_PRICES_ROUTE}`, {
     method,
+    headers,
     body,
   });
 const save = async (price: PriceToSave) =>
@@ -142,16 +149,27 @@ describe("the prices of the account", () => {
       5,
       { kind: "unreadable" },
       { kind: "estimate", value: "12", low: 1, high: 1 },
+      { kind: "estimate", value: 12, low: -1, high: 15 },
+      { kind: "estimate", value: 12, low: 9, high: 1e13 },
     ]) {
       site.body = JSON.stringify({ prices: [{ code, price }, { price: BOW }] });
       expect(await find([ITEM])).toEqual([null]);
     }
+    // JSON reads this number as infinity
+    site.body = `{"prices":[{"code":"${code}","price":{"kind":"estimate","value":1e999,"low":1,"high":1}}]}`;
+    expect(await find([ITEM])).toEqual([null]);
     site.body = JSON.stringify({
       prices: [{ code, price: { ...BOW, reliability: "x", other: 1 } }],
     });
     expect(await find([ITEM])).toEqual([
       { kind: "estimate", value: 12, low: 9, high: 15 },
     ]);
+  });
+
+  it("come back for the other items when one entry of the answer is no object", async () => {
+    const entry = { code: codeOf(ITEM), price: BOW };
+    site.body = JSON.stringify({ prices: [null, 5, "x", [entry], entry] });
+    expect(await find([ITEM])).toEqual([BOW]);
   });
 
   it("are none without a sign-in, and nothing is sent", async () => {
@@ -185,14 +203,27 @@ describe("the prices of the account", () => {
   });
 
   it("fail when the website answers something else", async () => {
-    for (const body of ["null", "{}", "<html>"]) {
+    for (const body of ["null", "{}", "<html>secret-text"]) {
       site.body = body;
       expect(await find([ITEM])).toBe(502);
     }
+    expect(logger.history).toContain("the website's answer is not JSON");
+    expect(logger.history).not.toMatch(/html|secret-text/);
   });
 });
 
 describe("the route", () => {
+  it("answers no request without the header of the page", async () => {
+    const question = JSON.stringify({ items: [ITEM], hours: 6 });
+    const price = JSON.stringify({ item: ITEM, price: BOW });
+
+    expect((await send("POST", question, {})).status).toBe(403);
+    expect((await send("PUT", price, {})).status).toBe(403);
+
+    expect(site.requests).toEqual([]);
+    expect((await send("POST", question)).status).toBe(200);
+  });
+
   it("takes only POST and PUT", async () => {
     const response = await send("GET");
     expect([response.status, response.headers.get("allow")]).toEqual([
@@ -201,11 +232,72 @@ describe("the route", () => {
     ]);
   });
 
-  it("answers what is no JSON or too long with an error", async () => {
+  it("answers what is no JSON or too long with a 400, and logs no text of an item", async () => {
     const long = { items: ["x".repeat(8 * 1024 * 1024)], hours: 6 };
-    for (const body of ["", "{", JSON.stringify(long)]) {
-      expect((await send("POST", body)).status).toBe(502);
+    for (const body of ["", '{"items":["Doom Arch', JSON.stringify(long)]) {
+      expect((await send("POST", body)).status).toBe(400);
     }
     expect(site.requests).toEqual([]);
+    expect(logger.history).toContain("the page sent no JSON");
+    expect(logger.history).not.toContain("Doom Arch");
+  });
+
+  it.each([
+    null,
+    [],
+    {},
+    { items: ITEM, hours: 6 },
+    { items: [5], hours: 6 },
+    { items: [[ITEM]], hours: 6 },
+    { items: ["x".repeat(20_001)], hours: 6 },
+    { items: Array.from({ length: MOST_ITEMS + 1 }, () => "x"), hours: 6 },
+    { items: [ITEM] },
+    { items: [ITEM], hours: "6" },
+    { items: [ITEM], hours: { a: 1 } },
+    { items: [ITEM], hours: 0 },
+    { items: [ITEM], hours: -1 },
+    { items: [ITEM], hours: 24.5 },
+  ])(
+    "answers the question %j with a 400, and asks the website nothing",
+    async (question) => {
+      const response = await send("POST", JSON.stringify(question));
+      expect(response.status).toBe(400);
+      expect(site.requests).toEqual([]);
+    },
+  );
+
+  it("takes as many items as a tab can have, for each hour that the website keeps", async () => {
+    const items = Array.from({ length: MOST_ITEMS }, () => "x");
+    expect(await find(items, 24)).toHaveLength(MOST_ITEMS);
+    expect(await find([ITEM], 0.5)).toEqual([null]);
+  });
+
+  it.each([
+    null,
+    {},
+    { item: 5, price: BOW },
+    { price: BOW },
+    { item: ITEM },
+    { item: ITEM, price: null },
+    { item: ITEM, price: { kind: "unreadable" } },
+    { item: ITEM, price: { ...BOW, value: -1 } },
+    { item: ITEM, price: { ...BOW, low: "9" } },
+    { item: "x".repeat(20_001), price: BOW },
+  ])("answers the price %j with a 400, and saves nothing", async (body) => {
+    const response = await send("PUT", JSON.stringify(body));
+    expect(response.status).toBe(400);
+    expect(site.requests).toEqual([]);
+  });
+
+  it("saves only the fields of a price", async () => {
+    const price = { ...BOW, extra: "x".repeat(1000), reliability: "odd" };
+    const body = JSON.stringify({ item: ITEM, price, more: 1 });
+    expect((await send("PUT", body)).status).toBe(204);
+    expect(bodies()).toEqual([
+      {
+        code: codeOf(ITEM),
+        price: { kind: "estimate", value: 12, low: 9, high: 15 },
+      },
+    ]);
   });
 });

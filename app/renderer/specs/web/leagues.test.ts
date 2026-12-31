@@ -86,18 +86,26 @@ describe("useLeagues", () => {
     expect(site.requests).toHaveLength(2);
   });
 
-  it("selects the third league in place of a saved league the site no longer lists", async () => {
+  it("selects the current league in place of a saved league the site no longer lists", async () => {
     await loadWithSaved("Dawn of the Hunt");
 
     expect(AppConfig().leagueId).toBe("Rise of the Abyssal");
   });
 
-  it("selects the first league when the site lists two or fewer", async () => {
-    site.ids = ["Standard", "Hardcore"];
-    await loadWithSaved(undefined);
+  it.each([
+    [["New", "HC New", "Standard", "Hardcore"], "New"],
+    [["Standard", "Hardcore", "New", "HC New"], "New"],
+    [["Standard", "Hardcore"], "Standard"],
+    [["Standard", "Hardcore", "My League (PL12345)"], "Standard"],
+  ])(
+    "selects the current league in a new install: %j",
+    async (ids, expected) => {
+      site.ids = ids;
+      await loadWithSaved(undefined);
 
-    expect(AppConfig().leagueId).toBe("Standard");
-  });
+      expect(AppConfig().leagueId).toBe(expected);
+    },
+  );
 
   it("keeps a saved private league that the site does not list, and reads no prices for it", async () => {
     await loadWithSaved("My League (PL12345)");

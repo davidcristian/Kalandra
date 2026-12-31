@@ -416,7 +416,7 @@ export default defineComponent({
   }
 
   &::placeholder {
-    @apply text-gray-700;
+    @apply text-gray-600;
     font-size: 0.8125rem;
   }
 
@@ -542,7 +542,7 @@ export default defineComponent({
   @apply bg-purple-600 text-purple-100;
 }
 .tag-pseudo {
-  @apply bg-gray-700 text-black;
+  @apply bg-gray-700 text-gray-300;
 }
 
 .tag-added-rune {

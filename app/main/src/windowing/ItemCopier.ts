@@ -1,5 +1,6 @@
 import { screen, type Point } from "electron";
 import type { CursorArea } from "../../../ipc/screen-reading";
+import { type Logger, logRejection } from "../RemoteLogger";
 import type { ServerEvents } from "../server";
 
 /** The time the game gets to see the cursor over the item, once it has the focus. */
@@ -9,8 +10,22 @@ const LOOK_MS = 5;
 /** The first of two moves ends this far from the item's middle, so that the game sees the mouse move on it. */
 const NUDGE_PX = 4;
 
-/** Follows the cursor until `end()`, which returns the area it was in. */
-function followCursor() {
+/** What a copy gives the page. */
+interface Copied {
+  text: string | null;
+  area: CursorArea;
+}
+
+/** Sent after an error. The area is the corner of the screen, where no item is, so the page shows the copy as failed. */
+const FAILED_COPY: Copied = {
+  text: null,
+  area: { left: 0, top: 0, right: 0, bottom: 0 },
+};
+
+/** Follows the cursor during `copy`, and returns its text with the area the cursor was in. */
+async function followCursor(
+  copy: () => Promise<string | null>,
+): Promise<Copied> {
   const { x, y } = screen.getCursorScreenPoint();
   const area: CursorArea = { left: x, top: y, right: x, bottom: y };
   const look = () => {
@@ -21,13 +36,13 @@ function followCursor() {
     area.bottom = Math.max(area.bottom, y);
   };
   const timer = setInterval(look, LOOK_MS);
-  return {
-    end: () => {
-      clearInterval(timer);
-      look();
-      return area;
-    },
-  };
+  try {
+    const text = await copy();
+    look();
+    return { text, area };
+  } finally {
+    clearInterval(timer);
+  }
 }
 
 /** The overlay window, as far as this file uses it. */
@@ -58,10 +73,18 @@ export class ItemCopier {
     /** Presses the copy keys and returns the text, or null for none, whose reason it logs. */
     private readonly copyItemText: () => Promise<string | null>,
     private readonly mouse: Mouse,
+    private readonly logger: Pick<Logger, "write">,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::copy-item", ({ id, at }) => {
       this.last = this.last.then(async () => {
-        await this.copy(id, at);
+        const copied = await this.copy(at).catch((error: unknown) => {
+          logRejection(this.logger, "ItemCopier", "copy an item")(error);
+          return FAILED_COPY;
+        });
+        this.server.sendEventTo("broadcast", {
+          name: "MAIN->OVERLAY::item-copied",
+          payload: { id, ...copied },
+        });
       });
     });
   }
@@ -74,20 +97,17 @@ export class ItemCopier {
     );
   }
 
-  private async copy(id: string, at: Point | null) {
-    let text: string | null = null;
-    const hasFocus = this.overlay.focusGameFor("the copy of an item");
-    const isOnItem = hasFocus && (at === null || (await this.point(at)));
-    const cursor = followCursor();
-    if (isOnItem) {
-      await new Promise((resolve) => setTimeout(resolve, HOVER_MS));
-      text = await this.copyItemText();
+  private async copy(at: Point | null): Promise<Copied> {
+    try {
+      const hasFocus = this.overlay.focusGameFor("the copy of an item");
+      const isOnItem = hasFocus && (at === null || (await this.point(at)));
+      return await followCursor(async () => {
+        if (!isOnItem) return null;
+        await new Promise((resolve) => setTimeout(resolve, HOVER_MS));
+        return await this.copyItemText();
+      });
+    } finally {
+      this.overlay.assertOverlayActive();
     }
-    const area = cursor.end();
-    this.overlay.assertOverlayActive();
-    this.server.sendEventTo("broadcast", {
-      name: "MAIN->OVERLAY::item-copied",
-      payload: { id, text, area },
-    });
   }
 }

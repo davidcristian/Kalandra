@@ -7,6 +7,7 @@ import {
   BowThreeAugments,
   FracturedItem,
   FracturedSpiritAmulet,
+  IncreasedEffectBoots,
   ItemAllTheModifierTypes,
   NewExplicitTypeDefinitions,
   NormalShield,
@@ -91,6 +92,7 @@ describe("parseClipboard on whole items", () => {
     ],
     ["a fractured amulet with four empty modifiers", FracturedSpiritAmulet],
     ["a corrupted bow with three runes", BowThreeAugments],
+    ["boots that increase the effect of their runes", IncreasedEffectBoots],
     ["an unidentified wand", UnidentifiedBase],
     ["an unidentified ring with a tier", UnidentifiedTier],
     ["a normal shield with a note", NormalShield],
@@ -108,6 +110,7 @@ describe("parseClipboard on whole items", () => {
     ],
     ["a fractured amulet with four empty modifiers", FracturedSpiritAmulet],
     ["a corrupted bow with three runes", BowThreeAugments],
+    ["boots that increase the effect of their runes", IncreasedEffectBoots],
     ["an unidentified wand", UnidentifiedBase],
     ["an unidentified ring with a tier", UnidentifiedTier],
     ["a rare waystone", RareMap],
@@ -119,6 +122,7 @@ describe("parseClipboard on whole items", () => {
     ["a bow with a fractured modifier", FracturedItem],
     ["a fractured, corrupted crossbow", ItemAllTheModifierTypes],
     ["a corrupted bow with three runes", BowThreeAugments],
+    ["boots that increase the effect of their runes", IncreasedEffectBoots],
   ])("reads the runes in the sockets of %s", (_item, item) => {
     expect(runes(parse(item))).toEqual(runes(item));
   });

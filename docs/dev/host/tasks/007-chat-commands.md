@@ -1,7 +1,7 @@
 # Chat commands do in the game what the pages say
 
 **Status:** never attempted
-**Needs:** Path of Exile 2 on Windows, and a second player who whispers the character
+**Needs:** Path of Exile 2 on Windows, a second player who whispers the character, and the game on Linux for the last claim
 **Origin:** [docs/chat-commands.md](../../../chat-commands.md)
 **Verified:** 2026-10-26
 
@@ -27,6 +27,8 @@ happens next is the game's behavior. [docs/chat-commands.md](../../../chat-comma
 - `/kick <your character name>` leaves the party.
 - With Restore clipboard on, the clipboard holds the command text after a command, so a game that
   stalls before it pastes still pastes the command, never the text copied before it.
+- On Linux, Kalandra waits 150 ms after the key that opens the chat, so the paste always goes into the
+  chat box, and the chat is closed after a sent command that starts with `/`.
 
 **Do.** [Section 5 of the runbook](../../runbooks/in-game-check.md#5-chat-commands). Type some text
 in the chat box without sending it, close the box with Escape, and press F5. Give `@last ty`,
@@ -48,3 +50,5 @@ History line.
   the code, which only types the text.
 - 2026-10-26: Added the claim that a chat command leaves its text on the clipboard with Restore
   clipboard on, so a game that stalls pastes the command.
+- 2026-12-30: Added the claim about Linux. The author of the fix saw it work on SteamOS with Proton 11,
+  in Exiled Exchange 2.

@@ -1,55 +1,6 @@
 <template>
   <div class="max-w-md p-2">
-    <div class="mb-2" v-if="!leagues.error.value">
-      <div class="flex-1 mb-1">
-        {{ t("league") }}
-        <button
-          class="btn"
-          @click="leagues.load"
-          :disabled="leagues.isLoading.value"
-        >
-          {{ t("Refresh") }}
-        </button>
-      </div>
-      <div v-if="leagues.isLoading.value" class="mb-4">
-        <i class="fas fa-info-circle text-gray-600"></i>
-        {{ t("app.leagues_loading") }}
-      </div>
-      <template v-else-if="leagues.list.value.length">
-        <div class="mb-2 flex flex-col gap-1 items-start whitespace-nowrap">
-          <ui-radio
-            v-for="league of leagues.list.value"
-            :key="league.id"
-            v-model="leagueId"
-            :value="league.id"
-            >{{ league.text }}</ui-radio
-          >
-        </div>
-        <div class="flex gap-x-2 mb-4">
-          <div class="text-gray-500">{{ t("settings.private_league") }}</div>
-          <input
-            v-model="customLeagueId"
-            :placeholder="t('settings.private_league_example')"
-            class="rounded bg-gray-900 px-1 mb-1 flex-1"
-          />
-        </div>
-      </template>
-    </div>
-    <ui-error-box v-else class="mb-4">
-      <template #name>{{ t("app.leagues_failed") }}</template>
-      <p>{{ t("app.leagues_failed_help_alt") }}</p>
-      <template #actions>
-        <button class="btn" @click="leagues.load">{{ t("Retry") }}</button>
-      </template>
-    </ui-error-box>
-    <div class="mb-2">
-      <div class="flex-1 mb-1">{{ t("settings.account_name") }}</div>
-      <input
-        v-model="accountName"
-        placeholder="Name#1234"
-        class="rounded bg-gray-900 px-1 block w-full mb-4 font-poe"
-      />
-    </div>
+    <league-and-account :config="config" />
     <div class="mb-2">
       <div class="flex-1 mb-1">{{ t(":show_seller") }}</div>
       <div class="mb-1 flex">
@@ -154,14 +105,7 @@
     }}</ui-checkbox>
 
     <browser-link-setting :config="config" />
-    <div class="mb-4" :class="{ 'p-2 bg-orange-600 rounded': builtinBrowser }">
-      <ui-checkbox v-model="builtinBrowser">{{
-        t(":enable_browser")
-      }}</ui-checkbox>
-      <div v-if="builtinBrowser" class="mt-1">
-        {{ t(":builtin_browser_warning") }}
-      </div>
-    </div>
+    <built-in-browser-setting :config="config" />
     <div class="border-2 rounded border-gray-700 mb-2">
       <div class="bg-gray-700 p-2 mb-2">{{ t(":warn_expensive") }}</div>
       <ui-checkbox
@@ -194,7 +138,8 @@
         <div class="flex">
           <div class="flex mr-6">
             <input
-              v-model.number="apiLatencySeconds"
+              :value="apiLatencySeconds"
+              @change="setApiLatencySeconds"
               class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
             />
             <span class="ml-2">{{ t("seconds") }}</span>
@@ -211,7 +156,8 @@
         <div class="flex">
           <div class="flex mr-6">
             <input
-              v-model.number="initialDelay"
+              :value="initialDelay"
+              @change="setInitialDelay"
               class="rounded bg-gray-900 px-1 block w-16 mb-1 font-poe text-center"
             />
             <span class="ml-2">{{ t("milliseconds") }}</span>
@@ -228,14 +174,15 @@ import { useI18nNs } from "@/web/i18n";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import UiCheckbox from "@/web/ui/UiCheckbox.vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
-import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import { configModelValue, configProp, requireWidget } from "../settings/utils";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
-import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices.js";
 import UiItemImg from "../ui/UiItemImg.vue";
 import SearchDefaults from "./SearchDefaults.vue";
 import BrowserLinkSetting from "./BrowserLinkSetting.vue";
+import BuiltInBrowserSetting from "./BuiltInBrowserSetting.vue";
+import LeagueAndAccount from "./LeagueAndAccount.vue";
+import { numberSetter } from "../typed-values";
 
 export default defineComponent({
   name: "price_check.name",
@@ -243,10 +190,11 @@ export default defineComponent({
     UiRadio,
     UiCheckbox,
     UiToggle,
-    UiErrorBox,
     UiItemImg,
     SearchDefaults,
     BrowserLinkSetting,
+    BuiltInBrowserSetting,
+    LeagueAndAccount,
   },
   props: configProp(),
   setup(props) {
@@ -254,35 +202,17 @@ export default defineComponent({
       requireWidget<PriceCheckWidget>("price-check", props.config),
     );
 
-    const leagues = useLeagues();
     const { availableCoreCurrencies } = usePoeninja();
     const { t } = useI18nNs("price_check");
 
     return {
       t,
-      leagueId: configModelValue(() => props.config, "leagueId"),
-      customLeagueId: computed<string>({
-        get: () =>
-          !leagues.list.value.some(
-            (league) => league.id === props.config.leagueId,
-          )
-            ? (props.config.leagueId ?? "")
-            : "",
-        set: (value) => {
-          props.config.leagueId = value;
-        },
-      }),
-      accountName: configModelValue(() => props.config, "accountName"),
       showSeller: configModelValue(() => configWidget.value, "showSeller"),
       activateStockFilter: configModelValue(
         () => configWidget.value,
         "activateStockFilter",
       ),
       showCursor: configModelValue(() => configWidget.value, "showCursor"),
-      builtinBrowser: configModelValue(
-        () => configWidget.value,
-        "builtinBrowser",
-      ),
       collapseListings: configModelValue(
         () => configWidget.value,
         "collapseListings",
@@ -318,24 +248,16 @@ export default defineComponent({
           }
         },
       }),
-      apiLatencySeconds: computed<number>({
-        get() {
-          return configWidget.value.apiLatencySeconds;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.apiLatencySeconds = Math.min(
-            Math.max(value, 0.5),
-            10,
-          );
-        },
-      }),
+      apiLatencySeconds: computed(() => configWidget.value.apiLatencySeconds),
+      setApiLatencySeconds: numberSetter(
+        () => configWidget.value,
+        "apiLatencySeconds",
+        { min: 0.5, max: 10 },
+      ),
       defaultAllSelected: configModelValue(
         () => configWidget.value,
         "defaultAllSelected",
       ),
-      leagues,
       availableCoreCurrencies,
       tooltipHover: configModelValue(
         () => configWidget.value,
@@ -349,15 +271,10 @@ export default defineComponent({
         () => configWidget.value,
         "alwaysShowTier",
       ),
-      initialDelay: computed<number>({
-        get() {
-          return configWidget.value.initialDelay;
-        },
-        set(value) {
-          if (typeof value !== "number") return;
-
-          configWidget.value.initialDelay = Math.min(Math.max(value, 5), 400);
-        },
+      initialDelay: computed(() => configWidget.value.initialDelay),
+      setInitialDelay: numberSetter(() => configWidget.value, "initialDelay", {
+        min: 5,
+        max: 400,
       }),
     };
   },

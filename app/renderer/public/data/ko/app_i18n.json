@@ -71,7 +71,6 @@
     "not_mirrored": "복제되지 않은",
     "sanctified": "축성",
     "mod_grade": "등급: {0}",
-    "rarity_magic": "아이템 희귀도: 마법",
     "map_revives": "부활 횟수: {0}",
     "map_pack_size": "몬스터 무리 규모: +{0}%",
     "map_magic_monsters": "몬스터 효율: +{0}%",
@@ -247,7 +246,6 @@
     "gem_level": "젬 레벨",
     "quality": "퀄리티",
     "graph_7d": "최근 일주일",
-    "getting_price": "가격 불러오는 중 {0}",
     "you_have": "가진 갯수",
     "stack": "스택"
   },
@@ -275,7 +273,8 @@
     "restore_clipboard": "클립보드 복사 내용 복구",
     "show_overlay_ready": "오버레이가 PoE 창을 발견하면 알림을 보여줍니다",
     "debug_hotkeys": "모든 키 스트로크 기록",
-    "new_trade_site": "새 거래 사이트에서 검색 (실험적)"
+    "new_trade_site": "새 거래 사이트에서 검색 (실험적)",
+    "show_credits": "세팅 창 아래에 크레딧 표시"
   },
   "price_check": {
     "name": "가격 체크",

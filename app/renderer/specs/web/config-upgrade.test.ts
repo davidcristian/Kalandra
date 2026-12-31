@@ -12,6 +12,7 @@ import { registry } from "@/web/overlay/widget-registry";
 import type { ItemCheckWidget } from "@/web/item-check/widget";
 import type { MapCheckStat } from "@/web/map-check/common";
 import { present } from "@specs/present";
+import { findWidget } from "@/web/settings/utils";
 import type { StashSearchWidget } from "@/web/stash-search/widget";
 import type { ColumnOpts, LibraryWidget } from "@/web/library/widget";
 import type { LibraryWidgetWithModOptions } from "@/web/library/saved-mod-options";
@@ -736,6 +737,7 @@ describe("upgradeConfig", () => {
 
       expect(upgraded.screenReading).toEqual({
         key,
+        flipKey: "F7",
         hideStashNote: false,
         hideRemnantNote: false,
         showButton: true,
@@ -798,6 +800,7 @@ describe("upgradeConfig", () => {
     });
     expect(upgraded.screenReading).toEqual({
       key: "F9",
+      flipKey: "F7",
       hideStashNote: true,
       hideRemnantNote: false,
       showButton: true,
@@ -818,6 +821,82 @@ describe("upgradeConfig", () => {
       expect(upgrade(config).screenReading.showButton).toBe(now);
     },
   );
+
+  it.each<[string, (config: Config) => void, string | null]>([
+    ["F7", () => {}, "F7"],
+    [
+      "none when a chat command has F7",
+      (config) => {
+        config.commands[0].hotkey = "F7";
+      },
+      null,
+    ],
+    [
+      "none when the prices have F7",
+      (config) => {
+        config.screenReading.key = "F7";
+      },
+      null,
+    ],
+    [
+      "none when a widget has F7",
+      (config) => {
+        const itemCheck = findWidget<ItemCheckWidget>("item-check", config);
+        Object.assign(present(itemCheck), { hotkey: "F7" });
+      },
+      null,
+    ],
+    [
+      "F7 beside a key that only contains it",
+      (config) => {
+        config.commands[0].hotkey = "Ctrl + F7";
+      },
+      "F7",
+    ],
+    [
+      "the one it has",
+      (config) => {
+        config.screenReading.flipKey = "F10";
+      },
+      "F10",
+    ],
+  ])(
+    "gives a version 81 config the hotkey of a currency flip: %s",
+    (_, change, flipKey) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 81;
+      Reflect.deleteProperty(config.screenReading, "flipKey");
+      change(config);
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.screenReading.flipKey).toBe(flipKey);
+      expect(upgraded.configVersion).toBe(actual.defaultConfig().configVersion);
+    },
+  );
+
+  it.each([
+    [undefined, false],
+    [true, true],
+  ])(
+    "opens the guided setup once for a version 83 config: %s",
+    (saved, expected) => {
+      const config = asSaved(actual.defaultConfig());
+      config.configVersion = 83;
+      Reflect.deleteProperty(config, "setupShown");
+      if (saved !== undefined) config.setupShown = saved;
+
+      const upgraded = upgrade(config);
+
+      expect(upgraded.setupShown).toBe(expected);
+      expect(upgraded.configVersion).toBe(actual.defaultConfig().configVersion);
+    },
+  );
+
+  it("uses F7 for nothing else in a new config", () => {
+    const text = JSON.stringify(actual.defaultConfig());
+    expect(text.split('"F7"')).toHaveLength(2);
+  });
 
   it("removes the hotkey that searched every gem, with its buttons, from a version 57 config", () => {
     const expected = asSaved(actual.defaultConfig());
@@ -942,6 +1021,32 @@ describe("upgradeConfig", () => {
       const upgraded = upgrade(asSaved(config));
 
       expect(priceCheckOf(upgraded).showItemCheck).toBe(saved ?? false);
+    },
+  );
+
+  it.each([
+    [{}, { theme: "slate", fontFamily: "fontin" }],
+    [
+      { theme: "ember", fontFamily: "exo2" },
+      { theme: "ember", fontFamily: "exo2" },
+    ],
+  ])("keeps the look of a version 84 config with %o", (saved, expected) => {
+    const config = asSaved(actual.defaultConfig());
+    Reflect.deleteProperty(config, "theme");
+    Reflect.deleteProperty(config, "fontFamily");
+    Object.assign(config, saved, { configVersion: 84 });
+
+    expect(upgrade(config)).toMatchObject(expected);
+  });
+
+  it.each([undefined, false])(
+    "shows the credits to a version 80 config, and keeps them at %s",
+    (saved) => {
+      const config = asSaved(actual.defaultConfig());
+      expect(config.showCredits).toBe(true);
+      Object.assign(config, { showCredits: saved, configVersion: 80 });
+
+      expect(upgrade(asSaved(config)).showCredits).toBe(saved ?? true);
     },
   );
 
@@ -1307,6 +1412,18 @@ describe("initConfig", () => {
     },
   );
 
+  it("loads a config with a language without data, a null widget and a padded window title", async () => {
+    const saved = Object.assign(asSaved(actual.defaultConfig()), {
+      language: "th",
+      windowTitle: " Path of Exile 2 ",
+    });
+    Object.assign(saved, { widgets: [null, ...saved.widgets] });
+
+    const { loaded } = await load(saved);
+
+    expect(loaded).toEqual(asSaved(actual.defaultConfig()));
+  });
+
   // The < 4 step, most later ones and the code that runs on every load read the price check
   it.each([...VERSIONS, CURRENT])(
     "adds the default price check widget to a version %i config without one, and logs it",
@@ -1413,19 +1530,42 @@ describe("initConfig", () => {
   });
 
   // defaultConfig() has no map check widget, which the steps below version 7 read
-  it("still stops at a version 2 config without a map check widget", async () => {
+  it("gives a version 2 config without a map check widget an item check without a mark", async () => {
     const config = readSaved(2);
     config.widgets = config.widgets.filter((w) => w.wmType !== "map-check");
 
-    await expect(load(config)).rejects.toThrow(TypeError);
+    const { loaded, warnings } = await load(config);
+
+    expect(warnings).toEqual([
+      "[config] Added the default widgets that the saved config lacks: map-check",
+    ]);
+    expect(marksOf(loaded)).toEqual([]);
+    expect(singleWidgetsNotOnce(loaded)).toEqual([]);
+    expect(configShapeDifferences(loaded, actual.defaultConfig())).toEqual([]);
   });
 
-  // defaultConfig() has no Delve grid widget, which the < 16 step reads
-  it("still stops at a version 15 config without a Delve grid widget", async () => {
-    const config = readSaved(16);
-    config.configVersion = 15;
-    config.widgets = config.widgets.filter((w) => w.wmType !== "delve-grid");
+  // defaultConfig() has no Delve grid widget, which the < 16 step reads and the < 41 step removes
+  it.each([3, 6, 15])(
+    "loads a version %i config without a Delve grid widget as one that has it",
+    async (version) => {
+      const config = readSaved(version === 15 ? 16 : 2);
+      if (version !== 15) runSteps(config, version);
+      config.configVersion = version;
+      const without = asSaved(config);
+      without.widgets = without.widgets.filter(
+        (w) => w.wmType !== "delve-grid",
+      );
+      const withoutIds = ({ widgets, ...rest }: Config) => ({
+        ...rest,
+        widgets: widgets.map((widget) => ({ ...widget, wmId: 0 })),
+      });
 
-    await expect(load(config)).rejects.toThrow(TypeError);
-  });
+      const { loaded, warnings } = await load(without);
+
+      expect(warnings).toEqual([
+        "[config] Added the default widgets that the saved config lacks: delve-grid",
+      ]);
+      expect(withoutIds(loaded)).toEqual(withoutIds(upgrade(config)));
+    },
+  );
 });

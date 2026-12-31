@@ -38,13 +38,15 @@ that a saved config survives every update covers it ([config.md](config.md),
   `injectWidgetManager()` from `overlay/injections.ts`, which throws when nothing provides it. Showing a widget hides
   the `exclusive` widget that is shown, if any. Under the widgets it renders the stash prices layer, which is not a
   widget, while `useStashHighlights().shown` holds ([renderer-stash-prices.md](renderer-stash-prices.md)), and the
-  Expedition prices layer while a panel is priced ([expedition-prices.md](expedition-prices.md)). It sends
+  Expedition prices layer while a panel is priced ([expedition-prices.md](expedition-prices.md)), and the panel of a
+  [currency flip](currency-flip.md). It sends
   `OVERLAY->MAIN::render-state` with `shouldShow` whenever the overlay starts or stops having something to draw, the
   layers included, saves the config when the window loses focus, and starts the background state: `usePoeninja()`,
   `useLeagues().load()` and `useClientLog()`, the shared `createClientLog()` state, whose `handleLines()` reads the
   `MAIN->CLIENT::game-log` lines in order. A line that throws is logged with `console.error` and skipped, and the lines
   after it are still read. `logToMain()` sends the error of the first such line of a run, without the line, which can
-  hold chat text.
+  hold chat text. Each pattern of `client-log-parser.ts` starts at the start of the text, so a game line inside a chat
+  message gives no event.
 - [Widget.vue](../../../app/renderer/src/web/overlay/Widget.vue) is the frame, with the title bar and the "hide", "edit" and
   "delete" buttons. Its props: `config` (a widget with an `anchor`: `pos` such as `tl` or `cc`, and `x` and `y` in
   percent of the screen), `title`, `hideTitleInGame`, `readonly`, `removable`, `hideable` and `inlineEdit`. With `inlineEdit`
@@ -180,7 +182,7 @@ text from a fake host, and nothing for text that is not an item),
 profile), `specs/web/library/itemDiff.test.ts` (`diffItem()`, the prefixes and suffixes a logged Waystone gained
 and lost, and the CSV row they make), `specs/web/library/session.test.ts` (`library/session.ts`, which keeps a
 session inactive until main opens its file), `specs/web/client-log.test.ts` (the player and area levels the XP
-tracker reads, with `FullCampaign.txt`, and a line that fails), `specs/web/xp-formula.test.ts`
+tracker reads, with `FullCampaign.txt`, a game line inside a chat message, and a line that fails), `specs/web/xp-formula.test.ts`
 (`leveling/xp-formula.ts`, the XP tracker's safe zone, multiplier, Over and star, with the examples of the user
 page), `specs/web/map-check-marks.test.ts` (the Map check marks in English and German, before and after a
 conversion), `specs/web/map-check-decisions.test.ts` (the mark each click sets in one profile, the marks that
@@ -188,7 +190,7 @@ have a color, and `removeMark()`, which the x button in Settings calls and which
 profiles), `specs/web/map-check-stats.test.ts` (the rows `prepareMapStats()` lists for a Waystone and a Tablet,
 with their rolls and keys), `specs/web/host-uploads.test.ts` (`Host.importFile()`, which
 the image strip uses to add an image), `specs/web/image-import.test.ts` (`overlay/image-import.ts`, which adds the stored image to the strip, or
-shows the strip's red message when main does not store it), `specs/web/widget-component.test.ts`
+shows the strip's red message when main does not store it), `specs/web/image-strip.client.test.ts` (each strip's button adds to its own strip), `specs/web/widget-component.test.ts`
 (`overlay/widget-component.ts`, which throws for a component without a `widget` option),
 `specs/web/overlay-injections.test.ts` (`injectWidgetManager()` and `injectShowBrowser()`, which return what
 the app provides and throw when nothing does), `specs/web/widget-menu.test.ts` (the widget buttons that `WidgetMenu.vue` draws for a new config, for one with
@@ -199,6 +201,7 @@ widget of, and
 `disableWidget` and `enableWidget`, which add `menu::skip` once and remove every copy),
 `specs/web/settings/hotkey-conflicts.test.ts` (`settings/hotkey-conflicts.ts`, the hotkeys that two actions
 share in the edited config, and the hint of a field for them and for each reason main gives),
+`specs/web/settings/hotkey-recorder.test.ts` (`settings/hotkey-recorder.ts`, the hotkey of the keys that are down, whichever comes up first),
 `specs/web/settings/hotkeys-page.test.ts` (the Hotkeys page, whose one row for the item check key has the
 translated names of Map check and Item info joined by " / ", in English and German, and which has Restore clipboard), `specs/web/stash-search.test.ts` (`stash-search/widget.ts` and `presets.ts`: the search of a
 new Stash search widget and of each preset in English, German and Korean, an edited entry, the hotkey of a preset,

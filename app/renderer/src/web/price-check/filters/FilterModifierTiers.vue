@@ -84,9 +84,9 @@ export default defineComponent({
   @apply border -my-px border-yellow-500 text-yellow-500;
 }
 .tier-3-plus {
-  @apply bg-gray-700 text-black;
+  @apply bg-gray-700 text-gray-300;
 }
 .not-tier-1 {
-  @apply bg-gray-700 text-black border -my-px border-black;
+  @apply bg-gray-700 text-gray-300 border -my-px border-black;
 }
 </style>

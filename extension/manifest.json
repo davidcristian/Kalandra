@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Kalandra",
+  "name": "Kalandra Link for PoE 2",
   "description": "Prices the items in your Path of Exile 2 stash tabs on Kalandra's website.",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAytUeRbwEZIECt1RnD8H2fMZ2h0F8Kw6tNy2pIQW+uZK+KyWohw5+c638D1ue76/qF08qkDz6cIIlxauHyPt0bn1+ix6m0ntHZsi8eCq2BEMt6itTpujtNqDpvicArWCZSYU9+U4TjT+elwKcEVArC3HmROvEvEZZm4sxFqnSXC+Q+t+W4Fy8Pi03MDYIYGcJGDO2vlsfGi4doXdUd7XmAjmFdiEEBbZGP90xJK19RkMYMuvoIG3H/5TeK7pA5EVUNGRPsXnZ5nh97qeDrYQPP3jt1DSNJ84VBn1CjH15+AZ8isvlRwXZ6SzIEmWVWvCasGVlGMrwLoiV9Yu9oRpkGQIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA49Uu9gbz3Hlqd7B3smE6kKycYM7hwZGfYRiwfsMOl30i+LGm2ZroUVvW5lGgXyMkfFvoCxH2TZ1YWC5zwh7+9qRveUmBmVHU8e54JExssFBxSh4iE4Dgcq8WaZIgqglaGlYmgj9uq7Q68yvWq/BtDrqIvtbBqVWXGlgfgggu0VU9WgcMd8OVunb+Z8b1+kidXYltLjKhlFNWpyA0vIFWA6OeN6yDsw7+525rOQ3PsipMYzehcQSB7S+wRXDkpJQF4TwdRbDRy4tryCfXtFAbux0v9+LloTIYhRuuSb7KCJofghif0/Vudw4q/EP/sI8M2M2uT6hKMYzGztl0DFlOuQIDAQAB",
   "minimum_chrome_version": "120",
   "icons": {
     "16": "icons/16.png",
@@ -19,10 +19,7 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://kalandra.ashoal.com/stash*",
-        "https://dev-kalandra.ashoal.com/stash*"
-      ],
+      "matches": ["https://kalandra.ashoal.com/stash*"],
       "js": ["page.js"],
       "run_at": "document_start"
     }

@@ -94,6 +94,31 @@ describe("convertSettings", () => {
     expect(convertSettings(without, 1).overlayAlwaysClose).toBe(false);
   });
 
+  it("returns the settings as the steps alone do, also with a widget that only the other app has, and logs nothing", () => {
+    const text = theirSettings((config) => {
+      const counter = {
+        ...present(config.widgets.find((w) => w.wmId === 90)),
+        wmId: 91,
+        wmType: "counter",
+        wmTitle: "Counter",
+        entries: undefined,
+        formattableText: "{deaths}",
+        variables: [],
+      };
+      config.widgets.push(counter);
+      Object.assign(config, { enableAlphas: true, alphas: ["beta-coe"] });
+    });
+    const saved: Config = JSON.parse(text);
+    const alone = actual.upgradeConfig({
+      ...JSON.parse(text),
+      configVersion: 35,
+    });
+
+    expect(saved.configVersion).toBe(37);
+    expect(convertSettings(text, settingsOf(saved).wmId)).toEqual(alone);
+    expect(Host.sendEvent).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["th", "en"],
     ["ko", "ko"],
@@ -102,6 +127,20 @@ describe("convertSettings", () => {
       config.language = language;
     });
     expect(convertSettings(text, 1).language).toBe(expected);
+  });
+
+  it("repairs a stash search without its searches, so the settings reach main after Save", () => {
+    const text = theirSettings((config) => {
+      const vendor = present(config.widgets.find((w) => w.wmId === 90));
+      delete vendor.entries;
+    });
+    const config = convertSettings(text, 1);
+    const vendor = config.widgets.find((w) => w.wmTitle === "Vendor");
+    expect((vendor as StashSearchWidget).entries).toEqual([]);
+    // The file of Kalandra has no such part, so main needs no copy of it
+    expect(
+      vi.mocked(Host.sendEvent).mock.calls.map(([event]) => event.name),
+    ).toEqual(["CLIENT->MAIN::log-entry"]);
   });
 
   it("gives the Settings window its id, and its old one to the widget that had it", () => {
@@ -138,6 +177,8 @@ describe("useSettingsImport", () => {
     vi.mocked(Host.importSettings).mockResolvedValueOnce(theirSettings());
     const { state, load } = useSettingsImport();
     const { wmId } = settingsOf(actual.AppConfig());
+    const look = { theme: "midnight", fontFamily: "exo2" } as const;
+    Object.assign(actual.AppConfig(), look);
     await load();
 
     const titles = () => actual.AppConfig().widgets.map((w) => w.wmTitle);
@@ -146,6 +187,8 @@ describe("useSettingsImport", () => {
     const copy = present(settingsDraft.copy.value);
     expect(settingsOf(copy).wmId).toBe(wmId);
     expect(copy.autoSaveSettings).toBe(true);
+    expect(copy.setupShown).toBe(true);
+    expect(copy).toMatchObject(look);
     expect(settingsDraft.isImported.value).toBe(true);
 
     saveSettings(copy, () => {});

@@ -106,15 +106,25 @@ export function createPicturePricer({
         return;
       }
       void loading.then(() => {
-        // Another picture or click can have replaced it meanwhile
-        if (state.clicked.get(id) === known)
-          price(id, item.value, league, isAgain);
+        // Another picture or click can have replaced or moved it meanwhile
+        for (const [now, clicked] of state.clicked) {
+          if (clicked === known) price(now, item.value, league, isAgain);
+        }
       }); // The wait ends without a file too
     },
     /** Forgets an item, for another click on it. */
     forget(id: string) {
       const clicked = new Map(state.clicked);
       if (clicked.delete(id)) state.clicked = clicked;
+    },
+    /** Gives each item the id that `newIdOf` returns for it, and forgets it for null. */
+    move(newIdOf: (id: string) => string | null) {
+      state.clicked = new Map(
+        [...state.clicked].flatMap(([id, result]) => {
+          const newId = newIdOf(id);
+          return newId === null ? [] : [[newId, result] as const];
+        }),
+      );
     },
     /** Drops the items that wait for their search, which can then be clicked again. */
     dropQueue() {

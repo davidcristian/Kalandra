@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { priceCheckWidgetMock, setupTests } from "@specs/vitest.setup";
+import { NO_LINK } from "@ipc/browser-link";
 import type { IpcEvent } from "@ipc/types";
 import type * as Common from "@/web/price-check/trade/common";
 import type * as Reader from "@/web/appraiser/stash-reader";
 import type { ReaderSettings } from "@/web/appraiser/reader-settings";
 import type { StashListing } from "@/web/appraiser/stash-listings";
-import { copyOf, FakeTradeSite, SAVED } from "./fake-trade-site";
+import { copyOf, FakeTradeSite, SAVED, TOO_COMPLEX } from "./fake-trade-site";
 
 // In the saved listings, the tab named "5" holds three items and "1 Alchem" two
 const TAB = "5";
@@ -18,6 +19,7 @@ const IN_ALCHEM = SAVED.filter(
 const INTERVAL = 10 * 60_000;
 const RETRY = 30_000;
 const QUICK_MS = 60_000;
+const CONNECTED = { ...NO_LINK, isConnected: true };
 
 function ids(listings: StashListing[]): string[] {
   return listings.map((listing) => listing.id);
@@ -26,6 +28,7 @@ function ids(listings: StashListing[]): string[] {
 describe("the stash tab reader", () => {
   let site: FakeTradeSite;
   let common: typeof Common;
+  let link: { value: typeof NO_LINK };
   let app: {
     settings: ReaderSettings;
     accountName: string;
@@ -43,6 +46,7 @@ describe("the stash tab reader", () => {
     site = new FakeTradeSite();
     const { Host } = await import("@/web/background/IPC");
     vi.mocked(Host.proxy).mockImplementation(site.proxy);
+    link = Host.browserLink;
     mainLog = [];
     vi.mocked(Host.sendEvent).mockImplementation((event: IpcEvent) => {
       if (event.name === "CLIENT->MAIN::log-entry") {
@@ -57,6 +61,7 @@ describe("the stash tab reader", () => {
         enabled: true,
         tabName: TAB,
         intervalMinutes: 10,
+        searchPace: 40,
         searchBudget: 400,
         maxItems: 0,
       },
@@ -74,6 +79,7 @@ describe("the stash tab reader", () => {
 
   afterEach(() => {
     reader.stop();
+    link.value = NO_LINK;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -117,12 +123,12 @@ describe("the stash tab reader", () => {
     ]);
   });
 
-  it("sends its search and fetches as the queue", async () => {
+  it("sends its search and fetches as the appraiser", async () => {
     await checkNow(60_000);
 
     expect(site.searches.length).toBeGreaterThan(0);
     expect(site.fetches.length).toBeGreaterThan(0);
-    expect(new Set(site.senders)).toEqual(new Set(["queue"]));
+    expect(new Set(site.senders)).toEqual(new Set(["appraiser"]));
   });
 
   it("names each tab that holds a listing once, in the order of the search", async () => {
@@ -499,6 +505,20 @@ describe("the stash tab reader", () => {
     expect(reader.state.status).toBe("rate-limited");
   });
 
+  it("names the status when the trade site's error has no text", async () => {
+    site.failure = { status: 400, body: '{"error":{"code":2}}' };
+
+    await checkNow();
+
+    expect(reader.state).toMatchObject({
+      status: "error",
+      error: "The trade site request failed (status 400).",
+    });
+    expect(mainLog).toEqual([
+      "warn [appraiser] The stash tab check failed: The trade site request failed (status 400).",
+    ]);
+  });
+
   it("sends a repeated error to main's log once, and again after a check that worked", async () => {
     site.failure = { status: 503, body: "<html></html>" };
 
@@ -517,6 +537,86 @@ describe("the stash tab reader", () => {
     expect(reader.state.error).toMatch(/status 503/);
   });
 
+  describe("when the trade site answers only with a sign-in", () => {
+    /** Runs what the connection of a browser starts. */
+    async function connect() {
+      link.value = CONNECTED;
+      reader.browserConnected();
+      await vi.advanceTimersByTimeAsync(20_000);
+    }
+
+    beforeEach(() => {
+      site.signedIn = ["browser-appraiser"];
+      site.refusal = TOO_COMPLEX;
+    });
+
+    it("reads the tab through the browser that is connected at the first check", async () => {
+      link.value = CONNECTED;
+      await checkNow(20_000);
+
+      expect(reader.state).toMatchObject({ status: "waiting", error: null });
+      expect(ids(reader.state.listings)).toEqual(IN_TAB);
+      expect(site.senders.slice(0, 2)).toEqual([
+        "appraiser",
+        "browser-appraiser",
+      ]);
+    });
+
+    it.each([
+      ["a query that is too complex", TOO_COMPLEX],
+      ["an unauthorized request", { status: 401, body: '{"error":{}}' }],
+    ])(
+      "checks again at once when a browser connects after %s",
+      async (_, refusal) => {
+        site.refusal = refusal;
+        await checkNow();
+        expect(reader.state.status).toBe("error");
+
+        await connect();
+        expect(reader.state).toMatchObject({ status: "waiting", error: null });
+        expect(ids(reader.state.listings)).toEqual(IN_TAB);
+      },
+    );
+
+    it("checks no second time for a browser that is not signed in either", async () => {
+      site.signedIn = [];
+      await checkNow();
+      await connect();
+      expect(reader.state.status).toBe("error");
+      expect(site.senders.at(-1)).toBe("browser-appraiser");
+      const { length } = site.senders;
+
+      link.value = NO_LINK;
+      await connect();
+      expect(site.senders).toHaveLength(length);
+    });
+
+    it("sends nothing for a browser that connects after a check that worked, or that failed for another reason", async () => {
+      site.signedIn = null;
+      await checkNow();
+      const { length } = site.senders;
+      await connect();
+      expect(site.senders).toHaveLength(length);
+
+      link.value = NO_LINK;
+      site.failure = { status: 503, body: "<html></html>" };
+      await checkNow();
+      await connect();
+      expect(site.senders).toHaveLength(length + 1);
+    });
+
+    it("sends nothing for a browser that connects after it was turned off", async () => {
+      await checkNow();
+      app.settings.enabled = false;
+      reader.refresh();
+      const { length } = site.senders;
+
+      await connect();
+      expect(site.senders).toHaveLength(length);
+      expect(reader.state).toMatchObject({ status: "off", nextCheckAt: null });
+    });
+  });
+
   it.each([
     [403, 1],
     [429, 0],
@@ -532,6 +632,21 @@ describe("the stash tab reader", () => {
       expect(queueBlocks.value).toBe(blocks);
     },
   );
+
+  it("counts no block for a search that main did not forward", async () => {
+    const { queueBlocks } = await import("@/web/appraiser/queue-block");
+    site.failure = {
+      status: 403,
+      body: "",
+      headers: { "x-kalandra-not-sent": "refused" },
+    };
+    await checkNow();
+
+    expect(reader.state.error).toBe(
+      "The trade site request failed (status 403).",
+    );
+    expect(queueBlocks.value).toBe(0);
+  });
 
   it("ends the check with a fetch error and keeps the listings it read", async () => {
     site.afterFetch = () => {

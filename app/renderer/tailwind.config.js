@@ -11,7 +11,8 @@ module.exports = {
       black: "#000",
       white: "#fff",
 
-      fire: "#c80000",
+      // src/assets/themes.css sets fire and gray for each theme
+      fire: "rgb(var(--fire) / <alpha-value>)",
       // cold: "#4584c2",
       cold: "#5aadff",
       // cold: "#234465",
@@ -23,15 +24,15 @@ module.exports = {
       unique: "#af6025",
 
       gray: {
-        100: "#f7fafc",
-        200: "#edf2f7",
-        300: "#e2e8f0",
-        400: "#cbd5e0",
-        500: "#a0aec0",
-        600: "#718096",
-        700: "#4a5568",
-        800: "#2d3748",
-        900: "#1a202c",
+        100: "rgb(var(--gray-100) / <alpha-value>)",
+        200: "rgb(var(--gray-200) / <alpha-value>)",
+        300: "rgb(var(--gray-300) / <alpha-value>)",
+        400: "rgb(var(--gray-400) / <alpha-value>)",
+        500: "rgb(var(--gray-500) / <alpha-value>)",
+        600: "rgb(var(--gray-600) / <alpha-value>)",
+        700: "rgb(var(--gray-700) / <alpha-value>)",
+        800: "rgb(var(--gray-800) / <alpha-value>)",
+        900: "rgb(var(--gray-900) / <alpha-value>)",
       },
       red: {
         100: "#fff5f5",

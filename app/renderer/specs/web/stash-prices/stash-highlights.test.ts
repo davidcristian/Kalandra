@@ -222,8 +222,8 @@ describe("the highlights over the stash", () => {
   });
 
   it.each([
-    [{ amount: 1, currency: "chaos" }, 0.1173],
-    [{ amount: 2, currency: "exalted" }, 0.003692],
+    [{ amount: 1, currency: "chaos" }, 0.95 * 0.1173],
+    [{ amount: 2, currency: "exalted" }, 1.95 * 0.001846],
   ] as const)(
     "converts the threshold %o with the price file",
     async (trashThreshold, divine) => {
@@ -242,11 +242,11 @@ describe("the highlights over the stash", () => {
       [],
     );
     await loadPrices(priceFile());
-    expect(threshold.value).toBeCloseTo(CHAOS_PRICE, 9);
+    expect(threshold.value).toBeCloseTo(0.95 * CHAOS_PRICE, 9);
 
     await loadPrices(priceFile(0.125));
 
-    expect(threshold.value).toBeCloseTo(0.125, 9);
+    expect(threshold.value).toBeCloseTo(0.95 * 0.125, 9);
   });
 
   it("needs no price file for a threshold in Divine Orbs", async () => {
@@ -255,7 +255,28 @@ describe("the highlights over the stash", () => {
       [],
     );
 
-    expect(threshold.value).toBe(0.5);
+    expect(threshold.value).toBe(0.45);
+  });
+
+  it("marks no stack trash that shows the threshold as its price", async () => {
+    // 6 Vaal Orbs were worth 0.97 Chaos Orbs on 2026-12-31
+    const values = [0.97, 0.94].map((chaos) => chaos * CHAOS_PRICE);
+    const { view } = await setup({}, [
+      [0, 0, 1, 1, priced(values[0])],
+      [1, 0, 1, 1, priced(values[1])],
+    ]);
+    await loadPrices(priceFile());
+    const { suggestedPriceText } = await import(
+      "@/web/price-check/trade/suggested-price"
+    );
+    const texts = values.map(
+      (price) => suggestedPriceText({ price, low: price, high: price }).price,
+    );
+    expect(texts).toEqual(["1 c", "60 ex"]);
+    expect(view.value.marks.map(({ kind }) => kind)).toEqual([
+      "valuable",
+      "trash",
+    ]);
   });
 
   it("marks no item trash when the price file has no Chaos Orb price", async () => {

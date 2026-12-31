@@ -21,9 +21,16 @@ service runs a cycle at once, which sends up to 277 requests to poe.ninja
 | `web` | `nginx`, the stable line on Alpine | serves the `prices` volume read only under `/prices/` with `services/prices/nginx.conf`, and publishes port 8080 on the host's loopback interface only |
 | `tunnel` (profile `tunnel`) | `cloudflare/cloudflared` | connects out to Cloudflare Tunnel with `TUNNEL_TOKEN`, so the machine opens no port to the internet |
 
-`nginx.conf` sends every file as `application/json`, compresses files of 1024 bytes or more with gzip, adds
-`Cache-Control: public, max-age=300` and returns 404 for a name that starts with a dot and for any path outside
-`/prices/`. It writes no access log, because a line in it has the address of a user of the app.
+`nginx.conf` sends a `.json` file as `application/json` and any other file as `application/octet-stream`, compresses
+JSON of 1024 bytes or more with gzip, adds `Cache-Control: public, max-age=300` and returns 404 for a name that starts
+with a dot and for any path outside `/prices/`. Every answer has `X-Content-Type-Options: nosniff` and
+`Content-Security-Policy: default-src 'none'; sandbox`, so a browser does not show one as a page. nginx writes no
+access log, because a line in it has the address of a user of the app. It follows no link in the `prices` volume
+(`disable_symlinks`), so the price service cannot make it send another file.
+
+Each container has a read-only file system, no capability, `no-new-privileges` and a limit on its memory and its
+tasks, and `web` runs as the image's user `nginx` (101) with `/var/cache/nginx` and `/run` in memory.
+`services/prices/tests/test_compose.py` fails for any other right, port or key in `compose.yaml`.
 
 The health check of `prices` fails when `/srv/prices/index.json` is missing or older than 7500 seconds (two hours
 and five minutes). It runs every 5 minutes, and failures in the first 10 minutes do not count. After three failed
@@ -53,11 +60,23 @@ From `services/prices/`, in a checkout of the commit to deploy:
 docker compose --profile tunnel up -d --build
 ```
 
-`--build` rebuilds the `prices` image. The build copies only `price_service/`, and `namespaceMap.json` and
-`en/items.ndjson` from `app/renderer/public/data/`, into the Python image. `Dockerfile.dockerignore` excludes every other
-path from the build context. So a change to one of them reaches the service only through this command. The `prices` and
-`history` volumes keep their files across rebuilds, and `web` serves the last cycle's files while the new container runs
-its first cycle.
+`--build` rebuilds the `prices` image, which has only `price_service/`, and `namespaceMap.json` and `en/items.ndjson`
+from `app/renderer/public/data/` (`Dockerfile.dockerignore` excludes every other path). So a change to one of them
+reaches the service only through this command. The `prices` and `history` volumes keep their files across rebuilds, and
+`web` serves the last cycle's files while the new container runs its first cycle.
+
+When `nginx.conf` changed and the part for `web` in `compose.yaml` did not, this command leaves `web` running with the
+old file. Then also run `docker compose up -d --no-deps --force-recreate web`, which starts no cycle.
+
+### After a change of the containers' rights
+
+nginx no longer starts as root, so `nginx.conf` and `switches/` must be readable by every user of the machine
+(`chmod 644`, and `755` for the folder). Before the deploy, try the new `web` beside the running one:
+`docker compose run --rm -d --no-deps --name web-try web`, then
+`docker exec web-try wget -q -O - http://127.0.0.1/prices/index.json` must print the file, and `docker stop web-try`.
+Compare `docker stats --no-stream` of `prices` with its `mem_limit` first: a limit that is too low restarts it in a
+loop, and each start sends a cycle to poe.ninja. After the deploy, run every step of [Check it](#check-it). If one
+fails, deploy the commit before.
 
 ### Update an image
 
@@ -92,9 +111,9 @@ the same version. To move to a new version:
 4. From anywhere, `curl -s https://kalandra.ashoal.com/prices/index.json` shows the same `generatedAt`, or the one
    before it for up to five minutes, the cache lifetime.
 5. `curl -s -D - -o /dev/null https://kalandra.ashoal.com/prices/index.json` prints the response headers:
-   `cache-control: public, max-age=300`, and Cloudflare's `cf-cache-status` reads `HIT` or `MISS`. `DYNAMIC` means
-   Cloudflare does not cache the file: check the cache rule from setup step 3.
-
+   `cache-control: public, max-age=300`, `x-content-type-options: nosniff`, `content-security-policy: default-src
+   'none'; sandbox`, and Cloudflare's `cf-cache-status` reads `HIT` or `MISS`. `DYNAMIC` means Cloudflare does not cache
+   the file: check the cache rule from setup step 3. `/prices/none.json`, a 404, has the second and third header too.
 6. After the first cycle, `docker compose exec prices sh -c 'ls /srv/history/*'` lists one `<UTC time>.json.gz` per
    league, and one more after each cycle. `docker compose logs prices` has the line
    `INFO history folder: /srv/history` from the start of the service.
@@ -115,9 +134,6 @@ curl -s https://kalandra.ashoal.com/prices/switches.json
 It needs no restart. A missing file, or anything but `true`, means off. An app looks every 10 minutes, and Cloudflare keeps
 the file for 5, so each running app has stopped after at most 15 minutes. To skip Cloudflare's 5, purge that address in its
 cache settings. An app that cannot reach the server stops after 30 to 31 minutes.
-
-The first deploy with this folder needs only `docker compose --profile tunnel up -d web`, which leaves `prices` running, so no
-cycle starts.
 
 ## Back up the history
 
@@ -229,7 +245,6 @@ So a fixed file reaches an app in use at its next load, with no action on the ap
 ## Stop it
 
 `docker compose --profile tunnel down` stops and removes the three containers and their network, and keeps the
-`prices` and `history` volumes. Cloudflare serves its cached copies for at most five more minutes. After that, until the next `up`,
-every load of a price file fails: an app that already loaded prices keeps them, and an app that starts or changes
-league shows no prices. Never add `-v`: it also deletes both volumes, and the
-history cannot be built again.
+`prices` and `history` volumes. Cloudflare serves its cached copies for at most five more minutes. After that, until the
+next `up`, every load of a price file fails: an app that already loaded prices keeps them, and an app that starts or
+changes league shows no prices. Never add `-v`: it also deletes both volumes, and the history cannot be built again.

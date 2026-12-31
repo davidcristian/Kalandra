@@ -63,6 +63,34 @@ describe("readTradeData", () => {
     await expect(reading).rejects.toHaveProperty("status", 429);
   });
 
+  it.each([
+    [{}],
+    [{ code: 3 }],
+    [{ message: "" }],
+    [{ message: null }],
+    [{ message: { text: "Rate limit exceeded" } }],
+    [["Rate limit exceeded"]],
+    ["Rate limit exceeded"],
+    [""],
+    [true],
+    [false],
+    [0],
+  ])("names the status for the error %j, which has no text", async (error) => {
+    const reading = readTradeData(json({ error, result: ["a"] }));
+
+    await expect(reading).rejects.toBeInstanceOf(TradeResponseError);
+    await expect(reading).rejects.toThrow(
+      /^The trade site request failed \(status 200\)\.$/,
+    );
+    await expect(reading).rejects.toHaveProperty("status", 200);
+  });
+
+  it("returns the data beside an error of null", async () => {
+    const data = { error: null, result: ["a"] };
+
+    expect(await readTradeData(json(data))).toEqual(data);
+  });
+
   it("says where to sign in when the site asks for it", async () => {
     const reading = readTradeData(
       json({ error: { code: 8, message: "Unauthorized" } }, 401),
@@ -138,5 +166,37 @@ describe("a trade site request answered with a web page", () => {
     await tradeData.load(true);
 
     expect(tradeData.error.value).toContain("(status 503)");
+  });
+});
+
+describe("a trade site request answered with an error without a text", () => {
+  const FAILED = "The trade site request failed (status 400).";
+
+  beforeEach(() => {
+    setupTests();
+    vi.mocked(Host.proxy).mockImplementation(async () =>
+      json({ error: { code: 2 } }, 400),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the status as the league list error", async () => {
+    const leagues = useLeagues();
+
+    await leagues.load();
+
+    expect(leagues.error.value).toBe(FAILED);
+  });
+
+  it("keeps the status as the trade data error", async () => {
+    const tradeData = useTradeData();
+
+    await tradeData.load(true);
+
+    expect(tradeData.error.value).toBe(FAILED);
   });
 });

@@ -14,7 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import { shallowRef, computed } from "vue";
+import { shallowRef, watch } from "vue";
+import { ownImage } from "@/web/background/own-server";
 
 const props = defineProps<{
   src: string;
@@ -22,15 +23,27 @@ const props = defineProps<{
 }>();
 
 const isHovered = shallowRef(false);
-const resolvedSrc = computed(() => {
-  if (props.src.includes("://")) {
-    return props.src;
-  } else {
-    return props.src.length < 32
-      ? `${import.meta.env.BASE_URL}images/${props.src}`
-      : `/uploads/${props.src}`;
-  }
-});
+const resolvedSrc = shallowRef<string>();
+
+async function addressOf(src: string): Promise<string> {
+  if (src.includes("://")) return src;
+  return src.length < 32
+    ? `${import.meta.env.BASE_URL}images/${src}`
+    : await ownImage(src);
+}
+
+watch(
+  () => props.src,
+  async (src, _, onCleanup) => {
+    let isCurrent = true;
+    onCleanup(() => {
+      isCurrent = false;
+    });
+    const address = await addressOf(src);
+    if (isCurrent) resolvedSrc.value = address;
+  },
+  { immediate: true },
+);
 </script>
 
 <style lang="postcss" module>

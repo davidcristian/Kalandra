@@ -1,3 +1,6 @@
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
 import { autoUpdater } from "electron-updater";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IpcEvent } from "../../ipc/types";
@@ -10,7 +13,11 @@ const check = vi.hoisted(() => ({
   emitsError: true,
   finds: true,
   installs: 0,
+  numbers: [] as string[],
+  userData: "",
 }));
+
+vi.mock("electron", () => ({ app: { getPath: () => check.userData } }));
 
 // A check finds version 9.9.9 and, with autoDownload on, downloads it, as electron-updater does.
 // With check.finds false it finds no update. With check.failure set, it emits the error and then
@@ -19,9 +26,13 @@ vi.mock("electron-updater", async () => {
   const { EventEmitter } = await import("node:events");
   class FakeAutoUpdater extends EventEmitter {
     autoDownload = true;
+    stagingUserIdPromise = { value: Promise.resolve("a number of its own") };
 
     async checkForUpdates() {
       this.emit("checking-for-update");
+      void this.stagingUserIdPromise.value.then((number) =>
+        check.numbers.push(number),
+      );
       if (check.failure) {
         if (check.emitsError) {
           this.emit("error", check.failure, String(check.failure.stack));
@@ -68,9 +79,12 @@ beforeEach(() => {
   check.emitsError = true;
   check.finds = true;
   check.installs = 0;
+  check.numbers = [];
+  check.userData = fs.mkdtempSync(path.join(os.tmpdir(), "kalandra-updater-"));
 });
 
 afterEach(() => {
+  fs.rmSync(check.userData, { recursive: true, force: true });
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });
@@ -103,6 +117,30 @@ describe("AppUpdater", () => {
       state: "update-downloaded",
       version: "9.9.9",
     });
+  });
+
+  it("sends no number of this copy with the first check, and deletes the stored one", async () => {
+    const stored = path.join(check.userData, ".updaterId");
+    fs.writeFileSync(stored, "a number of its own");
+    createUpdater("win32");
+    await vi.waitFor(() => {
+      expect(fs.existsSync(stored)).toBe(false);
+    });
+    expect(check.numbers).toEqual(["00000000-0000-0000-0000-000000000000"]);
+  });
+
+  it("logs a stored number that it cannot delete, and checks for updates", async () => {
+    fs.mkdirSync(path.join(check.userData, ".updaterId"));
+    const server = new FakeServer();
+    const logger = new Logger(server);
+    const updater = new AppUpdater(server, logger, "win32");
+    await vi.waitFor(() => {
+      expect(loggedLines(logger)).toHaveLength(1);
+    });
+    expect(loggedLines(logger)[0]).toMatch(
+      /^error \[AppUpdater\] Cannot delete the stored update number: /,
+    );
+    expect(updater.info.state).toBe("update-downloaded");
   });
 
   it("checks again every 16 hours", () => {

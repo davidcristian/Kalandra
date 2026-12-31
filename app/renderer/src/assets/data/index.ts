@@ -2,7 +2,6 @@ import fnv1a from "@sindresorhus/fnv1a";
 import type {
   BaseType,
   DropEntry,
-  AugmentDataByTradeId,
   Stat,
   StatOrGroup,
   TranslationDict,
@@ -31,7 +30,6 @@ export let ITEM_DROP: DropEntry[];
 export let CLIENT_STRINGS: TranslationDict;
 export let CLIENT_STRINGS_REF: TranslationDict;
 export let APP_PATRONS: Array<{ from: string; months: number; style: number }>;
-export let AUGMENT_DATA_BY_TRADE_ID: AugmentDataByTradeId;
 
 export let GROUPED_AUGMENTS: AugmentGroup<BaseType> = {
   Rune: {
@@ -264,8 +262,6 @@ export function loadUltraLateItems() {
     augment: r.augment?.filter((s) => s.tradeId),
   }));
 
-  AUGMENT_DATA_BY_TRADE_ID = augmentsToLookupTradeId(augmentList);
-
   GROUPED_AUGMENTS = groupAugments(augmentList);
 
   // Catalysts
@@ -298,31 +294,6 @@ export function loadUltraLateItems() {
     attribute_catalyst: [CLIENT_STRINGS.ATTRIBUTE_TAG],
     minion_catalyst: [CLIENT_STRINGS.MINION_TAG],
   };
-}
-
-function augmentsToLookupTradeId(
-  augmentList: BaseType[],
-): AugmentDataByTradeId {
-  const augmentDataByAugment: AugmentDataByTradeId = {};
-
-  for (const augment of augmentList) {
-    if (!augment.augment) continue;
-    for (const augmentStat of augment.augment) {
-      const { categories, string: text, values, tradeId } = augmentStat;
-      if (!tradeId) continue;
-      (augmentDataByAugment[tradeId[0]] ??= []).push({
-        refName: augment.refName,
-        augment: augment.name,
-        baseStat: text,
-        values,
-        id: tradeId[0],
-        categories,
-        icon: augment.icon,
-      });
-    }
-  }
-
-  return augmentDataByAugment;
 }
 
 function groupAugments(augmentList: BaseType[]): AugmentGroup<BaseType> {

@@ -154,6 +154,11 @@ function isBestArmourMana(filter: StatFilter, item: ParsedItem): boolean {
   );
 }
 
+/** Searches Spirit from the item's roll up: skills reserve fixed amounts, so an item with a point less sells for much less. */
+function searchWholeSpirit({ statRef, roll }: StatFilter): void {
+  if (statRef === SPIRIT && roll) roll.min = roll.default.min = roll.value;
+}
+
 /** Returns true for a magic jewel, whose one or two modifiers are all that sets its price. */
 function isMagicJewel(item: ParsedItem): boolean {
   return (
@@ -188,34 +193,13 @@ function isMagicCraftingBase(filters: StatFilter[], item: ParsedItem) {
   );
 }
 
-/** Limits the search to magic items, also when a hidden filter of a low item level is there. */
-function enableMagicRarity(filters: StatFilter[]): void {
-  const magic = magicRarityFilter();
-  const hidden = filters.find(({ statRef }) => statRef === magic.statRef);
-  if (hidden) Object.assign(hidden, { disabled: false, hidden: undefined });
-  else filters.push(magic);
-}
-
-/** Returns a filter that limits the search to magic items. */
-export function magicRarityFilter(): StatFilter {
-  return {
-    tradeId: ["item.rarity_magic"],
-    text: "Rarity: Magic",
-    statRef: "Rarity: Magic",
-    disabled: false,
-    tag: FilterTag.Pseudo,
-    sources: [],
-  };
-}
-
 /**
- * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base, and
- * searches the magic base among magic items only. Of two kinds of stats on a rare item that builds do not use together,
- * only the better one turns on. Item rarity on a rare item turns on for its base too. Turns on every shown modifier of a
- * magic jewel and every bonus of a rare waystone. A rare item that then has no filter on would be searched among all of
- * its kind, so its modifiers of the best tier turn on.
- * An attribute of the best tier turns on for a rare ring, and the total Mana for rare boots, gloves and body armours with
- * Energy Shield.
+ * Turns on each shown filter of the stats that set most of the price of a rare item or a magic crafting base. Of two
+ * kinds of stats on a rare item that builds do not use together, only the better one turns on. Item rarity on a rare
+ * item turns on for its base too. Turns on every shown modifier of a magic jewel and every bonus of a rare waystone. A
+ * rare item that then has no filter on would be searched among all of its kind, so its modifiers of the best tier turn
+ * on. An attribute of the best tier turns on for a rare ring, and the total Mana for rare boots, gloves and body armours
+ * with Energy Shield.
  */
 export function enableValuableFilters(
   filters: StatFilter[],
@@ -231,7 +215,6 @@ export function enableValuableFilters(
   if (item.isVeiled || (item.rarity !== ItemRarity.Rare && !isCraftingBase)) {
     return;
   }
-  if (isCraftingBase) enableMagicRarity(filters);
   const valuable = filters.filter((filter) => isValuable(filter, item));
   const leftOut = isCraftingBase ? [] : mismatchedStats(valuable);
   for (const filter of filters) {
@@ -243,13 +226,11 @@ export function enableValuableFilters(
     ) {
       filter.disabled = false;
     }
-    // Skills reserve fixed amounts of Spirit, so an item with a point less sells for much less
-    if (filter.statRef === SPIRIT && filter.roll) {
-      filter.roll.min = filter.roll.default.min = filter.roll.value;
-    }
+    searchWholeSpirit(filter);
   }
   // The skill that a wand or staff grants names its base and says nothing about its modifiers
   if (
+    !isCraftingBase &&
     filters.every(({ disabled, tag }) => disabled || tag === FilterTag.Skill)
   ) {
     for (const filter of filters) {
@@ -259,6 +240,28 @@ export function enableValuableFilters(
   // After the check above, since an attribute alone says too little about a ring
   for (const filter of filters) {
     if (isBestRingAttribute(filter, item)) filter.disabled = false;
+  }
+}
+
+/**
+ * Turns on, in the Base item tab of a magic item, the modifiers that `enableValuableFilters` turned on in its Pseudo tab.
+ * Not those of a jewel: its search on that tab turns on every modifier.
+ */
+export function enableValuableOfBase(
+  baseItem: StatFilter[],
+  pseudo: StatFilter[],
+  item: ParsedItem,
+): void {
+  if (item.rarity !== ItemRarity.Magic || isMagicJewel(item)) return;
+  const valuable = new Set(
+    pseudo
+      .filter((filter) => !filter.disabled && isValuable(filter, item))
+      .map(({ statRef }) => statRef),
+  );
+  for (const filter of baseItem) {
+    if (!isShownExplicit(filter) || !valuable.has(filter.statRef)) continue;
+    filter.disabled = false;
+    searchWholeSpirit(filter);
   }
 }
 

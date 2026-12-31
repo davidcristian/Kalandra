@@ -1,6 +1,16 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { present } from "@specs/present";
 import { setupTests } from "@specs/vitest.setup";
-import { CLIENT_STRINGS, init, ITEM_BY_REF, loadForLang } from "@/assets/data";
+import {
+  CLIENT_STRINGS,
+  GEM_NS_NAMES,
+  init,
+  ITEM_BY_REF,
+  ITEM_BY_TRANSLATED,
+  ITEM_NS_NAMES,
+  loadForLang,
+  UNIQUE_NS_NAMES,
+} from "@/assets/data";
 import type { DbQuery } from "@/web/background/Prices";
 import {
   parseReward,
@@ -66,6 +76,8 @@ describe("rewardValue", () => {
 
   it.each([
     ["3x Divine Orb", { value: 3, each: false }],
+    ["1,500x Divine Orb", { value: 1500, each: false }],
+    ["1.5x Divine Orb", { value: 1, each: true }],
     ["DIX Divine Orb", { value: 1, each: true }],
     ["Redbeak", { value: 4, each: false }],
     ["1x Chaos Orb", null],
@@ -86,6 +98,7 @@ describe("priceText", () => {
     ({ "Chaos Orb": 0.04, "Exalted Orb": 0.004 })[name];
 
   it.each([
+    [1500, "1500 div"],
     [60, "60 div"],
     [0.95, "1 div"],
     [0.945, "24 c"],
@@ -116,7 +129,51 @@ describe("a reward in each language of the app", () => {
     "Uncut Skill Gem (Level 19)",
   ];
 
-  it.each(["de", "fr", "es", "pt", "ru", "ja", "ko", "cmn-Hant", "en"])(
+  const LANGUAGES = [
+    "de",
+    "fr",
+    "es",
+    "pt",
+    "ru",
+    "ja",
+    "ko",
+    "cmn-Hant",
+    "en",
+  ];
+
+  it.each(LANGUAGES)("keeps its name and quantity: %s", async (language) => {
+    await loadForLang(language);
+    const names = [ITEM_NS_NAMES, UNIQUE_NS_NAMES, GEM_NS_NAMES].flatMap(
+      (namesOf) => [...namesOf()],
+    );
+    const format = CLIENT_STRINGS.EXPEDITION_REWARD;
+    const wrong = names.flatMap((name) => {
+      // The same name in a row without a quantity
+      const { name: expected, level } = parseReward(name, "{1}");
+      return Object.entries({
+        "1": 1,
+        "3": 3,
+        "12": 12,
+        "1,000": 1000,
+        "1.000": 1000,
+        "1 000": 1000,
+        "1000": 1000,
+      }).flatMap(([written, quantity]) => {
+        const line = format.replace("{0}", written).replace("{1}", name);
+        const read = parseReward(line, format);
+        const isRight =
+          read.quantity === quantity &&
+          read.name === expected &&
+          read.level === level;
+        return isRight ? [] : [{ line, read }];
+      });
+    });
+
+    expect(names.length).toBeGreaterThan(4000);
+    expect(wrong).toEqual([]);
+  });
+
+  it.each(LANGUAGES)(
     "is found by the text that the game writes: %s",
     async (language) => {
       // One after another in one run, as when the user changes the language
@@ -137,6 +194,93 @@ describe("a reward in each language of the app", () => {
       expect(found).toEqual(REWARDS.map((name) => ({ quantity: 3, name })));
     },
   );
+
+  /** Returns the names with a colon, such as those of Zarokh's keys, and the query of each. */
+  function namesWithColon() {
+    return (["ITEM", "UNIQUE"] as const).flatMap((ns) => {
+      const namesOf = ns === "ITEM" ? ITEM_NS_NAMES : UNIQUE_NS_NAMES;
+      const names = [...new Set(namesOf())];
+      return names
+        .filter((name) => name.normalize("NFKC").includes(":"))
+        .map((name) => {
+          const { refName, unique } = present(
+            ITEM_BY_TRANSLATED(ns, name)?.[0],
+          );
+          const variant = unique && { variant: unique.base };
+          return { name, query: { ns, name: refName, ...variant } };
+        });
+    });
+  }
+
+  it.each(LANGUAGES)("is no gem for its colon: %s", async (language) => {
+    await loadForLang(language);
+    const format = CLIENT_STRINGS.EXPEDITION_REWARD;
+    const names = namesWithColon();
+    const read = (line: string) => {
+      const reward = parseReward(line, format);
+      return [reward.quantity, rewardQuery(gameDataIndex(), reward)];
+    };
+
+    expect(names.length).toBeGreaterThanOrEqual(5);
+    for (const { name, query } of names) {
+      const line = format.replace("{0}", "3").replace("{1}", name);
+      expect(read(line), line).toEqual([3, query]);
+      expect(read(name), name).toEqual([null, query]);
+    }
+  });
+
+  it.each(LANGUAGES)(
+    "with a colon and a wrong letter is itself or none: %s",
+    async (language) => {
+      await loadForLang(language);
+      const index = gameDataIndex();
+      const others = namesWithColon().flatMap(({ name, query }) =>
+        [...name].flatMap((_, at) => {
+          if (at % 3 !== 0) return [];
+          const line = `${name.slice(0, at)}e${name.slice(at + 1)}`;
+          const found = rewardQuery(index, parseReward(line, "{1}"));
+          return found && found.name !== query.name ? [{ line, found }] : [];
+        }),
+      );
+
+      expect(others).toEqual([]);
+    },
+  );
+
+  it("takes no sign before a colon for the level of an item", async () => {
+    await loadForLang("cmn-Hant");
+    const queries = ["1", "?"].map((sign) =>
+      rewardQuery(
+        gameDataIndex(),
+        parseReward(`1x 澤洛克的寶庫鑰${sign}：時空之物`, "{0}x {1}"),
+      ),
+    );
+
+    const query = { ns: "ITEM", name: "Zarokh's Reliquary Key: Temporalis" };
+    expect(queries).toEqual([query, query]);
+  });
+
+  // As the game's own texts write 5,000 or 65,000 in each language
+  it.each([
+    ["de", "1.000"],
+    ["fr", "1 000"],
+    ["es", "1000"],
+    ["pt", "1.000"],
+    ["ru", "1 000"],
+    ["ja", "1,000"],
+    ["ko", "1,000"],
+    ["cmn-Hant", "1,000"],
+    ["en", "1,000"],
+  ])("has the value of a thousand in %s", async (language, thousand) => {
+    await loadForLang(language);
+    const name = ITEM_BY_REF("ITEM", "Divine Orb")?.[0].name ?? "";
+    const format = CLIENT_STRINGS.EXPEDITION_REWARD;
+    const line = format.replace("{0}", thousand).replace("{1}", name);
+
+    expect(
+      rewardValue(gameDataIndex(), parseReward(line, format), () => 0.004),
+    ).toEqual({ value: 4, each: false });
+  });
 
   it("has no price when two items have its name, as two runes in Korean", async () => {
     await loadForLang("ko");

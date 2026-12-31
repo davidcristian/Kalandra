@@ -63,21 +63,21 @@ class FakeFileWriter {
 
 class FakeGameCapture {
   enabled = false;
-  windowTitle = "";
 
-  update(enabled: boolean, windowTitle: string) {
+  update(enabled: boolean) {
     this.enabled = enabled;
-    this.windowTitle = windowTitle;
   }
 }
 
 class FakeTextReader {
   enabled = false;
   language = "";
+  startsNow = false;
 
-  update(enabled: boolean, language: string) {
+  update(enabled: boolean, language: string, startsNow = enabled) {
     this.enabled = enabled;
     this.language = language;
+    this.startsNow = startsNow;
   }
 }
 
@@ -137,7 +137,13 @@ const SWITCHES: Record<Switch, (services: Services) => boolean> = {
   stashCapture: (services) =>
     services.gameCapture.enabled && !services.textReader.enabled,
   expeditionPrices: (services) =>
-    services.gameCapture.enabled && services.textReader.enabled,
+    services.gameCapture.enabled &&
+    services.textReader.enabled &&
+    services.textReader.startsNow,
+  currencyFlip: (services) =>
+    services.gameCapture.enabled &&
+    services.textReader.enabled &&
+    !services.textReader.startsNow,
   browserLink: (services) => services.browserLink.isOn,
 };
 
@@ -165,7 +171,6 @@ describe("passHostConfig", () => {
 
     expect(sent.overlay.overlayKey).toBe("Alt + Q");
     expect(sent.overlay.windowTitle).toBe("Path of Exile 2");
-    expect(sent.gameCapture.windowTitle).toBe("Path of Exile 2");
     expect(sent.textReader.language).toBe("ko");
     expect(sent.shortcuts.actions).toEqual(CONFIG.shortcuts);
     expect(sent.shortcuts.delay).toBe(120);

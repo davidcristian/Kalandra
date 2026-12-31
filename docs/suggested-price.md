@@ -15,7 +15,7 @@ Settings, **Estimated value** page, and click **Save** if it shows. While it is 
 once for a normal, magic or rare item, as it does for a unique, so the line has listings to work from. The two toggles
 under **Perform an auto search, when pressing** on the **Price check** page still turn that search off.
 
-The [price overlay](/settings#price-overlay) needs the estimated value to price items in your stash, Expeditions and Rituals.
+The [price overlay](/settings#appraiser-overlay) needs the estimated value to price items in your stash, Expeditions and Rituals.
 Unchecking the estimated value turns the price overlay off too, and it cannot go on again without it.
 
 For a rare item, it also turns on the filters of the stats that set most of an item's price, at any tier: skill
@@ -39,12 +39,22 @@ items of the same base that have that fractured modifier and as many empty modif
 listings. Click **Pseudo**, then **Search**, to compare it as any other rare item. [Stash prices](/stash-prices) search such an item the same way.
 
 A magic item with a high item level or a modifier of tier 1 sells as a base to craft on. For one you can still modify, at item
-level 79 or more (78 for a wand or a staff) or with a tier 1 modifier that it searches for, it turns on the same filters and a **Rarity: Magic** filter, so the search leaves out finished
-rare items. Turn that filter off to search every rarity. If an item of a high level has none of these stats, it turns on the item level
-filter instead, so the search leaves out cheap bases of a lower level. A tablet or
-a Waystone does not get the filter, since its item level does not matter. A magic tablet is always searched among magic tablets.
+level 79 or more (78 for a wand or a staff) or with a tier 1 modifier that it searches for, it turns on the same filters on the **Pseudo** tab.
+If an item of a high level has none of these stats, it turns on the item level filter instead, so the search leaves out
+cheap bases of a lower level. A tablet or a Waystone does not get that filter, since its item level does not matter.
 
-A magic jewel is searched among magic jewels with all its modifiers on, since they are all that sets its price.
+Every magic item is searched among magic items only, so the search leaves out finished rare items. Click **Magic** at the
+top of the filters to search every rarity but unique. If your item, other than a Waystone, has an empty prefix or suffix
+that a buyer can still fill, the search finds only items with the same one empty. Turn the **Empty Modifier** filter off
+to leave that out.
+
+The price check opens on the **Base item** tab for a magic item that has one. The estimated value then comes from magic
+items of the same base and of your item level or more, by the modifiers of tier 1 and 2 and by each modifier that Kalandra also
+turns on in **Pseudo** as one of the stats above, at any tier. Another modifier of a worse tier does not count there, such as Life, a
+resistance or a weapon's damage. If it should, or if the line shows too few listings, click **Pseudo**, then **Search**, to compare the item on
+any base. [Stash prices](/stash-prices#how-the-items-are-priced) always use the **Pseudo** filters, so their price can differ.
+
+On the **Pseudo** tab, a magic jewel is searched with all its modifiers on, since they are all that sets its price.
 For a rare jewel, every damage, speed and critical hit modifier also counts as valuable, such as Damage with Bows, and so do
 Maximum Rage, Rage on Melee Hit, the magnitude of ailments such as Bleeding, and damage that penetrates resistances.
 
@@ -100,7 +110,7 @@ value was typically 20 to 35% off, and with fewer than 6 sellers it was mostly t
 ## Report a wrong estimate
 
 The value is experimental and should not be fully trusted. When it looks wrong, or the wrong modifiers are selected, click
-**Open an issue** on the **Estimated value** or the **Price overlay** settings page. It opens a
+**Open an issue** on the **Estimated value** or the **Appraiser Overlay** settings page. It opens a
 [form on GitHub](https://github.com/davidcristian/Kalandra/issues/new?template=wrong-estimate.yml) that asks for the item text, the
 estimate that Kalandra showed and the one you expected.
 

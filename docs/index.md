@@ -59,6 +59,7 @@ Download Kalandra only from the [Download](/download) page or the
 - [Stash search](/stash-search): saved search texts that Kalandra types into the game's search box.
 - [Expedition prices](/expedition-prices): shows a price beside each reward of an Expedition Remnant.
 - [Ritual prices](/ritual-prices): prices the items of a Ritual that you click.
+- [Currency flip](/currency-flip): works out the gain of a trade on the Currency Exchange.
 - [Stash prices](/stash-prices): prices the items of a stash tab, and shows the prices over them.
 - [XP tracker](/xp-tracker): a widget that shows your level, your experience multiplier in the current area and how
   far you are from the level penalty.

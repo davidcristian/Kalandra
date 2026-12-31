@@ -61,6 +61,24 @@ interface Answer {
   headers?: Record<string, string>;
 }
 
+/** What the site answers to a request that needs a sign-in. */
+const UNAUTHORIZED: Answer = {
+  status: 401,
+  body: '{"error":{"code":8,"message":"Unauthorized"}}',
+};
+
+/** What it answers to a search of an account without one, as reported on 2026-12-30. The status is a guess. */
+export const TOO_COMPLEX: Answer = {
+  status: 400,
+  body: JSON.stringify({
+    error: {
+      code: 2,
+      message:
+        "Query is too complex. Please reduce the amount of filters used. Logging in will increase this limit.",
+    },
+  }),
+};
+
 /** Returns true for the reader's search of the account's listings, and false for a search of an item. */
 function isAccountSearch(body: unknown): boolean {
   return JSON.stringify(body).includes('"account":');
@@ -103,6 +121,8 @@ export const PAGE = 50;
  * first 50 ids, as the trade site does.
  */
 export class FakeTradeSite {
+  /** What it allows for searches, by default without a sign-in. */
+  searchLimits = SEARCH_LIMITS;
   listings: SavedResult[] = SAVED.map((saved) => structuredClone(saved));
   offers: SavedResult[] = [];
   /** The account's listings with a price, newest first. */
@@ -121,6 +141,10 @@ export class FakeTradeSite {
   leftOut = 0;
   /** An answer the site sends instead of data, such as an error. */
   failure: Answer | null = null;
+  /** The senders with a sign-in when the site answers no other one, or null when it answers all. */
+  signedIn: RequestSender[] | null = null;
+  /** What the others get. */
+  refusal = UNAUTHORIZED;
   /** What the server's switch file holds, or null while the server cannot be reached. */
   switchFile: { status: number; body: string } | null = {
     status: 200,
@@ -143,6 +167,9 @@ export class FakeTradeSite {
       return this.answer(this.switchFile);
     }
     this.senders.push(sender);
+    if (this.signedIn && !this.signedIn.includes(sender ?? "main")) {
+      return this.answer(this.refusal);
+    }
     if (hostAndPath.startsWith(SEARCH)) {
       this.searches.push({
         url: hostAndPath,
@@ -177,7 +204,7 @@ export class FakeTradeSite {
           ...(isInexact && { inexact: true }),
         }),
         headers: headers(
-          SEARCH_LIMITS,
+          this.searchLimits,
           `1:10:0,1:60:0,1:300:0,${this.searchesIn6Hours}:21600:0`,
           "3:5:60",
           "1:5:0",

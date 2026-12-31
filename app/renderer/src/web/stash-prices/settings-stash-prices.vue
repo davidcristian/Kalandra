@@ -1,7 +1,7 @@
 <template>
   <div class="max-w-md p-2">
     <stash-prices-option :config="config" />
-    <appraiser-settings :config="config" />
+    <appraiser-tab-settings :config="config" />
     <highlight-settings :widget="widget" />
     <screen-note-option :config="config" feature="stash" />
     <detection-settings v-if="hasPicture" :widget="widget" />

@@ -56,7 +56,7 @@ Git has only `data/vendor/config.json` and the `.gitkeep` files that keep the em
 
 **The game export.** The export tool is the npm package `pathofexile-dat` from
 [SnosMe/poe-dat-viewer](https://github.com/SnosMe/poe-dat-viewer). Version 16.1.1 exported the current game on
-23 Dec 2026. Run it from `data/vendor/`:
+30 Dec 2026. Run it from `data/vendor/`:
 
 ```sh
 npx -y pathofexile-dat@16.1.1
@@ -66,7 +66,8 @@ It reads `data/vendor/config.json`: `steam`, the Path of Exile 2 install folder 
 description files to extract; `translations`, the languages; and `tables`, each table with the columns to keep. The
 committed `steam` is the default Steam folder on drive C:. When the game is in a Steam library on another drive, set
 `steam` to that folder for the run and do not commit it. When a game patch renames a column that `tables` lists, the
-export stops at that table, and the column needs the new name there.
+export stops at that table, and the column needs the new name there. The column `""` is the last of a table's columns
+that the export tool has no name for, such as the `Mods` row in `IndexableMonsterMods`.
 
 `--pull` also runs the export, but only as the command `pathofexile-dat` on the PATH, in `data/vendor/` and without a
 shell (`GameDataProvider` in `src/providers/game_api.py`). `npx` does not put it on the PATH. A command missing from
@@ -135,41 +136,45 @@ leaves the item's icon unchanged. The cache and its backup are local to each mac
 one JSON object per line, written by `write_ndjson` in `src/main.py`. A field without a value is left out, and a NaN
 inside a value stops the build with a `ValueError`, since `JSON.parse` in the app cannot read `NaN`.
 
-- `stats.ndjson`, one line per stat: `ref` (the English text), `better`, `matchers` (the text in this language, with
-  `#` for a number) and `trade.ids` (the trade site's stat ids by type, or `null` for a stat without any, such as a
-  logbook faction), plus `id`, `dp`, `fromAreaMods`, `trade.option` and `trade.inverted` where they apply. The parser
-  matches mod lines against `matchers`. The skills that a base grants without a level, such as `Grants Skill: Parry`,
-  take their text from the client string `ItemDisplayGrantedSkillNoScaling` and the gem names that
-  `GRANTED_SKILL_GEMS` in `src/services/granted_skills.py` lists, since the export has no table that links them. The
-  types of a trade id without a `|<value>` part are those in `MOD_TYPES` (`src/constants/mod_types.py`), with
-  `augment` written as `rune`. Any other type on such an id in the trade site's `stats.json` stops the build with a
-  `ValueError`. Each matcher of `Allocates #` has `oils`, the English item names of the three oils that anoint the
-  notable, from the game's `BlightCraftingItems` rows (`get_blight()` in `src/services/value_converter_service.py`).
-  Each matcher of a stat in `NAMED_VALUES`, whose values name things such as gems, has an `advanced` text with the
-  first and last name, such as `Legacy of Gold(Amethyst-Topaz)`. Every language gets the English stat list
-  (`src/services/english_stat_list.py`): the same refs and a stat for every English trade id. Stats that share an
-  English matcher text become one stat in every language, under the ref the English build keeps. Stats that only the
-  language gives the same text stay apart, and each gets the trade ids of all of them, so a search finds any of them.
-  The `trade.ids` of each list its own types first, then the other types in the order of their refs, so the file does
-  not change with `PYTHONHASHSEED`. A stat that the language's trade site does not list takes its matchers from the
-  game's descriptions, and has none when the game has no description for it either: on 25 Oct 2026 `pathofexile.tw`
-  listed 5915 of the 8229 stat ids of `www.pathofexile.com`, so 33 Traditional Chinese stats, such as the `Bonded:` rune
-  stats, have no matchers.
-- `items.ndjson`, one line per item: `name` (this language), `refName` (English), `namespace`, `icon`, `tags`, `w`,
-  `h`, and `craftable`, `unique`, `tradeTag`, `armour`, `map` and `augment` where they apply. `map` is a Waystone's
-  `tier`, the number in its `BaseItemTypes` id such as `MapKeyTier12` (`src/services/map_tiers.py`). `unique` names
-  the `base`, and for a unique in `UNIQUE_ITEMS_FIXED_STATS` (`src/constants/known_stats.py`) its `fixedStats`: the
-  refs of the stats that every copy has, so the price check tags its other stats as a variant. A unique's `refName`
-  is its name on the English trade site, and its `name` is the `Text2` of the game's `Words` row whose English
-  `Text2` is that name (`src/services/unique_names.py`). `Text` is the game's internal name, which keeps an old name
-  after a rename. A unique without such a row is left out and logged as `No unique named <name> ...`, and one whose base type the
-  game does not have as `No base type <base> for the unique <name> ...`.
+- `stats.ndjson`, one line per stat: `ref` (the English text), `better`, `matchers` (the text in this language, with `#`
+  for a number) and `trade.ids` (the trade site's stat ids by type, or `null` for a stat without any, such as a logbook
+  faction), plus `id`, `dp`, `fromAreaMods`, `trade.option` and `trade.inverted` where they apply. The parser matches
+  mod lines against `matchers`. The skills that a base grants without a level, such as `Grants Skill: Parry`, take their
+  text from the client string `ItemDisplayGrantedSkillNoScaling` and the gem names that `GRANTED_SKILL_GEMS` in
+  `src/services/granted_skills.py` lists, since the export has no table that links them. The types of a trade id without
+  a `|<value>` part are those in `MOD_TYPES` (`src/constants/mod_types.py`), with `augment` written as `rune`. Any other
+  type on such an id in the trade site's `stats.json` stops the build with a `ValueError`. Each matcher of `Allocates #`
+  has `oils`, the English item names of the three oils that anoint the notable, from the game's `BlightCraftingItems`
+  rows (`get_blight()` in `src/services/value_converter_service.py`). Each matcher of a stat in `NAMED_VALUES`, whose
+  values name things such as gems, has an `advanced` text with the first and last name, such as
+  `Legacy of Gold(Amethyst-Topaz)`. The trade site lists Headhunter's enchantments, such as `When stealing #, ...`, with
+  one id for all 73 monster modifiers. Each gets a matcher per modifier, with its name and number from the game's tables
+  (`src/services/stolen_modifiers.py`), and `trade.byValue`, so that the app searches the number as the stat's value.
+  Every language gets the English stat list (`src/services/english_stat_list.py`): the same refs and a stat for every
+  English trade id. Stats that share an English matcher text become one stat in every language, under the ref the
+  English build keeps. Stats that only the language gives the same text stay apart, and each gets the trade ids of all
+  of them, so a search finds any of them. The `trade.ids` of each list its own types first, then the other types in the
+  order of their refs, so the file does not change with `PYTHONHASHSEED`. A stat that the language's trade site does not
+  list takes its matchers from the game's descriptions, and has none when the game has no description for it either, as
+  for the Traditional Chinese `Bonded:` rune stats.
+- `items.ndjson`, one line per item: `name` (this language), `refName` (English), `namespace`, `icon`, `tags`, `w`, `h`,
+  and `craftable`, `unique`, `tradeTag`, `armour`, `map` and `augment` where they apply. The items are those of the
+  trade site's `items.json` and the others of the exchange list in `static.json` (`src/services/exchange_items.py`). An
+  exchange entry without a base item is left out and logged as `No base item for the exchange entry <name> ...`. `map`
+  is a Waystone's `tier`, the number in its `BaseItemTypes` id such as `MapKeyTier12` (`src/services/map_tiers.py`).
+  `unique` names the `base`, and for a unique in `UNIQUE_ITEMS_FIXED_STATS` (`src/constants/known_stats.py`) its
+  `fixedStats`: the refs of the stats that every copy has, so the price check tags its other stats as a variant. A
+  unique's `refName` is its name on the English trade site, and its `name` is the `Text2` of the game's `Words` row
+  whose English `Text2` is that name (`src/services/unique_names.py`). `Text` is the game's internal name, which keeps
+  an old name after a rename. A unique without such a row is left out and logged as `No unique named <name> ...`, and
+  one whose base type the game does not have as `No base type <base> for the unique <name> ...`.
 - `augment` in `items.ndjson` has a line for each stat of a rune or soul core's `SoulCoreStats` rows, found by its
   game stat id or by its hash in a stat's trade ids, with all the values of its row (`src/services/augment_builder.py`).
-  Its item categories are the `ItemClasses` ids that its `SoulCoreStatCategories` row targets, or for a row that
-  targets none, such as `Martial Weapon`, those in `SOUL_CORE_CLASS_MAPPINGS`. The value of the line's own stat is
-  divided as the game shows it, by 100 or 60 for a `divide_by_one_hundred` or `per_minute_to_per_second` handler,
-  unless a matcher names that value (`src/services/value_divisors.py`).
+  Its item categories are the `ItemClassCategories` ids, as in `craftable`, of the item classes that its
+  `SoulCoreStatCategories` row targets, such as `Shield` for the class `TowerShield`. For a row that targets none, such
+  as `Martial Weapon`, they are those in `SOUL_CORE_CLASS_MAPPINGS`. The value of the line's own stat is divided as the
+  game shows it, by 100 or 60 for a `divide_by_one_hundred` or `per_minute_to_per_second` handler, unless a matcher
+  names that value (`src/services/value_divisors.py`).
 - `client_strings.js`, a JavaScript module whose default export maps app keys such as `RARITY_NORMAL` to the game's
   text in this language, as a string, an array or a regular expression. `TranslationDict` in
   `app/renderer/src/assets/data/interfaces.ts` types it. A client string is a piece of text from the game's
@@ -216,8 +221,7 @@ tests the constants, models, providers, services and stores one module at a time
 export command, the trade site and image lookup tests use the fake session and clock in `tests/fake_http.py`, and its
 description tests compare the blocks they load from the sample files in `tests/data/cases/` with
 `tests/data/expected/`. `tests/integration/` reads real files. Its description tests compare the frame parsed from a
-sample file with `tests/data/expected/<name>_integration.json` and skip a sample without one. Only the bleeding
-sample has one, since a description's hash can be checked by hand only against a trade site stat id.
+sample file with `tests/data/expected/<name>_integration.json` and skip a sample without one.
 `test_game_store_i.py` fails when parsed game text keeps markup such as `[` or `|` for an id outside
 `BROKEN_GAME_TEXT`, the ids whose game text is broken, or when one of those ids is fixed, so a game patch that changes
 either updates that set. `tests/test_main.py` runs `main()` end to end with `push`, checks the files it writes and
@@ -240,8 +244,7 @@ does not include these hooks, so Lint & Format does not run them.
 The tests that read inputs a clone does not have skip with a reason when the inputs are missing. `tests/inputs.py`
 gives the markers: `needs_game_export` skips when `data/vendor/tables/` and `data/vendor/files/` hold no file but
 `.gitkeep`, and `needs_trade_data` when `data/json/` holds none. `test_game_store_i.py` needs the export, and the
-`main()` tests that build every language need both. `ValueConverterService` reads the blight tables on first use and
-the advanced stat descriptions through `GameStore`, so its tests give it small tables through a `FakeGameStore`.
+`main()` tests that build every language need both.
 
 **Dependencies.** Python 3.12, the packages in `requirements.txt` ([Setup](#setup)), Node.js for `cloudscraper` and
 `npx`, `pathofexile-dat` 16.1.1 from npm, a local Path of Exile 2 install, and the official trade sites.

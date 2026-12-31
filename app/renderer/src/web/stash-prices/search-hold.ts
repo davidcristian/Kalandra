@@ -2,10 +2,7 @@
 
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
-import {
-  tradeLimits,
-  type TradeSender,
-} from "@/web/price-check/trade/trade-route";
+import { tradeLimits } from "@/web/price-check/trade/trade-route";
 
 /** Why a search waits: the price check is open, a request waits in the limiters, or the limiters are full or restricted. */
 export type PauseReason = "price-check-open" | "busy" | "rate-limited";
@@ -46,28 +43,24 @@ function spareWait({ max, stack }: RateLimiter): number {
   return Math.max(0, released[tooMany - 1] - Date.now());
 }
 
-const searchLimits = (sender?: TradeSender) => [
-  tradeLimits("SEARCH", sender),
-  tradeLimits("FETCH", sender),
-];
+/** Returns the milliseconds until a request can go out and leave enough free for the user, 0 when one can now. */
+export function turnWait(limiters: Set<RateLimiter>): number {
+  return Math.max(waitTime(limiters), ...Array.from(limiters, spareWait));
+}
+
+const searchLimits = () => [tradeLimits("SEARCH"), tradeLimits("FETCH")];
 
 /** Returns the milliseconds until the limiters let a search go out, 0 when they do now. */
-export function searchWait(sender?: TradeSender): number {
-  const limits = searchLimits(sender);
-  return Math.max(
-    ...limits.flatMap((limit) => [
-      waitTime(limit),
-      ...Array.from(limit, spareWait),
-    ]),
-  );
+export function searchWait(): number {
+  return Math.max(...searchLimits().map(turnWait));
 }
 
 const priceCheckShown = () => priceCheckConfig().wmWants === "show";
 
 /** Returns why no search may go out now, or null. */
-export function searchHold(sender?: TradeSender): PauseReason | null {
+export function searchHold(): PauseReason | null {
   if (priceCheckShown()) return "price-check-open";
-  const limits = searchLimits(sender);
+  const limits = searchLimits();
   if (limits.some(hasQueue)) return "busy";
   return limits.every((limit) => waitTime(limit) === 0 && hasSpare(limit))
     ? null
@@ -85,12 +78,10 @@ function fetchHold(limits: Set<RateLimiter>): PauseReason | null {
  * Waits at most a minute until a fetch of such a search can go without a wait in its limiters. Returns null when it
  * can, or the reason when the wait would take longer.
  */
-export async function holdFetch(
-  sender?: TradeSender,
-): Promise<PauseReason | null> {
+export async function holdFetch(): Promise<PauseReason | null> {
   const deadline = Date.now() + 2 * RETRY_MS;
   for (;;) {
-    const limits = tradeLimits("FETCH", sender);
+    const limits = tradeLimits("FETCH");
     const reason = fetchHold(limits);
     if (reason === null) return null;
     const wait = reason === "rate-limited" ? waitTime(limits) : RETRY_MS;

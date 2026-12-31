@@ -127,7 +127,7 @@ export default defineComponent({
   @apply cursor-pointer;
 
   &:hover:enabled {
-    @apply bg-gray-600 text-white;
+    @apply bg-gray-700 border-gray-500 text-white;
   }
 
   &:disabled {

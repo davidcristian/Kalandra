@@ -17,12 +17,14 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   the price file (`getDetailsId` and `findPriceByQuery`, times the stack size), or `cannot-read` with
   `stash_prices.no_estimate` for an item the price check would search in bulk.
 - `searchPrice()` builds the price
-  check's default filters with `createPresets`, `presetOptions()` and the list of valuable stats on, sends
+  check's filters with `createPresets`, `presetOptions()` and the list of valuable stats on, a magic item with "Pseudo", sends
   `createTradeRequest` through `requestTradeResultList`, fetches the 20 cheapest ids with `requestResults` (two
-  fetches), and returns `suggestPrice()` of them, or `too-few`. It passes the finished search to `onFinished`, from which
+  fetches), and returns `suggestPrice()` of them, or `too-few`. When no listing of the second fetch can be read, it uses those of the first. It passes the finished search to `onFinished`, from which
   a click makes a [sample](price-samples.md) when the user shares price checks. It is also the search of the
   [Expedition gems](expedition-prices.md). A unique in the price file is searched too when `enableHighRolls()`
   (`high-rolls.ts`) turns on the filters of its high rolls, not of a property such as DPS or armour; with too few listings it keeps the file's price with `isAtLeast`, never `trash`.
+  An identified magic or rare tablet is searched too, by its modifiers, since the file has one price for every tablet of a base and rarity.
+  With too few listings it is `too-few`.
 - `countDone()` in `price-counts.ts` counts the items with a result, and `barText()` in `pricing-text.ts` writes the
   bar's text: "N of M priced", once there is an item, and why the searches wait.
 
@@ -34,7 +36,8 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   With no threshold, no item is trash.
 - `thresholdInDivine(threshold, unitPrice)` converts the trash threshold (`amount` and `currency`: `chaos`,
   `exalted` or `div`) to Divine Orbs with the price file's price of a Chaos Orb or an Exalted Orb, and returns null
-  when the file has no positive price for it. `clampThresholdAmount()` keeps an amount at 0 or more, 1 for a value
+  when the file has no positive price for it. It starts at the lowest value that is written as the threshold, 0.95 for 1 Chaos Orb, so
+  that no item that shows the threshold is trash. `clampThresholdAmount()` keeps an amount at 0 or more, 1 for a value
   that is not a number.
 - `highlightView(input)` returns what to draw: while the tab is open, each mark on its item's cells (`itemRect()`,
   `grid.left + x * grid.cell` and so on) and the progress bar, right of the chat icon and under a folder tab's grid; and the grid's cells
@@ -66,9 +69,9 @@ price of one item, the marks, the layer and the settings. The trade site, the pr
   `< 45` step adds it to a saved config, `< 75` removes the settings of the automatic searches it had, and `< 76` those of the tab without a picture
   ([config.md](config.md)).
 - `settings-stash-prices.vue` is the `stash-prices` page of Settings (`SettingsPage` and `menuPages()` in
-  `settings/menu.ts`), under Price overlay. `StashPricesOption.vue` is its switch. While the estimated value is off, the checkbox is
+  `settings/menu.ts`), under Appraiser Overlay. `StashPricesOption.vue` is its switch. While the estimated value is off, the checkbox is
   disabled and its setter keeps `enabled` false, since the items are priced with it. `price-check/EstimateNote.vue`, on the
-  Estimated value and the Price overlay pages, links `wrong-estimate.yml` of the issue forms.
+  Estimated value and the Appraiser Overlay pages, links `wrong-estimate.yml` of the issue forms.
 - `DetectionSettings.vue`, which shows only where the app takes a picture, has the grid correction: a unit and the left,
   top and cell size values, each limited to -1000 to 1000 by `clampCorrection()`, a value that is not a number being 0.
   Under them, **Show grid** sets `alignmentView`.
@@ -90,6 +93,6 @@ The website's [browser extension](extension.md) prices items with `price-item.ts
 
 **Tests.** `npx vitest run specs/web/stash-prices` in `app/renderer/`. `use-spot-prices.test.ts` clicks items without a picture, with a fake trade site and the real price
 file, `highlight-marks.test.ts` places the marks, the bar and the cells,
-`stash-highlights.test.ts` renders the layer with prices and a price file, `high-rolls.test.ts` checks the filters of a unique,
+`stash-highlights.test.ts` renders the layer with prices and a price file, `high-rolls.test.ts` checks the filters of a unique, `search-price.test.ts` changes one of the two fetches,
 `use-picture-pricer.test.ts` prices a copied item on the fake trade site of `fake-trade-site.ts`, and `stash-prices-settings.test.ts` and
 `stash-prices-option.test.ts` change the settings on their page.

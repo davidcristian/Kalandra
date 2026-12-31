@@ -12,19 +12,19 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `GameCapture.handleRequest(request, answer)` handles each `navigator.mediaDevices.getDisplayMedia()` request of
   the default session. `main.ts` passes it to `session.defaultSession.setDisplayMediaRequestHandler()`.
 - `allowOnce()` allows one capture in the next 5 seconds (`PRESS_MS`). It returns false, and allows none, within 1.1
-  seconds (`REPEAT_MS`) after its last call, which is a key held down. `main.ts` calls it through `Shortcuts.onTrigger`
-  for the target `read-screen`, and a false result keeps the press from the page.
+  seconds (`REPEAT_MS`) after its last call, which is a key held down. `Shortcuts.onTrigger` is `takeTrigger(target)`, which calls it
+  for the targets `read-screen` and `read-exchange`, and a false result keeps the press from the page.
 - It grants the game window only when all of these hold: `process.platform` is `win32`; the last `update()`
   turned it on; the request comes from the main frame of the overlay window's page (`isSameFrame()` with
   `OverlayWindow.pageFrame`), so a web view or a browser tab gets nothing; it asks for video alone; and a press allows
-  it. The game window is the one that `desktopCapturer.getSources()` lists with the name of the `windowTitle` setting. It
-  lists the windows with a thumbnail size of 0, which captures none of them.
+  it. The game window is the one that `desktopCapturer.getSources()` lists with the name in `GameWindow.title`, the title
+  that the overlay follows until a restart. It lists the windows with a thumbnail size of 0, which captures none of them.
 - Every other request gets `null`, which rejects the page's `getDisplayMedia()` promise.
 - It writes each result to the log once, and again only after a different result: `warn [GameCapture] Denied a
   capture: <reason>`, `warn [GameCapture] Found no window named "<title>"`, `error [GameCapture] Cannot list the
   windows: <message>` or `info [GameCapture] Captures the window "<title>"`.
-- `update(enabled, windowTitle)` takes `stashCapture` or `expeditionPrices`, and `windowTitle`, of
-  `CLIENT->MAIN::update-host-config` through `passHostConfig()` ([ipc.md](ipc.md)).
+- `update(enabled)` takes `stashCapture`, `expeditionPrices` or `currencyFlip` of `CLIENT->MAIN::update-host-config` through
+  `passHostConfig()` ([ipc.md](ipc.md)).
 
 ### The rights of the two programs (`app/main/src/windowing/administrator.ts`)
 
@@ -47,9 +47,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `use-screen-reader.ts`: `useScreenReader()` is the app's one handler of `MAIN->CLIENT::widget-action` with the targets
   in `app/ipc/screen-reading.ts`. `read-screen` hides the marks when they show. Otherwise it reads one frame and gives it to
   the Expedition prices, outside a town and hideout, and then to the stash detector, in one. While the area is not known,
-  as after a start without an area in the end of the log, it tries both. A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
-- It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both on `close-reading`, and searches the row of a
-  `reading-button`. A change of the area hides both.
+  as after a start without an area in the end of the log, it tries both. `read-exchange` goes to the check of a currency flip ([currency-flip.md](currency-flip.md)). A frame of another area without rewards or a Ritual also goes to the stash detector, since the log can be that of another install. It reads nothing when no feature can use the frame.
+- It tells main what shows with `OVERLAY->MAIN::reading-shown`, hides both and the panel of a currency flip on `close-reading`, and searches the row of a
+  `reading-button`. A change of the area hides all three.
 - A click on the button of the pricing mode takes a new picture (`readOpenTab()` in `read-open-tab.ts`), since the player can have changed the
   tab. Without a stash in the picture the marks go.
 - `button`, drawn by `OpenButton.vue` while the game is active, reads the window as the hotkey does, one picture per click: main gives
@@ -58,11 +58,12 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - Controller buttons start the same reading as the hotkey: [renderer-controller.md](renderer-controller.md).
 - `note` is the text that `ScreenNote.vue` draws in the middle of the right edge: the key for 5 seconds
   (`REMINDER_MS`) after the player enters a hideout or a logbook, or for 8 seconds (`RESULT_MS`) what a press did not
-  find or why it failed. After a `NotReadableError` with administrator rights it asks to restart without them. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
+  find or why it failed (`readingFailure()` in `reading-failure.ts`, which also logs it). After a `NotReadableError` with administrator rights it asks to restart without them. A new press or another area removes it. `OverlayWindow.vue` counts it in `render-state`.
 - `price-overlay.ts`: `overlayPrices(config)` returns which prices are on: those with their own switch on while `Config.priceOverlay`
   (false, the `< 63` step) is on. Every feature reads its switch through it. `priceOverlayModel()` is the main switch: it turns all
   of them on when none is. `PriceSwitch.vue` is the switch of each page. `readLogModel()`, the switch of `readClientLog` on the General page, turns the main one off with it, and so does `suggestedPriceModel()`, the estimated value.
-- `settings.ts`: `Config.screenReading` holds `key` (F6), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
+- `isFlipOn(config)` there returns whether a currency flip can be checked: with `flipKey` or controller buttons, while the main switch is on.
+- `settings.ts`: `Config.screenReading` holds `key` (F6), `flipKey` (F7, or none when a config from before the `< 82` step uses F7), `hideStashNote` (true, and false in a config from before 0.23.0), `hideRemnantNote`
   (false), `showButton` (true, the `< 57` step) and `buttonOnRight` (false, the `< 62` step). `addScreenReading()`, the `< 51` step, takes the key from the `toggleKey` that the stash prices widget had, and
   else F6, or none when the config uses F6 for something else. `ClientLogBox.vue`, also on the Leveling page, asks for `readClientLog`, without which, or the estimated value, the main switch cannot go on, and names the `log-problem` that main sent. `settings-price-overlay.vue` is the
   page with the hotkey, the button and what else both features share, and `ScreenNoteOption.vue` the note beside
@@ -165,8 +166,9 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 ## Invariants
 
 - **No reading without a key press, and one per press.** Main denies a request that no press allows.
-- Main grants a capture and never reads a frame. The page keeps the picture while the press is handled, and stores, logs and
-  sends none of it but the image of the reward names.
+- Main grants a capture and never reads a frame. The page keeps the picture while the press is handled, and that of a Ritual in memory
+  until its boxes hide or the next picture, since each click finds the items in it again. It stores, logs and sends none of it but the
+  image of the reward names.
 - Window capture shows the game window's own content, so the overlay window over it is not in the picture.
 
 **Dependencies.** Electron's `session`, `desktopCapturer`, `BrowserWindow` and `screen`, `uiohook-napi` and the client log.

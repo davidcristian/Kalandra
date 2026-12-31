@@ -39,7 +39,7 @@ overlay with the controller. This document covers `app/renderer/src/web/controll
   stop clicks the button with `data-controller-click` in it, if there is one.
 - `BindingInput.vue` puts the controller field beside the hotkey field in its slot, and `BindingLabels.vue` the labels above
   both, while `enabled` is true in the edited copy of the settings. `ControllerInput.vue` is the field.
-- `binding-text.ts`: `buttonsText()` names buttons, and `readKeyText()` the key and buttons that read the game window.
+- `binding-text.ts`: `buttonsText()` names buttons, and `readKeyText()` the key and buttons that show the prices, and `flipKeyText()` those that check a currency flip.
 
 In main, `XboxControllers` (`app/main/src/shortcuts/XboxControllers.ts`) reads Xbox controllers on Windows while a binding exists,
 every 16 ms, and sends `MAIN->OVERLAY::controller-state` at each change. It looks at a place without a controller every

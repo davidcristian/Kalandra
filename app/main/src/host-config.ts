@@ -45,11 +45,9 @@ export function passHostConfig(
       .restart(cfg.clientLog ?? "", cfg.readClientLog)
       .catch(logRejection(services.logger, "GameLogWatcher", "restart"));
     void fileWriter.restart(cfg.logItems, cfg.libraryOutputPath); // logs a failed write
-    gameCapture.update(
-      cfg.stashCapture || cfg.expeditionPrices,
-      cfg.windowTitle,
-    );
-    textReader.update(cfg.expeditionPrices, cfg.language);
+    const readsText = cfg.expeditionPrices || cfg.currencyFlip;
+    gameCapture.update(cfg.stashCapture || readsText);
+    textReader.update(readsText, cfg.language, cfg.expeditionPrices);
     xboxControllers.update(cfg.controllerActions.length > 0);
     browserLink.update(cfg.browserLink);
   });

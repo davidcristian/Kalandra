@@ -46,7 +46,7 @@ const FRAME_SPREAD = 30;
  * The fewest places at which the art of an item two cells wide and one high crosses its middle: at 6 or more of a real
  * belt. The tips of two rings beside each other met at up to 3 in a brighter picture.
  */
-const MIN_WIDE_CROSSINGS = 5;
+export const MIN_WIDE_CROSSINGS = 5;
 
 /** Returns the red, green and blue of the pixel at a place of the image. */
 export function colorAt(image: PixelImage, x: number, y: number): number[] {
@@ -60,10 +60,18 @@ function lightAt(image: PixelImage, x: number, y: number): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function isArtAt(image: PixelImage, x: number, y: number): boolean {
+export function isArtAt(image: PixelImage, x: number, y: number): boolean {
   return (
     lightAt(image, x, y) >= ART_BRIGHTNESS && kindAt(image, x, y) !== "item"
   );
+}
+
+/** What else the search for the lines of a grid uses, where the items have frames of their own. */
+interface LineOptions {
+  /** Returns whether a color is that of a frame, which is no line. */
+  isFrame?: (color: number[]) => boolean;
+  /** The part of the light that each 1/32 of a cell away from the place costs. */
+  farCost?: number;
 }
 
 /** Returns the grid moved onto the lines of the picture: one pixel beside them, art of one item seems to touch the next. */
@@ -71,9 +79,12 @@ export function onTheLines(
   image: PixelImage,
   grid: Grid,
   { columns, rows }: GridSize,
+  { isFrame = () => false, farCost = 0 }: LineOptions = {},
 ): Grid {
   const lineLight = (x: number, y: number) =>
-    Math.min(LINE_BRIGHTNESS, lightAt(image, x, y));
+    isFrame(colorAt(image, x, y))
+      ? 0
+      : Math.min(LINE_BRIGHTNESS, lightAt(image, x, y));
   const drift = (down: boolean) => {
     const reach = Math.ceil(DRIFT * grid.cell * 2);
     let best = { light: -1, offset: 0 };
@@ -92,6 +103,7 @@ export function onTheLines(
           }
         }
       }
+      light *= 1 - (farCost * 32 * Math.abs(offset)) / grid.cell;
       const isNearer = Math.abs(offset) < Math.abs(best.offset);
       if (light > best.light || (light === best.light && isNearer)) {
         best = { light, offset };
@@ -107,7 +119,7 @@ export function onTheLines(
 }
 
 /** Returns at how many places art crosses the line between a cell and the next one, to its right or under it. */
-function countCrossings(
+export function countCrossings(
   image: PixelImage,
   grid: Grid,
   { x, y }: { x: number; y: number },

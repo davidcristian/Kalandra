@@ -16,17 +16,19 @@ afterEach(() => {
 });
 
 function addTo(config: { images: Array<{ id: number; url: string }> }) {
-  return useImageImport(config, (file) => Host.importFile(file));
+  return useImageImport(
+    () => config,
+    (file) => Host.importFile(file),
+  );
 }
 
 const strip = () => ({ images: [{ id: 1, url: "9b1c.png" }] });
 
 describe("useImageImport", () => {
   it("adds the name main stores the file under, with the next id", async () => {
-    vi.stubGlobal(
-      "fetch",
-      async () => new Response(JSON.stringify({ name: "0f3a.png" })),
-    );
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(JSON.stringify({ name: "0f3a.png" })),
+    });
     const config = strip();
     const { failed, addImage } = addTo(config);
 
@@ -51,7 +53,7 @@ describe("useImageImport", () => {
     ],
   ])("shows the failure and adds nothing when %s", async (_, fetch) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubGlobal("fetch", fetch);
+    vi.stubGlobal("window", { fetch });
     const config = strip();
     const { failed, addImage } = addTo(config);
 
@@ -64,10 +66,11 @@ describe("useImageImport", () => {
   it("sends an image of the largest size, and fails at once for a larger one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const sent: string[] = [];
-    vi.stubGlobal("fetch", async (url: string) => {
+    const fetch = async (url: string) => {
       sent.push(url);
       return new Response(JSON.stringify({ name: "0f3a.png" }));
-    });
+    };
+    vi.stubGlobal("window", { fetch });
     const { failed, addImage } = addTo(strip());
     const ofSize = (size: number, name: string) =>
       new File([new Uint8Array(size)], name);
@@ -81,15 +84,16 @@ describe("useImageImport", () => {
 
   it("hides the failure when the next file is added", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(null, { status: 500 }),
+    });
     const config = strip();
     const { failed, addImage } = addTo(config);
     await addImage(new File(["data"], "map.png"));
 
-    vi.stubGlobal(
-      "fetch",
-      async () => new Response(JSON.stringify({ name: "0f3a.png" })),
-    );
+    vi.stubGlobal("window", {
+      fetch: async () => new Response(JSON.stringify({ name: "0f3a.png" })),
+    });
     await addImage(new File(["data"], "map.png"));
 
     expect(failed.value).toBe(false);

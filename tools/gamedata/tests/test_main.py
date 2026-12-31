@@ -11,11 +11,12 @@ from typing import Any
 import pandas as pd
 import pytest
 
-from constants.filenames import ITEM_IMAGE_CACHE, OLD_ITEM_IMAGE_CACHE
+from constants.filenames import ITEM_IMAGE_CACHE, OLD_ITEM_IMAGE_CACHE, STATIC_JSON
 from constants.lang import ENGLISH, LANGUAGES
 from main import main, pull_inputs, write_ndjson, write_text
 from providers.game_api import GameDataProvider
 from services.request_pacer import RequestPacer
+from stores.trade_store import TradeStore
 from tests.fake_http import FakeClock, FakeResponse, FakeSession
 from tests.inputs import needs_game_export, needs_trade_data
 
@@ -82,6 +83,85 @@ def test_main_writes_the_gems_without_a_gem_field(build: Path, lang: str):
 
 @needs_game_export
 @needs_trade_data
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_main_writes_the_items_of_the_exchange_list(build: Path, lang: str):
+    items = read_ndjson(build / "output" / lang / "items.ndjson")
+    by_ref = {item["refName"]: item for item in items if item["namespace"] == "ITEM"}
+    exchange = {
+        entry["text"]: entry
+        for group in TradeStore(ENGLISH).load_file(STATIC_JSON)["result"]
+        for entry in group["entries"]
+        if entry["id"] != "sep"
+    }
+
+    assert exchange.keys() - by_ref.keys() == set()
+    # An item that the trade site lists only for exchange
+    mark = by_ref["Mark of Silas"]
+    assert mark["tradeTag"] == "mark-of-silas"
+    assert mark["craftable"] == {"category": "Currency"}
+    assert mark["icon"].endswith(exchange["Mark of Silas"]["image"])
+    assert by_ref["Bat Idol"]["augment"]
+
+
+@needs_game_export
+@needs_trade_data
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_main_writes_the_stats_with_an_id_per_value(build: Path, lang: str):
+    stats = {
+        stat["ref"]: stat
+        for stat in read_stats(build / "output" / lang / "stats.ndjson")
+    }
+    ids = {
+        "Grants Lesser # Affinity": "explicit.stat_1867001943",
+        "Grants Moderate # Affinity": "explicit.stat_3850797892",
+        "Grants Greater # Affinity": "explicit.stat_2541588780",
+        "Sacrifice up to # to receive double on Trial completion": "explicit.stat_3076483222",
+    }
+
+    for ref, trade_id in ids.items():
+        assert stats[ref]["trade"] == {"ids": {"explicit": [trade_id]}, "option": True}
+        assert stats[ref]["better"] == 0
+        assert len({m["value"] for m in stats[ref]["matchers"]}) >= 19
+
+
+@needs_game_export
+@needs_trade_data
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_main_names_the_modifiers_that_headhunter_steals(build: Path, lang: str):
+    stats = read_stats(build / "output" / lang / "stats.ndjson")
+    stolen = [stat for stat in stats if stat["trade"].get("byValue")]
+
+    assert len(stolen) == 5
+    for stat in stolen:
+        assert sorted(m["value"] for m in stat["matchers"]) == list(range(1, 74))
+        assert stat["better"] == 0
+        assert not any(re.search(r"[#\[\]|<{]", m["string"]) for m in stat["matchers"])
+
+
+@needs_game_export
+@needs_trade_data
+@pytest.mark.parametrize(
+    ("lang", "number", "start"),
+    [
+        (ENGLISH, 4, "When stealing Hasted, instead gain"),
+        (ENGLISH, 32, "When stealing Slow Resistant, instead gain"),
+        ("de", 32, "Wenn Ihr Widersteht Verlangsamungen stehlt, erhaltet Ihr"),
+    ],
+)
+def test_main_gives_a_stolen_modifier_its_number_and_name_in_the_game(
+    build: Path, lang: str, number: int, start: str
+):
+    stats = read_ndjson(build / "output" / lang / "stats.ndjson")
+    ref = "When stealing #, instead gain a random Shrine buff for 20 seconds"
+
+    shrine = next(stat for stat in stats if stat.get("ref") == ref)
+
+    texts = {m["value"]: m["string"] for m in shrine["matchers"]}
+    assert texts[number].startswith(start)
+
+
+@needs_game_export
+@needs_trade_data
 def test_main_matches_a_trade_stat_to_its_english_text(build: Path):
     stats = read_ndjson(build / "output" / ENGLISH / "stats.ndjson")
 
@@ -125,6 +205,10 @@ def test_main_writes_the_english_stat_list_in_each_language(build: Path, lang: s
 
 
 def has_described_ids(stat: dict[str, Any]) -> bool:
+    trade = stat.get("trade") or {}
+    if trade.get("option") and not trade.get("byValue"):
+        # The texts of a stat with an id per value are the trade site's, not the game's
+        return False
     ids = trade_ids([stat])
     return bool(ids) and all(STAT_TRADE_ID.match(trade_id) for trade_id in ids)
 

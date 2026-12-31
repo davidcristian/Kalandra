@@ -44,6 +44,7 @@ const route = useRoute()
     </div>
     <footer class="border-t py-4 text-sm text-center text-gray-500">
       This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+      <a class="block" href="https://kalandra.ashoal.com/legal-notice">Legal notice</a>
     </footer>
   </div>
 </template>

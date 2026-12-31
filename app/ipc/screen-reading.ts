@@ -1,6 +1,9 @@
 /** The `trigger-event` target of the hotkey that reads the game window once. */
 export const READ_SCREEN_TARGET = "read-screen";
 
+/** The `trigger-event` target of the hotkey that reads the pair of the open Currency Exchange once. */
+export const READ_EXCHANGE_TARGET = "read-exchange";
+
 /** The id of the button that reads the game window once, as the hotkey does. */
 export const OPEN_BUTTON = "open-prices";
 

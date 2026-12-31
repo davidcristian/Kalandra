@@ -80,6 +80,63 @@ async function openFirstSocket() {
   await init;
 }
 
+describe("the settings after a lost connection", () => {
+  let saved: string;
+  const texts: string[] = [];
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    saved = "at the start";
+    texts.length = 0;
+    vi.stubGlobal("window", {
+      location: { host: "localhost:4000" },
+      fetch: async () => Response.json({ contents: saved }),
+    });
+    await Host.getConfig();
+    Host.onEvent("MAIN->CLIENT::config-changed", ({ contents }) => {
+      texts.push(contents);
+    });
+    await openFirstSocket();
+  });
+
+  async function reconnect() {
+    latestSocket().close(1006);
+    vi.runOnlyPendingTimers();
+    latestSocket().open();
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  it("are those that another page saved meanwhile", async () => {
+    saved = "by another page";
+    await reconnect();
+    expect(texts).toEqual(["by another page"]);
+    await reconnect();
+    expect(texts).toHaveLength(1);
+  });
+
+  it("stay as they are when nobody changed them", async () => {
+    await reconnect();
+    saved = "by an event";
+    Host.selfDispatch({
+      name: "MAIN->CLIENT::config-changed",
+      payload: { contents: saved },
+    });
+    await reconnect();
+    expect(texts).toEqual(["by an event"]);
+  });
+
+  it("stay as they are when main does not answer", async () => {
+    const warned = vi.spyOn(console, "warn").mockReturnValue();
+    vi.stubGlobal("window", {
+      location: { host: "localhost:4000" },
+      fetch: async () => Promise.reject(new TypeError("Failed to fetch")),
+    });
+    await reconnect();
+    expect(texts).toEqual([]);
+    expect(warned).toHaveBeenCalledOnce();
+  });
+});
+
 describe("Host.sendEvent while the socket is not open", () => {
   it("sends an event sent before init() once the socket opens", async () => {
     Host.sendEvent(save("before init"));

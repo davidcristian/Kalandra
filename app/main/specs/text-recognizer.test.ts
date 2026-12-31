@@ -15,18 +15,19 @@ beforeEach(() => {
   windows.installed = ["en-US"];
   windows.ownRecognizer = false;
   windows.cancels = false;
+  windows.angle = null;
   windows.asked.length = 0;
   windows.images.length = 0;
   windows.lines = [
     {
       text: "1x Chaos Orb",
       words: [
-        [0, 5, 10, 11],
-        [12, 4.5, 30, 10],
-        [44, 6, 20, 12],
+        ["1x", 0, 5, 10, 11],
+        ["Chaos", 12, 4.5, 30, 10],
+        ["Orb", 44, 6, 20, 12],
       ],
     },
-    { text: "", words: [[0, 40, 9, 9]] },
+    { text: "", words: [["I", 0, 40, 9, 9]] },
   ];
 });
 
@@ -34,11 +35,41 @@ describe("openRecognizer", () => {
   it("reads the text of each line, with a box around all of its words", async () => {
     const read = openRecognizer("en");
 
+    const word = { text: "I", left: 0, right: 9, top: 40, bottom: 49 };
     expect(await read(IMAGE)).toEqual([
-      { text: "1x Chaos Orb", top: 4.5, bottom: 18 },
-      { text: "", top: 40, bottom: 49 },
+      {
+        text: "1x Chaos Orb",
+        left: 0,
+        right: 64,
+        top: 4.5,
+        bottom: 18,
+        words: [
+          { text: "1x", left: 0, right: 10, top: 5, bottom: 16 },
+          { text: "Chaos", left: 12, right: 42, top: 4.5, bottom: 14.5 },
+          { text: "Orb", left: 44, right: 64, top: 6, bottom: 18 },
+        ],
+      },
+      { ...word, text: "", words: [word] },
     ]);
     expect(windows.images).toEqual(["png"]);
+  });
+
+  it("gives the places in its image when Windows turned it, and in one that Windows did not turn", async () => {
+    const read = openRecognizer("en");
+    // 10 x 10 pixels around 190, 50: 90 pixels right of the middle of the image
+    windows.lines = [{ text: "Orb", words: [["Orb", 185, 45, 10, 10]] }];
+    windows.angle = 0;
+    const [straight] = await read(IMAGE);
+    expect(straight).toMatchObject({ left: 185, right: 195, top: 45 });
+
+    windows.angle = 30;
+    const [turned] = await read(IMAGE);
+    const right = 100 + 90 * Math.cos(Math.PI / 6);
+    const down = 50 + 90 * Math.sin(Math.PI / 6);
+    expect(turned.left).toBeCloseTo(right - 5);
+    expect(turned.right).toBeCloseTo(right + 5);
+    expect(turned.top).toBeCloseTo(down - 5);
+    expect(turned.words[0].bottom).toBeCloseTo(down + 5);
   });
 
   it("releases every object and string but the recognizer after each image", async () => {
@@ -47,6 +78,7 @@ describe("openRecognizer", () => {
     expect(windows.held - before).toBe(RECOGNIZER_ONLY);
 
     await read(IMAGE);
+    windows.angle = 2;
     await read(IMAGE);
     expect(windows.held - before).toBe(RECOGNIZER_ONLY);
   });

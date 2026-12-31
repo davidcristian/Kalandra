@@ -4,6 +4,8 @@ import {
   type Group,
   isCategory,
   isRarity,
+  MAX_ITEM_LEVEL,
+  MAX_STACK,
   type Range,
   splitGroup,
 } from "./groups.ts";
@@ -11,8 +13,14 @@ import { isCount, isRecord, list } from "./json.ts";
 
 /** The newest 50 and the oldest 50 of a group are all of it up to this many. */
 const BOTH_ENDS = 100;
+/** More listings than an account has: they fill over 1,700 quad tabs of 576 places. */
+const MOST_LISTINGS = 1_000_000;
 /** The start of an ID tells the listings of one account apart. */
 const ID_START = 12;
+
+/** Returns whether a value can be the number of an account's listings, or of a part of them. */
+export const isListingCount = (value: unknown): value is number =>
+  isCount(value) && value <= MOST_LISTINGS;
 
 /** The groups of a split that come after the first one. */
 interface Rest {
@@ -129,11 +137,12 @@ export function writePlan(plan: Plan): string | null {
   return plan.steps.length === 0 ? null : JSON.stringify(plan);
 }
 
-function readRange(value: unknown): Range | null | undefined {
+/** Returns a range of values from 1 to `highest`, or null when it is not one. */
+function readRange(value: unknown, highest: number): Range | null | undefined {
   if (value === undefined) return undefined;
   const [low, high, ...rest] = list(value);
-  const isRange = isCount(low) && isCount(high) && low <= high && !rest.length;
-  return isRange ? [low, high] : null;
+  if (!isCount(low) || !isCount(high) || rest.length > 0) return null;
+  return low >= 1 && low <= high && high <= highest ? [low, high] : null;
 }
 
 function readName(
@@ -146,8 +155,8 @@ function readName(
 
 function readGroup(value: unknown): Group | null {
   if (!isRecord(value)) return null;
-  const levels = readRange(value.levels);
-  const stacks = readRange(value.stacks);
+  const levels = readRange(value.levels, MAX_ITEM_LEVEL);
+  const stacks = readRange(value.stacks, MAX_STACK);
   const category = readName(value.category, isCategory);
   const rarity = readName(value.rarity, isRarity);
   if (levels === null || stacks === null) return null;
@@ -168,9 +177,10 @@ function readAll<T>(
 function readRest(value: unknown): Rest | null | undefined {
   if (value === undefined) return undefined;
   if (!isRecord(value)) return null;
+  const { left } = value;
   const groups = readAll(value.groups, readGroup);
-  const left = value.left === null || isCount(value.left) ? value.left : -1;
-  return groups === null || left === -1 ? null : { groups, left };
+  const isLeft = left === null || isListingCount(left);
+  return groups !== null && isLeft ? { groups, left } : null;
 }
 
 function readStep(value: unknown): Step | null {
@@ -199,6 +209,6 @@ export function readPlan(text: string): Plan | null {
   const { counted, uncounted } = value;
   const steps = readAll(value.steps, readStep);
   if (steps === null || steps.length === 0) return null;
-  if (!isCount(counted) || !isCount(uncounted)) return null;
+  if (!isListingCount(counted) || !isListingCount(uncounted)) return null;
   return { steps, seen: list(value.seen).map(String), counted, uncounted };
 }

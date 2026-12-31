@@ -13,7 +13,7 @@ async function proxy(
 ): Promise<Response> {
   const url = new URL(`https://${hostAndPath}`);
   if (!PRICE_FILE.test(url.origin + url.pathname)) {
-    return await askTradeSite(url, init);
+    return await askTradeSite(url, "kalandra-web", init);
   }
   return await fetch(url, { ...init, credentials: "omit", redirect: "error" });
 }

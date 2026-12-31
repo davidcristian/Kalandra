@@ -11,7 +11,7 @@ draws a box around each. On Linux and macOS it takes no picture: you click any i
 
 1. Press the overlay key (`Shift + Space` by default) and click the cog icon. On the **Price check** page, select your
    league.
-2. On the **Price overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and knows whether you are
+2. On the **Appraiser Overlay** page, click **Allow**, so Kalandra can read the game's log file (`Client.txt`) and knows whether you are
    near a stash. Then check **Enable price overlay**, see that **Enable stash prices** is checked on the
    **Stash prices** page, and click **Save** if it shows. The price overlay needs the
    [estimated value](/suggested-price), which is on by default.
@@ -34,10 +34,12 @@ On Linux and macOS you can also click items in your inventory. The prices go whe
 The appraiser can price one of your tabs in the background, without a click on each item, so the prices are there when you press `F6`. It searches the trade site by itself while Kalandra
 runs, and also prices the [Expedition gems](/expedition-prices#search-every-gem-at-once).
 
-1. On the [Price overlay](/settings#price-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
+1. On the [Appraiser Overlay](/settings#appraiser-overlay) page, see that **Use alternative Stash / Expedition price checking** is unchecked, as it is by default.
 2. In the game, make a premium stash tab public and name it `kalandra`. Set no price on the tab or its items: Kalandra skips items that have one.
 3. On the **Price check** page, enter your **Account name** with its number, such as `Name#1234`. This is not your character name.
-4. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item without a price estimate takes about 15 seconds.
+4. Sign in to `pathofexile.com`: in your own browser with Kalandra's browser extension, or in the
+   [built-in browser](/price-check#built-in-browser). The trade site doesn't show an account's items without a sign-in.
+5. Open the tab and press `F6`. New items take a few minutes to appear on the trade site, and each item that needs [a search](#how-the-items-are-priced) takes about 8 seconds with a [sign-in to the trade site](/price-check#settings), or 15 without one.
 
 Items without a price yet, and the items of your other tabs, still get one with a click. On Linux and macOS the prices show over any open tab,
 so press `F6` only in that one.
@@ -62,6 +64,7 @@ These settings are on the **Stash prices** page while the checkbox is off:
 | **Stash tab name** | `kalandra` | The tab to price. |
 | **Refresh at most every (minutes)** | 10 | The least time between two refreshes when you enter a hideout. The lowest is 5. |
 | **Max items to price** | 144 | The newest items in the tab. A regular tab has 144 slots and a quad tab 576. 0 means no limit. |
+| **Max trade searches per 5 minutes** | 40 | The appraiser spreads its searches evenly and counts your own price checks too. It always leaves you 10 of those that the trade site allows, which are 60 with [Kalandra's browser extension or a sign-in in the built-in browser](/price-check#settings) and half of that without. |
 | **Max trade searches per 6 hours** | 400 | The appraiser stops at this number, which includes your own price checks. The Expedition gems count too. The trade site allows 600. |
 | **Quad tab**, **Tab in a folder**, **Controller layout** | Off | Only on Linux and macOS: what your tab is like. |
 
@@ -72,7 +75,7 @@ These settings are on the **Stash prices** page while the checkbox is off:
 - **Dashed gray frame**: no price found.
 
 The bar under the tab shows how many items are priced: of the tab, or on Linux and macOS of those you clicked. After you move items, press the hotkey twice. To hide the prices, press `F6` again, press `Esc`
-(**Circle / B** on a controller) or click the cross beside the bar. Change the hotkey on the [Price overlay](/settings#price-overlay)
+(**Circle / B** on a controller) or click the cross beside the bar. Change the hotkey on the [Appraiser Overlay](/settings#appraiser-overlay)
 page, which also has the field for a [controller button](/settings#controller-buttons).
 
 **With a controller** on Windows, press your button for the hotkey. The controller then uses only the buttons under the tab: go to one
@@ -89,7 +92,7 @@ If nothing shows, a message says why:
 
 ## Settings
 
-These are on the **Stash prices** page. The hotkey is on the [Price overlay](/settings#price-overlay) page.
+These are on the **Stash prices** page. The hotkey is on the [Appraiser Overlay](/settings#appraiser-overlay) page.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -115,7 +118,11 @@ Values in **% of screen height** stay right when you change the resolution.
   without a search.
 - A unique gets a search when at least 2 in 5 of its rolls are in the best tenth of their range, since the price estimate does not look at
   rolls. When too few such items are for sale, it keeps the price estimate and is never marked as trash.
-- Every other item gets one trade search and its [estimated value](/suggested-price): at most one every 3 seconds.
+- A magic or rare tablet gets a search with its modifiers, since the price estimate is the same for every tablet of its kind and rarity. When too
+  few such tablets are for sale, it gets no price and a dashed gray frame. A normal or unidentified one gets the price estimate, without a search.
+- Every other item gets one trade search and its [estimated value](/suggested-price): at most one every 3 seconds. A magic
+  item is compared only with magic items, and only with those that have the same empty prefix or suffix if it has one. Its
+  filters are those of the price check's **Pseudo** tab, also when the price check opens on **Base item**.
 
 Kalandra searches the trade site only after you click an item, except for [the appraiser](#price-a-whole-tab), which **Use alternative Stash / Expedition price checking** turns off. Your price checks go first: no item is searched while the price
 check is open, and a few searches always stay free for you. The bar says when the searches wait.

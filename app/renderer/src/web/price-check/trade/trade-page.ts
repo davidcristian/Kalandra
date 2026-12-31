@@ -60,7 +60,7 @@ export async function builtInBrowserLink(page: TradePage): Promise<string> {
 }
 
 function oldSiteLink(page: TradePage): string {
-  const address = `https://${getTradeEndpoint()}/trade2/${page.kind}/poe2/${page.league}`;
+  const address = `https://${getTradeEndpoint()}/trade2/${page.kind}/poe2/${encodeURIComponent(page.league)}`;
   return page.id === undefined
     ? `${address}?q=${JSON.stringify(page.oldQuery)}`
     : `${address}/${page.id}`;

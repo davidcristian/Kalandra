@@ -1,4 +1,4 @@
-# ADR-0023: Opt-in native Linux Wayland support on KDE Plasma 6
+# ADR-0024: Opt-in native Linux Wayland support on KDE Plasma 6
 
 **Status:** Accepted (2026-12-30)
 

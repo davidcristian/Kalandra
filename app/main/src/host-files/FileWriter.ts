@@ -141,7 +141,7 @@ export class FileWriter {
       );
       return "failed";
     }
-    // The type requires both fields, but main does not check what a page sends
+    // The reader of the event allows an empty header, which is no first line of a CSV file
     if (typeof name !== "string" || !header) {
       this.logger.write("error [FileWriter] Invalid session start event.");
       return "failed";

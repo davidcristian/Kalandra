@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from constants.filenames import (
+    ITEM_CLASS_CATEGORIES,
     ITEM_CLASSES,
     SOUL_CORE_STAT_CATEGORIES,
     SOUL_CORE_STATS,
@@ -54,7 +55,7 @@ class FakeGameStore:
                     {"_index": 0, "Id": "Martial Weapon", "TargetItemClasses": []},
                     {"_index": 1, "Id": "Wand or Staff", "TargetItemClasses": [8, 14]},
                     {"_index": 2, "Id": "Quarterstaff", "TargetItemClasses": [58]},
-                    {"_index": 3, "Id": "Shield", "TargetItemClasses": [26]},
+                    {"_index": 3, "Id": "Shield", "TargetItemClasses": [26, 94]},
                     {"_index": 4, "Id": "New Category", "TargetItemClasses": []},
                 ]
             ),
@@ -88,10 +89,21 @@ class FakeGameStore:
             ),
             ITEM_CLASSES: pd.DataFrame(
                 [
-                    {"_index": 8, "Id": "Wand"},
-                    {"_index": 14, "Id": "Staff"},
-                    {"_index": 26, "Id": "Shield"},
-                    {"_index": 58, "Id": "Warstaff"},
+                    {"_index": 8, "Id": "Wand", "ItemClassCategory": 5},
+                    {"_index": 14, "Id": "Staff", "ItemClassCategory": 12},
+                    {"_index": 26, "Id": "TowerShield", "ItemClassCategory": 24},
+                    {"_index": 58, "Id": "Warstaff", "ItemClassCategory": 47},
+                    {"_index": 94, "Id": "Buckler", "ItemClassCategory": 77},
+                    {"_index": 105, "Id": "Thrown Shield", "ItemClassCategory": None},
+                ]
+            ),
+            ITEM_CLASS_CATEGORIES: pd.DataFrame(
+                [
+                    {"_index": 5, "Id": "Wand"},
+                    {"_index": 12, "Id": "Staff"},
+                    {"_index": 24, "Id": "Shield"},
+                    {"_index": 47, "Id": "Warstaff"},
+                    {"_index": 77, "Id": "Buckler"},
                 ]
             ),
         }
@@ -100,7 +112,7 @@ class FakeGameStore:
         return self.tables[name].copy()
 
 
-def test_get_categories_names_the_item_classes_that_a_category_targets():
+def test_get_categories_names_the_item_class_categories_that_a_category_targets():
     builder = AugmentBuilder(pd.DataFrame())
     builder.ref_game_store = FakeGameStore()
 
@@ -123,7 +135,7 @@ def test_get_categories_names_the_item_classes_that_a_category_targets():
         ],
         1: ["Wand", "Staff"],
         2: ["Warstaff"],
-        3: ["Shield"],
+        3: ["Shield", "Buckler"],
         4: ["New Category"],
     }
 

@@ -15,9 +15,10 @@ import {
 } from "@ipc/settings-import";
 import type { UnregisteredHotkey } from "@ipc/hotkeys";
 import { type RequestSender, SENDER_HEADER } from "@ipc/request-sender";
-import { SETTINGS_EVENTS, SETTINGS_HASH } from "@ipc/settings-window";
+import { SETTINGS_EVENTS, showsOnlySettings } from "@ipc/settings-window";
 import { shallowRef } from "vue";
-import Sockette from "sockette";
+import { NoAccessError } from "./no-access";
+import { ownFetch, ownSocket } from "./own-server";
 
 /** The number of lines of main's log that `Host.logs` keeps for Settings, Debug. */
 export const LOG_LINES = 1000;
@@ -36,9 +37,11 @@ function keepLastLines(text: string, count: number): string {
 
 class HostTransport {
   private evBus = new EventTarget();
-  private socket!: Sockette;
+  private socket!: ReturnType<typeof ownSocket>;
   private isOpen = false;
   private queue: Array<{ name: IpcEvent["name"]; text: string }> = [];
+  /** The text of the saved config that main sent last. */
+  private savedConfig: string | null = null;
   logs = shallowRef("");
   version = shallowRef("0.0.00000");
   updateInfo = shallowRef<UpdateInfo>({ state: "initial" });
@@ -63,6 +66,9 @@ class HostTransport {
   });
 
   async init() {
+    this.onEvent("MAIN->CLIENT::config-changed", ({ contents }) => {
+      this.savedConfig = contents;
+    });
     this.onEvent("MAIN->CLIENT::log-entry", (entry) => {
       this.logs.value = keepLastLines(
         this.logs.value + entry.message,
@@ -90,10 +96,11 @@ class HostTransport {
     this.onEvent("MAIN->OVERLAY::focus-change", (focus) => {
       this.focus.value = focus;
     });
-    const { host, hash } = window.location;
-    const events = hash === SETTINGS_HASH ? SETTINGS_EVENTS : "/events";
+    const { hash } = window.location;
+    const events = showsOnlySettings(hash) ? SETTINGS_EVENTS : "/events";
+    let wasOpen = false;
     await new Promise((resolve) => {
-      this.socket = new Sockette(`ws://${host}${events}`, {
+      this.socket = ownSocket(events, {
         onmessage: (e) => {
           this.selfDispatch(JSON.parse(e.data));
         },
@@ -104,6 +111,8 @@ class HostTransport {
           for (const { text } of this.queue.splice(0)) {
             this.socket.send(text);
           }
+          if (wasOpen) void this.catchUp(); // It never rejects
+          wasOpen = true;
           resolve(e);
         },
         onclose: () => {
@@ -111,6 +120,21 @@ class HostTransport {
         },
       });
     });
+  }
+
+  /** Tells the page about a config that another page saved while this one had no connection. */
+  private async catchUp(): Promise<void> {
+    const known = this.savedConfig;
+    try {
+      const contents = await this.getConfig();
+      if (contents === null || contents === known) return;
+      this.selfDispatch({
+        name: "MAIN->CLIENT::config-changed",
+        payload: { contents },
+      });
+    } catch (error) {
+      console.warn("[Host] Cannot read the settings again:", error);
+    }
   }
 
   selfDispatch(event: IpcEvent) {
@@ -160,32 +184,35 @@ class HostTransport {
   }
 
   async getConfig(): Promise<string | null> {
-    const response = await fetch("/config");
+    const response = await ownFetch("/config");
+    if (response.status === 403) throw new NoAccessError();
     const config = (await response.json()) as HostState;
     this.version.value = config.version;
     this.updateInfo.value = config.updater;
     this.configProblem.value = config.configProblem;
     this.csvFolder.value = config.csvFolder;
+    this.savedConfig = config.contents;
     return config.contents;
   }
 
   /** Returns whether Exiled Exchange 2 has settings on this computer. */
   async hasImportSource(): Promise<boolean> {
-    const response = await fetch(IMPORT_ROUTE);
+    const response = await ownFetch(IMPORT_ROUTE);
     if (!response.ok) throw new Error(`main answered ${response.status}`);
     return ((await response.json()) as ImportSource).found;
   }
 
   /** Returns the text of the settings of Exiled Exchange 2. main saves a copy of the current ones first. */
   async importSettings(): Promise<string> {
-    const response = await fetch(IMPORT_ROUTE, { method: "POST" });
+    const response = await ownFetch(IMPORT_ROUTE, { method: "POST" });
     if (!response.ok) throw new Error(`main answered ${response.status}`);
     return ((await response.json()) as ImportedSettings).contents;
   }
 
   async importFile(file: File): Promise<string> {
     // main reads the extension from the URL path, which a # or ? in the name would cut short
-    const response = await fetch(`/uploads/${encodeURIComponent(file.name)}`, {
+    const path = `/uploads/${encodeURIComponent(file.name)}` as const;
+    const response = await ownFetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
       body: file,
@@ -204,7 +231,7 @@ class HostTransport {
   ): Promise<Response> => {
     const headers = new Headers(init?.headers);
     headers.set(SENDER_HEADER, sender);
-    return await window.fetch(`/proxy/${hostAndPath}`, { ...init, headers });
+    return await ownFetch(`/proxy/${hostAndPath}`, { ...init, headers });
   };
 
   get isElectron() {

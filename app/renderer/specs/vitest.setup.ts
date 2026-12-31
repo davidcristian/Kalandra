@@ -128,6 +128,7 @@ vi.mock("@/web/background/IPC", () => ({
     },
     account: { value: { status: "signed-out", failed: false } },
     logProblem: { value: null },
+    configProblem: { value: null },
     isAdministrator: { value: false },
     csvFolder: { value: "" },
     importSettings: vi.fn(async () => "{}"),
@@ -170,6 +171,8 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     ritualPrices: false,
     exactGemLevels: false,
     priceOverlay: true,
+    showCredits: true,
+    setupShown: true,
     accountName: "TestAccount",
     stashScroll: false,
     language: "en",
@@ -178,6 +181,8 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
     realm: "pc-ggg",
     widgets: [priceCheckWidgetMock()],
     fontSize: 12,
+    fontFamily: "fontin",
+    theme: "slate",
     showAttachNotification: true,
     overlayAlwaysClose: false,
     logItems: false,
@@ -194,6 +199,7 @@ export const defaultConfigMock = (overrides: Partial<Config> = {}) => {
       hideRemnantNote: false,
       showButton: false,
       buttonOnRight: false,
+      flipKey: null,
     },
   };
 

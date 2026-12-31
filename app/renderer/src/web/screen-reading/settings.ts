@@ -1,7 +1,9 @@
-/** The settings of the hotkey that reads the game window. */
+/** The settings of the hotkeys that read the game window. */
 export interface ScreenReadingConfig {
-  /** The hotkey that reads the game window once. */
+  /** The hotkey that reads the game window once, for the prices over it. */
   key: string | null;
+  /** The hotkey that reads the open Currency Exchange once, for a currency flip. */
+  flipKey: string | null;
   /** Whether the note that names the hotkey is left out when the player enters a hideout. */
   hideStashNote: boolean;
   /** Whether the note is left out when the player enters an Expedition logbook. */
@@ -15,7 +17,7 @@ export interface ScreenReadingConfig {
 /** The settings of version 51, which `addScreenReading` adds. */
 type FirstScreenReading = Omit<
   ScreenReadingConfig,
-  "showButton" | "buttonOnRight"
+  "showButton" | "buttonOnRight" | "flipKey"
 > & {
   searchKey?: string | null;
 };
@@ -23,6 +25,7 @@ type FirstScreenReading = Omit<
 export function screenReadingDefault(): ScreenReadingConfig {
   return {
     key: "F6",
+    flipKey: "F7",
     hideStashNote: true,
     hideRemnantNote: false,
     showButton: true,
@@ -70,6 +73,14 @@ export function addShowButton(config: {
   screenReading: Partial<Pick<ScreenReadingConfig, "showButton">>;
 }): void {
   config.screenReading.showButton ??= true;
+}
+
+/** Adds the hotkey of version 82 for a currency flip, or none to a config that uses F7 for something else. */
+export function addFlipKey(config: {
+  screenReading: Partial<Pick<ScreenReadingConfig, "flipKey">>;
+}): void {
+  const usesDefaultKey = JSON.stringify(config).includes('"F7"');
+  config.screenReading.flipKey ??= usesDefaultKey ? null : "F7";
 }
 
 /** Removes the hotkey that searched every gem of the panel, and its controller buttons, from a config of version 57. */

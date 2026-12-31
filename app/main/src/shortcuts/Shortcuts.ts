@@ -3,7 +3,7 @@ import { uIOhook, UiohookKey, UiohookWheelEvent } from "uiohook-napi";
 import { wideWindowBar } from "../../../ipc/black-bar";
 import { isModKey } from "../../../ipc/KeyToCode";
 import { typeInChat, stashSearch } from "./text-box";
-import { shortcutToElectron } from "./accelerator";
+import { registerHotkey } from "./register-hotkey";
 import { registrableActions } from "./registrable-actions";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard, NoItemTextError } from "./HostClipboard";
@@ -106,6 +106,8 @@ export class Shortcuts {
     this.taken = this.taken.filter((shortcut) =>
       this.actions.some((action) => action.shortcut === shortcut),
     );
+    // The settings that the overlay saves while it closes arrive after the game got the focus
+    if (this.poeWindow.isActive) this.register();
     // Each page sends update-host-config when it loads, so this also gives the list to a page that connects later
     this.sendUnregistered();
   }
@@ -121,11 +123,13 @@ export class Shortcuts {
     });
   }
 
+  /** Registers the current hotkeys in place of those from before. */
   private register() {
+    this.unregister();
     const taken: string[] = [];
     for (const entry of this.actions) {
-      const isOk = globalShortcut.register(
-        shortcutToElectron(entry.shortcut),
+      const isOk = registerHotkey(
+        entry.shortcut,
         () => {
           if (this.logKeys) {
             this.logger.write(
@@ -154,14 +158,10 @@ export class Shortcuts {
               : [],
           );
         },
+        this.logger,
       );
 
-      if (!isOk) {
-        this.logger.write(
-          `error [Shortcuts] Failed to register a shortcut "${entry.shortcut}". It is already registered by another application.`,
-        );
-        taken.push(entry.shortcut);
-      }
+      if (!isOk) taken.push(entry.shortcut);
     }
     if (taken.join("\n") !== this.taken.join("\n")) {
       this.taken = taken;
@@ -180,7 +180,7 @@ export class Shortcuts {
       this.overlay.toggleActiveState();
     } else if (action.type === "paste-in-chat") {
       const { text, send } = action;
-      void typeInChat(text, send, this.clipboard);
+      void typeInChat(text, send, this.clipboard, this.overlay);
     } else if (action.type === "trigger-event") {
       if (!this.onTrigger(action.target)) return;
       this.server.sendEventTo("broadcast", {

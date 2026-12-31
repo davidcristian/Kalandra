@@ -10,6 +10,11 @@ describe("startApp", () => {
   };
 
   beforeEach(() => {
+    vi.stubGlobal("window", {
+      location: { hash: "", pathname: "/" },
+      localStorage: { getItem: () => null },
+      addEventListener: () => undefined,
+    });
     shown = [];
     logged = [];
     vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
@@ -19,6 +24,7 @@ describe("startApp", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("runs the steps and shows nothing when they end", async () => {
