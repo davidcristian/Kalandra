@@ -160,10 +160,10 @@ export const useExpeditionPrices = createGlobalState(() => {
     return reward ? gemToSearch(reward) : null;
   }
 
-  /** Searches the gem of a row on the trade site. */
-  function searchRow(row: number) {
+  /** Searches the gem of a row on the trade site, for the user who clicked it or for the appraiser. */
+  function searchRow(row: number, askedBy: "click" | "appraiser") {
     const gem = gemOf(row);
-    if (gem) gems.ask(gem);
+    if (gem) gems.ask({ ...gem, askedBy });
   }
 
   watch(

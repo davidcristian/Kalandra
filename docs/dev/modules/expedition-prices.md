@@ -10,7 +10,7 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
 - `expeditionPrices` of `PriceCheckWidget` (false by default, the `< 49` step) turns it on, with `Config.priceOverlay`.
   `settings-expedition-prices.vue` is its page, under Appraiser Overlay. `HostConfig.expeditionPrices`
   lets main grant the picture (`GameCapture`) and read text (`TextReader`).
-- `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()` and `searchRow(row)`. `rows` has the place of
+- `useExpeditionPrices()` returns `rows`, `read(frame)`, `hide()` and `searchRow(row, askedBy)`, where `askedBy` is `click` or `appraiser`. `rows` has the place of
   each whole row in CSS pixels of the overlay, its `price` (null without one), `each` when the price is for one item,
   `search` and `best`. `OverlayWindow.vue` draws `ExpeditionPrices.vue` while it has entries, and counts it in `render-state`.
 - `read(frame)` returns whether the frame shows the panel: one row names an item of the game data. It shows its prices, or hides
@@ -52,6 +52,8 @@ game window ([stash-detection.md](stash-detection.md)) and prices the names, and
   `exactLevel` (`Config.exactGemLevels`) as its key. With it, `searchPrice()` sets the level filter's `min` and `max` to the gem's level. `ask(gem)` adds a gem, and the gems are searched one after another, every 3 seconds at most (`PACE_MS`). Each
   price is kept for an hour, and a failed gem leaves the queue until it is asked for again. `dropQueue()` stops it after
   the running search.
+- Each gem in the queue has `askedBy`, since the server's switch can change while it waits. Only a clicked gem is
+  [shared](price-samples.md). One of the appraiser names itself to the trade site and is saved in the account.
 - `use-gem-pricer.ts` connects it to `searchPrice()` of the [stash prices](renderer-stash-prices.md) and to `searchHold()`: it waits while the
   price check is shown, and leaves 5
   requests of each longer window free (`LEFT_FREE`). `state.nextSearchAt` is the time of the next search from the pace and
@@ -93,5 +95,5 @@ at 998, 1124 and 1440 (both with a controller), 1124 (in German), 1125 and 2160 
 and none in other bright bars, `reward-names.test.ts` reads lines that Windows wrote for real captures,
 `reward-price.test.ts` uses the real game data and reads every name of each language with seven quantities, `gem-pricer.test.ts` a fake search, `use-gem-pricer.test.ts` the fake
 trade site of the stash prices, `reward-reader.test.ts` reads whole pictures of the game, `read-text.test.ts` answers as
-main, and `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons. The tests of main are in [main-tests.md](main-tests.md). CI runs them on Linux with a fake Windows, so run them on
+main, `use-expedition-prices.test.ts` reads pictures one after another and renders the prices and buttons, and `expedition-prices.client.test.ts` clicks one. The tests of main are in [main-tests.md](main-tests.md). CI runs them on Linux with a fake Windows, so run them on
 Windows after a change of `winrt.ts` or `text-recognizer.ts`: one test there reads a capture with the real recognition.

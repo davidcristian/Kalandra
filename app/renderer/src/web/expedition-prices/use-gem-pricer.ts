@@ -29,7 +29,9 @@ export const useGemPricer = createGlobalState(() => {
     pause: () => gemPause() ?? searchHold(),
     waitMs: searchWait,
     search: async (reward, league) => {
-      const { name, level, exactLevel } = reward;
+      const { name, level, exactLevel, askedBy } = reward;
+      // Not areGemsRunning(), which can change while the gem waits
+      const isClicked = askedBy === "click";
       const info = ITEM_BY_REF("GEM", name)?.[0];
       if (!info) return { status: "too-few" };
       const gem = createVirtualItem({
@@ -41,14 +43,14 @@ export const useGemPricer = createGlobalState(() => {
         league,
         accountName: AppConfig().accountName,
         // Only a search that the user started with a click is shared
-        ...(!areGemsRunning() && {
+        ...(isClicked && {
           onFinished: shareFinished(gem, league, "expedition"),
         }),
         holdFetch,
-        sender: areGemsRunning() ? "appraiser" : "main",
+        sender: isClicked ? "main" : "appraiser",
         exactGemLevel: exactLevel,
       });
-      if (typeof price !== "string" && areGemsRunning() && savesPrices()) {
+      if (typeof price !== "string" && !isClicked && savesPrices()) {
         void savePrice(itemName(league, gemText(reward)), price); // logs its own failure
       }
       return price;

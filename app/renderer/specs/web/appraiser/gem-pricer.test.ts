@@ -5,6 +5,7 @@ import {
   signIn,
 } from "@specs/web/price-check/sharing/fake-trade-site";
 import { HELD_MS } from "@/web/stash-prices/search-queue";
+import { VALID_MS } from "@/web/appraiser/server-switch";
 import { appraiserDefault, type AppraiserWidget } from "@/web/appraiser/widget";
 import { FakeSavedPrices } from "@specs/web/saved-prices/fake-saved-prices";
 import { FakeTradeSite } from "./fake-trade-site";
@@ -57,6 +58,7 @@ describe("a gem searched by the appraiser", () => {
     vi.restoreAllMocks();
   });
 
+  /** Asks for a gem as the appraiser does while it is on, and else as a click does. */
   async function ask() {
     const { useServerSwitch } = await import(
       "@/web/appraiser/use-stash-reader"
@@ -66,7 +68,7 @@ describe("a gem searched by the appraiser", () => {
       "@/web/expedition-prices/use-gem-pricer"
     );
     const pricer = useGemPricer();
-    pricer.ask(NOVA);
+    pricer.ask({ ...NOVA, askedBy: widget.enabled ? "appraiser" : "click" });
     await vi.advanceTimersByTimeAsync(HELD_MS);
     return pricer;
   }
@@ -83,6 +85,44 @@ describe("a gem searched by the appraiser", () => {
       await ask();
       expect(site.senders).toEqual([sender]);
       expect(sentSamples(Host).map(({ source }) => source)).toEqual(sources);
+    },
+  );
+
+  it.each([
+    ["appraiser", "appraiser", [], 1],
+    ["click", "main", ["expedition"], 0],
+  ] as const)(
+    "that waits is still one of the %s when the pricing changes before its search",
+    async (askedBy, sender, sources, saved) => {
+      const { Host } = await import("@/web/background/IPC");
+      signIn(Host);
+      const { AppConfig } = await import("@/web/Config");
+      const check = AppConfig().widgets[0];
+      Object.assign(check, { savedPrices: true, wmWants: "show" });
+      const main = new FakeSavedPrices();
+      vi.stubGlobal("window", { fetch: main.fetch });
+      const { useServerSwitch } = await import(
+        "@/web/appraiser/use-stash-reader"
+      );
+      const { useGemPricer } = await import(
+        "@/web/expedition-prices/use-gem-pricer"
+      );
+      const { areGemsRunning } = await import("@/web/appraiser/gems");
+      if (askedBy === "appraiser") await useServerSwitch().check();
+      const wasRunning = areGemsRunning();
+      useGemPricer().ask({ ...NOVA, askedBy });
+      // The computer sleeps until the server's answer is too old, or the server turns the pricing on
+      if (wasRunning) vi.setSystemTime(Date.now() + VALID_MS);
+      else await useServerSwitch().check();
+      expect(areGemsRunning()).toBe(!wasRunning);
+
+      Object.assign(check, { wmWants: "hide" });
+      await vi.advanceTimersByTimeAsync(HELD_MS);
+      vi.unstubAllGlobals();
+      Host.account.value = { status: "signed-out", failed: false };
+      expect(site.senders).toEqual([sender]);
+      expect(sentSamples(Host).map(({ source }) => source)).toEqual(sources);
+      expect(main.prices.size).toBe(saved);
     },
   );
 

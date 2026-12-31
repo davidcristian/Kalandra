@@ -15,6 +15,7 @@ import { FakeTradeSite } from "./fake-trade-site";
 const panel = vi.hoisted(() => ({
   rows: { value: [] as Array<{ search: string | null }> },
   calls: [] as Array<number | "drop">,
+  askedBy: new Set<string>(),
   /** The prices that rows show without a search, by their gem. */
   settled: [] as Array<[string, string]>,
 }));
@@ -32,8 +33,9 @@ vi.mock("@/web/expedition-prices/use-expedition-prices", async (original) => {
     useExpeditionPrices: () => ({
       rows: panel.rows,
       gemOf,
-      searchRow: (row: number) => {
+      searchRow: (row: number, askedBy: string) => {
         panel.calls.push(row);
+        panel.askedBy.add(askedBy);
         showAt(row, "queued");
       },
       hide: () => {},
@@ -71,6 +73,7 @@ describe("the searches of the Expedition gems", () => {
       addEventListener: () => {},
     });
     panel.calls = [];
+    panel.askedBy.clear();
     panel.settled = [];
     // The searches of the tests before still watch their own rows
     panel.rows = shallowRef([]);
@@ -109,6 +112,7 @@ describe("the searches of the Expedition gems", () => {
     const show = await start();
     await show("upcoming", null, "upcoming", "failed", "too-few");
     expect(panel.calls).toEqual([0, 2]);
+    expect([...panel.askedBy]).toEqual(["appraiser"]);
   });
 
   describe("with the prices of the user's account", () => {

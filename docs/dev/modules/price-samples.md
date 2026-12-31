@@ -30,7 +30,8 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 - `shareFinished(item, league, origin)` does both at once, for the `onFinished` of `searchPrice()` in the
   [stash prices](renderer-stash-prices.md). So a search that waits and starts again counts once. The browser extension and the
   [appraiser](appraiser.md) use `searchPrice()` without it.
-- `origin` becomes the field `source`: `price-check` for the window, `stash` and `expedition` for a click there. A price from the price file
+- `origin` becomes the field `source`: `price-check` for the window, `stash` and `expedition` for a click there. A gem in the queue has the name of who asked for it, and only a
+  clicked one is shared. A price from the price file
   makes no sample, since nothing was searched.
 - A search becomes a sample only while `Host.account` says `sharing`, which the website sets after the user agreed there or in another app.
 - `sendPriceChecks()` sends each one once. After a 429, an error of the website or no answer, it sends nothing for 10 minutes. A 403 makes main ask

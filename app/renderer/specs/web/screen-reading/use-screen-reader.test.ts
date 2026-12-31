@@ -34,7 +34,10 @@ const game = vi.hoisted(() => ({
   failure: null as Error | null,
   wait: null as Promise<void> | null,
 }));
-const trade = vi.hoisted(() => ({ searched: [] as string[] }));
+const trade = vi.hoisted(() => ({
+  searched: [] as string[],
+  askedBy: undefined as string | undefined,
+}));
 
 vi.mock("@/web/screen-reading/game-frame", () => ({
   readGameWindow: async () => {
@@ -68,8 +71,9 @@ vi.mock("@/web/expedition-prices/use-gem-pricer", async () => {
       createGemPricer({
         leagueId: () => "Standard",
         pause: () => null,
-        search: async ({ name }) => {
+        search: async ({ name, askedBy }) => {
           trade.searched.push(name);
+          trade.askedBy = askedBy;
           return await new Promise(() => {});
         },
         log: () => {},
@@ -491,6 +495,7 @@ describe("what main knows of the reading", () => {
       canRead: false,
     });
     expect(trade.searched).toEqual(["Repulsion"]);
+    expect(trade.askedBy).toBe("click");
     expect(lastShown()?.buttons).toHaveLength(1);
 
     await receive("MAIN->OVERLAY::reading-button", {

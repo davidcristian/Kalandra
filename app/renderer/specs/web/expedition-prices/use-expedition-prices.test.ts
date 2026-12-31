@@ -55,6 +55,7 @@ vi.mock("@/web/expedition-prices/read-text", () => ({
 
 const trade = vi.hoisted(() => ({
   searched: [] as string[],
+  askedBy: [] as Array<string | undefined>,
   isOverBudget: false,
   answer: (() => {}) as (status: "priced" | "too-few" | "error") => void,
 }));
@@ -64,8 +65,9 @@ function fakeGemPricer() {
   return createGemPricer({
     leagueId: () => "Standard",
     pause: () => (trade.isOverBudget ? "budget-reached" : null),
-    search: async ({ name, level, exactLevel }) => {
+    search: async ({ name, level, exactLevel, askedBy }) => {
       const exact = exactLevel ? " exact" : "";
+      trade.askedBy.push(askedBy);
       trade.searched.push(`${name} ${level ?? "any"}${exact}`);
       return await new Promise((resolve, reject) => {
         trade.answer = (status) => {
@@ -124,6 +126,11 @@ async function start() {
   const prices = useExpeditionPrices();
   return {
     ...prices,
+    /** Clicks a row. */
+    searchRow: (row: number) => {
+      prices.searchRow(row, "click");
+    },
+    askForRow: prices.searchRow,
     /** Reads one picture of the game. */
     show: async (image: PixelImage) => {
       const isPanel = await prices.read(fakeFrame(image));
@@ -151,6 +158,7 @@ beforeEach(() => {
   prices.queued = 0;
   page.lines = LINES;
   trade.searched = [];
+  trade.askedBy = [];
   trade.isOverBudget = false;
   appraiser.isRunning = false;
   gemPricer = fakeGemPricer();
@@ -344,6 +352,19 @@ describe("useExpeditionPrices", () => {
     expect(searches()).toEqual(["too-few", "failed"]);
     expect(trade.searched).toEqual(["Frostflame Nova 20", "Repulsion any"]);
   });
+
+  it.each(["click", "appraiser"] as const)(
+    "tells the pricer that the %s asked for a gem",
+    async (askedBy) => {
+      page.lines = GEM_LINES;
+      const { show, askForRow } = await start();
+      await show(openPanel());
+      askForRow(0, askedBy);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(trade.askedBy).toEqual([askedBy]);
+    },
+  );
 
   it("searches no waiting gem after the prices are hidden", async () => {
     page.lines = GEM_LINES;

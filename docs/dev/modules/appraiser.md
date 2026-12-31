@@ -64,7 +64,7 @@ way around the switch.
 
 1. Delete `app/renderer/src/web/appraiser/` and `app/renderer/specs/web/appraiser/`, and remove the hooks, which `git grep appraiser app/renderer/src` lists:
    - `stash-prices/use-stash-highlights.ts` (the merged prices) and `stash-prices/settings-stash-prices.vue` (the settings).
-   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the condition of `onFinished`, the saved price and `onError`), and `gemOf()` and `settle()`, which only the gems use.
+   - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the condition of `onFinished`, the saved price and `onError`), `askedBy` of a gem, and `gemOf()` and `settle()`, which only the gems use.
    - `saved-prices/`, its setting on the page of the estimated value, and `app/main/src/account/saved-prices.ts`: nothing else uses them.
    - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the two notes), `screen-note.ts` (the texts and `tab`), `ScreenNote.vue` (`tab`), `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a
      disabled, checked checkbox takes the place of `PricingChoice`.

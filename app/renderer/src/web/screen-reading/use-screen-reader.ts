@@ -235,7 +235,7 @@ export const useScreenReader = createGlobalState(() => {
       return;
     }
     const clicked = buttonRows.value.find((button) => button.id === id);
-    if (clicked) expedition.searchRow(clicked.index);
+    if (clicked) expedition.searchRow(clicked.index, "click");
     else pricingMode.press(id);
   });
 

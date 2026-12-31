@@ -5,7 +5,7 @@
         v-if="row.button"
         :class="[$style.price, $style.button]"
         :style="row.style"
-        @click="searchRow(index)"
+        @click="searchRow(index, 'click')"
       >
         {{ t(NO_PRICE[row.search ?? "none"]) }}
       </button>

@@ -46,7 +46,7 @@ export function startGemSearches(): void {
         await settleSaved(upcoming, league); // It handles its own errors
       }
       // The panel can have changed meanwhile, so this reads its rows again
-      for (const row of upcomingRows()) searchRow(row);
+      for (const row of upcomingRows()) searchRow(row, "appraiser");
     },
     { immediate: true },
   );

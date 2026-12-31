@@ -95,7 +95,7 @@ afterEach(() => {
 describe("useGemPricer", () => {
   it("searches the gem with its level, and prices it from the cheapest listings", async () => {
     const pricer = await start();
-    pricer.ask(NOVA);
+    pricer.ask({ ...NOVA, askedBy: "click" });
     await vi.advanceTimersByTimeAsync(HELD_MS);
 
     expect(site.searches).toHaveLength(1);
@@ -112,6 +112,16 @@ describe("useGemPricer", () => {
     expect(sentSamples(Host)).toMatchObject([
       { source: "expedition", item: { kind: "GEM", gemLevel: 20 } },
     ]);
+  });
+
+  it("shares no gem of which nobody says that it was clicked", async () => {
+    const pricer = await start();
+    pricer.ask(NOVA);
+    await vi.advanceTimersByTimeAsync(HELD_MS);
+
+    expect(pricer.priceOf(NOVA)?.status).toBe("priced");
+    const { Host } = await import("@/web/background/IPC");
+    expect(sentSamples(Host)).toEqual([]);
   });
 
   it.each([20, 12])(
