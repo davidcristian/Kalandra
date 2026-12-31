@@ -1,3 +1,4 @@
+import { Host } from "@/web/background/IPC";
 import { ACCOUNT_HEADER } from "@ipc/account";
 import { PRICE_SHARING_ROUTE, type PriceSharing } from "@ipc/price-sharing";
 
@@ -22,11 +23,13 @@ export class FakePriceSharing {
     { method = "GET", headers }: RequestInit = {},
   ): Promise<Response> => {
     this.asked.push(`${method} ${url}`);
+    const isSignedIn = Host.account.value.status === "signed-in";
     await this.hold;
     // Main answers only a request with the header, which a page of another site cannot send
     if (!new Headers(headers).has(ACCOUNT_HEADER)) {
       return new Response(null, { status: 403 });
     }
+    if (!isSignedIn) return Response.json(null);
     if (this.failure !== null) {
       return new Response(null, { status: this.failure });
     }

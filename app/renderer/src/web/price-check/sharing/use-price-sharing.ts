@@ -17,6 +17,8 @@ export function usePriceSharing() {
   const failed = ref(false);
   const isBusy = ref(false);
   let loads = 0;
+  /** Whether the account changed since the last load began. */
+  let mustLoad = false;
 
   const signedIn = computed(() => {
     const { value: account } = Host.account;
@@ -24,6 +26,8 @@ export function usePriceSharing() {
   });
 
   async function load(): Promise<void> {
+    mustLoad = false;
+    if (signedIn.value === null) return;
     loads += 1;
     const load = loads;
     const loaded = await readPriceSharing();
@@ -32,7 +36,10 @@ export function usePriceSharing() {
     failed.value = loaded === null;
   }
 
-  /** Runs `work` unless other work still runs. A failure shows in the setting, and main has logged its reason. */
+  /**
+   * Runs `work` unless other work still runs, and then loads when the account changed meanwhile. A failure shows in the
+   * setting, and main has logged its reason.
+   */
   async function run(work: () => Promise<void>): Promise<void> {
     if (isBusy.value) return;
     isBusy.value = true;
@@ -43,6 +50,7 @@ export function usePriceSharing() {
       failed.value = true;
     } finally {
       isBusy.value = false;
+      if (mustLoad) void run(load); // It shows its own failure
     }
   }
 
@@ -66,7 +74,8 @@ export function usePriceSharing() {
     ],
     ([isSignedIn]) => {
       if (isSignedIn) {
-        void run(load); // It shows its own failure
+        mustLoad = true;
+        void run(load); // As above
         return;
       }
       loads += 1;

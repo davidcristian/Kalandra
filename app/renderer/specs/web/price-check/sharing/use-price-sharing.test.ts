@@ -98,6 +98,60 @@ describe("usePriceSharing", () => {
     expect(setting.state.value).toBeNull();
   });
 
+  it("loads again after a sign-out and a sign-in while the first answer is on its way", async () => {
+    const answer = Promise.withResolvers<void>();
+    main.hold = answer.promise;
+    signIn(Host, false);
+    const setting = await open();
+    Host.account.value = SIGNED_OUT;
+    await settle();
+    signIn(Host, false);
+    await settle();
+    expect(main.asked).toHaveLength(1);
+    answer.resolve();
+    await settle();
+    expect(main.asked).toHaveLength(2);
+    expect(setting.state.value?.isOn).toBe(false);
+    expect(setting.canChange.value).toBe(true);
+  });
+
+  it("shows no problem after a sign-out while a tick is on its way", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    const answer = Promise.withResolvers<void>();
+    main.hold = answer.promise;
+    const ticked = setting.toggle();
+    Host.account.value = SIGNED_OUT;
+    await settle();
+    answer.resolve();
+    await ticked;
+    await settle();
+    expect([
+      setting.state.value,
+      setting.problem.value,
+      setting.canChange.value,
+    ]).toEqual([null, null, false]);
+  });
+
+  it("asks once after a tick, also when main reports the account before it answers", async () => {
+    signIn(Host, false);
+    const setting = await open();
+    const answer = Promise.withResolvers<void>();
+    main.hold = answer.promise;
+    const ticked = setting.toggle();
+    signIn();
+    await settle();
+    answer.resolve();
+    await ticked;
+    await settle();
+    expect(main.asked).toEqual([
+      "GET /price-sharing?language=en",
+      "PUT /price-sharing?version=5",
+      "GET /price-sharing?language=en",
+    ]);
+    expect(setting.state.value?.isOn).toBe(true);
+  });
+
   it("says when the website does not answer, and tries it again with a click", async () => {
     signIn();
     main.failure = 502;

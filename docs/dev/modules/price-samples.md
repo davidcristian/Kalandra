@@ -68,7 +68,7 @@ model can learn prices. Main sends it to Kalandra's website, once the user agree
 - A sample sends no request to the trade site, and a price check asks for the same with and without it.
 - A fault in this folder is logged and never ends a price check. No log line has a part of a sample.
 - The setting asks main again only when the sign-in, the role, `mustAnswer` or `sharing` changes. Main reports a closed account again after each answer,
-  so a setting that loads at every report would never stop.
+  so a setting that loads at every report would never stop. A change during another request loads after it.
 - An answer becomes one sample. The same search within 5 minutes is answered from memory and makes none.
 
 ## Tests
