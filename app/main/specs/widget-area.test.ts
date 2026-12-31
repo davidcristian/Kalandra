@@ -108,6 +108,20 @@ describe("WidgetAreaTracker", () => {
     expect(hideCount()).toBe(1);
   });
 
+  it("follows the mouse once after two presses, and not at all once the widget is hidden", async () => {
+    await trackArea();
+    await trackArea();
+    const listeners = () => [
+      hook.listenerCount("mousemove"),
+      hook.listenerCount("mousedown"),
+    ];
+    expect(listeners()).toEqual([1, 1]);
+
+    hook.move(300, 400);
+    expect(hideCount()).toBe(1);
+    expect(listeners()).toEqual([0, 0]);
+  });
+
   it("keeps the widget while the hold key is held, and makes the overlay active when the mouse enters the area", async () => {
     await trackArea();
 
