@@ -8,10 +8,15 @@ export const Key = {
   C: 46,
   Ctrl: 29,
   D: 32,
+  Enter: 28,
   Escape: 1,
+  F: 33,
+  F1: 59,
   F5: 63,
+  Q: 16,
   Shift: 42,
   Space: 57,
+  V: 47,
 } as const;
 
 const KEY_NAMES = new Map<number, string>(

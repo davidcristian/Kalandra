@@ -1,4 +1,4 @@
-import { clipboard, globalShortcut } from "electron";
+import { clipboard, globalShortcut, type Point } from "electron";
 import { uIOhook, UiohookKey, type UiohookMouseEvent } from "uiohook-napi";
 import { isModKey } from "../../../ipc/KeyToCode";
 import type { UnregisteredHotkey } from "../../../ipc/hotkeys";
@@ -10,8 +10,26 @@ type UiohookKeyT = keyof typeof UiohookKey;
 
 /** Sends key taps and modifier toggles to the active window. */
 export interface KeySender {
-  keyTap: (keycode: number, modifiers?: number[]) => void;
+  keyTap: (
+    keycode: number,
+    modifiers?: number[],
+    releaseDelayMs?: number,
+  ) => void;
   keyToggle: (keycode: number, direction: "down" | "up") => void;
+  /** True when `keyTap(code, mods, releaseDelayMs)` runs press, delay and modifier release atomically in a queue. */
+  readonly atomicCopyKeys?: boolean;
+  /** Opens a desktop keyboard permission prompt when supported. */
+  configure?: () => Promise<void>;
+}
+
+/** Platform backends injected into `Shortcuts`; defaults use Electron and `uiohook-napi`. */
+export interface ShortcutsDeps {
+  registrar?: ShortcutRegistrar;
+  keys?: KeySender;
+  clipboard?: ClipboardBackend;
+  pointer?: PointerTracker;
+  getCursorPoint?: () => Point;
+  enableGlobalHook?: boolean;
 }
 
 /** Default key sender backed by `uiohook-napi`. */
@@ -44,6 +62,16 @@ export interface ShortcutRegistrar {
     | UnregisteredHotkey[]
     | undefined;
   unregisterAll: () => void;
+  /** Opens the desktop environment's global shortcut prompt or settings when supported. */
+  configure?: (
+    actions: ShortcutAction[],
+  ) => Promise<UnregisteredHotkey[] | void>;
+  /** Reads the desktop environment's current bindings without opening a dialog. */
+  syncBindings?: (actions?: ShortcutAction[]) => Promise<void>;
+  /** Subscribes to asynchronous unapproved-shortcut updates from the desktop portal. */
+  setFailureListener?: (
+    listener: (failed: UnregisteredHotkey[]) => void,
+  ) => void;
 }
 
 /** Default shortcut registrar backed by Electron's `globalShortcut`. */
@@ -101,6 +129,8 @@ export interface PointerEvent {
 export interface PointerTracker {
   /** True when coordinates are already in logical DIPs rather than physical screen pixels. */
   readonly usesLogicalCoords: boolean;
+  /** False when the backend cannot report held modifier keys (`Ctrl`/`Alt`) on pointer moves. */
+  readonly reportsModifiers?: boolean;
   start: (
     onMove: (e: PointerEvent) => void,
     onDown: (e: PointerEvent) => void,
@@ -136,6 +166,10 @@ export function pressKeysToCopyItemText(
   // On macOS a held Ctrl is pressed again: without that, the game copied no modifier descriptions there
   const pressesCtrl =
     process.platform === "darwin" || !pressedModKeys.includes("Ctrl");
+  if (pressesCtrl && keys.atomicCopyKeys) {
+    keys.keyTap(UiohookKey.C, [UiohookKey.Ctrl], 10);
+    return;
+  }
   if (pressesCtrl) keys.keyToggle(UiohookKey.Ctrl, "down");
 
   keys.keyTap(UiohookKey.C);
@@ -154,6 +188,7 @@ export function uiohookPointerTracker(): PointerTracker {
 
   return {
     usesLogicalCoords: false,
+    reportsModifiers: true,
     start(onMove, onDown) {
       this.stop();
       moveListener = (e) => {
