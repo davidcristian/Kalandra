@@ -59,6 +59,16 @@ class HostTransport {
   configProblem = shallowRef<ConfigProblem | null>(null);
   /** The folder of the Library widget's CSV files when its Output Folder is empty. */
   csvFolder = shallowRef("");
+  /** Whether main uses a desktop shortcut portal (Wayland) whose prompt can be reopened from Settings. */
+  desktopShortcutsConfig = shallowRef(false);
+  /** Whether the active Wayland backend is missing `wl-clipboard` (`wl-paste` and `wl-copy`). */
+  waylandClipboardMissing = shallowRef(false);
+  /** Whether Wayland keyboard injection permission (`RemoteDesktop`) still needs approval in Settings. */
+  waylandKeyboardPermissionNeeded = shallowRef(false);
+  /** Whether the active Wayland portal lacks `ConfigureShortcuts` (`xdg-desktop-portal` < 1.21). */
+  waylandConfigureShortcutsUnsupported = shallowRef(false);
+  /** Desktop-managed trigger descriptions keyed by Kalandra's configured shortcut string (`""` when disabled). */
+  desktopShortcutBindings = shallowRef<Record<string, string>>({});
   /** The focus of the game window and the overlay that main sent last, also sent to each page that connects. */
   focus = shallowRef<IpcEventPayload<"MAIN->OVERLAY::focus-change">>({
     game: false,
@@ -81,6 +91,26 @@ class HostTransport {
     this.onEvent("MAIN->CLIENT::unregistered-hotkeys", (e) => {
       this.unregisteredHotkeys.value = e.hotkeys;
     });
+    this.onEvent(
+      "MAIN->CLIENT::desktop-shortcuts-config",
+      ({
+        available,
+        missingClipboardTool,
+        keyboardPermissionNeeded,
+        configureShortcutsUnsupported,
+        bindings,
+      }) => {
+        this.desktopShortcutsConfig.value = available;
+        this.waylandClipboardMissing.value = Boolean(missingClipboardTool);
+        this.waylandKeyboardPermissionNeeded.value = Boolean(
+          keyboardPermissionNeeded,
+        );
+        this.waylandConfigureShortcutsUnsupported.value = Boolean(
+          configureShortcutsUnsupported,
+        );
+        if (bindings) this.desktopShortcutBindings.value = bindings;
+      },
+    );
     this.onEvent("MAIN->CLIENT::log-problem", ({ problem }) => {
       this.logProblem.value = problem;
     });

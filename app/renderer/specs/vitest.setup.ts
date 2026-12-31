@@ -16,6 +16,9 @@ vi.mock("@/web/Config", async () => {
         return mockConfig.widgets.find((w) => w.wmType === type);
       }
     }),
+    updateConfig: vi.fn(),
+    saveConfig: vi.fn(),
+    pushHostConfig: vi.fn(),
     TipsFrequency: {
       Always: 1,
       MoreOften: 2,
@@ -25,8 +28,6 @@ vi.mock("@/web/Config", async () => {
       Never: 6,
     },
     poeWebApi: () => "www.pathofexile.com",
-    pushHostConfig: vi.fn(),
-    saveConfig: vi.fn(),
   };
 });
 let mockConfig: Config;
@@ -138,6 +139,11 @@ vi.mock("@/web/background/IPC", () => ({
     version: { value: "0.0.00000" },
     updateInfo: { value: { state: "initial" } },
     unregisteredHotkeys: { value: [] },
+    desktopShortcutsConfig: { value: false },
+    waylandClipboardMissing: { value: false },
+    waylandKeyboardPermissionNeeded: { value: false },
+    waylandConfigureShortcutsUnsupported: { value: false },
+    desktopShortcutBindings: { value: {} },
     focus: { value: { game: false, overlay: false } },
     isElectron: true,
   },

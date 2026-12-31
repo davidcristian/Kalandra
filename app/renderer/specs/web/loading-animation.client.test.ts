@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type FunctionalComponent, nextTick, shallowRef } from "vue";
 import { type AccountState, SIGNED_OUT } from "@ipc/account";
 import type { ConfigProblem } from "@ipc/config-problem";
-import { createApp, descendants, fakeNode } from "@specs/fake-page";
+import type { IpcEvent, IpcEventPayload } from "@ipc/types";
+import {
+  createApp,
+  descendants,
+  fakeNode,
+  type FakeNode,
+} from "@specs/fake-page";
 import {
   priceCheckWidgetMock,
   setupFetchMock,
@@ -30,28 +36,53 @@ const signedIn = (mustAnswer: boolean): AccountState => ({
   account: { number: 1, role: "Regular", mustAnswer, sharing: false },
 });
 
+type Listener = (payload: unknown) => void;
+
 describe("LoadingAnimation.vue", () => {
-  let attach: () => void;
-  let sendStoredData: (payload: { isLeft: boolean }) => void;
-  let unmount: () => void;
+  const listeners = new Map<string, Set<Listener>>();
+  let unmount: (() => void) | undefined;
+
+  function emitHost<Name extends IpcEvent["name"]>(
+    name: Name,
+    payload: IpcEventPayload<Name>,
+  ) {
+    for (const cb of listeners.get(name) ?? []) cb(payload);
+  }
+
+  function sendStoredData(payload: { isLeft: boolean }) {
+    emitHost("MAIN->CLIENT::built-in-browser-data", payload);
+  }
+
+  function textOf(node: FakeNode): string {
+    if (node.tag === "#text") return node.text;
+    return node.children.map(textOf).join(" ");
+  }
 
   beforeEach(() => {
     vi.useFakeTimers();
+    listeners.clear();
+    unmount = undefined;
     vi.stubGlobal("document", { documentElement: { lang: "" } });
     setupFetchMock();
+    Host.configProblem.value = null;
+    Host.unregisteredHotkeys.value = [];
+    Host.waylandClipboardMissing.value = false;
+    Host.waylandKeyboardPermissionNeeded.value = false;
+    Host.focus.value = { game: true, overlay: false };
     vi.mocked(Host.onEvent).mockImplementation((name, listener) => {
-      if (name === "MAIN->OVERLAY::overlay-attached") {
-        attach = listener as typeof attach;
-      } else if (name === "MAIN->CLIENT::built-in-browser-data") {
-        sendStoredData = listener as typeof sendStoredData;
-      }
-      return new AbortController();
+      const controller = new AbortController();
+      const set = listeners.get(name) ?? new Set<Listener>();
+      const fn = listener as Listener;
+      set.add(fn);
+      listeners.set(name, set);
+      controller.signal.addEventListener("abort", () => set.delete(fn));
+      return controller;
     });
     setupTests({ showAttachNotification: false });
   });
 
   afterEach(() => {
-    unmount();
+    unmount?.();
     Object.assign(Host, { account: { value: SIGNED_OUT } });
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -68,9 +99,19 @@ describe("LoadingAnimation.vue", () => {
     const body = fakeNode("body");
     app.mount(body);
     unmount = () => app.unmount();
-    attach();
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
     await nextTick();
     return () => descendants(body).map((node) => node.text);
+  }
+
+  async function mountBanner(showAttachNotification = true): Promise<FakeNode> {
+    setupTests({ showAttachNotification });
+    const plugin = await init("en");
+    const root = fakeNode("div");
+    const app = createApp(LoadingAnimation).use(plugin);
+    app.mount(root);
+    unmount = () => app.unmount();
+    return root;
   }
 
   it.each<[Config["language"], string]>([
@@ -148,7 +189,7 @@ describe("LoadingAnimation.vue", () => {
       account.value = signedIn(true);
       await vi.advanceTimersByTimeAsync(10);
       expect(texts()).toContain(CHANGED);
-      unmount();
+      unmount?.();
 
       const late = await start({ status: "signed-in", account: null });
       await vi.advanceTimersByTimeAsync(16_000);
@@ -168,5 +209,162 @@ describe("LoadingAnimation.vue", () => {
       expect(texts().includes(READY)).toBe(isOn);
       expect(texts()).not.toContain(CHANGED);
     });
+  });
+
+  it("shows the Wayland shortcuts notice once when unapproved hotkeys arrive after attach", async () => {
+    const root = await mountBanner(true);
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).toContain(READY);
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", {
+      hotkeys: [{ shortcut: "Ctrl + D", reason: "desktop-unapproved" }],
+    });
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+
+    vi.advanceTimersByTime(5000);
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+
+    vi.advanceTimersByTime(15000);
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+
+    Host.unregisteredHotkeys.value = [
+      { shortcut: "Ctrl + D", reason: "desktop-unapproved" },
+    ];
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+  });
+
+  it("shows the Wayland shortcuts notice even with attach notifications off and clears it once approved", async () => {
+    const root = await mountBanner(false);
+    Host.unregisteredHotkeys.value = [
+      { shortcut: "Shift + Space", reason: "desktop-unapproved" },
+    ];
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", { hotkeys: [] });
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+    expect(textOf(root)).not.toContain(READY);
+  });
+
+  it("shows the missing wl-clipboard notice once even with attach notifications off and combines with unapproved hotkeys", async () => {
+    const root = await mountBanner(false);
+    Host.waylandClipboardMissing.value = true;
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).toContain("Install wl-clipboard");
+
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", {
+      hotkeys: [{ shortcut: "Ctrl + D", reason: "desktop-unapproved" }],
+    });
+    await nextTick();
+    expect(textOf(root)).toContain("Install wl-clipboard");
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", { hotkeys: [] });
+    await nextTick();
+    expect(textOf(root)).toContain("Install wl-clipboard");
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+
+    vi.advanceTimersByTime(20000);
+    await nextTick();
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).not.toContain("Install wl-clipboard");
+  });
+
+  it("waits for game focus before consuming the Wayland notice and retries if focus drops quickly", async () => {
+    Host.focus.value = { game: false, overlay: false };
+    const root = await mountBanner(false);
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", {
+      hotkeys: [{ shortcut: "Ctrl + D", reason: "desktop-unapproved" }],
+    });
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+
+    emitHost("MAIN->OVERLAY::focus-change", { game: true, overlay: false });
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+    vi.advanceTimersByTime(500);
+    emitHost("MAIN->OVERLAY::focus-change", { game: false, overlay: false });
+
+    vi.advanceTimersByTime(22000);
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+
+    emitHost("MAIN->OVERLAY::focus-change", { game: true, overlay: false });
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+
+    vi.advanceTimersByTime(4000);
+    emitHost("MAIN->OVERLAY::focus-change", { game: false, overlay: false });
+    vi.advanceTimersByTime(20000);
+    await nextTick();
+    emitHost("MAIN->OVERLAY::focus-change", { game: true, overlay: false });
+    await nextTick();
+    expect(textOf(root)).not.toContain("Wayland hotkeys need setup");
+  });
+
+  it("shows both a config problem and the Wayland shortcuts notice together", async () => {
+    const root = await mountBanner(true);
+    Host.configProblem.value = {
+      reason: "no-config",
+      file: "/tmp/config.json",
+      backup: "/tmp/config-broken.json",
+    };
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    emitHost("MAIN->CLIENT::unregistered-hotkeys", {
+      hotkeys: [{ shortcut: "Ctrl + D", reason: "desktop-unapproved" }],
+    });
+    await nextTick();
+    expect(textOf(root)).toContain("/tmp/config.json");
+    expect(textOf(root)).toContain("Wayland hotkeys need setup");
+  });
+
+  it("shows the Wayland keyboard permission notice on attach, re-shows on remind, and clears when granted", async () => {
+    const root = await mountBanner(false);
+    Host.waylandKeyboardPermissionNeeded.value = true;
+
+    emitHost("MAIN->OVERLAY::overlay-attached", undefined);
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland keyboard permission needs setup");
+
+    vi.advanceTimersByTime(20000);
+    await nextTick();
+    expect(textOf(root)).not.toContain(
+      "Wayland keyboard permission needs setup",
+    );
+
+    emitHost("MAIN->CLIENT::desktop-shortcuts-config", {
+      available: true,
+      keyboardPermissionNeeded: true,
+      remindKeyboardPermission: true,
+    });
+    await nextTick();
+    expect(textOf(root)).toContain("Wayland keyboard permission needs setup");
+
+    Host.waylandKeyboardPermissionNeeded.value = false;
+    emitHost("MAIN->CLIENT::desktop-shortcuts-config", {
+      available: true,
+      keyboardPermissionNeeded: false,
+    });
+    await nextTick();
+    expect(textOf(root)).not.toContain(
+      "Wayland keyboard permission needs setup",
+    );
   });
 });

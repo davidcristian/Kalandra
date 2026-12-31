@@ -9,7 +9,7 @@ const LONGEST_TARGET = 200;
 const LONGEST_TITLE = 500;
 const LONGEST_PATH = 4096;
 const LONGEST_DELAY_MS = 10_000;
-const MOST_ACTIONS = 1000;
+export const MOST_ACTIONS = 1000;
 const MOST_BUTTONS = 8;
 /** The Gamepad API numbers the buttons of a controller from 0, and a standard one has 17. */
 const LAST_BUTTON = 63;
@@ -46,7 +46,7 @@ function readAction(value: unknown): Action | null {
   return null;
 }
 
-function readShortcut(value: unknown): ShortcutAction | null {
+export function readShortcut(value: unknown): ShortcutAction | null {
   if (!isRecord(value)) return null;
   const { shortcut, keepModKeys } = value;
   const action = readAction(value.action);

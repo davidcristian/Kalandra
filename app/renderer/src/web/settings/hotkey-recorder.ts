@@ -3,7 +3,7 @@
 import { readonly, shallowRef } from "vue";
 import { hotkeyToString, KeyToCode } from "@ipc/KeyToCode";
 
-type KeyEvent = Pick<
+export type KeyEvent = Pick<
   KeyboardEvent,
   "code" | "ctrlKey" | "shiftKey" | "altKey" | "repeat"
 >;

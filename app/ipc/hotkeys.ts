@@ -1,14 +1,15 @@
 import type { ShortcutAction } from "./types";
 
 /**
- * Why main did not register a hotkey: a key name it has no accelerator for, only modifier keys, a key the game uses, or
- * a key that another program holds or Electron throws for.
+ * Why main did not register a hotkey: a key name it has no accelerator for, only modifier keys, a key the game uses,
+ * a key that another program holds or Electron throws for, or an unapproved Wayland shortcut.
  */
 export type HotkeyFailure =
   | "unknown-key"
   | "only-modifiers"
   | "game-key"
-  | "taken";
+  | "taken"
+  | "desktop-unapproved";
 
 export interface UnregisteredHotkey {
   shortcut: string;
@@ -48,7 +49,28 @@ interface IpcControllerState {
   payload: { pads: PadState[] };
 }
 
+/** Tells a page about the active Wayland portal setup: missing tools, keyboard permission and KDE bindings. */
+interface IpcDesktopShortcutsConfig {
+  name: "MAIN->CLIENT::desktop-shortcuts-config";
+  payload: {
+    available: boolean;
+    missingClipboardTool?: boolean;
+    keyboardPermissionNeeded?: boolean;
+    remindKeyboardPermission?: boolean;
+    configureShortcutsUnsupported?: boolean;
+    bindings?: Record<string, string>;
+  };
+}
+
+/** Asks main to open the desktop environment's global shortcut prompt/settings or keyboard permission prompt. */
+interface IpcConfigureDesktopShortcuts {
+  name: "CLIENT->MAIN::configure-desktop-shortcuts";
+  payload: { shortcuts?: ShortcutAction[]; target?: "shortcuts" | "keyboard" };
+}
+
 export type IpcHotkeys =
   | IpcUnregisteredHotkeys
   | IpcControllerPress
-  | IpcControllerState;
+  | IpcControllerState
+  | IpcDesktopShortcutsConfig
+  | IpcConfigureDesktopShortcuts;

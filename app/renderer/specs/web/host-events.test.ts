@@ -286,6 +286,25 @@ describe("Host.focus", () => {
       payload: { game: false, overlay: true },
     });
     expect(Host.focus.value).toEqual({ game: false, overlay: true });
+
+    socket().receive({
+      name: "MAIN->CLIENT::desktop-shortcuts-config",
+      payload: {
+        available: true,
+        missingClipboardTool: true,
+        configureShortcutsUnsupported: true,
+      },
+    });
+    expect(Host.desktopShortcutsConfig.value).toBe(true);
+    expect(Host.waylandClipboardMissing.value).toBe(true);
+    expect(Host.waylandConfigureShortcutsUnsupported.value).toBe(true);
+    socket().receive({
+      name: "MAIN->CLIENT::desktop-shortcuts-config",
+      payload: { available: false },
+    });
+    expect(Host.desktopShortcutsConfig.value).toBe(false);
+    expect(Host.waylandClipboardMissing.value).toBe(false);
+    expect(Host.waylandConfigureShortcutsUnsupported.value).toBe(false);
   });
 });
 

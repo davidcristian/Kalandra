@@ -15,7 +15,12 @@ import {
   LONGEST_NAME,
   MOST_PRESSED,
 } from "./client-payloads";
-import { LONGEST_PASTED_TEXT, readHostConfig } from "./host-config-check";
+import {
+  LONGEST_PASTED_TEXT,
+  MOST_ACTIONS,
+  readHostConfig,
+  readShortcut,
+} from "./host-config-check";
 import {
   configFault,
   isArea,
@@ -115,6 +120,31 @@ const READERS: { [Name in ClientEventName]: Reader<Name> } = {
     isPriceSample(payload)
       ? payload
       : wrong("it is no price check of version 1, or it is too long"),
+  "CLIENT->MAIN::configure-desktop-shortcuts": (payload) => {
+    if (!isRecord(payload)) return wrong("it is no object");
+    const { shortcuts, target } = payload;
+    if (
+      target !== undefined &&
+      target !== "shortcuts" &&
+      target !== "keyboard"
+    ) {
+      return wrong("target is not shortcuts or keyboard");
+    }
+    if (shortcuts === undefined) {
+      return target === undefined ? {} : { target };
+    }
+    if (!Array.isArray(shortcuts) || shortcuts.length > MOST_ACTIONS) {
+      return wrong("shortcuts is no list of actions");
+    }
+    const checked = shortcuts.map(readShortcut);
+    if (checked.some((entry) => entry === null)) {
+      return wrong("a shortcut entry has the wrong form");
+    }
+    const valid = checked.filter((entry) => entry !== null);
+    return target === undefined
+      ? { shortcuts: valid }
+      : { shortcuts: valid, target };
+  },
   "OVERLAY->MAIN::focus-game": () => undefined,
   "OVERLAY->MAIN::focus-overlay": () => undefined,
   "OVERLAY->MAIN::render-state": (payload) =>

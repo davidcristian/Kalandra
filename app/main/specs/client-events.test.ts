@@ -169,6 +169,36 @@ const CASES: Record<ClientEventName, { valid: unknown[]; invalid: unknown[] }> =
         { ...SAMPLE, request: "x".repeat(512 * 1024) },
       ],
     },
+    "CLIENT->MAIN::configure-desktop-shortcuts": {
+      valid: [
+        {},
+        { target: "shortcuts" },
+        { target: "keyboard" },
+        {
+          target: "shortcuts",
+          shortcuts: [
+            { shortcut: "Ctrl + D", action: { type: "toggle-overlay" } },
+          ],
+        },
+        {
+          shortcuts: [
+            {
+              shortcut: "F5",
+              action: { type: "copy-item", target: "price-check" },
+            },
+          ],
+        },
+      ],
+      invalid: [
+        undefined,
+        null,
+        "shortcuts",
+        { target: "other" },
+        { shortcuts: "Ctrl + D" },
+        { shortcuts: [{ shortcut: "", action: { type: "toggle-overlay" } }] },
+        { shortcuts: [{ shortcut: "F5", action: { type: "unknown" } }] },
+      ],
+    },
     "OVERLAY->MAIN::focus-game": { valid: [undefined], invalid: [] },
     "OVERLAY->MAIN::focus-overlay": { valid: [undefined], invalid: [] },
     "OVERLAY->MAIN::render-state": {

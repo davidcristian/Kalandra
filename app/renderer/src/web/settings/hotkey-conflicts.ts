@@ -10,6 +10,7 @@ const UNREGISTERED_HINTS: Record<HotkeyFailure, string> = {
   "only-modifiers": "settings.hotkey_only_modifiers",
   "game-key": "settings.hotkey_game_key",
   "taken": "settings.hotkey_taken",
+  "desktop-unapproved": "settings.hotkey_desktop_unapproved",
 };
 
 /** Returns each hotkey that more than one action of the config uses. */
@@ -67,4 +68,23 @@ export function hotkeyHint(
     (hotkey) => hotkey.shortcut === shortcut,
   );
   return unregistered && UNREGISTERED_HINTS[unregistered.reason];
+}
+
+/**
+ * Returns the desktop-managed trigger description for a Wayland hotkey (`""` when disabled),
+ * or undefined when the action is not registered in the desktop shortcut portal.
+ */
+export function desktopBinding(
+  value: string | null,
+  shortcut: string | null = value,
+): string | undefined {
+  if (
+    !Host.desktopShortcutsConfig.value ||
+    value === null ||
+    shortcut === null
+  ) {
+    return undefined;
+  }
+  const bindings = Host.desktopShortcutBindings.value;
+  return Object.hasOwn(bindings, shortcut) ? bindings[shortcut] : undefined;
 }

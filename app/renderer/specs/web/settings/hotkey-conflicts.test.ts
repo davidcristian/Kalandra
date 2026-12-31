@@ -107,12 +107,14 @@ describe("the hint of a hotkey field", () => {
       { shortcut: "Ctrl + Shift", reason: "only-modifiers" },
       { shortcut: "Ctrl + Alt + C", reason: "game-key" },
       { shortcut: "Shift + F6", reason: "taken" },
+      { shortcut: "Ctrl + D", reason: "desktop-unapproved" },
     ];
 
     expect(hotkeyHint("Ctrl + Foo")).toBe("settings.hotkey_unknown_key");
     expect(hotkeyHint("Ctrl + Shift")).toBe("settings.hotkey_only_modifiers");
     expect(hotkeyHint("Ctrl + Alt + C")).toBe("settings.hotkey_game_key");
     expect(hotkeyHint("Shift + F6")).toBe("settings.hotkey_taken");
+    expect(hotkeyHint("Ctrl + D")).toBe("settings.hotkey_desktop_unapproved");
     expect(hotkeyHint("F5")).toBeUndefined();
     expect(hotkeyHint(null)).toBeUndefined();
   });

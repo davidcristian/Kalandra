@@ -28,6 +28,36 @@
           }}</ui-radio>
         </div>
       </div>
+      <div
+        v-if="showDesktopShortcuts"
+        class="mb-4 flex flex-col gap-3 max-w-md"
+      >
+        <div class="flex items-center gap-3">
+          <div class="text-gray-400 text-sm flex-1">
+            {{ t("settings.configure_desktop_shortcuts_explain") }}
+          </div>
+          <button class="btn shrink-0" @click="configureDesktopShortcuts">
+            {{ t("settings.configure_desktop_shortcuts") }}
+          </button>
+        </div>
+        <div
+          v-if="configureShortcutsUnsupported"
+          class="text-yellow-400 text-sm"
+        >
+          {{ t("settings.wayland_configure_shortcuts_unsupported") }}
+        </div>
+        <div v-if="keyboardPermissionNeeded" class="flex items-center gap-3">
+          <div class="text-yellow-400 text-sm flex-1">
+            {{ t("settings.wayland_keyboard_permission_explain") }}
+          </div>
+          <button class="btn shrink-0" @click="requestKeyboardPermission">
+            {{ t("settings.wayland_keyboard_permission") }}
+          </button>
+        </div>
+        <div v-else class="text-gray-400 text-sm">
+          {{ t("settings.wayland_keyboard_permission_granted") }}
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -41,12 +71,14 @@ export default {
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { Host } from "@/web/background/IPC";
 import {
   configProp,
   configModelValue,
   _configModelValue,
   requireWidget,
 } from "./utils";
+import { hotkeyActions } from "../shortcut-actions";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
@@ -113,6 +145,29 @@ const restoreClipboard = configModelValue(
   "restoreClipboard",
 );
 const stashScroll = configModelValue(() => props.config, "stashScroll");
+const showDesktopShortcuts = computed(() => Host.desktopShortcutsConfig.value);
+const configureShortcutsUnsupported = computed(
+  () => Host.waylandConfigureShortcutsUnsupported.value,
+);
+const keyboardPermissionNeeded = computed(
+  () => Host.waylandKeyboardPermissionNeeded.value,
+);
+
+function configureDesktopShortcuts() {
+  Host.sendEvent({
+    name: "CLIENT->MAIN::configure-desktop-shortcuts",
+    payload: { shortcuts: hotkeyActions(props.config).shortcuts },
+  });
+}
+
+function requestKeyboardPermission() {
+  Host.sendEvent({
+    name: "CLIENT->MAIN::configure-desktop-shortcuts",
+    payload: { target: "keyboard" },
+  });
+}
+
+defineExpose({ configureDesktopShortcuts, requestKeyboardPermission });
 
 const { t } = useI18n();
 </script>

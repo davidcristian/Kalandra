@@ -10,6 +10,12 @@
         v-model="schema.config.value"
         :required="schema.required"
       />
+      <HotkeyInput
+        v-else-if="splitManaged !== undefined"
+        :model-value="schema.config.nonModKey.value"
+        :shortcut="splitShortcut"
+        :required="schema.required"
+      />
       <div
         v-else
         :class="[
@@ -48,6 +54,7 @@ import { useI18n } from "vue-i18n";
 
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import BindingInput from "../controller/BindingInput.vue";
+import { desktopBinding } from "./hotkey-conflicts";
 
 export interface HotkeySchema {
   /** A list of keys labels a hotkey that several features share, as their names joined by " / ". */
@@ -82,6 +89,21 @@ const label = computed(() =>
     .map((key) => t(key))
     .join(" / "),
 );
+
+const splitShortcut = computed(() => {
+  if ("value" in props.schema.config) return null;
+  const { modKey, nonModKey } = props.schema.config;
+  if (!modKey.value || !nonModKey.value) return null;
+  return `${modKey.value} + ${nonModKey.value}`;
+});
+
+const splitManaged = computed(() => {
+  if ("value" in props.schema.config) return undefined;
+  return desktopBinding(
+    props.schema.config.nonModKey.value,
+    splitShortcut.value,
+  );
+});
 </script>
 
 <style lang="postcss" module>
