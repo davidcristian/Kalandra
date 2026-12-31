@@ -32,6 +32,10 @@ export const uiohookKeySender: KeySender = {
 export interface ShortcutRegistrar {
   /** Whether a triggered hotkey still has physical keys down in the game that need releasing. */
   readonly releasePressedKeys: boolean;
+  /**
+   * Registers `actions` in place of those from before, and returns the hotkeys that failed. A registration that a later
+   * `register()` or `unregisterAll()` overtook returns undefined, so that its late result replaces no newer one.
+   */
   register: (
     actions: ShortcutAction[],
     onTrigger: (entry: ShortcutAction) => void,

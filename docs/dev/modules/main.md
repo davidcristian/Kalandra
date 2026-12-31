@@ -175,7 +175,10 @@ The entry, the server and the app services, in `app/main/src/`:
 - `OverlayVisibility.ts`: `OverlayVisibility` hides the overlay's UI when `Alt` is held alone, after 275 ms or
   85 ms while the overlay is interactable, and shows it again on any other key, a key release or a mouse move
   without `Alt`. It sends `MAIN->OVERLAY::visibility`.
-- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area` through `PointerTracker` (`uiohook-napi` by default). Moving past `closeThreshold` from the press point while not interactable and without the hold key sends `MAIN->OVERLAY::hide-exclusive-widget`. Moving or clicking inside `area` makes the overlay active, and leaving returns to the game. Unless `usesLogicalCoords` is true, Windows and Linux convert page coordinates to screen pixels.
+- `WidgetAreaTracker.ts`: `WidgetAreaTracker` handles `OVERLAY->MAIN::track-area` and follows the mouse through `PointerTracker` (`uiohook-napi` by default).
+  Moving further than `closeThreshold` from the press point, while the overlay is not interactable and the hold key is not held, sends `MAIN->OVERLAY::hide-exclusive-widget`.
+  With the hold key held, or while the overlay is interactable, moving inside the area makes the overlay active, and so does a mouse press inside it. Leaving the area while the overlay is active returns to the game.
+  On Windows and Linux it converts the page's coordinates to screen pixels first, unless `usesLogicalCoords` is true.
 
 `host-files/`:
 
