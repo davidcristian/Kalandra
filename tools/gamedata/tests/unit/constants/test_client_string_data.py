@@ -13,6 +13,7 @@ from constants.lang import (
     ENGLISH,
     FRENCH,
     GERMAN,
+    JAPANESE,
     KOREAN,
     LANG,
     SPANISH,
@@ -48,6 +49,60 @@ def test_every_key_the_tool_writes_is_a_key_of_the_app_translation_dict():
 
     assert len(translation_dict_keys()) > 100
     assert written - translation_dict_keys() == set()
+
+
+@pytest.mark.parametrize(
+    ("lang", "header", "expected"),
+    [
+        (ENGLISH, 'Suffix Modifier "{0}"', "Suffix Modifier"),
+        (FRENCH, "Suffixe : « {0} »", "Suffixe :"),
+        (JAPANESE, "サフィックスモッド 「{0}」", "サフィックスモッド"),
+        (JAPANESE, "プレフィックスモッド「{0}」", "プレフィックスモッド"),
+    ],
+)
+def test_the_side_of_a_modifier_ends_before_the_quote_of_its_name(
+    lang: LANG, header: str, expected: str
+):
+    (suffix,) = [s for s in CLIENT_STRING_KEY_VALUES if s.my_key == "SUFFIX_MODIFIER"]
+
+    assert suffix.value({"ModDescriptionLineSuffix": header}.__getitem__, lang) == (
+        expected
+    )
+
+
+@pytest.mark.parametrize(
+    ("lang", "header", "expected"),
+    [
+        (
+            FRENCH,
+            "Suffixe : « de l'Adoration »\u00a0(Palier : 2)",
+            ("Suffixe :", "de l'Adoration", "2"),
+        ),
+        (FRENCH, "Modificateur Implicite", ("Modificateur Implicite", None, None)),
+        (
+            JAPANESE,
+            "サフィックスモッド 「格納の」 (ティア: 2)",
+            ("サフィックスモッド", "格納の", "2"),
+        ),
+        (
+            JAPANESE,
+            'サフィックスモッド "格納の"',
+            ("サフィックスモッド", "格納の", None),
+        ),
+    ],
+)
+def test_the_modifier_line_reads_the_quotes_of_french_and_japanese(
+    lang: LANG, header: str, expected: tuple[str, str | None, str | None]
+):
+    (line,) = [s for s in CLIENT_STRING_REGEX if s.my_key == "MODIFIER_LINE"]
+    written = line.string(dict[str, str]().__getitem__, lang)
+    pattern = written.split("MODIFIER_LINE: /", 1)[1].removesuffix("/,")
+
+    # JavaScript writes a named group as (?<name>...)
+    match = re.match(pattern.replace("(?<", "(?P<"), header)
+
+    assert match is not None
+    assert match.group("type", "name", "tier") == expected
 
 
 ENGLISH_WAYSTONE_CLIENT_STRINGS = {

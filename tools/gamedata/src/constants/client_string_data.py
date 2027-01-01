@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Callable
 
-from constants.lang import FRENCH, RUSSIAN
+from constants.lang import FRENCH, JAPANESE, RUSSIAN
 from contracts.models.base_client_string import BaseClientString
 from contracts.models.regex_client_string import RegexClientString
 from models.array_client_string import ArrayClientString
@@ -36,7 +36,8 @@ def on_character(
 
 
 def modifier_type(value: str) -> int:
-    return value.replace("\\", "").index("{") - 1
+    """Returns where the quote before the modifier's name starts."""
+    return next(at for at, char in enumerate(value) if char in '"«「')
 
 
 CLIENT_STRING_KEY_VALUES: Sequence[BaseClientString] = [
@@ -233,8 +234,10 @@ CLIENT_STRING_REGEX: list[RegexClientString] = [
             (on_character("(", o=1), on_character("(.")),
             (on_character("(", o=1), on_character("(.")),
         ],
+        # The appraiser writes a name in straight quotes in every language
         override={
-            FRENCH: '(?<type>[^"]+)(?:\\s+«(?<name>[^»]*)»)?(?:\\s*\\({0}(?<tier>\\d+)\\))?(?:\\s*\\({1}(?<rank>\\d+)\\))?'
+            FRENCH: '(?<type>[^"«]+?)(?:\\s*["«]\\s*(?<name>[^"»]*?)\\s*["»])?(?:\\s*\\(Palier : (?<tier>\\d+)\\))?(?:\\s*\\(Rang : (?<rank>\\d+)\\))?',
+            JAPANESE: '(?<type>[^"「]+?)(?:\\s*["「](?<name>[^"」]*)["」])?(?:\\s*\\(ティア: (?<tier>\\d+)\\))?(?:\\s*\\(ランク: (?<rank>\\d+)\\))?',
         },
     ),
     CapturePlaceholderClientString(
