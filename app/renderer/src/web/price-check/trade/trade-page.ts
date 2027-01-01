@@ -3,7 +3,7 @@ import { AppConfig } from "@/web/Config";
 import { tradeSite } from "@/web/trade-host";
 import type { ItemFilters, StatFilter } from "../filters/interfaces";
 import { getTradeEndpoint } from "./common";
-import { usesNewSite } from "./search-site";
+import { canUseNewSite, usesNewSite } from "./search-site";
 import { createTradeRequest as createExchangeRequest } from "./pathofexile-bulk";
 import { createTradeRequest } from "./pathofexile-trade";
 
@@ -66,15 +66,21 @@ function oldSiteLink(page: TradePage): string {
     : `${address}/${page.id}`;
 }
 
-/** Returns the page's address for the default browser. */
+/** Returns the page's address for the default browser: on the new site, unless its setting is shown and off. */
 export async function defaultBrowserLink(page: TradePage): Promise<string> {
-  const site = tradeSite(AppConfig());
+  const site =
+    canUseNewSite() && !usesNewSite()
+      ? `https://${getTradeEndpoint()}/trade2`
+      : tradeSite(AppConfig());
   if (site === undefined) return oldSiteLink(page);
   const id = page.id ?? (await encodeQuery(page.query));
   return `${site}/${page.kind}/poe2/${encodeURIComponent(page.league)}/${id}`;
 }
 
-/** Encodes a search as the new site does in its own addresses, since it ignores the `q` parameter. */
+/**
+ * Encodes a search as both sites do in their own addresses. The new site ignores the `q` parameter, and on Windows
+ * Electron opens an address of at most 2081 characters, which a search with many stats exceeds in that parameter.
+ */
 async function encodeQuery(query: object): Promise<string> {
   const gzip = new Blob([JSON.stringify(query)])
     .stream()

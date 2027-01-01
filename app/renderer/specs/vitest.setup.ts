@@ -8,6 +8,7 @@ import { connectParserSettings } from "@/web/parser-settings";
 import { connectTradeLists } from "@/web/background/TradeData";
 
 vi.mock("@/web/Config", async () => {
+  const { tradeHost } = await import("@/web/trade-host");
   return {
     AppConfig: vi.fn((type?: string) => {
       if (!type) {
@@ -27,7 +28,10 @@ vi.mock("@/web/Config", async () => {
       VeryRarely: 5,
       Never: 6,
     },
-    poeWebApi: () => "www.pathofexile.com",
+    poeWebApi: () =>
+      mockConfig.preferredTradeSite === "www"
+        ? "www.pathofexile.com"
+        : tradeHost(mockConfig.language, mockConfig.realm),
   };
 });
 let mockConfig: Config;

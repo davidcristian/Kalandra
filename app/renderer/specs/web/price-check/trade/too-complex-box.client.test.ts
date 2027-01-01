@@ -99,7 +99,7 @@ describe("the error box of an item search", () => {
       const [{ browser, url }] = opened;
       expect(browser).toBe("default");
       const [, site, query] = present(
-        /^(https:\/\/pathofexile2\.com\/trade\/search\/poe2\/Standard)\/([\w-]+)$/.exec(
+        /^(https:\/\/www\.pathofexile\.com\/trade2\/search\/poe2\/Standard)\/([\w-]+)$/.exec(
           url,
         ),
       );

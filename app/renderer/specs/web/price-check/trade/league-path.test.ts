@@ -80,7 +80,9 @@ describe("the league in the paths of the trade site", () => {
       "@/web/price-check/trade/trade-page"
     );
     const page = searchPage(filters, [], item, "abc");
-    return [await builtInBrowserLink(page), await defaultBrowserLink(page)];
+    const onOldSite = await builtInBrowserLink(page);
+    setupTests({ newTradeSite: true });
+    return [onOldSite, await defaultBrowserLink(page)];
   }
 
   it.each([...ORDINARY, ...SPECIAL])(

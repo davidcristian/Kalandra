@@ -118,7 +118,7 @@ old one and keep that file, so a saved config must survive every update: this is
   [ipc.md](ipc.md) lists each field and each action with the setting it comes from.
 - `poeWebApi()` returns the trade site host: `www.pathofexile.com` when `preferredTradeSite` is `www`, and
   otherwise `tradeHost(language, realm)` from `trade-host.ts`, the site for `language`, with `pathofexile.tw` for
-  `cmn-Hant` on the `pc-garena` realm. While `newTradeSite` is on, the searches go to `pathofexile2.com` in place of `www.pathofexile.com` (`trade/search-site.ts`). `tradeSite(config)` returns the site that links open, undefined on `pc-garena`.
+  `cmn-Hant` on the `pc-garena` realm. While `newTradeSite` is on, the searches go to `pathofexile2.com` in place of `www.pathofexile.com` (`trade/search-site.ts`). `tradeSite(config)` returns the new site for the language, undefined on `pc-garena`.
 
 `app/renderer/src/web/overlay/widgets.ts` and the widget folders:
 

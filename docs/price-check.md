@@ -186,8 +186,8 @@ modify it or it has sockets, and for a ring, amulet or jewel that is not unique 
 
 With **Enable builtin browser** on, **Trade** opens the search in the [built-in browser](/quick-start#terms), and the arrow button
 next to it opens your default browser. With it off, **Trade** opens your default browser. Press the overlay key to switch between
-the built-in browser and the game. Your default browser opens the trade site on `pathofexile2.com`, and the built-in browser the
-older one on `pathofexile.com`, whose sign-in Kalandra's searches use, unless you turn on [the new site](/settings#debug) for them. It [says why](/failed-load-leagues) if a page does not load.
+the built-in browser and the game. Both open `www.pathofexile.com`, or the newer `pathofexile2.com` while [its setting](/settings#debug) is on. In a language with a trade site of its own, your default browser always opens the newer site.
+The built-in browser [says why](/failed-load-leagues) if a page does not load.
 
 Requests that Kalandra sends to the trade site use the sign-in of the built-in browser, which is how a
 [private league](/private-leagues) search works. Its requests to other sites, such as its price service, send no
