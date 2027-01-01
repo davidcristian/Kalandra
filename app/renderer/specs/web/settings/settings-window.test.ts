@@ -69,6 +69,24 @@ describe("the Settings window", () => {
     },
   );
 
+  it("keeps its width with a line longer than the page, so that Save and Cancel stay in view", async () => {
+    setupTests();
+    vi.stubGlobal("document", { documentElement: { lang: "" } });
+    const config = hotkeyConfig();
+    settingsDraft.open(config);
+    const app = createSSRApp(SettingsWindow, {
+      config: { wmId: 9, wmType: "settings", wmWants: "show", wmFlags: [] },
+    }).use(await init("en"));
+    app.provide("wm", { widgets: shallowRef(config.widgets), ...SCREEN });
+
+    const html = await renderToString(app);
+
+    const [, column] =
+      /class="([^"]*layout-column bg-gray-900)"/.exec(html) ?? [];
+    // Without it, a flex item is never narrower than its content
+    expect(present(column).split(" ")).toContain("min-w-0");
+  });
+
   it.each([
     { saved: true, draft: undefined, shown: true },
     { saved: false, draft: undefined, shown: false },

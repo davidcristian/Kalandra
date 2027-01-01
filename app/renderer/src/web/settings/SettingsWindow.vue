@@ -82,7 +82,7 @@
             {{ t("app.quit") }}
           </button>
         </div>
-        <div class="text-gray-100 grow layout-column bg-gray-900">
+        <div class="text-gray-100 grow min-w-0 layout-column bg-gray-900">
           <UnreadConfigNotice />
           <div
             class="grow overflow-y-auto bg-gray-800 rounded-tl"
