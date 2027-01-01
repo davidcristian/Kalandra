@@ -87,6 +87,8 @@ Kalandra installs beside both and keeps its settings in its own folder. The
 The [FAQ](https://davidcristian.github.io/Kalandra/faq) answers the common questions. For anything else, ask on
 [Discord](https://kalandra.ashoal.com/discord).
 
+Report a vulnerability in private, as the [security policy](SECURITY.md) says.
+
 ## Development
 
 See [developing.md](docs/dev/developing.md) to run and build the app, and [docs/dev/](docs/dev/index.md) for the
