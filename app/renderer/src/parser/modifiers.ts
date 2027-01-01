@@ -22,6 +22,13 @@ export interface StatRoll {
   option?: number;
 }
 
+/** Compares the trade id too, since the two Shrine stats of an Overseer Tablet have one ref. */
+function isSameStat(a: Stat, b: Stat): boolean {
+  return (
+    a.ref === b.ref && a.trade.ids?.explicit?.[0] === b.trade.ids?.explicit?.[0]
+  );
+}
+
 export function sumStatsByModType(
   mods: readonly ParsedModifier[],
 ): StatCalculated[] {
@@ -32,7 +39,7 @@ export function sumStatsByModType(
       if (
         out.some(
           (merged) =>
-            merged.stat.ref === statA.stat.ref &&
+            isSameStat(merged.stat, statA.stat) &&
             typesCanBeGrouped(merged.type, modA.info.type) &&
             // Multiple allocations should not be merged
             ((statA.stat.ref !== "Allocates #" &&
@@ -51,7 +58,7 @@ export function sumStatsByModType(
           if (typesCanBeGrouped(modB.info.type, modA.info.type)) {
             const targetStat = modB.stats.find(
               (statB) =>
-                statB.stat.ref === statA.stat.ref &&
+                isSameStat(statB.stat, statA.stat) &&
                 ((statA.stat.ref !== "Allocates #" &&
                   statA.stat.ref !== "Legacy of #") ||
                   statB.translation.string === statA.translation.string),
