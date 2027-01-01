@@ -25,6 +25,7 @@ const ACCOUNT = {
 };
 const WAITING: AccountState = { status: "waiting" };
 const SIGNED_IN: AccountState = { status: "signed-in", account: ACCOUNT };
+const HOUR = 60 * 60_000;
 const FAILED: AccountState = { status: "signed-out", failed: true };
 
 let site: FakeWebsite;
@@ -117,6 +118,20 @@ describe("the sign-in", () => {
     const { path, init } = site.requests[0];
     expect(path).toBe("/api/app/keys");
     expect(init).toMatchObject({ credentials: "omit", redirect: "error" });
+  });
+
+  it("asks for the account an hour after it, as after a start", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await act("sign-in");
+    for (let turn = 0; turn < 200 && opened.length === 0; turn++) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    await follow(site.confirm(opened[0]));
+    site.account = { ...ACCOUNT, sharing: true };
+    await vi.advanceTimersByTimeAsync(HOUR - 1);
+    expect(link.state).toEqual(SIGNED_IN);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(link.state).toEqual({ status: "signed-in", account: site.account });
   });
 
   it("says that the account shares price checks when the website says so", async () => {
@@ -351,8 +366,51 @@ describe("a start with a stored key", () => {
     site.failure = null;
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(link.state).toEqual(SIGNED_IN);
-    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    await vi.advanceTimersByTimeAsync(HOUR - 1);
     expect(site.requests).toHaveLength(4);
+  });
+
+  it("sees what the user changed on the website after an hour, and then once an hour", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await link.start();
+    site.account = { ...ACCOUNT, sharing: true };
+    await vi.advanceTimersByTimeAsync(HOUR - 1);
+    expect(link.state).toEqual(SIGNED_IN);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(link.state).toEqual({ status: "signed-in", account: site.account });
+    await vi.advanceTimersByTimeAsync(3 * HOUR);
+    expect(site.requests).toHaveLength(5);
+  });
+
+  it("has one check that waits, also when one of two at the same time failed", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await link.start();
+    const second = Promise.withResolvers<void>();
+    await act("refresh");
+    site.hold = second.promise;
+    await act("refresh");
+    await vi.advanceTimersByTimeAsync(0);
+    site.failure = 502;
+    second.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(site.requests).toHaveLength(3);
+    site.failure = null;
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(site.requests).toHaveLength(4);
+    await vi.advanceTimersByTimeAsync(HOUR - 1);
+    expect(site.requests).toHaveLength(4);
+  });
+
+  it("does not check in the middle of another check", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await link.start();
+    await vi.advanceTimersByTimeAsync(HOUR - 1);
+    const answer = Promise.withResolvers<void>();
+    site.hold = answer.promise;
+    await act("refresh");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(site.requests).toHaveLength(2);
+    answer.resolve();
   });
 
   it("asks no more after the user signed out", async () => {
@@ -368,6 +426,27 @@ describe("a start with a stored key", () => {
     ]);
     expect(link.state).toEqual(SIGNED_OUT);
   });
+
+  it.each([null, 502])(
+    "asks no more after a sign-out during a check that ends with %s",
+    async (failure) => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      await link.start();
+      const answer = Promise.withResolvers<void>();
+      site.hold = answer.promise;
+      await act("refresh");
+      await act("sign-out");
+      site.failure = failure;
+      answer.resolve();
+      await vi.advanceTimersByTimeAsync(2 * HOUR);
+      expect(site.requests.map(({ method }) => method)).toEqual([
+        "GET",
+        "GET",
+        "DELETE",
+      ]);
+      expect(link.state).toEqual(SIGNED_OUT);
+    },
+  );
 
   it("does nothing without a key", async () => {
     stored = null;

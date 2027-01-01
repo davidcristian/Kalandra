@@ -12,13 +12,15 @@ import { Website, WebsiteError } from "./website";
 
 /** The time between two tries while the website does not answer. */
 const RETRY_MS = 5 * 60_000;
+/** The time between two checks, so that a change on the website reaches a Kalandra that is already running. */
+const CHECK_MS = 60 * 60_000;
 
 /** Signs the user in to their account on Kalandra's website through the browser, and keeps the key for it. */
 export class AccountLink {
   private published: AccountState = SIGNED_OUT;
   private key: string | null = null;
   private waiting: BrowserAnswer | null = null;
-  private retry: ReturnType<typeof setTimeout> | undefined;
+  private nextCheck: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly server: ServerEvents,
@@ -99,24 +101,32 @@ export class AccountLink {
   }
 
   private async check(key: string): Promise<void> {
+    clearTimeout(this.nextCheck);
     let account: Account | null;
     try {
       account = await this.website.account(key);
     } catch (error) {
       this.report("ask the website for the account", error);
-      clearTimeout(this.retry);
-      this.retry = setTimeout(() => {
-        if (this.key === key) void this.check(key); // It logs its own failure
-      }, RETRY_MS);
+      this.checkLater(key, RETRY_MS);
       return;
     }
     if (this.key !== key) return;
     if (account !== null) {
       this.publish({ status: "signed-in", account });
+      this.checkLater(key, CHECK_MS);
       return;
     }
     this.logger.write("info [Account] The website ended the sign-in");
     await this.forget();
+  }
+
+  /** Checks the account again after `ms`, in place of a check that waits already. */
+  private checkLater(key: string, ms: number): void {
+    if (this.key !== key) return;
+    clearTimeout(this.nextCheck);
+    this.nextCheck = setTimeout(() => {
+      void this.check(key); // It logs its own failure
+    }, ms);
   }
 
   private async signIn(): Promise<void> {
@@ -150,6 +160,7 @@ export class AccountLink {
       this.waiting = null;
       this.key = key;
       this.publish({ status: "signed-in", account });
+      this.checkLater(key, CHECK_MS);
       this.logger.write("info [Account] Signed in to Kalandra's website");
       await this.keys.save(key);
       return `${this.website.url}/connect/done`;
@@ -182,6 +193,7 @@ export class AccountLink {
   }
 
   private async forget(): Promise<void> {
+    clearTimeout(this.nextCheck);
     this.key = null;
     this.publish(SIGNED_OUT);
     await this.keys.remove();

@@ -32,7 +32,7 @@ With **Share price checks to improve estimates** on, Kalandra sends each finishe
 model that will estimate prices without a search. It is off by default, and it makes no extra searches.
 
 - Ticking the box agrees to the text below it, and unticking it stops at once. The account page of the website has the same choice. It counts
-  for every Kalandra that is connected to your account.
+  for every Kalandra that is connected to your account, and within an hour for one that is already running.
 - **Show example** shows what is sent: the item, the search and the listings, without the name of a player or an account.
 - Kalandra stores your price checks without your account. So it cannot show them to you or delete them later.
 - It shares your searches in the price check window and those that your clicks on prices in the stash, an Expedition or a Ritual start. The appraiser's own searches

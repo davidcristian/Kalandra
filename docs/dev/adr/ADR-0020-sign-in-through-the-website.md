@@ -1,6 +1,6 @@
 # ADR-0020: The app signs in to Kalandra's website through the browser
 
-**Status:** Accepted (2026-12-29)
+**Status:** Accepted (2027-01-01)
 
 ## Context
 
@@ -23,7 +23,8 @@ web page can send the browser to the port, but cannot connect the app to an acco
 message to a page and no log line has it. Without encryption by the system, such as Linux without a keyring, nothing is stored, and
 the sign-in ends with the app.
 
-**5. Main asks for the account at each start.** An ended key signs the user out. While the website does not answer, the sign-in stays
+**5. Main asks for the account at each start, and then once an hour.** Reason: what the user changes on the website reaches a
+Kalandra that is already running. An ended key signs the user out. While the website does not answer, the sign-in stays
 and main asks again every 5 minutes. Without a sign-in, main sends the website nothing.
 
 **6. A dev run uses the test site and a key file of its own.** `KALANDRA_SITE` gives it another address.

@@ -5,7 +5,7 @@
 
 | File | Does |
 | --- | --- |
-| `app/main/src/account/AccountLink.ts` | `AccountLink`: the sign-in, the sign-out, the check at the start, and the state that the pages get |
+| `app/main/src/account/AccountLink.ts` | `AccountLink`: the sign-in, the sign-out, the checks of the account, and the state that the pages get |
 | `app/main/src/account/browser-answer.ts` | `BrowserAnswer`: waits on a free port of `127.0.0.1` for the one-time code |
 | `app/main/src/account/website.ts` | `Website`: the requests, the checks of each answer, and `websiteUrl()` |
 | `app/main/src/account/key-store.ts` | `KeyStore`: the encrypted key in `apt-data/account.key`, or `account.dev.key` in a dev run |
@@ -22,6 +22,8 @@
   `open-website` or `refresh`. `start()` signs in with the stored key. `state` is the last `AccountState`, which `MAIN->CLIENT::account` broadcasts at each change.
 - `AccountState` is `signed-out`, `waiting` while the website is open in the browser, or `signed-in`. A signed-in state has the
   `account`, null until the website answers, with its `number`, `role`, `mustAnswer` and `sharing`, which is true while the website takes its price checks.
+- After a sign-in, main asks for the account once an hour, and 5 minutes after a try that failed. So what the user changes on the website, such as a yes
+  to the sharing, reaches a Kalandra that is already running within an hour.
 - `request(work)` runs `work` with the website and the key, and returns null without a sign-in. After a 401 or a 403, and after an answer to an
   account that was closed, main asks for the account again.
 - `POST /saved-prices` with `items` and `hours` answers with `prices`, one for each item or null. `PUT /saved-prices` with `item` and `price` saves
