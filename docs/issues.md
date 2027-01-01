@@ -30,6 +30,29 @@ Try these steps in order when Kalandra does not work. The sections after them co
    lines from the **Debug** settings page. If the problem is about an item, also include its text: hover over the item
    in the game, press `Ctrl + C` and paste.
 
+## Starting Kalandra
+
+### Kalandra does not start and shows no message
+
+On Windows, no tray icon appears and Task Manager does not list Kalandra. The known cause is an entry that another
+program left in the permissions of the folder Kalandra is installed in, or of a folder above it. Windows then stops
+Kalandra from reading its own files.
+
+The Windows installer of a version newer than 1.1.2 sets the permission that Kalandra needs. To repair an installed
+copy of 1.1.2 or older, open PowerShell, run this command and start Kalandra again:
+
+```powershell
+icacls "$env:LOCALAPPDATA\Programs\Kalandra" /grant "*S-1-15-2-1:(OI)(CI)(RX)"
+```
+
+The path is the installer's default folder. If you chose another folder, write that one instead. The command lets the
+Windows group **ALL APPLICATION PACKAGES** read and run the files in that folder, and changes nothing else.
+
+The command does not help the portable download, which creates its folder again at each start. Use the
+[Windows installer](/download) instead: it uses the same settings.
+
+If Kalandra still does not start, [open an issue](https://github.com/davidcristian/Kalandra/issues).
+
 ## Price check
 
 - [No stats to select](/no-item-mods)

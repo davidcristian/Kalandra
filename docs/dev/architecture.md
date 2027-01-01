@@ -230,7 +230,7 @@ app/main/          the Electron main process: TypeScript bundled by esbuild, pac
     windowing/     the overlay window, the game window, overlay visibility, the widget area tracker, the game capture
     wayland/       opt-in Linux Wayland D-Bus client, XDG portals, wl-clipboard and KDE KWin overlay host (kwin/)
     host-files/    config.json, uploads, the Client.txt watcher, the game config, the data file writer
-  build/           script.mjs (the esbuild build and dev runner), linux-start.sh (starts the AppImage as X11) and the app icons, which a program in the website's repo draws
+  build/           script.mjs (the esbuild build and dev runner), linux-start.sh (starts the AppImage as X11), installer.nsh (a step of the Windows installer) and the app icons, which a program in the website's repo draws
   electron-builder.yml  NSIS installer and portable on Windows, AppImage on Linux, universal dmg on macOS
 app/renderer/      the Vue 3 page: Vite, Tailwind, Vitest
   src/parser/      item text to ParsedItem
