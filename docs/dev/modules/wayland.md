@@ -108,7 +108,8 @@ KDE KWin compositor implementation (`app/main/src/wayland/kwin/`):
   listing every existing rule section in `rules=` so Plasma 6.8 never deletes user rules when `rules=` is non-empty,
   so Plasma 6.6-6.7 and 6.8 both work) and calls `org.kde.KWin.reconfigure`.
   `removeKwinOverlayRule()` removes only that section on clean exit, and `cleanupStaleKwinState()` cleans up crash
-  leftovers on the next Linux X11 startup without calling D-Bus when absent.
+  leftovers on the next Linux X11 startup. It neither writes the file nor calls D-Bus when neither the section nor its
+  ID under `[General]` is there.
 - `kwin/kwin-host.ts`: `KwinOverlayHost` implements `WaylandCompositorHost` (`usesLogicalCoords = true`,
   `reportsModifiers = false`). It locks the overlay title against `page-title-updated`, waits 750 ms for initial
   Proton geometry to settle before resizing or showing the overlay, normalizes `cursorPos` relative to `targetBounds`

@@ -159,6 +159,14 @@ export function removeKwinRuleFromText(text: string): {
   const sections = parseSections(text);
   const filtered = sections.filter((s) => s.header !== KWIN_OVERLAY_RULE_ID);
   const general = filtered.find((s) => s.header === "General");
+  const isListed = general?.lines.some(
+    (line) =>
+      /^(Order|rules)=/.test(line) &&
+      line.split(/[=,]/).includes(KWIN_OVERLAY_RULE_ID),
+  );
+  if (filtered.length === sections.length && !isListed) {
+    return { text, changed: false };
+  }
   if (general) {
     general.lines = updateGeneralIndex(
       general.lines,
@@ -166,8 +174,7 @@ export function removeKwinRuleFromText(text: string): {
       "remove",
     ).lines;
   }
-  const output = serializeSections(filtered);
-  return { text: output, changed: output !== text };
+  return { text: serializeSections(filtered), changed: true };
 }
 
 async function resolveTargetPath(filePath: string): Promise<string> {

@@ -232,6 +232,44 @@ describe("ensureKwinOverlayRule and removeKwinOverlayRule", () => {
     },
   );
 
+  it.each([
+    [
+      "a comment and blank lines",
+      "# mine\n\n\n[a]\nx=1\n\n\n[General]\nOrder=a",
+    ],
+    ["no line between sections", "[a]\nx=1\n[General]\nOrder=a\n"],
+    ["another count", "[1]\nx=1\n\n[General]\ncount=3\nrules=1\n"],
+    ["no count", "[1]\nx=1\n\n[General]\nrules=1\n"],
+    ["Windows line ends", "[a]\r\nx=1\r\n\r\n[General]\r\nOrder=a\r\n"],
+  ])(
+    "leaves a file without Kalandra's rule as it is in X11 mode: %s",
+    async (_name, text) => {
+      const logger = new Logger(new FakeServer());
+      const rulesPath = path.join(tmpDir, "foreign-kwinrulesrc");
+      await fs.writeFile(rulesPath, text, "utf8");
+      let dbusConnects = 0;
+      const connectDbus = async () => {
+        dbusConnects++;
+        return await new FakeDbusDaemon().connectClient();
+      };
+
+      expect(
+        await cleanupStaleKwinState(logger, { rulesPath, connectDbus }),
+      ).toBe(false);
+      expect(await fs.readFile(rulesPath, "utf8")).toBe(text);
+      expect(dbusConnects).toBe(0);
+      expect(logger.history).toBe("");
+    },
+  );
+
+  it("removes an ID that only [General] still lists", () => {
+    const text = `[General]\nOrder=a,${KWIN_OVERLAY_RULE_ID}\n`;
+    expect(removeKwinRuleFromText(text)).toEqual({
+      text: "[General]\nOrder=a\n",
+      changed: true,
+    });
+  });
+
   it("cleans up leftover crash artifacts in X11 mode and makes no D-Bus call when absent", async () => {
     const logger = new Logger(new FakeServer());
     let dbusConnects = 0;
