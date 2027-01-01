@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
-import { isLikelyTab, matchTab, pricesAt } from "@/web/appraiser/tab-items";
+import {
+  isLikelyTab,
+  matchLikelyTab,
+  matchTab,
+  pricesAt,
+} from "@/web/appraiser/tab-items";
 import { findItems, type ItemPlace } from "@/web/stash-prices/picture-items";
 import { tabSize } from "@/web/stash-prices/stash-grid";
 import { DRAWING_MS, SyntheticFrame } from "../stash-prices/synthetic-stash";
@@ -114,6 +119,37 @@ describe("isLikelyTab", () => {
     expect(isLikelyTab(belts(9), [...belts(18), ...rings])).toBe(false);
     expect(isLikelyTab(belts(10), [...belts(21), ...rings])).toBe(false);
     expect(isLikelyTab(belts(10), [])).toBe(false);
+  });
+});
+
+describe("matchLikelyTab", () => {
+  const TAB = filledTab(12, 46, 1);
+  const LISTED = TAB.map((item, at) => ({ ...item, id: `l${at}` }));
+  const LEFT = TAB.filter((_, at) => at % 3 !== 0);
+
+  it("finds the items that are left at their own listings", () => {
+    const ids = LISTED.filter((_, at) => at % 3 !== 0).map(({ id }) => id);
+    expect([...(matchLikelyTab(LEFT, LISTED) ?? []).values()]).toEqual(ids);
+  });
+
+  it("gives an item of another size at the place of a listing none", () => {
+    const at = LEFT.findIndex(({ w, h }) => w * h > 1);
+    const smaller = LEFT.map((item, index) =>
+      index === at ? { ...item, w: 1, h: 1 } : item,
+    );
+    expect(matchLikelyTab(smaller, LISTED)?.size).toBe(LEFT.length - 1);
+  });
+
+  it("gives an item none where two listings have its place and size", () => {
+    const twice = [...LISTED, { ...LISTED[1], id: "of another tab" }];
+    const found = matchLikelyTab(LEFT, twice);
+    expect(found?.size).toBe(LEFT.length - 1);
+    expect([...(found?.values() ?? [])]).not.toContain("l1");
+  });
+
+  it("finds nothing in another tab, or without listings", () => {
+    expect(matchLikelyTab(filledTab(12, 46, 2), LISTED)).toBeNull();
+    expect(matchLikelyTab(TAB, [])).toBeNull();
   });
 });
 

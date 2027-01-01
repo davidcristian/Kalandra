@@ -65,6 +65,11 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - What the memory cannot tell: two items with one icon that the user swaps between two pictures, more than half of the items swapped at once, an item that had the price of another one already in the first
   picture, and one that looks like another that was at the place more than 15 minutes before. In a picture that matches by its places, it also cannot tell a swapped item under the mouse or during a search. Such a wrong price stays until the site lists the change. With two tabs of few kinds of
   items, the user's own can miss prices for 15 minutes after `F6` in the other one.
+- **A part of the tab** (`matchPart()` of the memory, `matchLikelyTab()`): a few listings that never have an item, such as those that the site keeps after the user took the items out, are more than 1 in 10 once the tab has
+  fewer items, and then nothing matches any more. So where `match()` finds nothing and `isLikelyTab()` is true, an item has the listing with exactly its place and size. Its look must be the one that a picture showed for
+  that listing, or the site must have sent the listing at most a minute before the picture (`RECENT_MS`). A place with two such listings has none.
+- On 2027-01-01, in random quad tabs, two of them with one name, 3% of these prices were those of an item in the other tab with the newest 50 listings read, 6 to 7% in tabs with mostly rings, and none with all of them read.
+  With 10 to 50% of the items gone and another one of the same size in half of their places, 21% were wrong until the site lists the change. That is only without a picture from before, which tells such an item by its look.
 - **The note** (`use-tab-note.ts`): `tabNote` of `useAppraiser()` is a `ScreenNote` for a tab that does not match but is probably the user's, at most one each time the
   hotkey opens it, and none for the picture of the pricing mode. `isLikelyTab()` leaves out the listings of the most common size, since two tabs full of rings look the same. At least 10 of the others, and half of them, must have
   an item of their size at their place. With random tabs of 46 pieces of gear it returned true for all 500 with a third of the items gone, all 500 with 18 listings of a

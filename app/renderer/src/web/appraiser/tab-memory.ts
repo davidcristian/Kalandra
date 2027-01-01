@@ -2,7 +2,7 @@
 
 import { looksLike, type ShownItem } from "@/web/stash-prices/item-look";
 import { itemId } from "@/web/stash-prices/pricing-mode";
-import { type Listing, matchTab } from "./tab-items";
+import { type Listing, matchLikelyTab, matchTab } from "./tab-items";
 
 /** The share of the items in a picture that must look as their places did in the last pictures of the tab. */
 const MIN_SAME = 0.9;
@@ -13,6 +13,8 @@ const MIN_SAME = 0.9;
 const MIN_CHANGES = 5;
 /** The trade site lists a change after some minutes. An item that it still lists after this time is the one in the picture. */
 const SITE_DELAY_MS = 15 * 60_000;
+/** How long before a picture the site can have sent the listing of an item that no earlier picture showed, for `matchPart()`. */
+const RECENT_MS = 60_000;
 
 /** A listing, and when the trade site sent it. */
 type ReadListing = Listing & { readAt: number };
@@ -151,7 +153,37 @@ export function createTabMemory() {
     },
 
     /**
-     * Keeps what a picture of the user's tab shows, with the listings that `match()` found in it. Call it for every
+     * Returns the listing at each item of a tab that `match()` does not find but that is probably the user's, or null without
+     * any. An item has one when it looks as a picture showed it for that listing, or when the site has just sent the listing.
+     */
+    matchPart(
+      items: readonly ShownItem[],
+      listings: readonly ReadListing[],
+    ): Map<string, string> | null {
+      const found = matchLikelyTab(items, listings);
+      if (!found) return null;
+      const { swapped, isOtherTab } = findSwapped(found, items, listings);
+      const shown = byPlace(items);
+      const openedAt = items === picture ? takenAt : Date.now();
+      const recent = new Set(
+        listings
+          .filter(({ readAt }) => readAt >= openedAt - RECENT_MS)
+          .map(({ id }) => id),
+      );
+      const isKnown = (place: string, id: string) => {
+        const [before, now] = [seen.get(id), shown.get(place)];
+        return before && !before.isGone && now && looksLike(now, before.item);
+      };
+      const sure = [...found].filter(
+        ([place, id]) =>
+          (isOtherTab || !swapped.has(place)) &&
+          (recent.has(id) || isKnown(place, id)),
+      );
+      return sure.length > 0 ? new Map(sure) : null;
+    },
+
+    /**
+     * Keeps what a picture of the user's tab shows, with the listings that `match()` or `matchPart()` found in it. Call it for every
      * picture, also with null, since the listings of a later time can have another item in a place than the picture.
      */
     remember(

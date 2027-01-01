@@ -448,6 +448,85 @@ describe("the memory of the user's tab", () => {
     }
   });
 
+  describe("in a tab that does not match but is probably the user's", () => {
+    const GEAR = filledTab(12, 46, 1).map((item, at) => withIcon(item, at));
+    const LEFT = GEAR.filter((_, at) => at % 3 !== 0);
+
+    /** Opens the tab as the appraiser does, with the listings as the site sent them `readAt` minutes after the start. */
+    function openPart(
+      minutes: number,
+      items: readonly ShownItem[],
+      readAt = minutes,
+      listed: ReturnType<typeof listingsOf> = listingsOf(GEAR),
+    ) {
+      vi.setSystemTime(minutes * MINUTE);
+      const listings = listed.map((one) => ({
+        ...one,
+        readAt: readAt * MINUTE,
+      }));
+      expect(memory.match(items, listings)).toBeNull();
+      const found = memory.matchPart(items, listings);
+      memory.remember(items, found, listings);
+      return found && [...found.values()];
+    }
+
+    it("finds the items that are left, without a picture before", () => {
+      expect(openPart(0, LEFT)).toEqual(idsOf(LEFT));
+    });
+
+    it("waits for listings that the site sent at most a minute before the picture", () => {
+      expect(openPart(61, LEFT, 59.9)).toBeNull();
+      const shown = [...LEFT];
+      expect(openPart(62, shown, 61)).toEqual(idsOf(LEFT));
+      // The same picture, a while later
+      expect(openPart(65, shown, 61)).toEqual(idsOf(LEFT));
+    });
+
+    it("keeps the items of a picture with a search, in which none has a look, while it shows", () => {
+      const searched = LEFT.map((item) => ({ ...item, look: undefined }));
+      expect(openPart(0, searched)).toEqual(idsOf(LEFT));
+      expect(openPart(5, searched, 0)).toEqual(idsOf(LEFT));
+      expect(openPart(6, [...searched], 0)).toBeNull();
+    });
+
+    it("finds an item that looks as before with any listing, and another one only with a recent one", () => {
+      openPart(0, LEFT);
+      const added = [...LEFT, GEAR[0]];
+      expect(openPart(60, added, 0)).toEqual(idsOf(LEFT));
+      expect(openPart(61, added, 61)).toEqual(idsOf(added));
+    });
+
+    it("gives an item in the place of another one no listing", () => {
+      openPart(0, LEFT);
+      const swapped = [withIcon(LEFT[0], 90), ...LEFT.slice(1)];
+      expect(openPart(1, swapped)).toEqual(idsOf(LEFT.slice(1)));
+    });
+
+    it("finds the items while ten listings never match, however many the user takes out", () => {
+      const all = filledTab(24, 120, 3).map((item, at) => withIcon(item, at));
+      const mine = all.slice(0, 110);
+      const never = listingsOf(all.slice(110));
+      for (const [at, count] of [30, 45, 60].entries()) {
+        const left = mine.slice(count);
+        const listings = [...listingsOf(left), ...never];
+        expect(openPart(60 * at, left, 60 * at, listings)).toEqual(idsOf(left));
+        memory = createTabMemory();
+        expect(openPart(60 * at, left, 60 * at, listings)).toEqual(idsOf(left));
+      }
+    });
+
+    it("finds all items when most look different than before, and then forgets the tab before", () => {
+      openPart(0, LEFT);
+      const others = withOthers(LEFT, LEFT.length, 90);
+      expect(openPart(1, others)).toEqual(idsOf(LEFT));
+      expect(openPart(60, LEFT, 0)).toBeNull();
+    });
+
+    it("finds none in another tab", () => {
+      expect(openPart(0, filledTab(12, 46, 2))).toBeNull();
+    });
+  });
+
   it("gives no item the listing of another one over 300 random sessions, unless the places alone did so before", () => {
     const random = seededRandom(5);
     const pick = (count: number) => Math.floor(random() * count);

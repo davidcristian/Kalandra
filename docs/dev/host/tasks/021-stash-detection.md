@@ -64,6 +64,8 @@ lines; a constant that is off becomes one with the measured numbers.
    is missing: only that item has no price, and the first one has its price again when it is back. Press the key with a character that cannot use some of the items, whose
    background is then red: they keep their prices. Open another tab of yours and press the key:
    it shows none of these prices. Do it with a normal and a quad tab, and with HDR on a screen that has it.
+12. **Items taken out after a restart.** Restart Kalandra, move a third of the items of a tab with at least 30 pieces of gear to the inventory, and press the key at once: the message says that many items are not in this tab, and
+   the other items have their prices a few seconds later.
 
 ## History
 
@@ -84,3 +86,4 @@ lines; a constant that is off becomes one with the measured numbers.
 - 2026-12-28: Rewritten for the pricing mode on every system, after the reading of the listings was removed. The maintainer used the pricing mode after a change of tab.
 - 2027-01-01: Added step 11, since the tab is now found again by the look of its items. The maintainer took items out of a tab in the game and opened another one, and the prices were right. The check of a
   single swapped item came after that and has not been run.
+- 2027-01-01: Added step 12, since a tab that matches only in part now shows the prices of that part. It has not been run.

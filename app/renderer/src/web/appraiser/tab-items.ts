@@ -74,6 +74,28 @@ export function isLikelyTab(
   return seen >= MIN_LIKELY_COUNT && seen >= others.length * MIN_LIKELY;
 }
 
+/**
+ * Returns the listing at each item that has its place and size, by `itemId()`, or null when the open tab is probably not the
+ * user's. Where two listings have the same place and size, nothing tells which one the item is, so it has none.
+ */
+export function matchLikelyTab(
+  items: readonly ItemPlace[],
+  listings: readonly Listing[],
+): Map<string, string> | null {
+  if (!isLikelyTab(items, listings)) return null;
+  const listedAt = new Map<string, string | null>();
+  for (const listing of listings) {
+    const place = placeOf(listing);
+    listedAt.set(place, listedAt.has(place) ? null : listing.id);
+  }
+  return new Map(
+    items.flatMap((item) => {
+      const id = listedAt.get(placeOf(item));
+      return id ? [[itemId(item), id] as const] : [];
+    }),
+  );
+}
+
 /** Returns the prices for the items of the picture. An item that waits or failed has none, so that a click prices it. */
 export function pricesAt(
   found: ReadonlyMap<string, string>,

@@ -89,13 +89,20 @@ export const useAppraiser = createGlobalState(() => {
   const found = computed(
     () => shown.value && memory.match(shown.value, reader.state.listings),
   );
+  /** The listings of the items that are still at their places, while the tab does not match. */
+  const part = computed(() =>
+    shown.value && !found.value
+      ? memory.matchPart(shown.value, reader.state.listings)
+      : null,
+  );
+  const listingAt = computed(() => found.value ?? part.value);
   /** The picture that showed when the user moved the grid, whose items were read at other pixels. */
   let outdated: typeof shown.value = null;
   watch(
-    [shown, found, () => reader.state.listings],
-    ([items, listingAt, listings]) => {
+    [shown, listingAt, () => reader.state.listings],
+    ([items, foundAt, listings]) => {
       if (items && items !== outdated) {
-        memory.remember(items, listingAt, listings);
+        memory.remember(items, foundAt, listings);
       }
     },
   );
@@ -127,11 +134,13 @@ export const useAppraiser = createGlobalState(() => {
   });
 
   return {
-    /** The note that says why the user's open tab has no prices, or null. */
+    /** The note that says why the user's open tab can lack prices, or null. */
     tabNote: useTabNote(reader.state, shown, () => found.value !== null),
     /** The price of each item in the open tab that has one, by `itemId()`, and none for another tab than the user's. */
     prices: computed<ReadonlyMap<string, ListingPrice>>(() =>
-      found.value ? pricesAt(found.value, pricer.state.prices) : new Map(),
+      listingAt.value
+        ? pricesAt(listingAt.value, pricer.state.prices)
+        : new Map(),
     ),
     /** Returns the user's tab for the marks where no picture shows the open one, or undefined without listings. */
     tabWithoutPicture(): { layout: TabLayout; items: ItemPlace[] } | undefined {

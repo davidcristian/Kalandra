@@ -202,3 +202,5 @@ layout and its reasons.
 - 138: [A release still has the extension for Chrome under its old name](tasks/138-old-name-of-the-chrome-zip.md)
 - 139: [Chat command hotkeys are skipped on native Linux Wayland](tasks/139-wayland-chat-command-hotkeys.md)
 - 140: [Manual verification checklist for native Linux Wayland on KDE Plasma 6](tasks/140-wayland-kde-host-checks.md)
+- 141: [Two items beside each other in a quad tab can be read as one](tasks/141-two-items-of-a-quad-tab-read-as-one.md)
+- 142: [The trade site can keep listings of items that left the tab](tasks/142-listings-of-items-that-left-the-tab.md)

@@ -52,11 +52,12 @@ the ones you took out. A new item gets its price when the site has it, and none 
 so the new one then shows the price of the old one until the site has the change. After you add items, press `F6` once more when their prices show, before you take others out. Kalandra knows the tab by what its items look like, so this needs at least
 6 items of different kinds, and no text in the search of the stash. It doesn't work in a tab with only a few kinds of items sorted one after another, such as jewels sorted by color, since a second tab can look the same.
 
-If many items of your tab have changed in another way, a message says so for a few seconds when you press `F6`, and the prices of the tab stay hidden until it matches again:
+If many items of your tab have changed in another way, a message says so for a few seconds when you press `F6`. Until the tab matches again, only the items that are still where the trade site
+lists them have a price, and an item that you put in the place of another one of the same size can show the price of that one:
 
-- **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, so press `F6` twice after that. If it stays, look for a
+- **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, and sometimes much longer, so press `F6` twice after that. If it stays, look for a
   second tab with the same name. Kalandra cannot tell the two apart, so rename one.
-- **Many items from the last refresh of "kalandra" are gone**: Kalandra cannot refresh the tab now. The status behind the tags icon says why, such as **Search limit reached**.
+- **Many items from the last refresh of "kalandra" are gone**: Kalandra cannot refresh the tab now, so only the items that showed a price before have one. The status behind the tags icon says why, such as **Search limit reached**.
 
 No message shows when Kalandra is not sure that the tab is yours, as with fewer than about 20 items or with items of one size. Clicks work in every case.
 

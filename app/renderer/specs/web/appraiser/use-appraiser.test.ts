@@ -399,6 +399,43 @@ describe("the appraiser", () => {
         expect(note.value).toBeNull();
       });
 
+      it("shows the prices of the items that are left beside the note, once a check has read the tab", async () => {
+        const note = await openAfter(5 * MINUTE);
+        const { useStashPricer } = await import(
+          "@/web/appraiser/use-stash-pricer"
+        );
+        const pricesNow = () => {
+          useStashPricer().state.prices = new Map(
+            site.listings.map(({ id }) => [id, worth(4)]),
+          );
+          return [...appraiser.prices.value.keys()];
+        };
+        show(LEFT);
+        await nextTick();
+        expect(pricesNow()).toEqual([]);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(pricesNow()).toEqual(LEFT.map(({ x, y }) => `item-${x}-${y}`));
+        expect(note.value).toEqual(DIFFERS);
+      });
+
+      it("shows them at once the next time, where the items look the same", async () => {
+        const seen = LEFT.map((item, at) => withIcon(item, at));
+        await openAfter(5 * MINUTE);
+        show(seen);
+        await vi.advanceTimersByTimeAsync(5 * MINUTE);
+        detector.hide();
+        await vi.advanceTimersByTimeAsync(5 * MINUTE);
+        show([...seen]);
+        await nextTick();
+        const { useStashPricer } = await import(
+          "@/web/appraiser/use-stash-pricer"
+        );
+        useStashPricer().state.prices = new Map(
+          site.listings.map(({ id }) => [id, worth(4)]),
+        );
+        expect(appraiser.prices.value.size).toBe(LEFT.length);
+      });
+
       it("hides it with the prices", async () => {
         const note = await openAfter(0);
         show(LEFT);
