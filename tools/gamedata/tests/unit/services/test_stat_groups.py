@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from constants.filenames import MODS
 from constants.lang import LANGUAGES
 from services.stat_groups import (
     StatGroup,
@@ -12,6 +13,7 @@ from services.stat_groups import (
     mark_grouped,
     nest_groups,
     unmarked,
+    with_mod_names,
 )
 
 ARMOUR: StatGroup = {
@@ -56,6 +58,34 @@ def test_the_rows_of_each_stat_of_a_group_get_a_ref_of_their_own():
     assert refs[0] == refs[1] != refs[2]
     assert is_marked(refs).tolist() == [True, True, True, False, False]
     assert unmarked(refs).tolist() == rows["ref"].tolist()
+
+
+class FakeGameStore:
+    """Returns two modifiers as the game's Mods table."""
+
+    def get(self, name: str) -> pd.DataFrame:
+        assert name == MODS
+        return pd.DataFrame({"Id": ["ModA", "ModB"], "Name": ["of A", "отсеков"]})
+
+
+def with_mod(mod: str) -> StatGroup:
+    test = [{"base": "Tablet", "mod": mod}, None]
+    return {
+        "resolve": {"strat": "with-mod", "test": test},
+        "stats": [["stat_1"], ["stat_2"]],
+    }
+
+
+def test_a_with_mod_test_gets_the_name_of_its_modifier():
+    groups = [ARMOUR, with_mod("ModB")]
+
+    assert with_mod_names(groups, FakeGameStore()) == [ARMOUR, with_mod("отсеков")]
+    assert groups == [ARMOUR, with_mod("ModB")]
+
+
+def test_a_modifier_the_game_does_not_have_stops_the_build():
+    with pytest.raises(KeyError, match="ModC"):
+        _ = with_mod_names([with_mod("ModC")], FakeGameStore())
 
 
 def test_a_group_becomes_one_row_with_its_test():

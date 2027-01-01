@@ -7,7 +7,9 @@ from typing import TypedDict, cast
 
 import pandas as pd
 
+from constants.filenames import MODS
 from constants.lang import ENGLISH, LANG
+from stores.game_store import GameStore
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,22 @@ def load_groups(lang: LANG, path: str = GROUPS_FILE) -> list[StatGroup]:
         if own_keys.isdisjoint(key for keys in group["stats"] for key in keys)
     ]
     return own + shared
+
+
+def with_mod_names(groups: list[StatGroup], store: GameStore) -> list[StatGroup]:
+    """Returns the groups with the name of each modifier in place of its id in a with-mod test."""
+    mods = store.get(MODS)
+    names = dict(zip(mods["Id"], mods["Name"]))
+
+    def named(group: StatGroup) -> StatGroup:
+        resolve = group["resolve"]
+        if resolve["strat"] != "with-mod":
+            return group
+        tests = cast(list[dict[str, str] | None], resolve["test"])
+        test = [entry and {**entry, "mod": str(names[entry["mod"]])} for entry in tests]
+        return {"resolve": {**resolve, "test": test}, "stats": group["stats"]}
+
+    return [named(group) for group in groups]
 
 
 def mark_grouped(stats: pd.DataFrame, groups: list[StatGroup]) -> pd.DataFrame:

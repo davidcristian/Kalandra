@@ -78,6 +78,7 @@ class NdBuilderService:
 
     def build_stats_ndjson(self) -> pd.DataFrame:
         logger.info("Building stats")
+        self.stat_groups = stat_groups.with_mod_names(self.stat_groups, self.game_store)
         logger.info("Importing trade site data")
         valueless_trade_stats_df = self.get_output_ready_trade_stats()
         value_trade_stats_df = self.get_output_value_stats()

@@ -7,8 +7,7 @@ the first two into `app/renderer/public/data/<lang>/`. It is the only source of 
 ([ADR-0007](../adr/ADR-0007-game-text-from-game-data.md)), and it is maintained here: Exiled Exchange 2
 keeps its own newer copy private. The app's `client_strings.js` is ahead of the tool (see [Outputs](#outputs)). Updating the data for a game patch:
 [game-data-update.md](../runbooks/game-data-update.md). The commands:
-[tools/gamedata/README.md](../../../tools/gamedata/README.md). The parser that reads the data:
-[renderer-parser.md](renderer-parser.md).
+[tools/gamedata/README.md](../../../tools/gamedata/README.md). The parser that reads the data: [renderer-parser.md](renderer-parser.md).
 
 ## Setup
 
@@ -190,7 +189,8 @@ inside a value stops the build with a `ValueError`, since `JSON.parse` in the ap
 `src/constants/stat_groups.json` lists the stats that share a text, with the test that picks one for an item, for
 English and for each language that needs more ([stat groups](renderer-parser.md#stat-groups)). The build keeps their
 trade ids apart and writes each group as one line (`src/services/stat_groups.py`). It logs `The stat <id> has a text of
-a stat group ...` for a new one to add. The tests of a group are written by hand, since no game table has them.
+a stat group ...` for a new one to add. The tests of a group are written by hand, since no game table has them. In a
+`with-mod` test, `mod` is a modifier's id in `Mods`, and the build writes its name in the language instead.
 
 `tools/gamedata/output/` is tracked by git, and `--push` copies `stats.ndjson` and `items.ndjson` from it, which for game
 version 1.0.1 are the app's own. `client_strings.js` is not copied, since the app's file has keys and word forms that the build
