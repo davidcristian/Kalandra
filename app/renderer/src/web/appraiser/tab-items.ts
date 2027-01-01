@@ -4,7 +4,7 @@ import type { ListingPrice } from "@/web/stash-prices/price-item";
 import type { ItemPlace } from "@/web/stash-prices/picture-items";
 import { itemId } from "@/web/stash-prices/pricing-mode";
 
-type Listing = ItemPlace & { id: string };
+export type Listing = ItemPlace & { id: string };
 
 /** The share of the listings that the picture must show for the open tab to be the user's. */
 export const MIN_SEEN = 0.9;

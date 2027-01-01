@@ -172,6 +172,7 @@ describe("the stash tab reader", () => {
       w: 2,
       h: 4,
       indexed: "2025-12-29T21:58:28Z",
+      readAt: Date.now(),
       raw: undefined,
     });
     expect(first.raw).toEqual(SAVED.find((saved) => saved.id === IN_TAB[0]));

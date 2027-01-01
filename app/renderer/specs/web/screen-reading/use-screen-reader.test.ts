@@ -282,7 +282,7 @@ describe("the hotkey that reads the game window", () => {
     expect(note.value?.text).toBe("screen_reading.nothing_found");
     await press(RITUAL);
     expect(marks.open).toBe(true);
-    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(marks.items).toMatchObject([{ x: 0, y: 0, w: 2, h: 3 }]);
   });
 
   it.each([
@@ -588,7 +588,7 @@ describe("the pricing mode after the player changed the tab", () => {
     );
     await enter("HideoutShrine");
     await press(STASH);
-    expect(started.marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(started.marks.items).toMatchObject([{ x: 0, y: 0, w: 2, h: 3 }]);
     return { ...started, isOn: usePricingMode().isOn };
   }
 
@@ -598,7 +598,7 @@ describe("the pricing mode after the player changed the tab", () => {
     await click();
 
     expect(isOn.value).toBe(true);
-    expect(marks.items).toEqual([
+    expect(marks.items).toMatchObject([
       { x: 8, y: 2, w: 2, h: 2 },
       { x: 4, y: 6, w: 1, h: 1 },
     ]);
@@ -634,7 +634,7 @@ describe("the pricing mode after the player changed the tab", () => {
     await click(false);
 
     expect(isOn.value).toBe(true);
-    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(marks.items).toMatchObject([{ x: 0, y: 0, w: 2, h: 3 }]);
     expect(game.readings).toBe(1);
   });
 
@@ -729,7 +729,7 @@ describe("the pricing mode after the player changed the tab", () => {
     await press(RITUAL);
     await press(RITUAL);
     const { items } = marks;
-    expect(items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(items).toMatchObject([{ x: 0, y: 0, w: 2, h: 3 }]);
 
     const { left, top, cell } = marks.grid;
     const [x, y] = [
@@ -973,7 +973,7 @@ describe.each([
     const { marks } = await startWithoutArea(setup);
     await press(image);
 
-    expect(marks.items).toEqual([{ x: 0, y: 0, w: 2, h: 3 }]);
+    expect(marks.items).toMatchObject([{ x: 0, y: 0, w: 2, h: 3 }]);
   });
 
   it.each([

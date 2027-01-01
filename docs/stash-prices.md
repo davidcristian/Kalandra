@@ -47,7 +47,12 @@ so press `F6` only in that one.
 Click the tags icon in the main button bar to see the status, the searches used and the most valuable items. **Refresh** reads the tab at once, and **Load all** reads all your
 unpriced items when you have more than 50.
 
-If many items of your tab have changed, a message says so for a few seconds when you press `F6`, and the prices of the tab stay hidden until it matches again:
+On Windows, you can take items out of the tab at any time. Once `F6` has shown the prices of the tab, the items that stay keep theirs, also while the trade site still lists
+the ones you took out. A new item gets its price when the site has it, and none before, also in the cell of an item that you took out. Kalandra can't tell two items with the same icon apart,
+so the new one then shows the price of the old one until the site has the change. After you add items, press `F6` once more when their prices show, before you take others out. Kalandra knows the tab by what its items look like, so this needs at least
+6 items of different kinds, and no text in the search of the stash. It doesn't work in a tab with only a few kinds of items sorted one after another, such as jewels sorted by color, since a second tab can look the same.
+
+If many items of your tab have changed in another way, a message says so for a few seconds when you press `F6`, and the prices of the tab stay hidden until it matches again:
 
 - **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, so press `F6` twice after that. If it stays, look for a
   second tab with the same name. Kalandra cannot tell the two apart, so rename one.

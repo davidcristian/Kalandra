@@ -16,6 +16,7 @@ export function placed(item: ItemPlace): StashListing {
     stashName: stash.name,
     ...item,
     indexed,
+    readAt: 0,
     raw: {
       id,
       item: { id, w: item.w, h: item.h },

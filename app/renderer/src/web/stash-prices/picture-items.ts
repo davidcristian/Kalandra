@@ -55,7 +55,7 @@ export function colorAt(image: PixelImage, x: number, y: number): number[] {
 }
 
 /** Returns how bright the pixel at a place of the image is to the eye, from 0 to 255. */
-function lightAt(image: PixelImage, x: number, y: number): number {
+export function lightAt(image: PixelImage, x: number, y: number): number {
   const [red, green, blue] = colorAt(image, x, y);
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
@@ -143,7 +143,7 @@ export function countCrossings(
  * Returns whether a line between two cells has one bright color all along it: the frame that the game draws around each
  * item that the search of the stash finds.
  */
-function hasFrame(
+export function hasFrame(
   image: PixelImage,
   grid: Grid,
   { x, y }: { x: number; y: number },

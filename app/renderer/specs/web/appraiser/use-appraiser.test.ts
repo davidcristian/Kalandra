@@ -17,6 +17,7 @@ import {
 } from "@/web/stash-prices/widget";
 import { copyOf, FakeTradeSite, SAVED, TOO_COMPLEX } from "./fake-trade-site";
 import { filledTab } from "./filled-tab";
+import { tabOf, withIcon } from "./seen-tabs";
 
 vi.mock("@/web/background/Leagues", async () => {
   const { computed, shallowRef } = await import("vue");
@@ -430,6 +431,230 @@ describe("the appraiser", () => {
       function fail(status: number) {
         site.failure = { status, body: "{}" };
       }
+
+      it("keeps the prices of the other items when the user took some out, without a note", async () => {
+        const rings = tabOf(Array.from({ length: 30 }, (_, at) => at % 7));
+        site.listings = listed(rings);
+        const { view } = await open();
+        await vi.advanceTimersByTimeAsync(5 * MINUTE);
+        const { useStashPricer } = await import(
+          "@/web/appraiser/use-stash-pricer"
+        );
+        const { useScreenReader } = await import(
+          "@/web/screen-reading/use-screen-reader"
+        );
+        const { note } = useScreenReader();
+        useStashPricer().state.prices = new Map(
+          site.listings.map(({ id }) => [id, worth(4)]),
+        );
+        const counts = () =>
+          view.value.bar && [view.value.bar.done, view.value.bar.total];
+        show(rings);
+        await nextTick();
+        expect(counts()).toEqual([30, 30]);
+
+        for (const count of [4, 9]) {
+          detector.hide();
+          await nextTick();
+          const left = rings.slice(count);
+          show(left);
+          await vi.advanceTimersByTimeAsync(3 * MINUTE);
+          expect(counts()).toEqual([left.length, left.length]);
+          expect(view.value.marks).toHaveLength(left.length);
+          expect(note.value).toBeNull();
+        }
+      });
+
+      it("gives an item no price of another one that the site lists in its place before the open tab matches", async () => {
+        const rings = tabOf(Array.from({ length: 30 }, (_, at) => at % 7));
+        const gone = [0, 1, 2, 3, 4, 5].map((y) => ({ ...rings[0], x: 9, y }));
+        // More than a search returns, so the listings of the tab are not dropped at once
+        const others = Array.from({ length: 40 }, (_, at) =>
+          copyOf(SAVED[0], `other-${at}`, "another tab"),
+        );
+        const [first, ...rest] = listed(rings);
+        site.listings = [first, ...rest, ...others, ...listed(gone)];
+        await open();
+        await vi.advanceTimersByTimeAsync(2 * MINUTE);
+        const { useStashPricer } = await import(
+          "@/web/appraiser/use-stash-pricer"
+        );
+        const swapped = { ...structuredClone(first), id: "swapped" };
+        const pricesNow = () => {
+          useStashPricer().state.prices = new Map(
+            [first, swapped, ...rest].map(({ id }) => [id, worth(4)]),
+          );
+          return appraiser.prices.value;
+        };
+        show(rings);
+        await nextTick();
+        expect(pricesNow().size).toBe(0);
+
+        site.listings = [swapped, ...rest, ...others];
+        await vi.advanceTimersByTimeAsync(4 * MINUTE);
+        expect(pricesNow().size).toBe(30);
+
+        detector.hide();
+        await nextTick();
+        show([rings[0], ...rings.slice(6)]);
+        await nextTick();
+        expect(pricesNow().size).toBe(24);
+        expect(pricesNow().has("item-0-0")).toBe(false);
+      });
+
+      describe("with the prices of 30 rings", () => {
+        const RINGS = tabOf(Array.from({ length: 30 }, (_, at) => at % 7));
+        const SWAPPED = RINGS.map((item, at) =>
+          at < 10 ? withIcon(item, 20 + at) : item,
+        );
+
+        /** Starts with the rings listed, and returns the listings that the reader has and the prices over a picture. */
+        async function openRings() {
+          site.listings = listed(RINGS);
+          await open();
+          await vi.advanceTimersByTimeAsync(5 * MINUTE);
+          const { useStashReader } = await import(
+            "@/web/appraiser/use-stash-reader"
+          );
+          const { useStashPricer } = await import(
+            "@/web/appraiser/use-stash-pricer"
+          );
+          const reader = useStashReader();
+          const pricesNow = async () => {
+            await nextTick();
+            useStashPricer().state.prices = new Map(
+              reader.state.listings.map(({ id }) => [id, worth(4)]),
+            );
+            return appraiser.prices.value;
+          };
+          const press = async (items: typeof RINGS) => {
+            detector.hide();
+            await nextTick();
+            show([...items]);
+            return await pricesNow();
+          };
+          return { reader, pricesNow, press };
+        }
+
+        it("gives items their prices back when the site still lists them a quarter of an hour later", async () => {
+          const { pricesNow, press } = await openRings();
+          expect((await press(SWAPPED)).size).toBe(30);
+          expect((await press(RINGS)).size).toBe(20);
+          await vi.advanceTimersByTimeAsync(16 * MINUTE);
+          // The last check was before that time, and the hotkey starts one
+          expect((await press(RINGS)).size).toBe(20);
+          await vi.advanceTimersByTimeAsync(5000);
+          expect((await pricesNow()).size).toBe(30);
+        });
+
+        it("forgets what the items look like when the user moves the grid, also of the picture that shows", async () => {
+          const { reader, press } = await openRings();
+          await press(SWAPPED);
+          stash.gridCorrection.left = 1;
+          await nextTick();
+          reader.state.listings = [...reader.state.listings];
+          await nextTick();
+          expect((await press(RINGS)).size).toBe(30);
+        });
+
+        it("does not forget it when the user saves another setting", async () => {
+          const { press } = await openRings();
+          await press(SWAPPED);
+          stash.gridCorrection = { ...stash.gridCorrection };
+          expect((await press(RINGS)).size).toBe(20);
+        });
+
+        it("forgets what an item looks like when the site has it no longer, also while no picture shows", async () => {
+          const { reader, press } = await openRings();
+          await press(SWAPPED);
+          detector.hide();
+          await nextTick();
+          const all = reader.state.listings;
+          const isSwapped = ({ x, y }: { x: number; y: number }) =>
+            SWAPPED.slice(0, 4).some((item) => item.x === x && item.y === y);
+          reader.state.listings = all.filter((one) => !isSwapped(one));
+          await nextTick();
+          reader.state.listings = all;
+          expect((await press(RINGS)).size).toBe(24);
+        });
+
+        it("learns no listing that comes after others that did not match, while the picture shows", async () => {
+          const { reader, pricesNow, press } = await openRings();
+          const [first, ...rest] = reader.state.listings;
+          const gone = [0, 1, 2, 3, 4, 5].map((y) => ({
+            ...first,
+            id: `gone-${y}`,
+            x: 9,
+            y,
+          }));
+          reader.state.listings = [];
+          expect((await press(RINGS)).size).toBe(0);
+          reader.state.listings = [first, ...rest, ...gone];
+          expect((await pricesNow()).size).toBe(0);
+          reader.state.listings = [{ ...first, id: "other" }, ...rest];
+          expect((await pricesNow()).size).toBe(30);
+
+          const place = `item-${first.x}-${first.y}`;
+          const left = RINGS.filter(
+            ({ x, y }) =>
+              `item-${x}-${y}` === place ||
+              !rest.slice(0, 5).some((one) => one.x === x && one.y === y),
+          );
+          const prices = await press(left);
+          expect(prices.size).toBe(24);
+          expect(prices.has(place)).toBe(false);
+        });
+      });
+
+      it("forgets what the tab looked like when the user names another one", async () => {
+        const rings = tabOf(Array.from({ length: 30 }, (_, at) => at % 7));
+        site.listings = listed(rings);
+        await open();
+        const { useStashReader } = await import(
+          "@/web/appraiser/use-stash-reader"
+        );
+        show(rings);
+        await nextTick();
+        detector.hide();
+        await nextTick();
+        for (const tabName of ["another", "kalandra"]) {
+          widget.tabName = tabName;
+          await vi.advanceTimersByTimeAsync(5 * MINUTE);
+        }
+        expect(useStashReader().state.listings).toHaveLength(30);
+        const { useStashPricer } = await import(
+          "@/web/appraiser/use-stash-pricer"
+        );
+        useStashPricer().state.prices = new Map(
+          site.listings.map(({ id }) => [id, worth(4)]),
+        );
+        const pricesOf = async (items: typeof rings) => {
+          detector.hide();
+          await nextTick();
+          show(items);
+          await nextTick();
+          return appraiser.prices.value.size;
+        };
+        expect(await pricesOf(rings.slice(9))).toBe(0);
+        expect(await pricesOf(rings)).toBe(30);
+        expect(await pricesOf(rings.slice(9))).toBe(21);
+      });
+
+      it("asks the site again for a tab that is probably the user's, until it lists the change", async () => {
+        const note = await openAfter(5 * MINUTE);
+        show(LEFT);
+        await vi.advanceTimersByTimeAsync(MINUTE + 1000);
+        expect(appraiser.prices.value.size).toBe(0);
+        site.listings = listed(LEFT);
+        const { length } = site.searches;
+        await vi.advanceTimersByTimeAsync(MINUTE);
+        expect(site.searches.length).toBeGreaterThan(length);
+        const { useStashReader } = await import(
+          "@/web/appraiser/use-stash-reader"
+        );
+        expect(useStashReader().state.listings).toHaveLength(LEFT.length);
+        expect(note.value).toBeNull();
+      });
 
       it("keeps the note about a block instead", async () => {
         const note = await openAfter(5 * MINUTE);

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { looksLike } from "@/web/stash-prices/item-look";
 import { createStashDetector } from "@/web/stash-prices/stash-detector";
 import {
   type GridCorrection,
@@ -65,6 +66,20 @@ describe("createStashDetector", () => {
     const byPlace = (items: typeof ITEMS) =>
       items.map(({ x, y, w, h }) => `${x},${y} ${w}x${h}`).sort();
     expect(byPlace([...detector.state.items])).toEqual(byPlace(ITEMS));
+  });
+
+  it("gives each item of a tab its look, the same one in the next picture of the tab", () => {
+    const colored = ITEMS.map((item) => ({
+      ...item,
+      color: [190, 60, 40] as const,
+    }));
+    detector.show(tab(QUAD_TAB, NONE, colored));
+    const before = detector.state.items;
+    expect(before.map(({ look }) => look?.length)).toEqual([27, 27]);
+    detector.show(tab(QUAD_TAB, NONE, colored));
+    expect(
+      detector.state.items.map((item, at) => looksLike(item, before[at])),
+    ).toEqual([true, true]);
   });
 
   it.each(RITUAL_PLACES)(

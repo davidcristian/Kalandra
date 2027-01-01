@@ -4,12 +4,15 @@ import { AppConfig } from "@/web/Config";
 import { Host } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { isHideout, useClientLog } from "@/web/client-log/client-log";
+import { requireWidget } from "@/web/settings/utils";
 import type { ItemPlace } from "@/web/stash-prices/picture-items";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 import type { TabLayout } from "@/web/stash-prices/stash-grid";
 import { useStashDetector } from "@/web/stash-prices/use-stash-detector";
+import type { StashPricesWidget } from "@/web/stash-prices/widget";
 import { QUICK_CHECKS } from "./stash-reader";
-import { matchTab, pricesAt } from "./tab-items";
+import { isLikelyTab, pricesAt } from "./tab-items";
+import { createTabMemory } from "./tab-memory";
 import { startGemSearches } from "./start-gem-searches";
 import { usePricedTab } from "./use-priced-tab";
 import { useStashPricer } from "./use-stash-pricer";
@@ -82,13 +85,45 @@ export const useAppraiser = createGlobalState(() => {
   const shown = computed(() =>
     detector.state.open && !detector.state.ritual ? detector.state.items : null,
   );
+  const memory = createTabMemory();
   const found = computed(
-    () => shown.value && matchTab(shown.value, reader.state.listings),
+    () => shown.value && memory.match(shown.value, reader.state.listings),
+  );
+  /** The picture that showed when the user moved the grid, whose items were read at other pixels. */
+  let outdated: typeof shown.value = null;
+  watch(
+    [shown, found, () => reader.state.listings],
+    ([items, listingAt, listings]) => {
+      if (items && items !== outdated) {
+        memory.remember(items, listingAt, listings);
+      }
+    },
+  );
+  // The reader also forgets its listings for another tab, account or league
+  watch(
+    () => reader.state.listings,
+    (listings) => {
+      memory.forgetUnlisted(listings);
+    },
+  );
+  // As text, since each saved setting replaces the whole config
+  watch(
+    () =>
+      Object.values(
+        requireWidget<StashPricesWidget>("stash-prices", AppConfig())
+          .gridCorrection,
+      ).join(),
+    () => {
+      outdated = shown.value;
+      memory.forget();
+    },
   );
   watch(shown, (items) => {
     if (!items || !runningSettings().enabled) return;
     // The items of a tab that does not match can have changed since the last check
-    reader.tabOpened(found.value ? QUICK_CHECKS : 1);
+    const isUsers =
+      found.value !== null || isLikelyTab(items, reader.state.listings);
+    reader.tabOpened(isUsers ? QUICK_CHECKS : 1);
   });
 
   return {

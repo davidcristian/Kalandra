@@ -42,7 +42,7 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-/** An item in the tab, by its cells, with a red background when the character cannot use it, and the share its art fills. */
+/** An item in the tab, by its cells, with a red background when the character cannot use it, and the share its art fills, which is gray without a color. */
 export interface SyntheticItem {
   x: number;
   y: number;
@@ -50,6 +50,7 @@ export interface SyntheticItem {
   h: number;
   unusable?: boolean;
   art?: number;
+  color?: Rgb;
 }
 
 /** A frame of the game window drawn from the parts of a real stash tab, with noise on every pixel. */
@@ -106,7 +107,7 @@ export class SyntheticFrame implements PixelImage {
         top + height / 2,
         (width * (item.art ?? 0.7)) / 2,
         (height * (item.art ?? 0.7)) / 2,
-        ART,
+        item.color ?? ART,
       );
     }
     for (let line = 0; line <= side; line++) {

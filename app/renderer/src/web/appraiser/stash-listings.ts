@@ -26,6 +26,8 @@ export interface StashListing {
   w: number;
   h: number;
   indexed: string;
+  /** When the site sent it, which is later than `indexed` for an item that it still lists. */
+  readAt: number;
   raw: StashFetchResult;
 }
 
@@ -161,6 +163,7 @@ export function readListing(result: unknown): StashListing | undefined {
     w: item.w,
     h: item.h,
     indexed: listing.indexed,
+    readAt: Date.now(),
     raw: result,
   };
 }

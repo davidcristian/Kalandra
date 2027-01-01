@@ -31,7 +31,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - **The reader** (`stash-reader.ts`, `account-read.ts`): searches the account's listings without a price, newest first, and fetches those it does not
   know. It runs at the start, again as soon as a browser connects when the last check failed for want of a sign-in (the extension
   connects some seconds after the start), when the player enters a hideout (at most once per `intervalMinutes`), and up to 3 times, a minute apart, after the
-  hotkey showed the tab. **Load all** splits the account by item level, category and stack size (`full-read.ts`), since a search returns 50 listings. When the
+  hotkey showed the tab, or one that is probably the user's. After any other tab it runs once. **Load all** splits the account by item level, category and stack size (`full-read.ts`), since a search returns 50 listings. When the
   trade site marks an answer as `inexact`, its newest listings are missing, so the reader searches the items with an item level instead. That happens on an account with
   hundreds of listings. **Load all** then also finds the gems and the currency.
 - **The pricer** (`stash-pricer.ts`): turns a listing into the text the game copies (`item-text.ts`, `mod-text.ts`), prices it from the price file, or
@@ -45,6 +45,26 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - **The match** (`tab-items.ts`): the open tab is the user's when at least 9 of 10 listings have an item in the picture at their cells. With fewer
   than 3 listings the picture must show nothing else. An item that is queued or failed has no price there, so a click prices it, and a price from a click counts
   more than one of the appraiser. Another tab filled the same way can match.
+- **The memory** (`tab-memory.ts`): the trade site lists items for some minutes after the user took them out, so fewer than 9 of 10 listings can have an item. `createTabMemory()` keeps the
+  [look](stash-detection.md#the-look-of-an-item-item-lookts) of each item in the pictures that matched. When 9 of 10 items of a picture look as their places did before, it is the same tab. Then only an item
+  that looks as a picture showed it for that listing gets the price. The others wait until the site lists the change: an item put back or put in the place of another, a listing that no picture showed, one that
+  the site added or moved after the picture, and an item whose thin art shows as several ones. An item without a look, as under the mouse, counts neither for nor against the tab. During a search no item has
+  a look, so the tab then shows prices only when it matches by its places.
+- The look has to change at least 5 times down the columns of the tab (`MIN_CHANGES`), since two tabs of jewels sorted by color can look the same. On 2027-01-01, for each of 10 kinds of random
+  tabs, 4,000 other tabs of that kind were compared with one tab. None was taken for it that did not match without the memory. Without the 5 changes, up to 6.6% of a kind were. The places alone, as in the match,
+  took 56 to 68% of the other tabs of single cells for it, and 0.03% of those with gear of all sizes.
+- In a picture that matches by its places, an item that looks different than the one a picture showed for its listing has no price either. Otherwise an item in the cell of one that was taken out shows the price
+  of that one. An item that the picture showed as several parts is not compared, and one from a picture with an item under the mouse only after a later picture without it, since a description can cover it.
+- When the site still sends a listing 15 minutes after the first picture with another look in its place (`SITE_DELAY_MS`), the memory stores that look for it, and the item has its price again. This is for an item
+  that was put back, or that is right while the first picture had another one. It needs a check that reads the listing after that time, so it takes longer while the search limit is used, while the site refuses the
+  searches, and in a tab of more than 50 listings. An item that the site lists at a new place, or again after it was gone, has its price at once.
+- `remember()` stores a look only for a listing that the reader had at the same place when the picture was taken. When the reader had none, it takes those of the first fetch after the picture, at most 10. It gets
+  every picture for this, also one that does not match. When more than 1 in 10 of the remaining listings are ones that no picture showed and have no item, the whole tab has no prices.
+- A picture that matches by its places, but where most listings look different than before, makes the memory forget both tabs, and shows all prices. So does
+  a change of the grid correction, after which the same items look different. `forgetUnlisted()` forgets each item whose listing is gone, so all of them after a new tab name.
+- What the memory cannot tell: two items with one icon that the user swaps between two pictures, more than half of the items swapped at once, an item that had the price of another one already in the first
+  picture, and one that looks like another that was at the place more than 15 minutes before. In a picture that matches by its places, it also cannot tell a swapped item under the mouse or during a search. Such a wrong price stays until the site lists the change. With two tabs of few kinds of
+  items, the user's own can miss prices for 15 minutes after `F6` in the other one.
 - **The note** (`use-tab-note.ts`): `tabNote` of `useAppraiser()` is a `ScreenNote` for a tab that does not match but is probably the user's, at most one each time the
   hotkey opens it, and none for the picture of the pricing mode. `isLikelyTab()` leaves out the listings of the most common size, since two tabs full of rings look the same. At least 10 of the others, and half of them, must have
   an item of their size at their place. With random tabs of 46 pieces of gear it returned true for all 500 with a third of the items gone, all 500 with 18 listings of a
@@ -63,7 +83,7 @@ way around the switch.
 ## Remove it
 
 1. Delete `app/renderer/src/web/appraiser/` and `app/renderer/specs/web/appraiser/`, and remove the hooks, which `git grep appraiser app/renderer/src` lists:
-   - `stash-prices/use-stash-highlights.ts` (the merged prices) and `stash-prices/settings-stash-prices.vue` (the settings).
+   - `stash-prices/use-stash-highlights.ts` (the merged prices), `stash-prices/settings-stash-prices.vue` (the settings), and `stash-prices/item-look.ts` with its use in `stash-detector.ts`, which only the memory needs.
    - `expedition-prices/use-gem-pricer.ts` (the pause, the sender, the condition of `onFinished`, the saved price and `onError`), `askedBy` of a gem, and `gemOf()` and `settle()`, which only the gems use.
    - `saved-prices/`, its setting on the page of the estimated value, and `app/main/src/account/saved-prices.ts`: nothing else uses them.
    - `screen-reading/`: `use-screen-reader.ts` (the tab without a picture and the two notes), `screen-note.ts` (the texts and `tab`), `ScreenNote.vue` (`tab`), `use-controller-prices.ts`, and `settings-price-overlay.vue`, where a

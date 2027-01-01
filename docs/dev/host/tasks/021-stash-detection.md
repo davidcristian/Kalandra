@@ -59,6 +59,11 @@ lines; a constant that is off becomes one with the measured numbers.
    quad tab, each in a folder and outside one, and press them: the marks or the alignment view lie on the cells within 3
    pixels, and a second press hides them. Hold the buttons: they count once. Press them with another program in front:
    nothing shows. Do it with Steam Input on and off, and with a PlayStation and an Xbox controller, if at hand.
+11. **Items taken out.** With the prices of your tab shown, hide them and move a third of its items to the inventory. Press the key at once: the other items keep
+   their prices, and the bar counts only them. Move more out and press again: the same. Put another item of the same size in an empty cell: it has no price yet. Do the same in a tab where nothing else
+   is missing: only that item has no price, and the first one has its price again when it is back. Press the key with a character that cannot use some of the items, whose
+   background is then red: they keep their prices. Open another tab of yours and press the key:
+   it shows none of these prices. Do it with a normal and a quad tab, and with HDR on a screen that has it.
 
 ## History
 
@@ -77,3 +82,5 @@ lines; a constant that is off becomes one with the measured numbers.
   confirmed that the marks show only over the right tab. The steps are not run one by one.
 - 2026-12-23: Added the controller layout, measured on four 2560 x 1440 screenshots, and the controller buttons.
 - 2026-12-28: Rewritten for the pricing mode on every system, after the reading of the listings was removed. The maintainer used the pricing mode after a change of tab.
+- 2027-01-01: Added step 11, since the tab is now found again by the look of its items. The maintainer took items out of a tab in the game and opened another one, and the prices were right. The check of a
+  single swapped item came after that and has not been run.

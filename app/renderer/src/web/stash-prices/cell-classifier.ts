@@ -18,19 +18,37 @@ export const CORNER_INSET = 0.1;
 // (4, 4, 42), the red of an item the character cannot use about (60, 4, 5), and an empty cell's corner about (8, 8, 8)
 const ITEM_HUE = 18;
 const UNUSABLE_HUE = 25;
+// Red item art is brighter than its background
+const UNUSABLE_RED = 75;
+const UNUSABLE_OTHER = 20;
 // The item under the mouse has a dark green, (2, 29, 2) in a screenshot; green item art is lighter
 const HOVERED_HUE = 18;
 const HOVERED_OTHER = 20;
 const EMPTY_BRIGHTNESS = 40;
 const EMPTY_SPREAD = 10;
 
+/** Returns whether a pixel looks like the background of the item under the mouse. */
+export function isHovered(red: number, green: number, blue: number): boolean {
+  const other = Math.max(red, blue);
+  return other <= HOVERED_OTHER && green - other >= HOVERED_HUE;
+}
+
+/** Returns whether a pixel looks like the background of an item that the character cannot use. */
+export function isUnusable(red: number, green: number, blue: number): boolean {
+  const other = Math.max(green, blue);
+  return (
+    red <= UNUSABLE_RED &&
+    other <= UNUSABLE_OTHER &&
+    red - other >= UNUSABLE_HUE
+  );
+}
+
 /** Returns whether a pixel looks like an item's background, an empty cell, or anything else. */
 export function pixelKind(red: number, green: number, blue: number): PixelKind {
   if (
     blue - Math.max(red, green) >= ITEM_HUE ||
     red - Math.max(green, blue) >= UNUSABLE_HUE ||
-    (Math.max(red, blue) <= HOVERED_OTHER &&
-      green - Math.max(red, blue) >= HOVERED_HUE)
+    isHovered(red, green, blue)
   ) {
     return "item";
   }

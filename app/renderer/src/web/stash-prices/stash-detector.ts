@@ -21,6 +21,7 @@ import {
   tabSize,
   type Viewport,
 } from "./stash-grid";
+import { type ShownItem, withLooks } from "./item-look";
 import { findItems, type ItemPlace } from "./picture-items";
 import { type ClickedItem, findRitualItems } from "./ritual-items";
 
@@ -37,7 +38,7 @@ export interface DetectorState extends TabLayout {
   /** The number of its cells. */
   size: GridSize;
   /** The items that the last picture showed, none without one. */
-  items: readonly ItemPlace[];
+  items: readonly ShownItem[];
   /** How often the items were read anew, which forgets their prices. A correction of `items` keeps them. */
   reads: number;
 }
@@ -81,7 +82,7 @@ export function createStashDetector(sources: DetectorSources) {
   // The picture that its items are found in again after a click
   let picture: { image: PixelImage; grid: Grid } | null = null;
 
-  function takeItems(items: readonly ItemPlace[]) {
+  function takeItems(items: readonly ShownItem[]) {
     state.items = items;
     state.reads += 1;
   }
@@ -143,7 +144,9 @@ export function createStashDetector(sources: DetectorSources) {
     const shown = readGridLayout(image, gridOf);
     if (!shown) return false;
     Object.assign(state, shown);
-    takeItems(findItems(image, gridOf(shown), tabSize(shown.quad)));
+    const grid = gridOf(shown);
+    const items = findItems(image, grid, tabSize(shown.quad));
+    takeItems(withLooks(image, grid, items));
     return true;
   }
 

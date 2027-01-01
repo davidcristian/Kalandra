@@ -152,12 +152,25 @@ main, the hotkey, the input that closes what it showed, the notes, and how the p
 - `cellState(kinds)` returns `filled` for two `item` pixels or more, `empty` for three `empty` pixels and no `item`
   one, and `unknown` otherwise.
 
+### The look of an item (`item-look.ts`)
+
+- `itemLook(image, grid, item)` returns the average color of each of 3 x 3 parts of an item, 27 numbers, and `looksLike(a, b)` whether two items have the same size and differ by at most 5 on average
+  (`MAX_DIFFERENCE`). The [appraiser](appraiser.md#how-it-works) finds the user's tab again by it. The color of the background counts, since the blue of a sapphire is close to it.
+- The red background of an item that the character cannot use counts as the blue one (`isUnusable()`), since it changes with the character. In a crop of 36 pieces of gear, red alone changed a look by 2.5 to 14.8.
+- It leaves out an eighth of a cell at the edge, where the search of the stash draws a frame. The item under the mouse has no look, since its background is green.
+- That search also makes the art of every other item gray, and a ruby and a sapphire then look the same. So `withLooks()` gives no look in a picture with a search: one with a frame on two sides of an
+  item (`hasFrame()`), or with more than half of the items gray (`GRAY_SPREAD`), as when the search finds none. On 2027-01-01, in crops of real tabs, 6 of 37 and 2 of 2 items had such a frame with a
+  search, and no side of 70 items without one. 30 of 37 items were gray with a search, and 6 of 34 without one.
+- On 2027-01-01, in crops of real tabs, an item differed from itself by at most 1.2 with noise and mixed colors, and by 4.8 when the game window had moved by up to 5 pixels. Of the 439 pairs of items of
+  one size in `full-tab-2160.png`, most of them gray, 19 of 20 differed by more than 9, and 8 pairs looked the same. `item-look.test.ts` checks the crops.
+- The looks of a full quad tab took about 40 ms in Node on that day.
+
 ### The state (`stash-detector.ts`, `use-stash-detector.ts`)
 
 - `createStashDetector(sources)` returns `{ state, update, show, showRitual, showWithoutPicture, hide }`. `state` (`DetectorState`, a `shallowReactive`)
   holds `open`, `quad`, `folder`, `controller`, `ritual`, `size`, `items` and `grid` (in CSS pixels of the overlay, from `stashGrid()`).
 - `show(frame)` maps the overlay into the frame with `frameMapping()`, reads `sampleArea()`, and runs `readGridLayout()`. With a grid it takes
-  the items with `findItems()` ([stash-pricing-mode.md](stash-pricing-mode.md)), opens the marks and returns true. Without one it
+  the items with `findItems()` ([stash-pricing-mode.md](stash-pricing-mode.md)) and their looks, opens the marks and returns true. Without one it
   returns false and opens nothing. `showRitual(frame)` does the same for the window of a Ritual.
 - `update()` places the grid for the settings and the window size, and closes the marks while their prices are off. Before a frame showed a
   grid, it is that of a normal tab outside a folder.
