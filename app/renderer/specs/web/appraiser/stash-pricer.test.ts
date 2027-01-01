@@ -305,6 +305,28 @@ describe("the stash pricer", () => {
       expect(main.asked).toHaveLength(2);
     });
 
+    it("asks again once the user lets older ones count, and not for fewer hours", async () => {
+      const { priceCheckConfig } = await import(
+        "@/web/price-check/price-check-config"
+      );
+      const setHours = async (hours: number) => {
+        priceCheckConfig().savedPriceHours = hours;
+        await vi.advanceTimersByTimeAsync(RETRY);
+      };
+      app.priceCheckShown = true;
+      priceCheckConfig().savedPriceHours = 24;
+      await show([listing("hammer", HAMMER)]);
+      await setHours(6);
+      expect(main.asked.map(({ hours }) => hours)).toEqual([24]);
+
+      main.prices.set(nameOf("Rarity: Rare"), FOUND);
+      await setHours(168);
+      await setHours(168);
+      expect(main.asked.map(({ hours }) => hours)).toEqual([24, 168]);
+      expect(statuses()).toEqual({ hammer: "priced" });
+      expect(site.searches).toEqual([]);
+    });
+
     it("shows them also while the searches wait", async () => {
       await searchHammerAndRestart();
       app.priceCheckShown = true;

@@ -1,6 +1,6 @@
 # ADR-0021: The appraiser can reuse the prices that the user's account has
 
-**Status:** Accepted (2026-12-29)
+**Status:** Accepted (2027-01-01)
 
 ## Context
 
@@ -12,8 +12,10 @@ The [appraiser](ADR-0018-appraiser-can-be-removed.md) sends at most one search e
 **1. The website has the prices, one store for the app and the stash page.** Each account gets only its own. The website's repo decides how
 they are stored, in its ADR-0012.
 
-**2. It is off until the user turns it on, and needs the sign-in.** The user chooses how old a price can be: 6 hours by default, and 24 at most.
-Reason: in the price files of 23 to 29 December 2026, half of the prices moved by 7% or more in 6 hours, and by 19% in 24.
+**2. It is off until the user turns it on, and needs the sign-in.** The user chooses how old a price can be: 6 hours by default, and 168 at most.
+Reason for the default: in the price files of 23 to 29 December 2026, half of the prices moved by 7% or more in 6 hours, and by 19% in 24. The most is
+7 days by the maintainer's decision, which is also as long as the website keeps a price by default. The website answers a question for more hours than it
+allows with an error, so its limit goes up before that of a released app.
 
 **3. Turning it on is not consent to share price checks.** The setting says so, and the two have separate checkboxes. Reason: the
 maintainer decided it.

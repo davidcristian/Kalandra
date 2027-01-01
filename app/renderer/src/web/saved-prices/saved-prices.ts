@@ -2,6 +2,7 @@
 
 import { ACCOUNT_HEADER } from "@ipc/account";
 import {
+  MOST_HOURS,
   type PriceToSave,
   SAVED_PRICES_ROUTE,
   type SavedPrice,
@@ -15,8 +16,6 @@ import { priceCheckDefault } from "@/web/price-check/default-settings";
 import { priceCheckConfig } from "@/web/price-check/price-check-config";
 import type { ListingPrice } from "@/web/stash-prices/price-item";
 
-/** The website deletes nothing sooner than after a day. */
-const MOST_HOURS = 24;
 /** The settings that change what such a search asks for. The website's extension has the defaults. */
 const SEARCH_SETTINGS = [
   "collapseListings",
@@ -28,6 +27,9 @@ const SEARCH_SETTINGS = [
 export function clampHours(hours: number): number {
   return Math.min(Math.max(Math.round(hours) || 1, 1), MOST_HOURS);
 }
+
+/** Returns how many hours old a price can be. */
+export const savedHours = () => clampHours(priceCheckConfig().savedPriceHours);
 
 /** Returns whether the user wants to reuse their prices and is signed in. */
 export function savesPrices(): boolean {
@@ -100,7 +102,7 @@ async function send(
 export async function findSavedPrices(
   items: string[],
 ): Promise<Array<ListingPrice | null>> {
-  const hours = clampHours(priceCheckConfig().savedPriceHours);
+  const hours = savedHours();
   try {
     const response = await send("POST", { items, hours });
     const { prices } = (await response.json()) as SavedPricesAnswer;

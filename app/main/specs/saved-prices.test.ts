@@ -256,7 +256,7 @@ describe("the route", () => {
     { items: [ITEM], hours: { a: 1 } },
     { items: [ITEM], hours: 0 },
     { items: [ITEM], hours: -1 },
-    { items: [ITEM], hours: 24.5 },
+    { items: [ITEM], hours: 168.5 },
   ])(
     "answers the question %j with a 400, and asks the website nothing",
     async (question) => {
@@ -268,7 +268,7 @@ describe("the route", () => {
 
   it("takes as many items as a tab can have, for each hour that the website keeps", async () => {
     const items = Array.from({ length: MOST_ITEMS }, () => "x");
-    expect(await find(items, 24)).toHaveLength(MOST_ITEMS);
+    expect(await find(items, 168)).toHaveLength(MOST_ITEMS);
     expect(await find([ITEM], 0.5)).toEqual([null]);
   });
 

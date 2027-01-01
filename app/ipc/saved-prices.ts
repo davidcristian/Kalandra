@@ -3,6 +3,9 @@
 /** The path in main's server: a POST asks for prices, and a PUT saves one. */
 export const SAVED_PRICES_ROUTE = "/saved-prices";
 
+/** The age up to which a price can be asked for: 7 days, which is also as long as the website keeps one by default. */
+export const MOST_HOURS = 7 * 24;
+
 /** A price that a search found, as the website stores it. The numbers are in Divine Orbs, for the whole stack. */
 export type SavedPrice =
   | {

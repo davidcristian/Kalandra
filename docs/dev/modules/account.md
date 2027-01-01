@@ -28,7 +28,7 @@
   account that was closed, main asks for the account again.
 - `POST /saved-prices` with `items` and `hours` answers with `prices`, one for each item or null. `PUT /saved-prices` with `item` and `price` saves
   one. An item is the text of `itemName()`. Both answer with a 502 when the website does not help, which the log names once, and with a 400 to a body
-  of another form: at most 5000 items of text, more than 0 and at most 24 hours, and a price that `readPrice()` accepts, of which main passes on only the
+  of another form: at most 5000 items of text, more than 0 and at most 168 hours (`MOST_HOURS`), and a price that `readPrice()` accepts, of which main passes on only the
   known fields. `PUT /price-sharing` answers 400 without a whole number of up to 15 digits as `version`, and `GET` asks for English when `language` is no language tag. They,
   `/price-sharing` and `/price-sharing/days` answer 403 to a request without the header `x-kalandra-account`, which a page of another site cannot send
   ([ADR-0009](../adr/ADR-0009-local-server-accepts-only-its-own-page.md)).

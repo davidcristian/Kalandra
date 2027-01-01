@@ -38,7 +38,7 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
   with one search of `searchPrice()`. `paceWait()` (`search-pace.ts`) spreads the searches evenly over 5 minutes: at most `searchPace`, with all others that the limiter of that way
   counts, and 10 fewer than the site allows. So 40 means one in 7.5 seconds with a sign-in and one in 15 without one. It leaves the searches that the reader needs in 6 hours.
 - **The prices of the account** (`saved-tab-prices.ts`): when the user reuses them ([ADR-0021](../adr/ADR-0021-saved-prices-of-the-account.md)), the pricer asks
-  once for all listings that need a search, before the first one and also while the searches wait. It saves each price that a search
+  once for all listings that need a search, before the first one and also while the searches wait. It asks again for them when the user lets older prices count. It saves each price that a search
   finds. The gems do the same.
 - **The gems** (`start-gem-searches.ts`): searches each `upcoming` row of the panel, from the top, in the queue of the
   [Expedition prices](expedition-prices.md). One that failed keeps its button.

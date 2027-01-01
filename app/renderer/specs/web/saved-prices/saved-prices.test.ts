@@ -147,8 +147,8 @@ it.each([
   [0, 1],
   [-3, 1],
   [2.4, 2],
-  [24, 24],
-  [100, 24],
+  [168, 168],
+  [169, 168],
   [Number.NaN, 1],
 ])("%d hours count as %d", (hours, clamped) => {
   expect(clampHours(hours)).toBe(clamped);

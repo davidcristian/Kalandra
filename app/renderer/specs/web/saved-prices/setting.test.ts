@@ -58,10 +58,10 @@ it("is off, and says what it leaves out and does not agree to", async () => {
   expect(html).not.toContain("disabled");
   expect([setting.savedPrices, setting.hours]).toEqual([false, 6]);
   setting.savedPrices = true;
-  setting.hours = 100;
+  setting.hours = 1000;
   expect(priceCheckConfig()).toMatchObject({
     savedPrices: true,
-    savedPriceHours: 24,
+    savedPriceHours: 168,
   });
 });
 

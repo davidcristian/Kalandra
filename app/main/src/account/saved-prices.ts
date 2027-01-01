@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "http";
 import { ACCOUNT_HEADER } from "../../../ipc/account";
 import {
+  MOST_HOURS,
   type PriceToSave,
   SAVED_PRICES_ROUTE,
   type SavedPrice,
@@ -24,8 +25,6 @@ const LONGEST_BYTES = 8 * 1024 * 1024;
 /** A quad tab has 576 places. More items would be more requests to the website than a tab needs. */
 export const MOST_ITEMS = 5000;
 const LONGEST_ITEM = 20_000;
-/** The website keeps no older price apart. */
-const MOST_HOURS = 24;
 
 /** Returns the code of an item, which the stash page of the website makes from the same text. */
 export function codeOf(item: string): string {
