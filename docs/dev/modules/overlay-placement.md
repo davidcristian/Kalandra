@@ -12,7 +12,9 @@ check window, and what keeps the window on the screen. A DIP is a pixel divided 
   `display-metrics-changed` of `screen`, and `Shortcuts` calls it at each `copy-item` press through
   `OverlayWindow.coverGame()`. It does nothing on macOS, where the library's bounds have other units, on Linux at scale
   1, where the library places the overlay correctly, or while the game window is on no display: Windows gives a
-  minimized window the size 0 x 0 and the place -32000, -32000.
+  minimized window the size 0 x 0 and the place -32000, -32000. In native Wayland `OverlayWindow` creates no
+  `OverlayPlacement`: the KWin host places the overlay itself, and its bounds are DIPs already
+  (`OverlayHost.usesLogicalCoords`).
 - A correction moves the overlay, which starts the next check, so the corrections are limited. After one that leaves the
   overlay out of place, or 3 in a row (`MAX_CORRECTIONS`) that something else undoes, the checks stop until the game
   window has other bounds, a display changes or a price check starts. A failure logs
@@ -46,6 +48,9 @@ check window, and what keeps the window on the screen. A DIP is a pixel divided 
 `screenToDipRect(window, ...)` uses the scale of the display the overlay is mostly on, not of the one the game is on.
 So on Windows the library and `coverGame()` call it twice: the first `setBounds()` moves the overlay to the game's
 display.
+
+In native Wayland ([wayland.md](wayland.md)) `GameWindow.bounds` and the pointer of `WidgetAreaTracker` are DIPs, and
+nothing converts them. `uiohook-napi` does not run there, so `ReadingInput` gets no clicks.
 
 ## Why the overlay needs a check
 

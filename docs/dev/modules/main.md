@@ -167,7 +167,7 @@ The entry, the server and the app services, in `app/main/src/`:
   `app/ipc/KeyToCode.ts`, the function the Hotkeys settings use to write a hotkey, so every combination of `Ctrl`,
   `Shift` and `Alt` matches the saved overlay key. `overlayKeyCommand(input, overlayKey)` returns `focus-game`,
   `toggle-overlay` or `undefined` for a key press.
-- `OverlayPlacement.ts`: keeps the overlay over the game window on Windows and Linux ([overlay-placement.md](overlay-placement.md)).
+- `OverlayPlacement.ts`: keeps the overlay over the game window on Windows and Linux, except in native Wayland ([overlay-placement.md](overlay-placement.md)).
 - `GameWindow.ts`: `GameWindow`, an `EventEmitter`, attaches through `OverlayHost.attachByTitle()` (`overlay-host.ts`,
   `OverlayController` by default) to `windowTitle` in the first settings of a run, which `title` returns: a changed
   setting needs a restart. It emits `active-change` when `isActive` changes and `focus` at each focus of the game. It

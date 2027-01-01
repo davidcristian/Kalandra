@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Logger } from "../src/RemoteLogger";
 import { Shortcuts } from "../src/shortcuts/Shortcuts";
 import { GameWindow } from "../src/windowing/GameWindow";
+import { electronOverlayHost } from "../src/windowing/overlay-host";
 import { OverlayWindow } from "../src/windowing/OverlayWindow";
 import type { FakePlacedWindow, FakeScreen } from "./fake-displays";
 import { globalShortcut } from "./fake-global-shortcut";
@@ -402,5 +403,26 @@ describe("the overlay's place on Linux, where the library gives the pixels of th
     vi.advanceTimersByTime(100);
 
     expectOverGame(target);
+  });
+});
+
+describe("the overlay's place in native Wayland, where the host gives the bounds of the game in DIPs", () => {
+  it("leaves the place to the host at scale 2", () => {
+    onPlatform("linux");
+    showGame(3840, 2160, 2);
+    const inDips = { x: 0, y: 0, width: 1920, height: 1080 };
+    const host = {
+      ...electronOverlayHost(),
+      targetBounds: inDips,
+      usesLogicalCoords: true,
+    };
+    game = new GameWindow(host);
+    const overlay = new OverlayWindow(server, new Logger(server), game, host);
+
+    desktop.overlay.setBounds(inDips);
+    vi.advanceTimersByTime(100);
+    overlay.coverGame();
+
+    expect(desktop.overlay.getBounds()).toEqual(inDips);
   });
 });

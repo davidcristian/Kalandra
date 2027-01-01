@@ -12,7 +12,9 @@ On Windows, macOS, X11 and unsupported Wayland compositors, `resolveDesktopBacke
 Backend interfaces in `app/main/src/`:
 
 - `windowing/overlay-host.ts`: `OverlayHost` abstracts window attachment, bounds, focus state, `windowOpts`,
-  `activateOverlay()` and `focusTarget()`. `electronOverlayHost()` wraps `OverlayController`.
+  `activateOverlay()` and `focusTarget()`. `electronOverlayHost()` wraps `OverlayController`. With `usesLogicalCoords`
+  the bounds are DIPs, and `OverlayWindow` leaves the overlay's place to the host
+  ([overlay-placement.md](overlay-placement.md)).
 - `shortcuts/input-backend.ts`: `KeySender` (with optional `configure()`), `ShortcutRegistrar` (with optional
   `configure(actions)`, `syncBindings(actions)` and `setFailureListener()`), `ClipboardBackend` and `PointerTracker`
   (with `usesLogicalCoords` and `reportsModifiers`) abstract input, hotkeys, clipboard and cursor tracking. Default

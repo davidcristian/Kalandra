@@ -43,6 +43,7 @@ function makeFakeHost(): OverlayHost & {
   return {
     events,
     targetBounds: { x: 0, y: 0, width: 1920, height: 1080 },
+    usesLogicalCoords: false,
     targetHasFocus: false,
     windowOpts: {},
     activated: 0,

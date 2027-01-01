@@ -90,11 +90,14 @@ export class OverlayWindow {
     );
 
     void showTaskbarBeside(this.window, this.logger); // it logs its own failure
-    this.placement = new OverlayPlacement(
-      this.window,
-      this.logger,
-      this.poeWindow,
-    );
+    // OverlayPlacement converts the game's bounds from pixels, which would shrink bounds that are in DIPs already
+    if (!this.host.usesLogicalCoords) {
+      this.placement = new OverlayPlacement(
+        this.window,
+        this.logger,
+        this.poeWindow,
+      );
+    }
 
     // A reload drops the overlay's state, so only a dev run has its key. The developer tools key stays, because
     // docs/dev/runbooks/in-game-check.md reads the page's console in a packaged build with it

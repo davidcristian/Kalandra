@@ -121,7 +121,8 @@ replaces it with `vi.mock("electron", ...)`.
   with a scale per display. It changes the scale, drags an edge, moves the overlay to another display and presses the
   price check hotkey, and checks that a correctly placed overlay stays. It also minimizes the game window, limits the
   overlay's size and moves the overlay away after each correction, and counts the corrections and the log lines. On
-  Linux it places the overlay as the library does there, with the pixels of the game window as DIPs.
+  Linux it places the overlay as the library does there, with the pixels of the game window as DIPs, and as the host of
+  native Wayland does.
 - `game-capture.test.ts` sends capture requests to `GameCapture` with a fake desktop that lists windows or fails, on
   each platform, and reads the window it grants and the log lines. It also sends settings with a second window title through
   `passHostConfig()`. `reading-input.test.ts` and `button-shield.test.ts` test

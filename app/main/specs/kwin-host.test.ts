@@ -1041,6 +1041,7 @@ describe("buildKwinScript and createWaylandBackend", () => {
       hasClipboardTools: () => false,
     });
     expect(backend.useGlobalHook).toBe(false);
+    expect(backend.overlayHost.usesLogicalCoords).toBe(true);
     expect(backend.desktopShortcutsConfig?.state).toEqual({
       available: true,
       missingClipboardTool: true,
@@ -1061,6 +1062,7 @@ describe("buildKwinScript and createWaylandBackend", () => {
       kwinRulesPath: path.join(tmpDir, "no-kwinrulesrc"),
     });
     expect(x11.useGlobalHook).toBe(true);
+    expect(x11.overlayHost.usesLogicalCoords).toBe(false);
     expect(x11.dispose).toBeUndefined();
 
     const win = await resolveDesktopBackend(logger, tmpDir, {

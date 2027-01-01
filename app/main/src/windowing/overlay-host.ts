@@ -9,6 +9,8 @@ import {
 export interface OverlayHost {
   readonly events: EventEmitter;
   readonly targetBounds: Rectangle;
+  /** True when `targetBounds` are already in logical DIPs rather than physical screen pixels. */
+  readonly usesLogicalCoords: boolean;
   readonly targetHasFocus: boolean;
   readonly windowOpts: Electron.BrowserWindowConstructorOptions;
   attachByTitle: (
@@ -29,6 +31,7 @@ export function electronOverlayHost(): OverlayHost {
     get targetBounds() {
       return OverlayController.targetBounds;
     },
+    usesLogicalCoords: false,
     get targetHasFocus() {
       return OverlayController.targetHasFocus;
     },
