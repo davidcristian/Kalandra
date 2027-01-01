@@ -275,6 +275,45 @@ describe("the stash tab reader", () => {
     expect(site.searches).toHaveLength(2);
   });
 
+  it.each([
+    [502, 60_000],
+    [400, 10 * 60_000],
+  ])(
+    "checks for the hotkey after an error with status %i only %i milliseconds later",
+    async (status, wait) => {
+      site.failure = { status, body: "{}" };
+      await checkNow();
+      expect(reader.state.status).toBe("error");
+      site.failure = null;
+
+      await vi.advanceTimersByTimeAsync(wait - 1);
+      reader.tabOpened();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(site.searches).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1);
+      reader.tabOpened();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(site.searches).toHaveLength(2);
+      expect(reader.state.status).toBe("waiting");
+    },
+  );
+
+  it("waits for the interval again after a check that worked", async () => {
+    site.failure = { status: 502, body: "{}" };
+    await checkNow();
+    site.failure = null;
+    await nextHideout(60_000);
+    expect(site.searches).toHaveLength(2);
+    await nextHideout(60_000);
+    expect(site.searches).toHaveLength(2);
+
+    // The next error is the first one again
+    site.failure = { status: 502, body: "{}" };
+    await checkNow();
+    await nextHideout(60_000);
+    expect(site.searches).toHaveLength(4);
+  });
+
   it("checks at most every 5 minutes, whatever the interval says", async () => {
     app.settings.intervalMinutes = 1;
     await checkNow();

@@ -1,5 +1,6 @@
 import { shallowReactive } from "vue";
 import type { ParsedItem } from "@/parser";
+import { createErrorPause } from "./error-pause";
 import { noteQueueError } from "./queue-block";
 import { logToMain } from "@/web/background/log-to-main";
 import { usePoeninja } from "@/web/background/Prices";
@@ -42,7 +43,7 @@ export function createStashPricer(sources: PricerSources) {
   let runId = 0;
   let running = false;
   let lastSearchAt = Number.NEGATIVE_INFINITY;
-  let resumeAt = 0;
+  const pause = createErrorPause();
   let loggedError: string | null = null;
 
   function setPrices(prices: Map<string, ListingPrice>) {
@@ -135,15 +136,14 @@ export function createStashPricer(sources: PricerSources) {
     noteQueueError(error);
     const message = error instanceof Error ? error.message : String(error);
     setPrice(listingId, { status: "failed", message });
-    state.status = "error";
-    state.error = message;
+    Object.assign(state, { status: "error", error: message });
     console.warn("[appraiser] Pricing a listing failed:", error);
     if (message !== loggedError) {
       loggedError = message;
       logToMain("warn", `[appraiser] Pricing a listing failed: ${message}`);
     }
-    resumeAt = Date.now() + clampInterval(settings.intervalMinutes) * 60_000;
-    schedule(resumeAt - Date.now(), true);
+    pause.start(error, settings);
+    schedule(pause.left(), true);
   }
 
   /** Prices the listing with one search, and returns true when the next listing may follow at once. */
@@ -184,6 +184,7 @@ export function createStashPricer(sources: PricerSources) {
       setPrice(next.listing.id, result);
       saved.save(league, next.item, result);
       loggedError = null;
+      pause.clear();
       return true;
     } catch (error) {
       if (id === runId) fail(error, next.listing.id, settings);
@@ -210,7 +211,7 @@ export function createStashPricer(sources: PricerSources) {
       state.status = "done";
       return;
     }
-    if (Date.now() < resumeAt) return schedule(resumeAt - Date.now(), true);
+    if (pause.left() > 0) return schedule(pause.left(), true);
     const league = sources.leagueId();
     if (!league) {
       state.status = "no-league";
@@ -283,7 +284,7 @@ export function createStashPricer(sources: PricerSources) {
     items.clear();
     needsSearch.clear();
     saved.keepOnly(new Set());
-    resumeAt = 0;
+    pause.clear();
     setPrices(new Map());
     Object.assign(state, {
       status: "off",

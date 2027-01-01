@@ -714,7 +714,7 @@ describe("the stash pricer", () => {
 
   it("tries again after a day when the saved interval is longer than a timer can wait", async () => {
     app.settings.intervalMinutes = 35_792;
-    site.failure = { status: 500, body: "{}" };
+    site.failure = { status: 400, body: "{}" };
     const day = 24 * 60 * 60_000;
 
     await show([listing("a", HAMMER)], day - 1);
@@ -723,6 +723,31 @@ describe("the stash pricer", () => {
 
     await vi.advanceTimersByTimeAsync(1);
     expect(site.searches).toHaveLength(2);
+  });
+
+  it("tries again a minute after a request without an answer, and waits longer after each further one, up to the interval", async () => {
+    site.offers = offers([10, 10, 10]);
+    // What main answers when the browser or the connection gives no answer
+    site.failure = { status: 502, body: "{}" };
+    await show([listing("a", HAMMER), listing("b", MAUL)]);
+
+    for (const [at, minutes] of [1, 2, 4, 8, 10, 10].entries()) {
+      expect(site.searches).toHaveLength(at + 1);
+      expect(pricer.state.status).toBe("error");
+      expect(pricer.state.nextSearchAt).toBe(Date.now() + minutes * 60_000);
+      await vi.advanceTimersByTimeAsync(minutes * 60_000 - 1);
+      expect(site.searches).toHaveLength(at + 1);
+      await vi.advanceTimersByTimeAsync(1);
+    }
+
+    site.failure = null;
+    await vi.advanceTimersByTimeAsync(INTERVAL + 2 * PACE);
+    expect(statuses()).toEqual({ a: "priced", b: "priced" });
+
+    site.failure = { status: 502, body: "{}" };
+    await show([...app.listings, listing("c", CROSSBOW)], 2 * PACE);
+    expect(priceOf("c")?.status).toBe("failed");
+    expect(pricer.state.nextSearchAt).toBeLessThanOrEqual(Date.now() + 60_000);
   });
 
   it("takes a refused search as a block of these searches", async () => {

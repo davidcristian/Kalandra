@@ -1,4 +1,5 @@
 import { shallowReactive } from "vue";
+import { createErrorPause } from "./error-pause";
 import { noteQueueError } from "./queue-block";
 import { Host } from "@/web/background/IPC";
 import { logToMain } from "@/web/background/log-to-main";
@@ -54,6 +55,7 @@ export function createStashReader(sources: ReaderSources) {
     nextCheckAt: null,
   });
   const store = createListingStore();
+  const pause = createErrorPause();
   let fetchedFor: string | null = null;
   let readsAll = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -136,8 +138,9 @@ export function createStashReader(sources: ReaderSources) {
     });
   }
 
-  function fail(error: unknown) {
+  function fail(error: unknown, settings: ReaderSettings) {
     noteQueueError(error);
+    pause.start(error, settings);
     const message = error instanceof Error ? error.message : String(error);
     state.status = "error";
     state.error = message;
@@ -182,6 +185,7 @@ export function createStashReader(sources: ReaderSources) {
         state.status = "waiting";
         state.lastCheckAt = Date.now();
         loggedError = null;
+        pause.clear();
         if (places() !== before) quickChecks = 0;
         if (quickChecks > 0) schedule(QUICK_MS);
       } else {
@@ -190,7 +194,7 @@ export function createStashReader(sources: ReaderSources) {
       }
     } catch (error) {
       if (id !== runId) return;
-      fail(error);
+      fail(error, settings);
     } finally {
       if (id === runId) running = readsAll = false;
     }
@@ -211,6 +215,7 @@ export function createStashReader(sources: ReaderSources) {
     quickChecks = 0;
     clearTimeout(timer);
     forget();
+    pause.clear();
     Object.assign(state, {
       status: "off",
       error: null,
@@ -237,9 +242,11 @@ export function createStashReader(sources: ReaderSources) {
     if (state.lastCheckAt === null || changed) schedule(0);
   }
 
-  /** Returns whether the last check is older than the interval, which is also the wait after an error. */
+  /** Returns whether the last check is older than the interval, or than the wait after an error. */
   const isDue = () =>
-    Date.now() >= (state.lastCheckAt ?? 0) + intervalMs(sources.settings());
+    state.status === "error"
+      ? pause.left() === 0
+      : Date.now() >= (state.lastCheckAt ?? 0) + intervalMs(sources.settings());
 
   /** Checks when the user enters a hideout, at most once per interval. */
   function enterHideout() {

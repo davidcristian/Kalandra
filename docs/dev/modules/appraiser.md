@@ -77,8 +77,10 @@ server allows it ([ADR-0018](../adr/ADR-0018-appraiser-can-be-removed.md)).
 - `tab_differs` shows after a check that ended after the picture, or at most a minute before it, since such a check can bring the prices instead. `tab_outdated` shows when the
   reader cannot check: at the search limit, after an error or while the site limits the rate.
 - **Without a picture** (Linux, macOS) the hotkey shows the prices over any open tab, at the place from the settings. The pricing mode hides them.
-- The panel says whether the user or the server turned it off. After an error the reader waits for the interval, or for a browser when the site asked for a sign-in and none was connected. A `403` of the
-  trade site, which can mean that it blocks the appraiser, is such an error.
+- The panel says whether the user or the server turned it off. After an error (`error-pause.ts`) the pricer searches again, and the hotkey or a hideout checks the tab again, once `intervalMinutes` are over,
+  or the reader when a browser connects after the site asked for a sign-in. After a status of 500 or more they wait a minute, and twice as long after each further one, up to that interval: the site can fail for a moment, and main answers
+  with a `502` when the browser or the connection gives no answer. A `403` of the
+  trade site, which can mean that it blocks the appraiser, has the long wait.
 
 ## Try it without the server's file
 

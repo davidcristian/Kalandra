@@ -55,7 +55,7 @@ so the new one then shows the price of the old one until the site has the change
 If many items of your tab have changed in another way, a message says so for a few seconds when you press `F6`. Until the tab matches again, only the items that are still where the trade site
 lists them have a price, and an item that you put in the place of another one of the same size can show the price of that one:
 
-- **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, and sometimes much longer, so press `F6` twice after that. If it stays, look for a
+- **Many items listed in "kalandra" are not in this tab**: the site needs a few minutes after a change, so press `F6` twice after that. If it stays, look for a
   second tab with the same name. Kalandra cannot tell the two apart, so rename one.
 - **Many items from the last refresh of "kalandra" are gone**: Kalandra cannot refresh the tab now, so only the items that showed a price before have one. The status behind the tags icon says why, such as **Search limit reached**.
 
