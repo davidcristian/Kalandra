@@ -171,7 +171,7 @@
       <form @submit.prevent="handleStatsSubmit">
         <filter-modifier
           v-for="filter of filteredStats"
-          :key="filter.tag + '/' + filter.text"
+          :key="[filter.tag, filter.text, filter.tradeId].join('/')"
           :filter="filter"
           :item="item"
           :show-sources="showFilterSources"

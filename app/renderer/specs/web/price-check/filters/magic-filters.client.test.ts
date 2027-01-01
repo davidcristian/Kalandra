@@ -83,6 +83,38 @@ it("turns the search among magic items off and on again", async () => {
   expect(button.props.class).toBe(active);
 });
 
+it("shows each of two filters with the same text, also after the filters change", async () => {
+  const { stats } = await show(MagicGoldRing.rawText);
+  const [filter] = stats;
+  const named = (text: string, tradeId: string) => ({
+    ...filter,
+    text,
+    tradeId: [tradeId],
+    // The fake page cannot show the inputs of a roll
+    roll: undefined,
+  });
+  const showStats = async (...shown: typeof stats) => {
+    stats.splice(0, stats.length, ...shown);
+    await nextTick();
+    const buttons = descendants(body).filter(({ tag }) => tag === "button");
+    return buttons.flatMap(
+      (button) =>
+        ["First", "Shared", "Last"].find((text) =>
+          textOf(button).startsWith(text),
+        ) ?? [],
+    );
+  };
+  const second = named("Shared", "explicit.stat_2");
+
+  expect(await showStats(named("Shared", "explicit.stat_1"), second)).toEqual([
+    "Shared",
+    "Shared",
+  ]);
+  expect(
+    await showStats(named("First", "a"), second, named("Last", "b")),
+  ).toEqual(["First", "Shared", "Last"]);
+});
+
 it("lists the empty suffix that a magic item is searched by, and turns it off", async () => {
   const { stats } = await show(
     MagicGoldRing.rawText.replace(/\{ Suffix[^]*$/, ""),
