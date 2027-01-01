@@ -232,6 +232,31 @@ describe("ensureKwinOverlayRule and removeKwinOverlayRule", () => {
     },
   );
 
+  // Windows has no such modes
+  it.runIf(process.platform === "linux").each([
+    ["keeps the private mode of KDE's file", 0o600, 0o600],
+    ["keeps a mode that the user set", 0o664, 0o664],
+    ["makes a new file private", null, 0o600],
+  ])("%s", async (_name, before, after) => {
+    const daemon = new FakeDbusDaemon(":1.213");
+    daemon.handle("org.kde.KWin", "reconfigure", () => ({}));
+    const dbus = await daemon.connectClient();
+    const logger = new Logger(new FakeServer());
+    const rulesFile = path.join(tmpDir, "mode-kwinrulesrc");
+    const modeNow = async () => (await fs.stat(rulesFile)).mode & 0o777;
+    if (before !== null) {
+      await fs.writeFile(rulesFile, "[General]\nOrder=a\n", "utf8");
+      await fs.chmod(rulesFile, before);
+    }
+
+    expect(await ensureKwinOverlayRule(dbus, logger, rulesFile)).toBe(true);
+    expect(await modeNow()).toBe(after);
+    expect(await removeKwinOverlayRule(dbus, rulesFile)).toBe(true);
+    expect(await modeNow()).toBe(after);
+
+    dbus.close();
+  });
+
   it.each([
     [
       "a comment and blank lines",

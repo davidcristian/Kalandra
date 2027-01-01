@@ -105,9 +105,10 @@ KDE KWin compositor implementation (`app/main/src/wayland/kwin/`):
   skips its callback.
 - `kwin/kwin-rules.ts`: `ensureKwinOverlayRule()` adds a `[kalandra-wayland-overlay]` rule (`layer=overlay`,
   `layerrule=2`, `titlematch=1`) to `kwinrulesrc` atomically (resolving symlinks so NixOS/Home Manager/Stow links are
-  never replaced) without altering other rules (updating `Order=` when present and `rules=`/`count=` otherwise,
-  listing every existing rule section in `rules=` so Plasma 6.8 never deletes user rules when `rules=` is non-empty,
-  so Plasma 6.6-6.7 and 6.8 both work) and calls `org.kde.KWin.reconfigure`.
+  never replaced, and keeping the file's mode, or 0600 for a new file as KDE does) without altering other rules
+  (updating `Order=` when present and `rules=`/`count=` otherwise, listing every existing rule section in `rules=` so
+  Plasma 6.8 never deletes user rules when `rules=` is non-empty, so Plasma 6.6-6.7 and 6.8 both work) and calls
+  `org.kde.KWin.reconfigure`.
   `removeKwinOverlayRule()` removes only that section on clean exit, and `cleanupStaleKwinState()` cleans up crash
   leftovers on the next Linux X11 startup. It neither writes the file nor calls D-Bus when neither the section nor its
   ID under `[General]` is there.

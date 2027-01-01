@@ -177,22 +177,15 @@ export function removeKwinRuleFromText(text: string): {
   return { text: serializeSections(filtered), changed: true };
 }
 
-async function resolveTargetPath(filePath: string): Promise<string> {
-  try {
-    const stat = await fs.lstat(filePath);
-    if (stat.isSymbolicLink()) return await fs.realpath(filePath);
-  } catch {
-    // Target does not exist yet
-  }
-  return filePath;
-}
-
+/** Replaces a file, or the target of a symlink, and keeps its mode. A new file gets the private mode that KDE uses. */
 async function writeFileAtomically(filePath: string, content: string) {
-  const target = await resolveTargetPath(filePath);
+  const target = await fs.realpath(filePath).catch(() => filePath);
+  const old = await fs.stat(target).catch(() => null);
   await fs.mkdir(path.dirname(target), { recursive: true });
   const tmpPath = `${target}.kalandra-${process.pid}.${Date.now()}.tmp`;
   try {
-    await fs.writeFile(tmpPath, content, "utf8");
+    await fs.writeFile(tmpPath, content, { mode: 0o600 });
+    await fs.chmod(tmpPath, old ? old.mode & 0o777 : 0o600);
     await fs.rename(tmpPath, target);
   } catch (error) {
     await fs.rm(tmpPath, { force: true });
