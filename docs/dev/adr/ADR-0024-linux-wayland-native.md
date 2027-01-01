@@ -1,6 +1,6 @@
 # ADR-0024: Opt-in native Linux Wayland support on KDE Plasma 6
 
-**Status:** Accepted (2026-12-31)
+**Status:** Accepted (2027-01-01)
 
 ## Context
 
@@ -89,10 +89,12 @@ the default avoids regressions on X11 and on Wayland compositors without a bridg
      no remote input is active and KDE shows no remote control icon. The restore token opens it without a dialog. The
      author of this design tested it in the game (2026-12-30): it opened again silently on every `Alt + Tab` back.
    - **When keys are sent:** only after a key press of the user. `RemoteDesktopKeySender` enforces an allowlist of only
-     the keys Kalandra sends today (`Ctrl`, `C`, `F`, `V`, `Enter`) and expires queued presses after a short fixed
-     delay regardless of cause. Right before each key goes down, it checks that the game window still has the focus.
-     It always sends the release of a key that it pressed, before the session closes: a release skipped after a change
-     of focus can keep `Ctrl` pressed on the whole desktop.
+     the keys Kalandra sends today (`Ctrl`, `A`, `C`, `F`, `V`, `Enter`, `Home`, `Delete`, `ArrowUp`, `Escape`). It has
+     every key of a chat command, which controller buttons can run too: without `Home` and `Delete`, `/invite @last`
+     whispers its text to the player. Queued presses expire after a short fixed delay regardless of cause. Right before
+     each key goes down, it checks that the game window still has the focus. It always sends the release of a key
+     that it pressed, before the session closes: a release skipped after a change of focus can keep `Ctrl` pressed on
+     the whole desktop.
 
    KWin ignores virtual `key up` for keys the virtual keyboard did not press `down`; in-game testing on Plasma 6.8.4
    (2026-12-30) verified that `Ctrl + D`, `Ctrl + Alt + D` (with `Ctrl + Alt` held) and `Shift + P` (with `Shift` held)

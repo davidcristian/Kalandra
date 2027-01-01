@@ -3,15 +3,20 @@ import { UiohookKey } from "uiohook-napi";
 import type { ShortcutAction } from "../../../ipc/types";
 
 /**
- * Maps only the `UiohookKey` values Kalandra sends to the game on Wayland (copy item and stash search)
+ * Maps only the `UiohookKey` values Kalandra sends to the game on Wayland (copy item, stash search and chat commands)
  * to Linux evdev keycodes (`input-event-codes.h`). Any other key is ignored by `RemoteDesktopKeySender`.
  */
 const UIOHOOK_TO_EVDEV: ReadonlyMap<number, number> = new Map([
+  [UiohookKey.Escape, 1],
   [UiohookKey.Enter, 28],
   [UiohookKey.Ctrl, 29],
+  [UiohookKey.A, 30],
   [UiohookKey.F, 33],
   [UiohookKey.C, 46],
   [UiohookKey.V, 47],
+  [UiohookKey.Home, 102],
+  [UiohookKey.ArrowUp, 103],
+  [UiohookKey.Delete, 111],
 ]);
 
 /** Returns the Linux evdev keycode for a `UiohookKey` value, or undefined when unmapped. */

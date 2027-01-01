@@ -58,10 +58,11 @@ XDG desktop portals:
 - `portal-tokens.ts`: `PortalTokenStore` encrypts and decrypts `apt-data/wayland-portal.token` through Electron's
   `safeStorage` (KWallet on KDE, refusing `basic_text` and writing nothing on disk when unavailable, matching
   `app/main/src/account/key-store.ts`), writing atomically via a temp file (`chmod 0600` + `rename`).
-- `evdev-keys.ts`: maps only the `UiohookKey` codes Kalandra sends on Wayland (`Ctrl`, `C`, `F`, `V`, `Enter`) to
-  Linux evdev keycodes, converts Kalandra shortcuts to XDG trigger strings (`CTRL+d`, `SHIFT+space`, `LOGO+e`), and
-  builds semantic portal IDs (`shortcutPortalId()`, keyed by action rather than key combo so rebinding does not
-  orphan KDE entries) and distinct labels (`shortcutDescription()`).
+- `evdev-keys.ts`: maps only the `UiohookKey` codes Kalandra sends on Wayland (`Ctrl`, `A`, `C`, `F`, `V`, `Enter`,
+  `Home`, `Delete`, `ArrowUp`, `Escape`) to Linux evdev keycodes, since a key that is left out breaks a chat command,
+  converts Kalandra shortcuts to XDG trigger strings (`CTRL+d`, `SHIFT+space`, `LOGO+e`), and builds semantic portal IDs
+  (`shortcutPortalId()`, keyed by action rather than key combo so rebinding does not orphan KDE entries) and distinct
+  labels (`shortcutDescription()`).
 - `global-shortcuts.ts`: `GlobalShortcutsPortal` opens a `GlobalShortcuts` session when the game becomes active and
   closes it on blur. It leaves out `paste-in-chat` actions for now (tracked in
   [refinement 139](../refinements/tasks/139-wayland-chat-command-hotkeys.md)). On focus, it calls `ListShortcuts`

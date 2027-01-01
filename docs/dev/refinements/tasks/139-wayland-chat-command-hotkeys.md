@@ -15,10 +15,8 @@ them cleanly requires deciding how dynamic chat command IDs are named, approved 
 when the user adds or deletes commands.
 
 Done looks like: `GlobalShortcutsPortal` handles `paste-in-chat` hotkeys with tests covering
-add, edit and remove flows, `UIOHOOK_TO_EVDEV` in `app/main/src/wayland/evdev-keys.ts` adds the
-remaining chat paste keys (`A`, `Home`, `Delete`, `ArrowUp`, `Escape`), and
-[docs/linux.md](../../../linux.md) and [docs/dev/modules/wayland.md](../../modules/wayland.md) drop
-the limitation.
+add, edit and remove flows, and [docs/linux.md](../../../linux.md) and
+[docs/dev/modules/wayland.md](../../modules/wayland.md) drop the limitation.
 
 ## History
 

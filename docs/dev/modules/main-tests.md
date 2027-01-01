@@ -177,6 +177,8 @@ replaces it with `vi.mock("electron", ...)`.
 - `wayland-portals.test.ts` tests `evdev-keys.ts`, `PortalTokenStore`, `callPortalRequest()`, `withDelayedPrompt()`,
   `parseBoundTriggers()`, `GlobalShortcutsPortal` (including `configure()`, deferred blur during prompts and unbound
   trigger handling) and `RemoteDesktopKeySender` (keyboard-only session, `restore_token` rotation and denial).
+- `wayland-chat.test.ts` types each kind of chat command through `RemoteDesktopKeySender` and `FakeDbusDaemon` into the
+  chat box of `fake-chat.ts`, also on a desktop that takes 30 ms and 120 ms for each key.
 - `kwin-host.test.ts` and `kwin-rules.test.ts` test KWin 6 script generation, D-Bus `Report`/`NextCommand` messaging,
   15 second heartbeats, title lock, click-through focus bounce, portal prompt hiding, `resolveDesktopBackend()` and
   atomic `kwinrulesrc` `OverlayLayer` rule installation and cleanup.

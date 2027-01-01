@@ -2,17 +2,21 @@ import { EventEmitter } from "node:events";
 
 // The keycodes of uiohook-napi's UiohookKey
 export const Key = {
+  A: 30,
   Alt: 56,
   ArrowLeft: 57419,
   ArrowRight: 57421,
+  ArrowUp: 57416,
   C: 46,
   Ctrl: 29,
   D: 32,
+  Delete: 3667,
   Enter: 28,
   Escape: 1,
   F: 33,
   F1: 59,
   F5: 63,
+  Home: 3655,
   Q: 16,
   Shift: 42,
   Space: 57,

@@ -37,8 +37,9 @@ pops up a desktop dialog while you are in the game. Open **Settings, Hotkeys** f
    KDE manages those bindings: Kalandra shows them read-only in Settings, and clicking **Configure desktop shortcuts**
    opens KDE's shortcut settings to change or re-enable them.
 2. **Keyboard access.** Click **Grant keyboard access** to approve **Remote Desktop** keyboard access once so Kalandra
-   can press `Ctrl + C` (and `Ctrl + F` / `Ctrl + V` / `Enter` for stash search). Without this permission, pressing a
-   hotkey sends no keys and shows the overlay notice.
+   can press `Ctrl + C`, the keys of a stash search (`Ctrl + F`, `Ctrl + V`, `Enter`) and the keys of a
+   [chat command](/chat-commands#how-kalandra-types-a-command). Without this permission, pressing a hotkey sends no keys
+   and shows the overlay notice.
 
 Both approvals persist across reboots: KDE saves hotkeys in `kglobalshortcutsrc`, and Kalandra stores the rotating
 portal `restore_token` encrypted through the system keyring (KWallet on KDE) in
