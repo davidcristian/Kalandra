@@ -172,7 +172,10 @@ describe("KwinOverlayHost", () => {
     expect(state.titleUpdateBlocked).toBe(true);
     expect(loadedScriptContent).toContain("Path of Exile 2");
     expect(loadedScriptContent).toContain(KWIN_OVERLAY_TITLE);
-    expect(loadedScriptDirMode).toBe(0o700);
+    // Windows has no such modes and reports 666 for each folder
+    expect(loadedScriptDirMode).toBe(
+      process.platform === "win32" ? 0o666 : 0o700,
+    );
     expect(path.basename(loadedScriptPath)).toBe("script.js");
     // Temp directory stays on disk after Script.run() returns so KWin's QtConcurrent loader can read script.js
     expect(await fs.readdir(scriptDir)).toHaveLength(1);

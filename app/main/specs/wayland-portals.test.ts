@@ -225,7 +225,10 @@ describe("PortalTokenStore", () => {
     expect(await store.load()).toEqual({ remoteDesktop: "tok-1" });
     const tokenFile = path.join(tmpDir, "wayland-portal.token");
     const stat = await fs.stat(tokenFile);
-    expect(stat.mode & 0o777).toBe(0o600);
+    // Windows has no such modes and reports 666 for each file
+    expect(stat.mode & 0o777).toBe(
+      process.platform === "win32" ? 0o666 : 0o600,
+    );
     expect(await fs.readdir(tmpDir)).toEqual(["wayland-portal.token"]);
     expect(await fs.readFile(tokenFile, "utf8")).not.toContain("tok-1");
 
@@ -270,17 +273,10 @@ describe("PortalTokenStore", () => {
     await unavailStore.save({ remoteDesktop: "tok-nope" });
     await expect(fs.access(basicDir)).rejects.toThrow();
 
-    // A failed atomic write (e.g. read-only directory) leaves no temp file behind and rejects
-    const roDir = path.join(tmpDir, "ro-tokens");
-    await fs.mkdir(roDir);
-    await fs.chmod(roDir, 0o555);
-    const roStore = new PortalTokenStore(roDir, logger, enc);
-    try {
-      await expect(roStore.save({ remoteDesktop: "tok" })).rejects.toThrow();
-      expect(await fs.readdir(roDir)).toEqual([]);
-    } finally {
-      await fs.chmod(roDir, 0o755);
-    }
+    // A folder at the token's path makes the rename fail, which leaves no temp file behind and rejects
+    await fs.mkdir(tokenFile);
+    await expect(store.save({ remoteDesktop: "tok" })).rejects.toThrow();
+    expect(await fs.readdir(tmpDir)).toEqual(["wayland-portal.token"]);
   });
 });
 
@@ -1554,7 +1550,9 @@ describe("RemoteDesktopKeySender", () => {
       expect(startCalls).toBe(startsBeforeCheck + 1);
     });
     expect(seenRestoreToken).toBe("tok-initial");
-    expect(await store.load()).toEqual({ remoteDesktop: "tok-rotated" });
+    await vi.waitFor(async () => {
+      expect(await store.load()).toEqual({ remoteDesktop: "tok-rotated" });
+    });
 
     // NotifyKeyboardKeycode failure drops the session and marks permission needed
     let failNotifyOnce = true;

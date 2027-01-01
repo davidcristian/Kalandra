@@ -181,4 +181,5 @@ replaces it with `vi.mock("electron", ...)`.
   15 second heartbeats, title lock, click-through focus bounce, portal prompt hiding, `resolveDesktopBackend()` and
   atomic `kwinrulesrc` `OverlayLayer` rule installation and cleanup.
 - `wayland-clipboard.test.ts` tests `WaylandClipboard`, `runWlPaste()` (empty and non-text clipboards) and `runWlCopy()`
-  against temporary shell scripts, plus `ENOENT` fallback to Electron's clipboard.
+  against temporary shell scripts, plus `ENOENT` fallback to Electron's clipboard. The shell scripts need Linux, so
+  `vitest.config.ts` leaves `wayland-clipboard.ts` out of the coverage elsewhere.

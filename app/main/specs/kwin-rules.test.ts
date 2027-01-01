@@ -29,9 +29,11 @@ afterEach(async () => {
 describe("kwin-rules text helpers", () => {
   it("resolves kwinrulesrc under XDG_CONFIG_HOME or ~/.config", () => {
     expect(kwinRulesPath({ XDG_CONFIG_HOME: "/xdg" }, "/home/u")).toBe(
-      "/xdg/kwinrulesrc",
+      path.join("/xdg", "kwinrulesrc"),
     );
-    expect(kwinRulesPath({}, "/home/u")).toBe("/home/u/.config/kwinrulesrc");
+    expect(kwinRulesPath({}, "/home/u")).toBe(
+      path.join("/home/u", ".config", "kwinrulesrc"),
+    );
   });
 
   it("preserves existing Plasma 6.8 Order rules verbatim on add and remove", () => {
@@ -185,37 +187,50 @@ describe("ensureKwinOverlayRule and removeKwinOverlayRule", () => {
       await removeKwinOverlayRule(dbus, path.join(tmpDir, "missing")),
     ).toBe(false);
 
-    // Writable symlink target is updated in place without replacing the symlink itself
-    const targetFile = path.join(tmpDir, "dotfiles-kwinrulesrc");
-    const linkFile = path.join(tmpDir, "linked-kwinrulesrc");
-    await fs.writeFile(targetFile, "[General]\nOrder=existing\n", "utf8");
-    await fs.symlink(targetFile, linkFile);
-    expect(await ensureKwinOverlayRule(dbus, logger, linkFile)).toBe(true);
-    expect((await fs.lstat(linkFile)).isSymbolicLink()).toBe(true);
-    expect(await fs.readFile(targetFile, "utf8")).toContain("layer=overlay");
-    expect(await removeKwinOverlayRule(dbus, linkFile)).toBe(true);
-    expect((await fs.lstat(linkFile)).isSymbolicLink()).toBe(true);
-    expect(await fs.readFile(targetFile, "utf8")).not.toContain(
-      KWIN_OVERLAY_RULE_ID,
-    );
-
-    // Read-only symlink target (such as NixOS /nix/store) logs a warning without replacing the symlink
-    const roDir = path.join(tmpDir, "ro-store");
-    await fs.mkdir(roDir);
-    const roTarget = path.join(roDir, "kwinrulesrc");
-    const roLink = path.join(tmpDir, "ro-kwinrulesrc");
-    await fs.writeFile(roTarget, "[General]\nOrder=nix\n", "utf8");
-    await fs.chmod(roDir, 0o555);
-    await fs.symlink(roTarget, roLink);
-    try {
-      expect(await ensureKwinOverlayRule(dbus, logger, roLink)).toBe(false);
-      expect((await fs.lstat(roLink)).isSymbolicLink()).toBe(true);
-    } finally {
-      await fs.chmod(roDir, 0o755);
-    }
-
     dbus.close();
   });
+
+  // Windows needs a special right for a symlink, and a file in a read-only folder can be replaced there
+  it.runIf(process.platform === "linux")(
+    "updates the target of a symlink, and leaves a read-only target alone",
+    async () => {
+      const daemon = new FakeDbusDaemon(":1.212");
+      daemon.handle("org.kde.KWin", "reconfigure", () => ({}));
+      const dbus = await daemon.connectClient();
+      const logger = new Logger(new FakeServer());
+
+      // Writable symlink target is updated in place without replacing the symlink itself
+      const targetFile = path.join(tmpDir, "dotfiles-kwinrulesrc");
+      const linkFile = path.join(tmpDir, "linked-kwinrulesrc");
+      await fs.writeFile(targetFile, "[General]\nOrder=existing\n", "utf8");
+      await fs.symlink(targetFile, linkFile);
+      expect(await ensureKwinOverlayRule(dbus, logger, linkFile)).toBe(true);
+      expect((await fs.lstat(linkFile)).isSymbolicLink()).toBe(true);
+      expect(await fs.readFile(targetFile, "utf8")).toContain("layer=overlay");
+      expect(await removeKwinOverlayRule(dbus, linkFile)).toBe(true);
+      expect((await fs.lstat(linkFile)).isSymbolicLink()).toBe(true);
+      expect(await fs.readFile(targetFile, "utf8")).not.toContain(
+        KWIN_OVERLAY_RULE_ID,
+      );
+
+      // Read-only symlink target (such as NixOS /nix/store) logs a warning without replacing the symlink
+      const roDir = path.join(tmpDir, "ro-store");
+      await fs.mkdir(roDir);
+      const roTarget = path.join(roDir, "kwinrulesrc");
+      const roLink = path.join(tmpDir, "ro-kwinrulesrc");
+      await fs.writeFile(roTarget, "[General]\nOrder=nix\n", "utf8");
+      await fs.chmod(roDir, 0o555);
+      await fs.symlink(roTarget, roLink);
+      try {
+        expect(await ensureKwinOverlayRule(dbus, logger, roLink)).toBe(false);
+        expect((await fs.lstat(roLink)).isSymbolicLink()).toBe(true);
+      } finally {
+        await fs.chmod(roDir, 0o755);
+      }
+
+      dbus.close();
+    },
+  );
 
   it("cleans up leftover crash artifacts in X11 mode and makes no D-Bus call when absent", async () => {
     const logger = new Logger(new FakeServer());
@@ -295,11 +310,16 @@ describe("ensureKwinOverlayRule and removeKwinOverlayRule", () => {
     expect(logger.history).toContain(
       "warn [Wayland] Cannot reload KWin after stale rule cleanup: kwin not running",
     );
+  });
 
+  // A file in a read-only folder can be replaced on Windows
+  it.runIf(process.platform === "linux")("logs a failed cleanup", async () => {
+    const logger = new Logger(new FakeServer());
     // Write failure logs a warning and returns false without calling D-Bus
     const roCleanupDir = path.join(tmpDir, "ro-cleanup");
     await fs.mkdir(roCleanupDir);
     const roStaleFile = path.join(roCleanupDir, "kwinrulesrc");
+    const staleText = addKwinRuleToText("[General]\nOrder=other\n").text;
     await fs.writeFile(roStaleFile, staleText, "utf8");
     await fs.chmod(roCleanupDir, 0o555);
     try {
