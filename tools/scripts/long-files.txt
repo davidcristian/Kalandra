@@ -20,5 +20,5 @@
 457 app/renderer/src/web/price-check/filters/pseudo/index.ts
 591 app/renderer/src/web/price-check/filters/pseudo/item-property.ts
 400 app/renderer/src/web/price-check/trade/TooltipItem.vue
-1569 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
+1563 app/renderer/src/web/price-check/trade/pathofexile-trade.ts
 594 app/renderer/src/web/settings/SettingsWindow.vue

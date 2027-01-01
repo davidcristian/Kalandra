@@ -82,8 +82,8 @@ describe("createPresets base item tab", () => {
         category: undefined,
         itemLevel: 81,
         stats: [
-          ["fractured.stat_3981240776", 50],
           ["pseudo.pseudo_number_of_empty_affix_mods", 4],
+          ["fractured.stat_3981240776", 50],
         ],
       },
     ]);

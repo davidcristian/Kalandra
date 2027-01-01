@@ -78,9 +78,9 @@ describe("the tab that the price check window opens with", () => {
         .filter((stat) => !stat.disabled)
         .map(({ id }) => id),
     ).toEqual([
+      "pseudo.pseudo_number_of_empty_suffix_mods",
       "implicit.stat_3917489142",
       "explicit.stat_3032590688",
-      "pseudo.pseudo_number_of_empty_suffix_mods",
     ]);
   });
 });

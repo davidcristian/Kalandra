@@ -134,31 +134,23 @@ it("prices a magic item from listings of its category and rarity with its valuab
     rarity: { option: "magic" },
   };
   const emptySuffix = {
-    type: "count",
+    id: "pseudo.pseudo_number_of_empty_suffix_mods",
+    value: { min: 1 },
     disabled: false,
-    filters: [
-      expect.objectContaining({
-        id: "pseudo.pseudo_number_of_empty_suffix_mods",
-        value: { min: 1 },
-      }),
-    ],
   };
-  const attackDamage = {
-    type: "and",
-    filters: expect.arrayContaining([
-      expect.objectContaining({
-        id: "explicit.stat_3032590688",
-        disabled: false,
-      }),
-    ]),
-  };
+  const attackDamage = { id: "explicit.stat_3032590688", disabled: false };
   expect(site?.searched).toMatchObject({
     query: {
       filters: { type_filters: { filters: typeFilters } },
-      stats: expect.arrayContaining([
-        expect.objectContaining(attackDamage),
-        expect.objectContaining(emptySuffix),
-      ]),
+      stats: [
+        {
+          type: "and",
+          filters: expect.arrayContaining([
+            expect.objectContaining(attackDamage),
+            expect.objectContaining(emptySuffix),
+          ]),
+        },
+      ],
     },
   });
   expect(site?.searched).not.toHaveProperty("query.type");

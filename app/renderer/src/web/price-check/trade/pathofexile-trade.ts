@@ -584,17 +584,11 @@ export function createTradeRequest(
         STAT_BY_REF(TOTAL_MODS_TEXT.EMPTY_MODIFIERS[stat.option.value]);
       const emptyId = emptyStat?.trade.ids?.[ModifierType.Pseudo][0];
       if (emptyId && stat.roll) {
-        query.stats.push({
-          type: "count",
-          value: { min: 1, max: 1 },
+        // The trade site counts each group toward its limit for a search
+        query.stats[0].filters.push({
+          id: emptyId,
+          value: { ...getMinMax(stat.roll) },
           disabled: stat.disabled,
-          filters: [
-            {
-              id: emptyId,
-              value: { ...getMinMax(stat.roll) },
-              disabled: stat.disabled,
-            },
-          ],
         });
       }
     } else if (
