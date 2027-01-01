@@ -48,8 +48,8 @@ export default {
   CANNOT_USE_ITEM: 'Vous ne pouvez pas utiliser cet objet ; ses stats sont ignorées.',
   AREA_LEVEL: 'Niveau de la zone : ',
   MIRRORED: 'Reflété',
-  PREFIX_MODIFIER: 'Préfixe : «',
-  SUFFIX_MODIFIER: 'Suffixe : «',
+  PREFIX_MODIFIER: 'Préfixe :',
+  SUFFIX_MODIFIER: 'Suffixe :',
   IMPLICIT_MODIFIER: 'Modificateur Implicite',
   CRAFTED_MODIFIER: 'Artisanat',
   FRACTURED_MODIFIER: 'Fissuré',
@@ -114,7 +114,7 @@ export default {
   // [Manual]
   METAMORPH_LIVER: /^.* Liver$/,
   // [Override]
-  MODIFIER_LINE: /^(?<type>[^"]+)(?:\s+«(?<name>[^»]*)»)?(?:\s*\({0}(?<tier>\d+)\))?(?:\s*\({1}(?<rank>\d+)\))?$/,
+  MODIFIER_LINE: /^(?<type>[^"«]+?)(?:\s*["«]\s*(?<name>[^"»]*?)\s*["»])?(?:\s*\(Palier : (?<tier>\d+)\))?(?:\s*\(Rang : (?<rank>\d+)\))?$/,
   MODIFIER_INCREASED: /^Augmentation : (.*)%$/,
   EATER_IMPLICIT: /^Implicite du Mangeur de mondes \((?<rank>.+)\)$/,
   EXARCH_IMPLICIT: /^Implicite de l'Exarque ardent \((?<rank>.+)\)$/,
