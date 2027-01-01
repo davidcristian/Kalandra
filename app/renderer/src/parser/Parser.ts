@@ -1404,6 +1404,7 @@ export function parseStatsFromMod(
       category: item.category,
       rarity: item.rarity,
       refName: item.info.refName,
+      modName: modifier.info.name,
     });
 
     // fully skip builtin skills

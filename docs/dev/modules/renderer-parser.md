@@ -48,7 +48,7 @@ The other files, each called from `Parser.ts` or from the price check:
 | File | What it does |
 | --- | --- |
 | `advanced-mod-desc.ts` | `parseModInfoLine` reads one `{ ... }` line, `groupLinesByMod` pairs it with its stat lines, `parseModType` reads a suffix such as ` (implicit)`, ` (enchant)` or ` (rune)` |
-| `stat-translations.ts` | `linesToStatStrings` joins lines into candidate stat texts and skips reminder text in parentheses; `tryParseTranslation` replaces numbers with `#`, finds the stats with that text through `STAT_BY_MATCH_STR`, picks one with `statMatchForLine`, which gives a stat group's test (`stat-groups.ts`) the item's category, rarity and `refName`, and falls back to the trade site's stat text when its trade ids fit the line's modifier type (`idsFitType` in `match-stats.ts`). That text is English in every app language, so the fallback matches only English item text ([refinement 063](../refinements/tasks/063-trade-lists-english-only.md)) |
+| `stat-translations.ts` | `linesToStatStrings` joins lines into candidate stat texts and skips reminder text in parentheses; `tryParseTranslation` replaces numbers with `#`, finds the stats with that text through `STAT_BY_MATCH_STR`, picks one with `statMatchForLine`, which gives a stat group's test (`stat-groups.ts`) the item's category, rarity and `refName` and the modifier's name, and falls back to the trade site's stat text when its trade ids fit the line's modifier type (`idsFitType` in `match-stats.ts`). That text is English in every app language, so the fallback matches only English item text ([refinement 063](../refinements/tasks/063-trade-lists-english-only.md)) |
 | `modifiers.ts` | `ModifierType`, `StatCalculated`, `sumStatsByModType`, `translateStatWithRoll`; `SEARCHED_AS_EXPLICIT`, the fractured, desecrated and crafted types that `initUiModFilters` searches by a stat's explicit id when it has one; `hasTradeIdOfType`, which the stat filters call to make a filter only for a stat with a trade id of its type |
 | `magic-name.ts` | `magicBasetype` finds the base type in a magic item name by trying every run of words against the item data |
 | `blighted-name.ts` | `withoutBlight` takes the word of a Blighted or Blight-ravaged map off a name, unless the item data has an item with that whole name, as the Russian Irradiated Tablet |
@@ -132,13 +132,15 @@ Both stats indexes have the rows of each stat of a group, at the start of the gr
 ### Stat groups
 
 `resolveGroup` in `stat-groups.ts` picks among a group's stats that have the line's text and a trade id for its
-modifier type. When only one stat is left, it is the one. Else `resolve.strat` says how `test`, with one entry per
-stat, picks:
+modifier type. When only one stat is left, it is the one, except with `with-mod`. Else `resolve.strat` says how
+`test`, with one entry per stat, picks:
 
 - `select` and `filter`: the stats whose entry is the item's category (`ARMOUR` and `WEAPON` name a set of them),
   else its rarity, else its `refName`, else those whose entry is `null`.
 - `only-type`: the same, where an entry such as `{"rune": "Body Armour"}` is only for lines of that modifier type.
 - `with-ref`: the stat whose entry is the item's `refName`, else the `null` entry.
+- `with-mod`: the stat whose entry, such as `{"base": "Overseer Tablet", "mod": "of Compartments"}`, has the item's
+  `refName` and the name in the modifier's header, else the `null` entry. A header without a name tests only the base.
 - `trivial-merge`, which has no `test`: one stat with the trade ids of all, so a search finds any of them.
 
 A group with no stat for the item gives none, and the line falls back to the trade site's stat text.
@@ -188,7 +190,7 @@ indexes need; `specs/data/make-index-files.test.ts` runs it on temporary files.
   Logbook: the area name, a faction line that matches a stat, then the area's modifiers, which it takes without
   reading them. Adding or moving an entry changes which parser reads which section, so the change comes with parser
   cases for the item kinds it affects.
-- **`Parser.ts` is 1578 lines** (2026-12-30, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
+- **`Parser.ts` is 1579 lines** (2027-01-01, `wc -l app/renderer/src/parser/Parser.ts`). New, separable code goes in
   a new file under `app/renderer/src/parser/` and is called from it (AGENTS.md, rule 6).
 
 **Dependencies.** neverthrow for `Result`, `@sindresorhus/fnv1a` for the index hash, and the game data from

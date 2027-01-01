@@ -8,6 +8,8 @@ export interface StatLineItem {
   category?: ItemCategory;
   rarity?: ItemRarity;
   refName?: string;
+  /** The name in the modifier's header, when it has one. */
+  modName?: string;
 }
 
 function isCategory(expected: string, item: StatLineItem): boolean {
@@ -20,6 +22,14 @@ function isCategory(expected: string, item: StatLineItem): boolean {
     default:
       return expected === item.category;
   }
+}
+
+function isModOf(
+  entry: { base: string; mod: string } | null,
+  { refName, modName }: StatLineItem,
+): boolean {
+  if (entry?.base !== refName) return false;
+  return modName === undefined || modName === entry?.mod;
 }
 
 function withMergedIds(matches: StatMatch[]): StatMatch {
@@ -43,9 +53,18 @@ export function resolveGroup(
   modType: ModifierType,
   item: StatLineItem,
 ): StatMatch[] {
-  if (matches.length < 2) return matches;
-
   const { resolve } = group;
+  // Tests an only match too: some languages write the 1 of a line in one stat and have # for it in the other
+  if (resolve.strat === "with-mod") {
+    const { test } = resolve;
+    const entryOf = ({ stat }: StatMatch) => test[group.stats.indexOf(stat)];
+    const named = matches.filter((match) => isModOf(entryOf(match), item));
+    return named.length
+      ? named
+      : matches.filter((match) => entryOf(match) === null);
+  }
+
+  if (matches.length < 2) return matches;
   if (resolve.strat === "trivial-merge") return [withMergedIds(matches)];
 
   const type =

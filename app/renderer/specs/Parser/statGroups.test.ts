@@ -40,6 +40,14 @@ function idsFor(
   return statMatchForLine(matchesOf(group), LINE, type, item)?.stat.trade.ids;
 }
 
+const WITH_MOD: StatGroup = {
+  resolve: {
+    strat: "with-mod",
+    test: [{ base: "Tablet A", mod: "of X" }, null],
+  },
+  stats: [member("boss"), member("normal")],
+};
+
 describe("a stat group with the select strategy", () => {
   const group: StatGroup = {
     resolve: { strat: "select", test: ["ARMOUR", "Unique", "Tablet A", null] },
@@ -135,6 +143,28 @@ describe("a stat group with another strategy", () => {
       explicit: ["explicit.vestige"],
     });
     expect(idsFor(group, { refName: "Other" })).toBeUndefined();
+  });
+
+  it.each([
+    ["the base and the name", { refName: "Tablet A", modName: "of X" }, "boss"],
+    ["the base without a name", { refName: "Tablet A" }, "boss"],
+    ["another name", { refName: "Tablet A", modName: "of Y" }, "normal"],
+    ["another base", { refName: "Tablet B", modName: "of X" }, "normal"],
+    ["no item", {}, "normal"],
+  ])("picks the stat of with-mod by %s", (_, item, id) => {
+    expect(idsFor(WITH_MOD, item)).toEqual({ explicit: [`explicit.${id}`] });
+  });
+
+  it("does not pick the only stat with the text when with-mod names another modifier", () => {
+    const [match] = matchesOf(WITH_MOD);
+    const pick = (modName: string) =>
+      statMatchForLine([match], LINE, ModifierType.Explicit, {
+        refName: "Tablet A",
+        modName,
+      });
+
+    expect(pick("of X")).toBe(match);
+    expect(pick("of Y")).toBeUndefined();
   });
 
   it("merges the ids of trivial-merge and leaves the data unchanged", () => {

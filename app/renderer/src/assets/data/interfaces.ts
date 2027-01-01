@@ -47,6 +47,7 @@ export type StatOrGroup = Stat | StatGroup;
 export type StatGroupResolver =
   | { strat: "select" | "filter" | "with-ref"; test: Array<string | null> }
   | { strat: "only-type"; test: Array<{ [type: string]: string } | null> }
+  | { strat: "with-mod"; test: Array<{ base: string; mod: string } | null> }
   | { strat: "trivial-merge" };
 
 export interface DropEntry {
